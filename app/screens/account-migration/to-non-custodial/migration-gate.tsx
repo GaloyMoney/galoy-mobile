@@ -20,6 +20,7 @@ import {
 } from "@app/types/migration"
 import { WindDownStatus } from "@app/types/wind-down"
 import { reportError } from "@app/utils/error-logging"
+import { toastShow } from "@app/utils/toast"
 import { testProps } from "@app/utils/testProps"
 import { StorageFailure } from "@app/utils/storage/storage-failure"
 
@@ -31,6 +32,7 @@ import {
 import { useCustodialPendingDeposits } from "@app/screens/account-migration/hooks/use-custodial-pending-deposits"
 import { useCustodialWindDown } from "@app/screens/account-migration/hooks/use-custodial-wind-down"
 import { useMigrationSupportEmail } from "@app/screens/account-migration/hooks/use-migration-support-email"
+import { useMigrationBlocker } from "@app/screens/account-migration/hooks/use-migration-blocker"
 import { useMigrationLock } from "@app/screens/account-migration/hooks/use-migration-lock"
 import { useReusablePendingWallet } from "@app/screens/account-migration/hooks/use-reusable-pending-wallet"
 import { useStorageHandover } from "@app/screens/account-migration/hooks/use-storage-handover"
@@ -86,11 +88,48 @@ export const MigrationGate: React.FC = () => {
   const {
     isLocked: isMigrationLocked,
     isCommitted: isMigrationCommitted,
+    isCompleted: isMigrationCompleted,
     loading: lockLoading,
     hasError: lockError,
     refetch: refetchLock,
   } = useMigrationLock()
-  const isExitBlocked = isGated || isMigrationLocked
+  /** A completed migration has nothing left for the closed gate to hold the user to, so
+   *  reaching it anyway (a deeplink, a support reset) never leaves them without a way out. */
+  const isGateExitBlocked = isGated && !isMigrationCompleted
+  const isExitBlocked = isGateExitBlocked || isMigrationLocked
+  /**
+   * The blocker reads the phase once per launch on its own instance, so it can hold a stale
+   * answer this gate has already moved past. It is only ever asked to read again while it
+   * is up: a re-read that fails then leaves it exactly where it was, whereas refreshing a
+   * blocker the user is already past could fail and bring it back over their session.
+   */
+  const { isVisible: isBlockerVisible, refetch: refetchBlocker } = useMigrationBlocker()
+  const refreshVisibleBlocker = useCallback(async (): Promise<void> => {
+    if (!isBlockerVisible) return
+    await refetchBlocker()
+  }, [isBlockerVisible, refetchBlocker])
+
+  /** A completed migration seen here means a blocker still up is holding a stale answer,
+   *  with the gate stuck as the root screen and no error to retry from: asking it to read
+   *  again is what lifts it. A read that fails again leaves the gate where it is. */
+  useEffect(() => {
+    if (!isMigrationCompleted) return
+    refreshVisibleBlocker().catch(() => undefined)
+  }, [isMigrationCompleted, refreshVisibleBlocker])
+
+  /** Every close on this screen (the intro, the API-service warning, the dollar modal).
+   *  Pushed as a route it simply goes back; as the root blocker there is nothing behind it,
+   *  which only a completed migration can reach with a close on offer, so closing asks the
+   *  blocker to read again, and says so when that read fails rather than doing nothing. */
+  const exitGate = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+      return
+    }
+    refreshVisibleBlocker().catch(() => {
+      toastShow({ message: LL.errors.generic(), LL })
+    })
+  }, [navigation, refreshVisibleBlocker, LL])
   const [isApiWarningAcknowledged, setIsApiWarningAcknowledged] = useState(false)
 
   /** While a pushed screen (the dollar transfer) has focus the modal hides instead of
@@ -135,9 +174,6 @@ export const MigrationGate: React.FC = () => {
 
   const acknowledgeApiWarning = useCallback(() => setIsApiWarningAcknowledged(true), [])
 
-  const exitFlow = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
   /** The deposit modal's support mail carries the reason and the account, as every other
    *  migration handover does, so support can act on the first message. */
   const { sendSupportEmail: sendDepositSupportEmail } = useMigrationSupportEmail(
@@ -199,6 +235,7 @@ export const MigrationGate: React.FC = () => {
       refetchBalances(),
       isPendingDepositCheckNeeded ? checkPendingDepositsForRetry() : undefined,
       refetchLock(),
+      refreshVisibleBlocker(),
       refetchCheckpoint(),
       refetchPendingWallet(),
     ])
@@ -212,6 +249,7 @@ export const MigrationGate: React.FC = () => {
     isPendingDepositCheckNeeded,
     checkPendingDepositsForRetry,
     refetchLock,
+    refreshVisibleBlocker,
     refetchCheckpoint,
     refetchPendingWallet,
   ])
@@ -429,7 +467,7 @@ export const MigrationGate: React.FC = () => {
   if (shouldWarnAboutApiKeys) {
     /** Same close rules as the "Time to upgrade" screen: closable until the way out is
      *  blocked by the armed gate or by a locked migration. */
-    const apiCloseAction = isExitBlocked ? undefined : exitFlow
+    const apiCloseAction = isExitBlocked ? undefined : exitGate
     return (
       <MigrationApiServiceScreen
         onContinue={acknowledgeApiWarning}
@@ -447,10 +485,14 @@ export const MigrationGate: React.FC = () => {
     const canCloseDollarModal = !isExitBlocked
     return (
       <>
-        <MigrationRequiredScreen mode={mode} isExitBlocked={isExitBlocked} />
+        <MigrationRequiredScreen
+          mode={mode}
+          isExitBlocked={isExitBlocked}
+          onClose={exitGate}
+        />
         <DollarBalanceMigrationModal
           isVisible={isFocused}
-          toggleModal={exitFlow}
+          toggleModal={exitGate}
           onTransfer={goToDollarTransfer}
           showCloseIconButton={canCloseDollarModal}
         />
@@ -462,7 +504,7 @@ export const MigrationGate: React.FC = () => {
     /** Leaving is the way to wait, and coming back from Settings asks the network again.
      *  Where the exit is blocked (the armed gate or a locked migration) OK checks again
      *  instead, so a deposit that has confirmed lets the user through right here. */
-    const acknowledgePendingDeposit = isExitBlocked ? recheckPendingDeposits : exitFlow
+    const acknowledgePendingDeposit = isExitBlocked ? recheckPendingDeposits : exitGate
     const canClosePendingDepositModal = !isExitBlocked
     const pendingDepositSupportAction = isExitBlocked
       ? sendDepositSupportEmail
@@ -473,7 +515,11 @@ export const MigrationGate: React.FC = () => {
     const isStillPendingShown = isExitBlocked && isPendingDepositStillPending
     return (
       <>
-        <MigrationRequiredScreen mode={mode} isExitBlocked={isExitBlocked} />
+        <MigrationRequiredScreen
+          mode={mode}
+          isExitBlocked={isExitBlocked}
+          onClose={exitGate}
+        />
         <PendingDepositModal
           isVisible={isFocused}
           onAcknowledge={acknowledgePendingDeposit}
@@ -486,7 +532,13 @@ export const MigrationGate: React.FC = () => {
     )
   }
 
-  return <MigrationRequiredScreen mode={mode} isExitBlocked={isExitBlocked} />
+  return (
+    <MigrationRequiredScreen
+      mode={mode}
+      isExitBlocked={isExitBlocked}
+      onClose={exitGate}
+    />
+  )
 }
 
 const useStyles = makeStyles(() => ({
