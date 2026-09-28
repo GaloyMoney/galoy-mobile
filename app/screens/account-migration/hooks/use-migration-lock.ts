@@ -20,6 +20,11 @@ type MigrationLock = {
    *  completed while this device still waits to swap into its wallet. They need opposite
    *  handling, so the routing reads this rather than the lock. */
   flow: ServerMigrationFlow
+  /** The server finished moving the funds. Unlocked like a migration that never started,
+   *  but the opposite for everything that would still push the user into the flow: there
+   *  is nothing left to migrate, and the wallet the funds went to is theirs. Only a settled,
+   *  current answer counts: a read still in flight or one that failed confirms nothing. */
+  isCompleted: boolean
   /** Travels with the lock so a caller that would otherwise render the wrong screen can
    *  wait: an unknown lock is not an unlocked one, it is an answer still on its way. */
   loading: boolean
@@ -88,6 +93,7 @@ export const useMigrationLock = ({
       isLocked: false,
       isCommitted: false,
       flow: ServerMigrationFlow.Unanswered,
+      isCompleted: false,
       loading: registryLoading,
       hasError: false,
       refetch,
@@ -100,11 +106,15 @@ export const useMigrationLock = ({
    *  account is kept in the flow (routed to support) instead of handed back to spend. */
   const isFailed = status === MigrationStatus.Failed
   const hasError = Boolean(error)
+  const isCompletedStatus = status === MigrationStatus.Completed
+  const isSettledAnswer = !loading && !hasError
+  const isCompleted = isCompletedStatus && isSettledAnswer
 
   return {
     isLocked: isInProgress || isTransferring || isFailed,
     isCommitted: isTransferring || isFailed,
     flow: resolveServerFlow(status, hasError),
+    isCompleted,
     loading,
     hasError,
     refetch,
