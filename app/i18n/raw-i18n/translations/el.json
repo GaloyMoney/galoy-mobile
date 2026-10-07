@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Η διαγραφή του λογαριασμού είναι μόνιμη",
     "dangerZoneBulletEmpty": "Βεβαιώσου ότι ο λογαριασμός είναι άδειος",
     "dangerZoneDeleteButton": "Διαγραφή λογαριασμού και δεδομένων",
+    "dangerZoneMigrationPendingNotice": "Δεν μπορείς να διαγράψεις αυτό το πορτοφόλι όσο τα μεταφερόμενα κεφάλαια είναι ακόμη καθ' οδόν.",
     "confirmModalTitle": "Επιβεβαίωση διαγραφής λογαριασμού",
     "confirmModalTypeToConfirm": "Πληκτρολογήστε \"{delete: string}\" για επιβεβαίωση",
     "hasFundsWarningTitle": "Προσοχή",

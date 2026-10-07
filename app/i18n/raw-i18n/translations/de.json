@@ -4409,6 +4409,7 @@
         "dangerZoneBulletPermanent": "Kontolöschung ist endgültig",
         "dangerZoneBulletEmpty": "Stelle sicher, dass das Konto leer ist",
         "dangerZoneDeleteButton": "Konto und Daten löschen",
+        "dangerZoneMigrationPendingNotice": "Du kannst diese Wallet nicht löschen, solange das migrierte Guthaben noch unterwegs ist.",
         "confirmModalTitle": "Kontolöschung bestätigen",
         "confirmModalTypeToConfirm": "Tippe \"{delete: string}\" zum Bestätigen",
         "hasFundsWarningTitle": "Warnung",

@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Kufuta akaunti ni kwa kudumu",
     "dangerZoneBulletEmpty": "Hakikisha akaunti haina chochote",
     "dangerZoneDeleteButton": "Futa akaunti na data",
+    "dangerZoneMigrationPendingNotice": "Hauwezi kufuta pochi hii wakati fedha zilizohamishwa zingali njiani.",
     "confirmModalTitle": "Thibitisha kufuta akaunti",
     "confirmModalTypeToConfirm": "Andika \"{delete: string}\" kuthibitisha",
     "hasFundsWarningTitle": "Onyo",

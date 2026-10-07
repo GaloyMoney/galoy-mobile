@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "A fiók törlése végleges",
     "dangerZoneBulletEmpty": "Győződj meg róla, hogy a fiók üres",
     "dangerZoneDeleteButton": "Fiók és adatok törlése",
+    "dangerZoneMigrationPendingNotice": "Nem törölheted ezt a pénztárcát, amíg az átköltöztetett összeg még útban van.",
     "confirmModalTitle": "Fiók törlésének megerősítése",
     "confirmModalTypeToConfirm": "Írja be: \"{delete: string}\" a megerősítéshez",
     "hasFundsWarningTitle": "Figyelmeztetés",

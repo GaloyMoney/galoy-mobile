@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Pemadaman akaun adalah kekal",
     "dangerZoneBulletEmpty": "Pastikan akaun kosong",
     "dangerZoneDeleteButton": "Padam akaun dan data",
+    "dangerZoneMigrationPendingNotice": "Anda tidak boleh memadam dompet ini selagi dana yang dipindahkan masih dalam perjalanan.",
     "confirmModalTitle": "Sahkan pemadaman akaun",
     "confirmModalTypeToConfirm": "Taip \"{delete: string}\" untuk mengesahkan",
     "hasFundsWarningTitle": "Amaran",

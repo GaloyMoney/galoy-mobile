@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Ukucima iakhawunti kuhlala kunjalo",
     "dangerZoneBulletEmpty": "Qiniseka ukuba iakhawunti ayinanto",
     "dangerZoneDeleteButton": "Cima iakhawunti nedatha",
+    "dangerZoneMigrationPendingNotice": "Awunakuyicima le pokotho ngelixa iimali ezifudusiweyo zisendleleni.",
     "confirmModalTitle": "Qinisekisa ukucima iakhawunti",
     "confirmModalTypeToConfirm": "Bhala \"{delete: string}\" ukuze uqinisekise",
     "hasFundsWarningTitle": "Isilumkiso",

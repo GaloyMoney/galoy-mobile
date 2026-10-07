@@ -4409,6 +4409,7 @@
         "dangerZoneBulletPermanent": "アカウントの削除は永久的です",
         "dangerZoneBulletEmpty": "アカウントが空であることを確認してください",
         "dangerZoneDeleteButton": "アカウントとデータを削除",
+        "dangerZoneMigrationPendingNotice": "移行した資金が到着するまで、このウォレットは削除できません。",
         "confirmModalTitle": "アカウント削除の確認",
         "confirmModalTypeToConfirm": "確認するには \"{delete: string}\" と入力してください",
         "hasFundsWarningTitle": "警告",

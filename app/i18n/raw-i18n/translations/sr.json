@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Брисање налога је трајно",
     "dangerZoneBulletEmpty": "Уверите се да је налог празан",
     "dangerZoneDeleteButton": "Обриши налог и податке",
+    "dangerZoneMigrationPendingNotice": "Не можете избрисати овај новчаник док су пренета средства још на путу.",
     "confirmModalTitle": "Потврди брисање налога",
     "confirmModalTypeToConfirm": "Унесите \"{delete: string}\" за потврду",
     "hasFundsWarningTitle": "Упозорење",

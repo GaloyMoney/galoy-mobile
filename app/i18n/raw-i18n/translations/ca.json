@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "L'eliminació del compte és permanent",
     "dangerZoneBulletEmpty": "Assegura't que el compte estigui buit",
     "dangerZoneDeleteButton": "Eliminar compte i dades",
+    "dangerZoneMigrationPendingNotice": "No pots eliminar aquesta cartera mentre els fons migrats encara estan en camí.",
     "confirmModalTitle": "Confirma l'eliminació del compte",
     "confirmModalTypeToConfirm": "Escriu \"{delete: string}\" per confirmar",
     "hasFundsWarningTitle": "Atenció",

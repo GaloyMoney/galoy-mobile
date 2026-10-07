@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Account verwijderen is permanent",
     "dangerZoneBulletEmpty": "Zorg dat het account leeg is",
     "dangerZoneDeleteButton": "Account en gegevens verwijderen",
+    "dangerZoneMigrationPendingNotice": "Je kunt deze portemonnee niet verwijderen zolang het gemigreerde geld nog onderweg is.",
     "confirmModalTitle": "Account verwijderen bevestigen",
     "confirmModalTypeToConfirm": "Typ \"{delete: string}\" om te bevestigen",
     "hasFundsWarningTitle": "Waarschuwing",
