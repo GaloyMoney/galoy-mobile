@@ -83,13 +83,19 @@ export const useAccountRemoval = (): UseAccountRemovalResult => {
   /** A failed removal of the last account lands on Get started, which has no way back
    *  to the account, so offering a retry there would promise something the app can't do. */
   const failureMessage = useCallback(
-    (identifier: string, outcome: DeleteAccountOutcome) =>
-      outcome === "logged-out" || outcome === "logged-out-locked"
+    (identifier: string, outcome: DeleteAccountOutcome) => {
+      /** The stored mark outlived the control that offered this removal: say why nothing
+       *  happened rather than report a failure to retry. */
+      if (outcome === "blocked") {
+        return LL.SelfCustodialDelete.dangerZoneMigrationPendingNotice()
+      }
+      return outcome === "logged-out" || outcome === "logged-out-locked"
         ? LL.SelfCustodialDelete.removalIncomplete({
             identifier,
             email: CONTACT_EMAIL_ADDRESS,
           })
-        : LL.SelfCustodialDelete.removalFailed({ identifier }),
+        : LL.SelfCustodialDelete.removalFailed({ identifier })
+    },
     [LL],
   )
 
