@@ -97,8 +97,16 @@ jest.mock("@app/screens/account-migration/utils/migration-checkpoint-storage", (
     mockClearPendingProvisionedAccount(...args),
 }))
 
+/**
+ * Mirrors the real hook: the owner id comes from the custodial `me` query, which is
+ * skipped for any session that is not custodial. A flat "custodial-1" here would let the
+ * gate look up a record no non-custodial session can actually reach.
+ */
 jest.mock("@app/screens/account-migration/hooks/use-custodial-owner-id", () => ({
-  useCustodialOwnerId: () => ({ ownerId: "custodial-1", loading: false }),
+  useCustodialOwnerId: () => ({
+    ownerId: mockActiveAccount?.type === "custodial" ? "custodial-1" : null,
+    loading: false,
+  }),
 }))
 
 jest.mock("@app/hooks/use-account-registry", () => ({
@@ -224,10 +232,16 @@ describe("MigrationGate pending-wallet integration", () => {
     expect(mockNavigate).not.toHaveBeenCalled()
   })
 
-  /** A record pointing at the ACTIVE account is a completed migration whose cleanup
-   *  write was lost: the real hook self-heals it away, so nothing is reusable and the
-   *  locked gate hands over — instead of "resuming" onto the account already in use. */
-  it("hands over after the self-heal drops a record pointing at the active account", async () => {
+  /**
+   * A record pointing at the ACTIVE account is a completed migration whose cleanup write
+   * was lost. The session is self-custodial by then, so it has no owner id to look that
+   * record up under and nothing is reusable: the locked gate hands over instead of
+   * "resuming" onto the account already in use.
+   *
+   * The record itself stays, because it is also what marks that wallet undeletable while
+   * the migration may still owe it funds.
+   */
+  it("hands over for a record pointing at the active account, without dropping it", async () => {
     mockLoadPendingProvisionedAccounts.mockResolvedValue({
       "custodial-1": "sc-wallet-1",
     })
@@ -242,10 +256,7 @@ describe("MigrationGate pending-wallet integration", () => {
         origin: "gate",
       }),
     )
-    expect(mockClearPendingProvisionedAccount).toHaveBeenCalledWith(
-      "migrationPendingAccounts_main",
-      "custodial-1",
-    )
+    expect(mockClearPendingProvisionedAccount).not.toHaveBeenCalled()
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled()
   })
 

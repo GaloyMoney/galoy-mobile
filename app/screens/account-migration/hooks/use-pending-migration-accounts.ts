@@ -2,7 +2,6 @@ import { useCallback, useMemo, useRef, useState } from "react"
 
 import { useFocusEffect } from "@react-navigation/native"
 
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
 import { useAppConfig } from "@app/hooks/use-app-config"
 import { reportError } from "@app/utils/error-logging"
 import {
@@ -13,6 +12,7 @@ import {
 
 import {
   clearPendingProvisionedAccount,
+  clearPendingProvisionedWallet,
   getPendingAccountsStorageKey,
   loadPendingProvisionedAccounts,
   savePendingProvisionedAccount,
@@ -24,20 +24,21 @@ import { useCustodialOwnerId } from "./use-custodial-owner-id"
  * Wallets provisioned for a migration but not yet activated, keyed by the custodial owner
  * (the real Galoy account id, so two profiles on one device stay separate). The record
  * never expires: a restarted flow reuses the owner's wallet instead of provisioning a
- * zombie, and the switcher hides every pending wallet until its migration activates it. A
- * record whose wallet is already the active account is self-healed away on load, so a
- * cleanup write lost to a crash can't hide a funded wallet forever.
+ * zombie, and the switcher hides every pending wallet until its migration activates it.
+ *
+ * It is also what marks a wallet as undeletable while it waits for the migration's funds,
+ * so it is NOT dropped merely because its wallet became the active account: a user who
+ * switched into the wallet by hand is exactly the case the mark has to survive. Only the
+ * completing flow clears it by owner, or `clearPendingWallet` once the funds are proven to
+ * have landed.
  */
 export const usePendingMigrationAccounts = () => {
-  const { activeAccount } = useAccountRegistry()
   const { ownerId, loading: ownerLoading } = useCustodialOwnerId()
   const [pendingByOwner, setPendingByOwner] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
   const [storageFailure, setStorageFailure] = useState<StorageFailure | null>(null)
   const isMountedRef = useRef(true)
-
-  const activeAccountId = activeAccount?.id ?? null
 
   const {
     appConfig: {
@@ -47,30 +48,15 @@ export const usePendingMigrationAccounts = () => {
 
   const storageKey = getPendingAccountsStorageKey(environment)
 
-  /** The error only clears on a read that succeeds (the self-heal counts: the record
-   *  itself was read fine), never at the start of one, so a retry never presents the
-   *  still-empty map as settled data while the read is in flight. Resolves instead of
-   *  rejecting; the failure already traveled through reportError and hasError. */
+  /** The error only clears on a read that succeeds, never at the start of one, so a retry
+   *  never presents the still-empty map as settled data while the read is in flight.
+   *  Resolves instead of rejecting; the failure already traveled through reportError and
+   *  hasError. */
   const load = useCallback(
     (): Promise<void> =>
       loadPendingProvisionedAccounts(storageKey)
         .then((pending) => {
           if (!isMountedRef.current) return
-
-          const activatedOwner = Object.keys(pending).find(
-            (owner) => pending[owner] === activeAccountId,
-          )
-          if (activatedOwner) {
-            const { [activatedOwner]: activated, ...rest } = pending
-            setPendingByOwner(rest)
-            setHasError(false)
-            setStorageFailure(null)
-            setLoading(false)
-            clearPendingProvisionedAccount(storageKey, activatedOwner).catch((err) => {
-              reportError("Pending migration account self-heal", err)
-            })
-            return
-          }
 
           setPendingByOwner(pending)
           setHasError(false)
@@ -84,7 +70,7 @@ export const usePendingMigrationAccounts = () => {
           setStorageFailure(classifyStorageFailure(err))
           setLoading(false)
         }),
-    [storageKey, activeAccountId],
+    [storageKey],
   )
 
   const reloadPendingAccounts = useCallback(() => {
@@ -129,16 +115,45 @@ export const usePendingMigrationAccounts = () => {
     [storageKey, ownerId],
   )
 
+  /** Memory follows the write, never leads it: this record gates deletion and
+   *  `deleteWallet` re-reads it from storage, so a map that reported the mark gone while
+   *  the write failed would offer a delete control that then refuses, silently. */
   const clearPendingAccount = useCallback(
     async (custodialAccountId: string): Promise<void> => {
+      try {
+        await clearPendingProvisionedAccount(storageKey, custodialAccountId)
+      } catch (err) {
+        reportError("Pending migration account clear", err)
+        return
+      }
+
       setPendingByOwner((previous) => {
         const { [custodialAccountId]: cleared, ...rest } = previous
         return rest
       })
-      await clearPendingProvisionedAccount(storageKey, custodialAccountId).catch(
-        (err) => {
-          reportError("Pending migration account clear", err)
-        },
+    },
+    [storageKey],
+  )
+
+  /**
+   * Drops the mark for a wallet whose funds are already proven to have landed, without
+   * needing the owner it was filed under: that id is unreachable once the session is
+   * self-custodial, which is precisely when a stale mark would keep a settled wallet
+   * undeletable for good.
+   */
+  const clearPendingWallet = useCallback(
+    async (accountId: string): Promise<void> => {
+      try {
+        await clearPendingProvisionedWallet(storageKey, accountId)
+      } catch (err) {
+        reportError("Pending migration wallet clear", err)
+        return
+      }
+
+      setPendingByOwner((previous) =>
+        Object.fromEntries(
+          Object.entries(previous).filter(([, walletId]) => walletId !== accountId),
+        ),
       )
     },
     [storageKey],
@@ -150,6 +165,7 @@ export const usePendingMigrationAccounts = () => {
     ownerId,
     savePendingAccount,
     clearPendingAccount,
+    clearPendingWallet,
     loading: loading || ownerLoading,
     /** A read failure surfaced, not swallowed: an unreadable record read as "no pending
      *  wallet" would tell the gate this device was wiped when it wasn't. */
