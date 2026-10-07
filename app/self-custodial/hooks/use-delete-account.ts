@@ -2,9 +2,15 @@ import { useCallback } from "react"
 
 import { Network } from "@breeztech/breez-sdk-spark-react-native"
 
+import { isLocalInstance } from "@app/config/galoy-instances"
 import { useAccountRegistry } from "@app/hooks/use-account-registry"
+import { useAppConfig } from "@app/hooks/use-app-config"
 import { canDropAppLock } from "@app/hooks/use-logout"
 import { useHasCustodialAccount } from "@app/hooks/use-has-custodial-account"
+import {
+  getPendingAccountsStorageKey,
+  loadPendingProvisionedAccounts,
+} from "@app/screens/account-migration/utils/migration-checkpoint-storage"
 import {
   disconnectSdk,
   readmitSdkStorage,
@@ -59,6 +65,9 @@ export type DeleteAccountOutcome =
   /** Nothing is left to sign back in with, but the lock outlived the wipe: it is still owed
    *  an answer, so this one may not land on the screen that opens a new account. */
   | "logged-out-locked"
+  /** Nothing was touched: a migration still owes this wallet its funds, and the key that
+   *  reaches them is the thing deletion destroys. */
+  | "blocked"
 
 /** The switch happens before anything that can fail, so a failed removal still reports
  *  it: the caller has to follow the switch either way, or leave the user on a screen that
@@ -256,9 +265,36 @@ export const useDeleteAccount = (): UseDeleteAccountResult => {
   const hasCustodialAccount = useHasCustodialAccount()
 
   const network = useSparkNetwork()
+  const {
+    appConfig: {
+      galoyInstance: { id: instanceId, name: environment },
+    },
+  } = useAppConfig()
 
   const deleteWallet = useCallback(
     async (accountId: string): Promise<DeleteAccountResult> => {
+      /**
+       * The policy lives in useMigrationDeletionGuard, which every delete control consults
+       * before offering itself; this is the same question asked where the destruction
+       * actually happens, so a surface that forgets the guard still cannot take the key to
+       * funds in flight. Read fresh rather than from React state: the answer must be the
+       * one true at this instant.
+       *
+       * An unreadable record reads as absent here, as it does for every other reader of it
+       * (AsyncStorage failures are indistinguishable from a missing key), so this backs the
+       * guard up rather than replacing it.
+       *
+       * Exempt on the Local instance only, matching the guard: Staging is where the flow is
+       * tested, so the refusal has to be real there.
+       */
+      if (!isLocalInstance(instanceId)) {
+        const pendingByOwner = await loadPendingProvisionedAccounts(
+          getPendingAccountsStorageKey(environment),
+        )
+        const isAwaitingMigrationFunds = Object.values(pendingByOwner).includes(accountId)
+        if (isAwaitingMigrationFunds) return { removed: false, outcome: "blocked" }
+      }
+
       const isActive =
         activeAccount?.type === AccountType.SelfCustodial &&
         activeAccount.id === accountId
@@ -375,6 +411,8 @@ export const useDeleteAccount = (): UseDeleteAccountResult => {
       clearToken,
       hasCustodialAccount,
       network,
+      environment,
+      instanceId,
     ],
   )
 
