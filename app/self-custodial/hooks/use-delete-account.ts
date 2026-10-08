@@ -9,7 +9,7 @@ import { canDropAppLock } from "@app/hooks/use-logout"
 import { useHasCustodialAccount } from "@app/hooks/use-has-custodial-account"
 import {
   getPendingAccountsStorageKey,
-  loadPendingProvisionedAccounts,
+  readPendingProvisionedAccounts,
 } from "@app/screens/account-migration/utils/migration-checkpoint-storage"
 import {
   disconnectSdk,
@@ -40,6 +40,7 @@ import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
 import {
   readStoredWalletPresence,
   removeSelfCustodialAccountId,
+  StorageReadStatus,
   StoredWalletPresence,
 } from "@app/self-custodial/storage/account-index"
 import {
@@ -68,6 +69,10 @@ export type DeleteAccountOutcome =
   /** Nothing was touched: a migration still owes this wallet its funds, and the key that
    *  reaches them is the thing deletion destroys. */
   | "blocked"
+  /** Nothing was touched either, but for a different reason: the record that would answer
+   *  could not be read, so whether a migration owes this wallet is unknown. Kept apart from
+   *  `blocked` because the two are not the same thing to say to a user. */
+  | "record-unavailable"
 
 /** The switch happens before anything that can fail, so a failed removal still reports
  *  it: the caller has to follow the switch either way, or leave the user on a screen that
@@ -280,18 +285,24 @@ export const useDeleteAccount = (): UseDeleteAccountResult => {
        * funds in flight. Read fresh rather than from React state: the answer must be the
        * one true at this instant.
        *
-       * An unreadable record reads as absent here, as it does for every other reader of it
-       * (AsyncStorage failures are indistinguishable from a missing key), so this backs the
-       * guard up rather than replacing it.
+       * Read strictly, and refuse on anything short of a clean answer. A store that could
+       * not be read and a record that will not parse both leave this wallet's mark unknown,
+       * which here would be a storage fault granting permission to destroy the only key to
+       * funds in flight. A missing key is still an answer, and still means there is nothing
+       * to protect.
        *
        * Exempt on the Local instance only, matching the guard: Staging is where the flow is
        * tested, so the refusal has to be real there.
        */
       if (!isLocalInstance(instanceId)) {
-        const pendingByOwner = await loadPendingProvisionedAccounts(
+        const pending = await readPendingProvisionedAccounts(
           getPendingAccountsStorageKey(environment),
         )
-        const isAwaitingMigrationFunds = Object.values(pendingByOwner).includes(accountId)
+        if (pending.status !== StorageReadStatus.Ok) return { removed: false, outcome: "record-unavailable" }
+
+        const isAwaitingMigrationFunds = Object.values(pending.pendingByOwner).includes(
+          accountId,
+        )
         if (isAwaitingMigrationFunds) return { removed: false, outcome: "blocked" }
       }
 

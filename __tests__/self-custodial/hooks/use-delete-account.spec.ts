@@ -69,14 +69,20 @@ jest.mock("@app/self-custodial/config", () => ({
   storageDirFor: (id: string, network: unknown) => mockStorageDirFor(id, network),
 }))
 
-const mockLoadPendingProvisionedAccounts = jest.fn()
+const mockReadPendingProvisionedAccounts = jest.fn()
 jest.mock("@app/screens/account-migration/utils/migration-checkpoint-storage", () => ({
   ...jest.requireActual(
     "@app/screens/account-migration/utils/migration-checkpoint-storage",
   ),
-  loadPendingProvisionedAccounts: (...args: unknown[]) =>
-    mockLoadPendingProvisionedAccounts(...args),
+  readPendingProvisionedAccounts: (...args: unknown[]) =>
+    mockReadPendingProvisionedAccounts(...args),
 }))
+
+/** What the strict read answers with: a record, or the fact that it could not be read. */
+const pendingRecord = (pendingByOwner: Record<string, string>) => ({
+  status: "ok",
+  pendingByOwner,
+})
 
 let mockInstanceId = "Staging"
 jest.mock("@app/hooks/use-app-config", () => ({
@@ -119,6 +125,9 @@ jest.mock("@app/self-custodial/providers/wallet", () => ({
 jest.mock("@app/self-custodial/storage/account-index", () => ({
   StoredWalletPresence: { Present: "present", Absent: "absent", Unknown: "unknown" },
   readStoredWalletPresence: () => mockReadStoredWalletPresence(),
+  /** The strict read's statuses travel with it; the module itself reaches native storage,
+   *  so only what this hook uses is stood in for. */
+  StorageReadStatus: { Ok: "ok", ReadFailed: "read-failed" },
   removeSelfCustodialAccountId: (...args: unknown[]) =>
     mockRemoveSelfCustodialAccountId(...args),
 }))
@@ -196,7 +205,7 @@ const resetDeleteAccountMocks = () => {
   mockResetSdkLogs.mockResolvedValue(undefined)
   // clearAllMocks leaves queued *Once values behind; a failed test must not leak them
   mockWaitForSdkIdle.mockReset().mockResolvedValue(true)
-  mockLoadPendingProvisionedAccounts.mockResolvedValue({})
+  mockReadPendingProvisionedAccounts.mockResolvedValue(pendingRecord({}))
   mockInstanceId = "Staging"
 }
 
@@ -1295,9 +1304,9 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
      * so a surface that forgets the guard still cannot take it.
      */
     it("destroys nothing and returns 'blocked' for a wallet a migration still owes funds", async () => {
-      mockLoadPendingProvisionedAccounts.mockResolvedValue({
-        "custodial-1": TEST_SC_ACCOUNT_ID,
-      })
+      mockReadPendingProvisionedAccounts.mockResolvedValue(
+        pendingRecord({ "custodial-1": TEST_SC_ACCOUNT_ID }),
+      )
       const { result } = renderHook(() => useDeleteAccount())
 
       let deletion: DeleteAccountResult | undefined
@@ -1316,9 +1325,9 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
     })
 
     it("reads the record fresh on every attempt rather than trusting render-time state", async () => {
-      mockLoadPendingProvisionedAccounts.mockResolvedValue({
-        "custodial-1": TEST_SC_ACCOUNT_ID,
-      })
+      mockReadPendingProvisionedAccounts.mockResolvedValue(
+        pendingRecord({ "custodial-1": TEST_SC_ACCOUNT_ID }),
+      )
       const { result } = renderHook(() => useDeleteAccount())
 
       await act(async () => {
@@ -1326,7 +1335,7 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
       })
 
       /** The migration finished between the two attempts, so the second one proceeds. */
-      mockLoadPendingProvisionedAccounts.mockResolvedValue({})
+      mockReadPendingProvisionedAccounts.mockResolvedValue(pendingRecord({}))
 
       let deletion: DeleteAccountResult | undefined
       await act(async () => {
@@ -1335,13 +1344,13 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
 
       expect(deletion).toEqual({ removed: true, outcome: "logged-out" })
       expect(mockDeleteMnemonicForAccount).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID)
-      expect(mockLoadPendingProvisionedAccounts).toHaveBeenCalledTimes(2)
+      expect(mockReadPendingProvisionedAccounts).toHaveBeenCalledTimes(2)
     })
 
     it("deletes another owner's wallet, which this migration never marked", async () => {
-      mockLoadPendingProvisionedAccounts.mockResolvedValue({
-        "custodial-1": "some-other-pending-wallet",
-      })
+      mockReadPendingProvisionedAccounts.mockResolvedValue(
+        pendingRecord({ "custodial-1": "some-other-pending-wallet" }),
+      )
       const { result } = renderHook(() => useDeleteAccount())
 
       let deletion: DeleteAccountResult | undefined
@@ -1355,9 +1364,62 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
 
     it("skips the check on the Local instance, where a half-finished migration must stay cleanable", async () => {
       mockInstanceId = "Local"
-      mockLoadPendingProvisionedAccounts.mockResolvedValue({
-        "custodial-1": TEST_SC_ACCOUNT_ID,
+      mockReadPendingProvisionedAccounts.mockResolvedValue(
+        pendingRecord({ "custodial-1": TEST_SC_ACCOUNT_ID }),
+      )
+      const { result } = renderHook(() => useDeleteAccount())
+
+      let outcome: string | undefined
+      await act(async () => {
+        outcome = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID)
       })
+
+      expect(outcome).toBe("logged-out")
+      expect(mockDeleteMnemonicForAccount).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID)
+      expect(mockReadPendingProvisionedAccounts).not.toHaveBeenCalled()
+    })
+
+    /**
+     * The tolerant loader the screens use turns an unreadable or malformed record into
+     * "nothing is pending". Here that would be a storage blip granting permission to
+     * destroy the only key able to claim funds already in flight.
+     */
+    /** Refusing is right, but a read that failed is not a migration owing funds, and the
+     *  two must not reach the user as the same sentence. */
+    it("destroys nothing and says the record is unavailable when it cannot be read", async () => {
+      mockReadPendingProvisionedAccounts.mockResolvedValue({ status: "read-failed" })
+      const { result } = renderHook(() => useDeleteAccount())
+
+      let deletion: DeleteAccountResult | undefined
+      await act(async () => {
+        deletion = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID)
+      })
+
+      expect(deletion).toEqual({ removed: false, outcome: "record-unavailable" })
+      expect(mockDeleteMnemonicForAccount).not.toHaveBeenCalled()
+      expect(mockMarkStorageForRemoval).not.toHaveBeenCalled()
+      expect(mockRemoveSelfCustodialAccountId).not.toHaveBeenCalled()
+      expect(mockRemoveBackupStateFor).not.toHaveBeenCalled()
+      expect(mockSetActiveAccountId).not.toHaveBeenCalled()
+    })
+
+    it("says the same for a record that will not parse", async () => {
+      mockReadPendingProvisionedAccounts.mockResolvedValue({ status: "corrupt" })
+      const { result } = renderHook(() => useDeleteAccount())
+
+      let deletion: DeleteAccountResult | undefined
+      await act(async () => {
+        deletion = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID)
+      })
+
+      expect(deletion).toEqual({ removed: false, outcome: "record-unavailable" })
+      expect(mockDeleteMnemonicForAccount).not.toHaveBeenCalled()
+    })
+
+    /** A key that was never written is an answer, not a failure: there is nothing to
+     *  protect, so deletion proceeds. */
+    it("deletes when the record is simply absent", async () => {
+      mockReadPendingProvisionedAccounts.mockResolvedValue(pendingRecord({}))
       const { result } = renderHook(() => useDeleteAccount())
 
       let deletion: DeleteAccountResult | undefined
@@ -1367,7 +1429,6 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
 
       expect(deletion).toEqual({ removed: true, outcome: "logged-out" })
       expect(mockDeleteMnemonicForAccount).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID)
-      expect(mockLoadPendingProvisionedAccounts).not.toHaveBeenCalled()
     })
 
     /**
@@ -1377,9 +1438,9 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
     it("refuses on Staging even though it runs on the regtest network", async () => {
       mockInstanceId = "Staging"
       mockNetwork = mockSparkNetwork.Regtest
-      mockLoadPendingProvisionedAccounts.mockResolvedValue({
-        "custodial-1": TEST_SC_ACCOUNT_ID,
-      })
+      mockReadPendingProvisionedAccounts.mockResolvedValue(
+        pendingRecord({ "custodial-1": TEST_SC_ACCOUNT_ID }),
+      )
       const { result } = renderHook(() => useDeleteAccount())
 
       let deletion: DeleteAccountResult | undefined

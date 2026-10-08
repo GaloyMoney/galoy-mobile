@@ -113,8 +113,10 @@ export const useAccountRemoval = (): UseAccountRemovalResult => {
      *  can retry. Otherwise the active account has already moved, even when the removal
      *  failed, so the screen is left the way a removal leaves it. The lock is not dropped
      *  first: that would flash the already-switched screen during the transition. */
-    /** A refused removal ("blocked") touched nothing either, so it stays the same way. */
-    const isNothingSwitched = outcome === "remained" || outcome === "blocked"
+    /** A refused removal ("blocked", or "record-unavailable" when the record that would
+     *  answer could not be read) touched nothing either, so it stays the same way. */
+    const isNothingSwitched =
+      outcome === "remained" || outcome === "blocked" || outcome === "record-unavailable"
     if (!removed && isNothingSwitched) {
       setAccountIsBeingDeleted(false)
     } else {
