@@ -228,6 +228,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
       common: {
         anonymousUser: () => "Anon user",
       },
+      errors: { generic: () => "Something went wrong" },
     },
   }),
 }))

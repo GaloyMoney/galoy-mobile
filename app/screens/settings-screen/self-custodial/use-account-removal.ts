@@ -89,6 +89,9 @@ export const useAccountRemoval = (): UseAccountRemovalResult => {
       if (outcome === "blocked") {
         return LL.SelfCustodialDelete.dangerZoneMigrationPendingNotice()
       }
+      /** A record that could not be read is not a migration owing funds, so it does not
+       *  get that sentence: what went wrong is the read. */
+      if (outcome === "record-unavailable") return LL.errors.generic()
       return outcome === "logged-out" || outcome === "logged-out-locked"
         ? LL.SelfCustodialDelete.removalIncomplete({
             identifier,
