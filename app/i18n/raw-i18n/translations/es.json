@@ -2828,7 +2828,13 @@
         "noTransaction": "No se han realizado transacciones",
         "title": "Todas las Transacciones",
         "recentTransactions": "Transacciones recientes",
-        "transactionHistoryTitle": "Historial"
+        "transactionHistoryTitle": "Historial",
+        "filters": "Filtros",
+        "sent": "Enviadas",
+        "received": "Recibidas",
+        "searchPlaceholder": "Buscar...",
+        "expandingSearch": "Ampliando la búsqueda",
+        "nothingCameBack": "No se encontró nada"
     },
     "TransferScreen": {
         "title": "Transferir",
@@ -3121,7 +3127,7 @@
             "other": "Días"
         },
         "dollar": "Dólar",
-        "all": "TODAS",
+        "all": "Todas",
         "allAccounts": "Todas las cuentas",
         "profiles": "Perfiles",
         "paste": "Pegar",

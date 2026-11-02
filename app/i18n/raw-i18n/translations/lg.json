@@ -2828,7 +2828,13 @@
     "noTransaction": "Tewali mpanyisa z'okulaga",
     "title": "Empanyisa zonna",
     "recentTransactions": "Ewaanyisiganya Egyakakolebwa",
-    "transactionHistoryTitle": "Ebyafaayo by'okuwanyisa"
+    "transactionHistoryTitle": "Ebyafaayo by'okuwanyisa",
+    "filters": "Ebisengejja",
+    "sent": "Ebisindiddwa",
+    "received": "Ebifuniddwa",
+    "searchPlaceholder": "Noonya...",
+    "expandingSearch": "Okunoonya kugaziwa",
+    "nothingCameBack": "Tewali kizuuliddwa"
   },
   "TransferScreen": {
     "title": "Sindika",
@@ -3121,7 +3127,7 @@
       "other": "Ennaku"
     },
     "dollar": "Doola",
-    "all": "BYONNA",
+    "all": "Byonna",
     "allAccounts": "Akawunti zonna",
     "some": "Ebimu",
     "support": "Obuyambi",
