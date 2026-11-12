@@ -265,7 +265,7 @@ const TransactionItem: React.FC<Props> = ({
           accessibilityRole={onPress ? "button" : undefined}
         >
           {isFirst ? null : <View style={cardStyles.divider} />}
-          <GaloyIcon name={iconName} size={20} color={colors.primary} />
+          <GaloyIcon name={iconName} size={20} color={colors.accent} />
           <View style={cardStyles.content} {...testProps("list-item-content")}>
             <Text
               numberOfLines={1}
@@ -432,7 +432,7 @@ const useCardStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
     columnGap: 10,
     padding: 10,
     overflow: "hidden",
-    ...(props.highlight ? { backgroundColor: colors.grey4 } : staticSurface(colors)),
+    ...(props.highlight ? { backgroundColor: colors.neutral } : staticSurface(colors)),
     borderTopLeftRadius: props.isFirst ? radius.default : 0,
     borderTopRightRadius: props.isFirst ? radius.default : 0,
     borderBottomLeftRadius: props.isLast ? radius.default : 0,
@@ -445,7 +445,7 @@ const useCardStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
     left: 10,
     right: 10,
     height: 1,
-    backgroundColor: colors.grey4,
+    backgroundColor: colors.neutral,
   },
   content: {
     flex: 1,
@@ -453,12 +453,12 @@ const useCardStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
   title: {
     fontSize: 14,
     lineHeight: 18,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   subtitle: {
     fontSize: 12,
     lineHeight: 18,
-    color: colors.grey2,
+    color: colors.textMuted,
   },
   amounts: {
     alignItems: "flex-end",
@@ -476,9 +476,9 @@ const useCardStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
     textAlign: "right",
   },
   receive: {
-    color: colors._green,
+    color: colors.success,
   },
   send: {
-    color: colors.black,
+    color: colors.textOnBackground,
   },
 }))
