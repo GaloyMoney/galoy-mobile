@@ -74,6 +74,7 @@ const activationQuery: MockedResponse = {
               cardType: CardType.Virtual,
               status: CardStatus.Active,
               pinSetAt: "2026-11-01T00:00:00Z",
+              walletAddedAt: null,
             },
           ],
         },

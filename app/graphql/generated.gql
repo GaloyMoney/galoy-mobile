@@ -1477,6 +1477,7 @@ query cardActivation {
           cardType
           status
           pinSetAt
+          walletAddedAt
           __typename
         }
         __typename

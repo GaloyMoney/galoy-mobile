@@ -9,7 +9,6 @@ import {
   CardType,
 } from "@app/graphql/generated"
 import { useCardActivation } from "@app/hooks/use-card-activation"
-import { activationScreen } from "@app/utils/card-activation"
 
 const mockUseIsAuthed = jest.fn()
 jest.mock("@app/graphql/is-authed-context", () => ({
@@ -93,6 +92,7 @@ type CardRow = {
   cardType: CardType
   status: CardStatus
   pinSetAt: string | null
+  walletAddedAt: string | null
 }
 
 const virtualCard: CardRow = {
@@ -101,6 +101,13 @@ const virtualCard: CardRow = {
   cardType: CardType.Virtual,
   status: CardStatus.Active,
   pinSetAt: null,
+  walletAddedAt: null,
+}
+
+/** A card the app told blink-card it added to Apple Pay or Google Pay. */
+const virtualCardInWallet: CardRow = {
+  ...virtualCard,
+  walletAddedAt: "2026-11-01T00:00:00Z",
 }
 
 /** A member past the PIN step has set it on the card the app shows. */
@@ -112,6 +119,7 @@ const physicalCard: CardRow = {
   cardType: CardType.Physical,
   status: CardStatus.NotActivated,
   pinSetAt: null,
+  walletAddedAt: null,
 }
 
 type ActivationData = {
@@ -278,6 +286,13 @@ describe("useCardActivation", () => {
       expect(orderedSince.result.current.place).toBe(CardActivationStep.Pin)
     })
 
+    it("counts a card in the wallet as the first way taken", () => {
+      answerWith(dataWith({ cards: [virtualCardInWallet] }))
+      const { result } = renderHook(() => useCardActivation())
+
+      expect(result.current.place).toBe(CardActivationStep.Pin)
+    })
+
     /** blink-card keeps the dead row newest first and refuses it a PIN, so reading it
      *  would hold the member on a PIN step no card can take. */
     for (const status of [CardStatus.Failed, CardStatus.Canceled]) {
@@ -294,9 +309,7 @@ describe("useCardActivation", () => {
         expect(result.current.place).toBe(CardActivationStep.OfferOtherWay)
 
         result.current.resume()
-        expect(mockNavigate).toHaveBeenCalledWith(
-          activationScreen(CardActivationStep.OfferOtherWay),
-        )
+        expect(mockNavigate).toHaveBeenCalledWith("cardActivationOrderOfferScreen")
       })
 
       it(`still asks for the PIN of a virtual card under a ${status} physical one`, () => {
@@ -330,6 +343,20 @@ describe("useCardActivation", () => {
       act(() => result.current.resume())
 
       expect(mockNavigate).toHaveBeenCalledWith("cardActivationTopUpScreen")
+    })
+
+    it("opens the wallet offer for a member who ordered the physical card first", () => {
+      answerWith(
+        dataWith({
+          step: CardActivationStep.OfferOtherWay,
+          cards: [{ ...physicalCard, pinSetAt: "2026-11-02T00:00:00Z" }, virtualCard],
+        }),
+      )
+      const { result } = renderHook(() => useCardActivation())
+
+      act(() => result.current.resume())
+
+      expect(mockNavigate).toHaveBeenCalledWith("cardActivationWalletOfferScreen")
     })
 
     it("opens the dashboard with the activation unknown", () => {
@@ -417,6 +444,18 @@ describe("useCardActivation's steps", () => {
         "cardOnboardingApprovedScreen",
         "cardActivationOrderOfferScreen",
       ])
+    })
+
+    it("goes on to the PIN once the wallet took the card", async () => {
+      answerWith(dataWith())
+      const { result } = renderHook(() => useCardActivation())
+
+      await act(async () => {
+        await result.current.moveOn(CardActivationStep.Activated, { isWalletAdded: true })
+      })
+
+      const action = resetOn(["Primary", "cardOnboardingApprovedScreen"])
+      expect(routeNamesOf(action)).toEqual(["Primary", "cardCreatePinScreen"])
     })
 
     it("falls back to the dashboard with the activation unknown", async () => {
