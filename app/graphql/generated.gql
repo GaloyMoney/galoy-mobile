@@ -350,6 +350,22 @@ mutation captchaRequestAuthCode($input: CaptchaRequestAuthCodeInput!) {
   }
 }
 
+mutation cardActivationComplete {
+  cardActivationComplete {
+    step
+    setupCompletedAt
+    __typename
+  }
+}
+
+mutation cardActivationStepUpdate($input: CardActivationStepUpdateInput!) {
+  cardActivationStepUpdate(input: $input) {
+    step
+    setupCompletedAt
+    __typename
+  }
+}
+
 mutation cardClose($input: CardUpdateInput!) {
   cardUpdate(input: $input) {
     id
@@ -1418,6 +1434,31 @@ query card {
         cardConsumerApplications {
           id
           applicationStatus
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query cardActivation {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cardActivation {
+          step
+          setupCompletedAt
+          __typename
+        }
+        cards {
+          id
+          cardType
+          pinSetAt
           __typename
         }
         __typename
