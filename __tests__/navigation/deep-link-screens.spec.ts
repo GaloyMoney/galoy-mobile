@@ -119,6 +119,29 @@ describe("deep-linkable routes", () => {
   })
 
   /**
+   * The approved bulletin opens card/onboarding/approved, a path core's notifications
+   * send for the approved deep link screen. Where a member belongs in the card
+   * activation is only known once it is read, so the approval and activation links open
+   * the dashboard, which sends a member still in the activation on to their step.
+   */
+  it("opens the card activation's links on the dashboard, which knows the step", () => {
+    const config = { screens: DEEP_LINK_SCREENS }
+    const paths = ["card", "card/activate", "card/onboarding/approved"]
+
+    const openedScreens = paths.map((path) => {
+      const routes = getStateFromPath(path, config)?.routes ?? []
+      return routes[routes.length - 1]?.name
+    })
+
+    expect(openedScreens).toEqual([
+      "cardDashboardScreen",
+      "cardDashboardScreen",
+      "cardDashboardScreen",
+    ])
+    expect(DEEP_LINK_SCREENS).not.toHaveProperty("cardOnboardingApprovedScreen")
+  })
+
+  /**
    * The code screen and the backup take the setup key as a param. A link landing on
    * either would show a key the registration never issued, and offer to save it as the
    * account's. The registration is reached from its own start alone.
