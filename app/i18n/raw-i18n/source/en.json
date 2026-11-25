@@ -3577,6 +3577,23 @@
             "cardUsed": "Card used",
             "cardUsedValue": "Blink Card •••• {lastFour: string}",
             "paymentMethod": "Payment method",
+            "PaymentMethods": {
+                "contactless": "Contactless",
+                "chip": "Chip",
+                "swipe": "Swipe",
+                "online": "Online",
+                "other": "Other"
+            },
+            "declineReason": "Decline reason",
+            "DeclineReasons": {
+                "insufficientFunds": "Insufficient funds",
+                "limitExceeded": "Card limit reached",
+                "incorrectPin": "Incorrect PIN",
+                "cardExpired": "Card expired",
+                "cardLocked": "Card frozen",
+                "suspectedFraud": "Suspected fraud",
+                "other": "Declined by the card network"
+            },
             "merchantInformation": "Merchant information",
             "merchant": "Merchant",
             "category": "Category",
