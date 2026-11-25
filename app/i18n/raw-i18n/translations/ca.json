@@ -3687,18 +3687,7 @@
       },
       "Shipping": {
         "title": "Demana la teva targeta física",
-        "delivery": "Lliurament",
-        "deliveryInformation": "Informació de lliurament",
-        "bullet1": "Rebràs la informació de seguiment per correu electrònic",
-        "bullet2": "Es pot requerir signatura en el lliurament",
-        "bullet3": "La targeta s'enviarà en un embalatge discret",
-        "bullet4": "Activa la teva targeta quan arribi",
-        "cardFeatures": "Característiques de la targeta",
-        "feature1": "Tecnologia de pagament sense contacte",
-        "feature2": "Xip EMV per a més seguretat",
-        "feature3": "Banda magnètica per a acceptació universal",
-        "feature4": "El teu nom en relleu a la targeta",
-        "important": "Important"
+        "delivery": "Lliurament"
       },
       "Confirm": {
         "title": "Confirma la teva comanda",
@@ -3709,12 +3698,7 @@
         "deliveryTime": "Termini de lliurament",
         "shippingCost": "Cost d'enviament",
         "shippingAddress": "Adreça d'enviament",
-        "placeOrder": "Fer la comanda",
-        "important": "Important",
-        "bullet1": "La teva targeta virtual romandrà activa mentre esperes la targeta física",
-        "bullet2": "Hauràs d'activar la targeta física quan arribi",
-        "bullet3": "Totes dues targetes tindran el mateix número i dades",
-        "bullet4": "L'adreça d'enviament no es pot canviar un cop feta la comanda"
+        "placeOrder": "Fer la comanda"
       },
       "errors": {
         "createFailed": "No s'ha pogut demanar la teva targeta física. Si us plau, torna-ho a provar."

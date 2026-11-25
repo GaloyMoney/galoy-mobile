@@ -3687,18 +3687,7 @@
       },
       "Shipping": {
         "title": "Rendelje meg fizikai kártyáját",
-        "delivery": "Kézbesítés",
-        "deliveryInformation": "Kézbesítési információk",
-        "bullet1": "A nyomkövetési információkat e-mailben kapja meg",
-        "bullet2": "A kézbesítéskor aláírásra lehet szükség",
-        "bullet3": "A kártyát diszkrét csomagolásban küldjük",
-        "bullet4": "Érkezéskor aktiválja a kártyáját",
-        "cardFeatures": "Kártya funkciók",
-        "feature1": "Érintés nélküli fizetési technológia",
-        "feature2": "EMV chip a fokozott biztonságért",
-        "feature3": "Mágnescsík az univerzális elfogadásért",
-        "feature4": "A neve dombornyomva a kártyán",
-        "important": "Fontos"
+        "delivery": "Kézbesítés"
       },
       "Confirm": {
         "title": "Rendelés megerősítése",
@@ -3709,12 +3698,7 @@
         "deliveryTime": "Szállítási idő",
         "shippingCost": "Szállítási költség",
         "shippingAddress": "Szállítási cím",
-        "placeOrder": "Rendelés leadása",
-        "important": "Fontos",
-        "bullet1": "A virtuális kártyája aktív marad, amíg a fizikai kártyára vár",
-        "bullet2": "A fizikai kártyát érkezéskor aktiválnia kell",
-        "bullet3": "Mindkét kártya azonos kártyaszámmal és adatokkal rendelkezik",
-        "bullet4": "A szállítási cím a rendelés leadása után nem módosítható"
+        "placeOrder": "Rendelés leadása"
       },
       "errors": {
         "createFailed": "Nem sikerült megrendelni a fizikai kártyádat. Kérjük, próbáld újra."

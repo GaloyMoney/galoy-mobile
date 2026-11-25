@@ -3687,18 +3687,7 @@
       },
       "Shipping": {
         "title": "Bestel jou fisiese kaart",
-        "delivery": "Aflewering",
-        "deliveryInformation": "Afleweringsinligting",
-        "bullet1": "Jy sal opsporingsinligting per e-pos ontvang",
-        "bullet2": "Handtekening kan by aflewering vereis word",
-        "bullet3": "Kaart sal in diskrete verpakking gestuur word",
-        "bullet4": "Aktiveer jou kaart wanneer dit aankom",
-        "cardFeatures": "Kaartkenmerke",
-        "feature1": "Kontaklose betalingstegnologie",
-        "feature2": "EMV-skyfie vir verbeterde sekuriteit",
-        "feature3": "Magneetstrook vir universele aanvaarding",
-        "feature4": "Jou naam op die kaart ge-embosseer",
-        "important": "Belangrik"
+        "delivery": "Aflewering"
       },
       "Confirm": {
         "title": "Bevestig jou bestelling",
@@ -3709,12 +3698,7 @@
         "deliveryTime": "Afleweringstyd",
         "shippingCost": "Versendingskoste",
         "shippingAddress": "Versendingsadres",
-        "placeOrder": "Plaas bestelling",
-        "important": "Belangrik",
-        "bullet1": "Jou virtuele kaart bly aktief terwyl jy vir die fisiese kaart wag",
-        "bullet2": "Jy sal jou fisiese kaart moet aktiveer wanneer dit aankom",
-        "bullet3": "Albei kaarte sal dieselfde kaartnommer en besonderhede hê",
-        "bullet4": "Versendadres kan nie verander word nadat die bestelling geplaas is nie"
+        "placeOrder": "Plaas bestelling"
       },
       "errors": {
         "createFailed": "Kon nie jou fisiese kaart bestel nie. Probeer asseblief weer."

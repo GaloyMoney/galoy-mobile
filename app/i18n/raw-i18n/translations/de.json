@@ -3687,18 +3687,7 @@
             },
             "Shipping": {
                 "title": "Bestellen Sie Ihre physische Karte",
-                "delivery": "Lieferung",
-                "deliveryInformation": "Lieferinformationen",
-                "bullet1": "Sie erhalten Tracking-Informationen per E-Mail",
-                "bullet2": "Bei der Lieferung kann eine Unterschrift erforderlich sein",
-                "bullet3": "Die Karte wird in diskreter Verpackung versandt",
-                "bullet4": "Aktivieren Sie Ihre Karte, sobald sie ankommt",
-                "cardFeatures": "Kartenfunktionen",
-                "feature1": "Kontaktlose Zahlungstechnologie",
-                "feature2": "EMV-Chip für erhöhte Sicherheit",
-                "feature3": "Magnetstreifen für universelle Akzeptanz",
-                "feature4": "Ihr Name ist auf der Karte geprägt",
-                "important": "Wichtig"
+                "delivery": "Lieferung"
             },
             "Confirm": {
                 "title": "Bestellung bestätigen",
@@ -3709,12 +3698,7 @@
                 "deliveryTime": "Lieferzeit",
                 "shippingCost": "Versandkosten",
                 "shippingAddress": "Lieferadresse",
-                "placeOrder": "Bestellung aufgeben",
-                "important": "Wichtig",
-                "bullet1": "Ihre virtuelle Karte bleibt aktiv, während Sie auf die physische Karte warten",
-                "bullet2": "Sie müssen Ihre physische Karte aktivieren, wenn sie ankommt",
-                "bullet3": "Beide Karten haben dieselbe Kartennummer und dieselben Daten",
-                "bullet4": "Die Lieferadresse kann nach Aufgabe der Bestellung nicht mehr geändert werden"
+                "placeOrder": "Bestellung aufgeben"
             },
             "errors": {
                 "createFailed": "Die Bestellung Ihrer physischen Karte ist fehlgeschlagen. Bitte versuchen Sie es erneut."

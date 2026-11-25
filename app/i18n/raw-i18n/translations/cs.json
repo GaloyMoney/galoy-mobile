@@ -3687,18 +3687,7 @@
       },
       "Shipping": {
         "title": "Objednejte si fyzickou kartu",
-        "delivery": "Doručení",
-        "deliveryInformation": "Informace o doručení",
-        "bullet1": "Informace o sledování obdržíte e‑mailem",
-        "bullet2": "Při doručení může být vyžadován podpis",
-        "bullet3": "Karta bude odeslána v diskrétním balení",
-        "bullet4": "Aktivujte kartu, až dorazí",
-        "cardFeatures": "Vlastnosti karty",
-        "feature1": "Technologie bezkontaktních plateb",
-        "feature2": "EMV čip pro vyšší bezpečnost",
-        "feature3": "Magnetický proužek pro univerzální akceptaci",
-        "feature4": "Vaše jméno vyražené na kartě",
-        "important": "Důležité"
+        "delivery": "Doručení"
       },
       "Confirm": {
         "title": "Potvrďte objednávku",
@@ -3709,12 +3698,7 @@
         "deliveryTime": "Doba doručení",
         "shippingCost": "Cena dopravy",
         "shippingAddress": "Doručovací adresa",
-        "placeOrder": "Odeslat objednávku",
-        "important": "Důležité",
-        "bullet1": "Virtuální karta zůstane aktivní, zatímco budete čekat na fyzickou kartu",
-        "bullet2": "Po doručení budete muset fyzickou kartu aktivovat",
-        "bullet3": "Obě karty budou mít stejné číslo a údaje",
-        "bullet4": "Doručovací adresu nelze po zadání objednávky změnit"
+        "placeOrder": "Odeslat objednávku"
       },
       "errors": {
         "createFailed": "Nepodařilo se objednat vaši fyzickou kartu. Zkuste to prosím znovu."

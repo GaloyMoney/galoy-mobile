@@ -3687,18 +3687,7 @@
             },
             "Shipping": {
                 "title": "物理カードを注文",
-                "delivery": "配送",
-                "deliveryInformation": "配送情報",
-                "bullet1": "追跡情報はメールで届きます",
-                "bullet2": "配達時に署名が必要になる場合があります",
-                "bullet3": "カードは目立たない梱包で発送されます",
-                "bullet4": "到着したらカードを有効化してください",
-                "cardFeatures": "カードの機能",
-                "feature1": "タッチ決済技術",
-                "feature2": "セキュリティ強化のためのEMVチップ",
-                "feature3": "世界中で使える磁気ストライプ",
-                "feature4": "カードに名前がエンボス加工されます",
-                "important": "重要"
+                "delivery": "配送"
             },
             "Confirm": {
                 "title": "注文を確認",
@@ -3709,12 +3698,7 @@
                 "deliveryTime": "配送時間",
                 "shippingCost": "送料",
                 "shippingAddress": "配送先住所",
-                "placeOrder": "注文する",
-                "important": "重要",
-                "bullet1": "物理カードを待っている間もバーチャルカードは有効です",
-                "bullet2": "物理カードが届いたら有効化が必要です",
-                "bullet3": "両方のカードは同じカード番号と詳細になります",
-                "bullet4": "注文後に配送先住所を変更することはできません"
+                "placeOrder": "注文する"
             },
             "errors": {
                 "createFailed": "物理カードの注文に失敗しました。もう一度お試しください。"

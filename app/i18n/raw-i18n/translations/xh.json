@@ -3687,18 +3687,7 @@
       },
       "Shipping": {
         "title": "Odola ikhadi lakho elibonakalayo",
-        "delivery": "Ukuhanjiswa",
-        "deliveryInformation": "Ulwazi lokuhanjiswa",
-        "bullet1": "Uya kufumana ulwazi lokulandela nge-imeyile",
-        "bullet2": "Inokusetyenziswa isayini xa kuhanjiswa",
-        "bullet3": "Ikhadi liya kuthunyelwa kwipakethe efihlakeleyo",
-        "bullet4": "Yenza ikhadi lakho lisebenze xa lifika",
-        "cardFeatures": "Iimpawu zekhadi",
-        "feature1": "Itekhnoloji yokuhlawula ngaphandle kokuchukumisa",
-        "feature2": "I-EMV chip yokhuseleko olungcono",
-        "feature3": "Umtya wemagnethi wokwamkelwa jikelele",
-        "feature4": "Igama lakho liya kufakwa ngombhalo ophakamileyo ekhadini",
-        "important": "Kubalulekile"
+        "delivery": "Ukuhanjiswa"
       },
       "Confirm": {
         "title": "Qinisekisa iodolo yakho",
@@ -3709,12 +3698,7 @@
         "deliveryTime": "Ixesha lokuhanjiswa",
         "shippingCost": "Iindleko zokuhanjiswa",
         "shippingAddress": "Idilesi yokuhanjiswa",
-        "placeOrder": "Beka iodolo",
-        "important": "Kubalulekile",
-        "bullet1": "Ikhadi lakho le-virtual liza kuhlala lisebenza ngexesha olinde ikhadi elibonakalayo",
-        "bullet2": "Kufuneka uvule ikhadi lakho elibonakalayo xa lifika",
-        "bullet3": "Omabini amakhadi aya kuba nenombolo efanayo kunye neenkcukacha",
-        "bullet4": "Idilesi yokuhanjiswa ayinakutshintshwa emva kokuba iodolo ithunyelwe"
+        "placeOrder": "Beka iodolo"
       },
       "errors": {
         "createFailed": "Ayiphumelelanga ukuodola ikhadi lakho lokwenyani. Nceda uzame kwakhona."

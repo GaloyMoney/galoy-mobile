@@ -3687,18 +3687,7 @@
       },
       "Shipping": {
         "title": "Pesan kad fizikal anda",
-        "delivery": "Penghantaran",
-        "deliveryInformation": "Maklumat penghantaran",
-        "bullet1": "Anda akan menerima maklumat penjejakan melalui e-mel",
-        "bullet2": "Tandatangan mungkin diperlukan semasa penghantaran",
-        "bullet3": "Kad akan dihantar dalam pembungkusan yang tidak menonjol",
-        "bullet4": "Aktifkan kad anda apabila ia tiba",
-        "cardFeatures": "Ciri-ciri kad",
-        "feature1": "Teknologi pembayaran tanpa sentuh",
-        "feature2": "Cip EMV untuk keselamatan yang dipertingkatkan",
-        "feature3": "Jalur magnet untuk penerimaan sejagat",
-        "feature4": "Nama anda timbul pada kad",
-        "important": "Penting"
+        "delivery": "Penghantaran"
       },
       "Confirm": {
         "title": "Sahkan pesanan anda",
@@ -3709,12 +3698,7 @@
         "deliveryTime": "Masa penghantaran",
         "shippingCost": "Kos penghantaran",
         "shippingAddress": "Alamat penghantaran",
-        "placeOrder": "Buat pesanan",
-        "important": "Penting",
-        "bullet1": "Kad maya anda akan kekal aktif sementara menunggu kad fizikal",
-        "bullet2": "Anda perlu mengaktifkan kad fizikal apabila ia tiba",
-        "bullet3": "Kedua-dua kad akan mempunyai nombor dan butiran yang sama",
-        "bullet4": "Alamat penghantaran tidak boleh ditukar selepas pesanan dibuat"
+        "placeOrder": "Buat pesanan"
       },
       "errors": {
         "createFailed": "Gagal membuat pesanan kad fizikal anda. Sila cuba lagi."

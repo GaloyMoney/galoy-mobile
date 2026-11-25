@@ -3687,18 +3687,7 @@
             },
             "Shipping": {
                 "title": "Peça o seu cartão físico",
-                "delivery": "Entrega",
-                "deliveryInformation": "Informações de entrega",
-                "bullet1": "Você receberá as informações de rastreamento por e-mail",
-                "bullet2": "Pode ser necessária assinatura na entrega",
-                "bullet3": "O cartão será enviado em embalagem discreta",
-                "bullet4": "Ative o seu cartão quando ele chegar",
-                "cardFeatures": "Características do cartão",
-                "feature1": "Tecnologia de pagamento por aproximação",
-                "feature2": "Chip EMV para maior segurança",
-                "feature3": "Faixa magnética para aceitação universal",
-                "feature4": "Seu nome em relevo no cartão",
-                "important": "Importante"
+                "delivery": "Entrega"
             },
             "Confirm": {
                 "title": "Confirme seu pedido",
@@ -3709,12 +3698,7 @@
                 "deliveryTime": "Tempo de entrega",
                 "shippingCost": "Custo de envio",
                 "shippingAddress": "Endereço de envio",
-                "placeOrder": "Fazer pedido",
-                "important": "Importante",
-                "bullet1": "Seu cartão virtual permanecerá ativo enquanto você espera o cartão físico",
-                "bullet2": "Você precisará ativar o cartão físico quando ele chegar",
-                "bullet3": "Ambos os cartões terão o mesmo número e detalhes",
-                "bullet4": "A morada de envio não pode ser alterada após a encomenda ser feita"
+                "placeOrder": "Fazer pedido"
             },
             "errors": {
                 "createFailed": "Falha ao solicitar seu cartão físico. Por favor, tente novamente."

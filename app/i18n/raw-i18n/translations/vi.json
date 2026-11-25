@@ -3687,18 +3687,7 @@
       },
       "Shipping": {
         "title": "Đặt thẻ vật lý của bạn",
-        "delivery": "Giao hàng",
-        "deliveryInformation": "Thông tin giao hàng",
-        "bullet1": "Bạn sẽ nhận thông tin theo dõi qua email",
-        "bullet2": "Có thể cần chữ ký khi giao hàng",
-        "bullet3": "Thẻ sẽ được gửi trong bao bì kín đáo",
-        "bullet4": "Kích hoạt thẻ khi nhận được",
-        "cardFeatures": "Tính năng của thẻ",
-        "feature1": "Công nghệ thanh toán không tiếp xúc",
-        "feature2": "Chip EMV tăng cường bảo mật",
-        "feature3": "Dải từ để chấp nhận rộng rãi",
-        "feature4": "Tên của bạn được dập nổi trên thẻ",
-        "important": "Quan trọng"
+        "delivery": "Giao hàng"
       },
       "Confirm": {
         "title": "Xác nhận đơn hàng",
@@ -3709,12 +3698,7 @@
         "deliveryTime": "Thời gian giao hàng",
         "shippingCost": "Phí giao hàng",
         "shippingAddress": "Địa chỉ giao hàng",
-        "placeOrder": "Đặt hàng",
-        "important": "Quan trọng",
-        "bullet1": "Thẻ ảo của bạn sẽ vẫn hoạt động trong khi chờ thẻ vật lý",
-        "bullet2": "Bạn cần kích hoạt thẻ vật lý khi nhận được",
-        "bullet3": "Cả hai thẻ sẽ có cùng số thẻ và thông tin",
-        "bullet4": "Không thể thay đổi địa chỉ giao hàng sau khi đặt hàng"
+        "placeOrder": "Đặt hàng"
       },
       "errors": {
         "createFailed": "Không thể đặt thẻ vật lý của bạn. Vui lòng thử lại."
