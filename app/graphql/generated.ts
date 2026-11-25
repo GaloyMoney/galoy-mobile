@@ -4156,6 +4156,13 @@ export type CardTransactionDetailsFragment = { readonly __typename: 'CardTransac
 
 export type CardTransactionEnrichmentFragment = { readonly __typename: 'CardTransaction', readonly satsAmount?: number | null, readonly btcRate?: number | null, readonly cardLastFour?: string | null, readonly paymentMethod?: CardPaymentMethod | null, readonly declineReason?: CardDeclineReason | null };
 
+export type CardWalletAddConfirmMutationVariables = Exact<{
+  input: CardWalletAddConfirmInput;
+}>;
+
+
+export type CardWalletAddConfirmMutation = { readonly __typename: 'Mutation', readonly cardWalletAddConfirm: { readonly __typename: 'Card', readonly id: string, readonly walletAddedAt?: string | null } };
+
 export type CardEncryptionPublicKeyQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4213,6 +4220,13 @@ export type CardReplaceMutationVariables = Exact<{
 
 
 export type CardReplaceMutation = { readonly __typename: 'Mutation', readonly cardReplace: { readonly __typename: 'CardReplacement', readonly id: string } };
+
+export type CardProvisioningDataQueryVariables = Exact<{
+  cardId: Scalars['ID']['input'];
+}>;
+
+
+export type CardProvisioningDataQuery = { readonly __typename: 'Query', readonly cardProvisioningData: { readonly __typename: 'CardProvisioningData', readonly processorCardId: string, readonly cardSecret: string, readonly displayName: string, readonly cardholderAddress?: { readonly __typename: 'CardholderAddress', readonly name: string, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly countryCode: string, readonly phoneNumber?: string | null } | null } };
 
 export type ConversionScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -7948,6 +7962,40 @@ export function useCardCloseMutation(baseOptions?: Apollo.MutationHookOptions<Ca
 export type CardCloseMutationHookResult = ReturnType<typeof useCardCloseMutation>;
 export type CardCloseMutationResult = Apollo.MutationResult<CardCloseMutation>;
 export type CardCloseMutationOptions = Apollo.BaseMutationOptions<CardCloseMutation, CardCloseMutationVariables>;
+export const CardWalletAddConfirmDocument = gql`
+    mutation cardWalletAddConfirm($input: CardWalletAddConfirmInput!) {
+  cardWalletAddConfirm(input: $input) {
+    id
+    walletAddedAt
+  }
+}
+    `;
+export type CardWalletAddConfirmMutationFn = Apollo.MutationFunction<CardWalletAddConfirmMutation, CardWalletAddConfirmMutationVariables>;
+
+/**
+ * __useCardWalletAddConfirmMutation__
+ *
+ * To run a mutation, you first call `useCardWalletAddConfirmMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardWalletAddConfirmMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardWalletAddConfirmMutation, { data, loading, error }] = useCardWalletAddConfirmMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardWalletAddConfirmMutation(baseOptions?: Apollo.MutationHookOptions<CardWalletAddConfirmMutation, CardWalletAddConfirmMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardWalletAddConfirmMutation, CardWalletAddConfirmMutationVariables>(CardWalletAddConfirmDocument, options);
+      }
+export type CardWalletAddConfirmMutationHookResult = ReturnType<typeof useCardWalletAddConfirmMutation>;
+export type CardWalletAddConfirmMutationResult = Apollo.MutationResult<CardWalletAddConfirmMutation>;
+export type CardWalletAddConfirmMutationOptions = Apollo.BaseMutationOptions<CardWalletAddConfirmMutation, CardWalletAddConfirmMutationVariables>;
 export const CardEncryptionPublicKeyDocument = gql`
     query cardEncryptionPublicKey {
   cardEncryptionPublicKey
@@ -8301,6 +8349,58 @@ export function useCardReplaceMutation(baseOptions?: Apollo.MutationHookOptions<
 export type CardReplaceMutationHookResult = ReturnType<typeof useCardReplaceMutation>;
 export type CardReplaceMutationResult = Apollo.MutationResult<CardReplaceMutation>;
 export type CardReplaceMutationOptions = Apollo.BaseMutationOptions<CardReplaceMutation, CardReplaceMutationVariables>;
+export const CardProvisioningDataDocument = gql`
+    query cardProvisioningData($cardId: ID!) {
+  cardProvisioningData(cardId: $cardId) {
+    processorCardId
+    cardSecret
+    displayName
+    cardholderAddress {
+      name
+      line1
+      line2
+      city
+      region
+      postalCode
+      countryCode
+      phoneNumber
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardProvisioningDataQuery__
+ *
+ * To run a query within a React component, call `useCardProvisioningDataQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardProvisioningDataQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardProvisioningDataQuery({
+ *   variables: {
+ *      cardId: // value for 'cardId'
+ *   },
+ * });
+ */
+export function useCardProvisioningDataQuery(baseOptions: Apollo.QueryHookOptions<CardProvisioningDataQuery, CardProvisioningDataQueryVariables> & ({ variables: CardProvisioningDataQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardProvisioningDataQuery, CardProvisioningDataQueryVariables>(CardProvisioningDataDocument, options);
+      }
+export function useCardProvisioningDataLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardProvisioningDataQuery, CardProvisioningDataQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardProvisioningDataQuery, CardProvisioningDataQueryVariables>(CardProvisioningDataDocument, options);
+        }
+export function useCardProvisioningDataSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardProvisioningDataQuery, CardProvisioningDataQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardProvisioningDataQuery, CardProvisioningDataQueryVariables>(CardProvisioningDataDocument, options);
+        }
+export type CardProvisioningDataQueryHookResult = ReturnType<typeof useCardProvisioningDataQuery>;
+export type CardProvisioningDataLazyQueryHookResult = ReturnType<typeof useCardProvisioningDataLazyQuery>;
+export type CardProvisioningDataSuspenseQueryHookResult = ReturnType<typeof useCardProvisioningDataSuspenseQuery>;
+export type CardProvisioningDataQueryResult = Apollo.QueryResult<CardProvisioningDataQuery, CardProvisioningDataQueryVariables>;
 export const ConversionScreenDocument = gql`
     query conversionScreen {
   me {
