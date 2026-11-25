@@ -3549,13 +3549,26 @@
       "CardApproved": {
         "title": "Συγχαρητήρια!",
         "subtitle": "Η Blink Card σας έχει ενεργοποιηθεί.",
-        "buttonLabel": "Παραγγελία φυσικής κάρτας",
-        "buttonLabelDashboard": "Πίνακας"
+        "buttonLabel": "Παραγγελία φυσικής κάρτας"
       },
       "PhysicalCardOrdered": {
         "title": "Η φυσική σας κάρτα είναι καθ' οδόν!",
         "subtitle": "Η παραγγελία για παράδοση της κάρτας Blink σας έχει υποβληθεί.",
         "buttonLabel": "Δημιουργία PIN"
+      }
+    },
+    "Activation": {
+      "skipForNow": "Παράλειψη προς το παρόν",
+      "OrderOffer": {
+        "subtitle": "Λάβετε την Blink Card σας σε όποια διεύθυνση επιλέξετε."
+      },
+      "TopUp": {
+        "title": "Φορτώστε την κάρτα σας",
+        "subtitle": "Προσθέστε χρήματα τώρα ή αργότερα.",
+        "fromBalance": "Από το υπόλοιπο Bitcoin ή δολαρίων σας",
+        "deposit": "Κατάθεση στο υπόλοιπο της κάρτας σας",
+        "topUpNow": "Φόρτωση τώρα",
+        "skip": "Παράλειψη φόρτωσης"
       }
     },
     "ShippingAddress": {
