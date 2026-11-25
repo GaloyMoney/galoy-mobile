@@ -3653,19 +3653,10 @@
         "delivery": "Utoaji",
         "submitRequest": "Wasilisha ombi",
         "importantInformation": "Taarifa muhimu",
+        "samePin": "Kadi yako mpya itakuwa na PIN ile ile",
         "issueType": "Sababu",
         "deliveryTime": "Muda wa uwasilishaji",
-        "shippingCost": "Gharama ya utoaji",
-        "DamagedInfo": {
-          "bullet1": "Kadi yako ya sasa itaendelea kutumika hadi mpya ifike",
-          "bullet2": "Kadi yako mpya itakuwa na nambari mpya ya kadi",
-          "bullet3": "Haribu kadi yako iliyoharibika wakati mpya inafika"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Kadi yako imefungwa kwa ulinzi wako",
-          "bullet2": "Kadi yako mpya itakuwa na nambari mpya ya kadi",
-          "bullet3": "Kadi yako ya zamani itafutwa kabisa"
-        }
+        "shippingCost": "Gharama ya utoaji"
       },
       "Status": {
         "title": "Kadi yako mpya iko njiani!",

@@ -3653,19 +3653,10 @@
         "delivery": "Dostava",
         "submitRequest": "Pošalji zahtjev",
         "importantInformation": "Važne informacije",
+        "samePin": "Vaša nova kartica imat će isti PIN",
         "issueType": "Razlog",
         "deliveryTime": "Vrijeme isporuke",
-        "shippingCost": "Trošak dostave",
-        "DamagedInfo": {
-          "bullet1": "Vaša trenutna kartica ostat će aktivna dok ne stigne nova",
-          "bullet2": "Vaša nova kartica imat će novi broj kartice",
-          "bullet3": "Uništite svoju oštećenu karticu kad stigne nova"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Vaša kartica je zaključana za vašu zaštitu",
-          "bullet2": "Vaša nova kartica imat će novi broj kartice",
-          "bullet3": "Vaša stara kartica bit će trajno otkazana"
-        }
+        "shippingCost": "Trošak dostave"
       },
       "Status": {
         "title": "Vaša nova kartica je na putu!",

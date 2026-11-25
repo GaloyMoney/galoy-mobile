@@ -3653,19 +3653,10 @@
         "delivery": "Aflewering",
         "submitRequest": "Dien versoek in",
         "importantInformation": "Belangrike inligting",
+        "samePin": "Jou nuwe kaart sal dieselfde PIN hê",
         "issueType": "Rede",
         "deliveryTime": "Afleweringstyd",
-        "shippingCost": "Afleweringskoste",
-        "DamagedInfo": {
-          "bullet1": "Jou huidige kaart sal aktief bly totdat die nuwe een aankom",
-          "bullet2": "Jou nuwe kaart sal 'n nuwe kaartnommer hê",
-          "bullet3": "Vernietig jou beskadigde kaart wanneer die nuwe een aankom"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Jou kaart is gesluit vir jou beskerming",
-          "bullet2": "Jou nuwe kaart sal 'n nuwe kaartnommer hê",
-          "bullet3": "Jou ou kaart sal permanent gekanselleer word"
-        }
+        "shippingCost": "Afleweringskoste"
       },
       "Status": {
         "title": "Jou nuwe kaart is op pad!",
