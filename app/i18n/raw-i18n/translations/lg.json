@@ -3569,7 +3569,13 @@
       "importantDescription": "Please ensure your address is accurate and complete.",
       "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
       "signatureRequired": "Signature may be required upon delivery",
-      "supportedRegions": "Address must be within supported shipping regions"
+      "supportedRegions": "Address must be within supported shipping regions",
+      "useKycAddress": "Kozesa endagiriro ya KYC ng'endagiriro y'okutuusibwako",
+      "kycAddress": "Endagiriro ya KYC",
+      "PrivacyTip": {
+        "title": "Amagezi ku by'ekyama",
+        "description": "Kaadi ejja kuweerezebwa ku ndagiriro eno mu bbaasa etali ya kweyoleka. Okwongera ku by'ekyama, oyinza okugiweereza ku ndagiriro etali ya waka wo."
+      }
     },
     "Delivery": {
       "courier": "Okutuusibwa kuliya",
@@ -3638,9 +3644,7 @@
       },
       "Delivery": {
         "title": "Londa embiro z'okutwala",
-        "subtitle": "Londa bw'omanyi oyagala okufuna kaadi yo empya",
-        "shippingAddress": "Endagiriro y'okutuma",
-        "useRegisteredAddress": "Kozesa endagiriro ewandiikiddwa ng'endagiriro y'okutuma"
+        "subtitle": "Londa bw'omanyi oyagala okufuna kaadi yo empya"
       },
       "Confirm": {
         "title": "Kebera okusaba kwo",
@@ -3683,8 +3687,6 @@
       },
       "Shipping": {
         "title": "Saba kaadi yo ey'omubiri",
-        "registeredAddress": "Endagiriro eyateekebwa",
-        "useRegisteredAddress": "Kozesa endagiriro eyateekebwa ng'ey'okutwalirako",
         "delivery": "Okutuusa",
         "deliveryInformation": "Obubaka ku kutuusa",
         "bullet1": "Ojja kufuna ebikwata ku kulondoola ku email",

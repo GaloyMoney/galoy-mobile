@@ -3569,7 +3569,13 @@
       "importantDescription": "Sørg for at din adresse er nøjagtig og komplet.",
       "noPOBoxes": "Kort kan ikke leveres til postbokse",
       "signatureRequired": "Underskrift kan være påkrævet ved levering",
-      "supportedRegions": "Adressen skal være inden for understøttede leveringsområder"
+      "supportedRegions": "Adressen skal være inden for understøttede leveringsområder",
+      "useKycAddress": "Brug KYC-adressen som leveringsadresse",
+      "kycAddress": "KYC-adresse",
+      "PrivacyTip": {
+        "title": "Privatlivstip",
+        "description": "Kortet sendes til denne adresse i en diskret kuvert. For mere privatliv kan du sende det til en anden adresse end dit hjem."
+      }
     },
     "Delivery": {
       "courier": "Kurerlevering",
@@ -3638,9 +3644,7 @@
       },
       "Delivery": {
         "title": "Vælg din leveringshastighed",
-        "subtitle": "Vælg hvor hurtigt du vil modtage dit nye kort",
-        "shippingAddress": "Leveringsadresse",
-        "useRegisteredAddress": "Brug registreret adresse som leveringsadresse"
+        "subtitle": "Vælg hvor hurtigt du vil modtage dit nye kort"
       },
       "Confirm": {
         "title": "Gennemgå din anmodning",
@@ -3683,8 +3687,6 @@
       },
       "Shipping": {
         "title": "Bestil dit fysiske kort",
-        "registeredAddress": "Registreret adresse",
-        "useRegisteredAddress": "Brug registreret adresse som leveringsadresse",
         "delivery": "Levering",
         "deliveryInformation": "Leveringsoplysninger",
         "bullet1": "Du modtager sporingsoplysninger via e-mail",

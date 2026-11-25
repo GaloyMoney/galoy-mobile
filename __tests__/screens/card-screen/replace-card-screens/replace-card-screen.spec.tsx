@@ -52,17 +52,25 @@ jest.mock(
 )
 
 jest.mock("@app/screens/card-screen/utils", () => ({
+  ...jest.requireActual("@app/screens/card-screen/utils"),
   addressToLines: jest.requireActual<typeof import("../helpers/mock-address-utils")>(
     "../helpers/mock-address-utils",
   ).mockAddressToLines,
-  isAddressValid: jest.requireActual("@app/screens/card-screen/utils/address")
-    .isAddressValid,
 }))
 
-/** The form itself is covered by its own spec; here it only hands back a changed address. */
+/** The form itself is covered by its own spec; here it shows the line it was given and
+ *  hands back a changed address. */
 jest.mock("@app/components/card-screen", () => {
   const actual = jest.requireActual("@app/components/card-screen")
   const { Pressable, Text: RNText, View: RNView } = jest.requireActual("react-native")
+  const typed = {
+    line1: "500 Market Street",
+    line2: "",
+    city: "San Francisco",
+    region: "CA",
+    postalCode: "94105",
+    countryCode: "US",
+  }
   return {
     ...actual,
     ShippingAddressForm: ({
@@ -73,49 +81,20 @@ jest.mock("@app/components/card-screen", () => {
       onAddressChange: (address: Record<string, string>) => void
     }) => (
       <RNView>
-        <Pressable
-          onPress={() =>
-            onAddressChange({
-              ...address,
-              line1: "500 Market Street",
-              line2: "",
-              city: "San Francisco",
-              region: "CA",
-              postalCode: "94105",
-              countryCode: "US",
-            })
-          }
-        >
+        <RNText>{`Form line 1: ${address.line1}`}</RNText>
+        <Pressable onPress={() => onAddressChange({ ...address, ...typed })}>
           <RNText>Type another address</RNText>
         </Pressable>
         <Pressable onPress={() => onAddressChange({ ...address, city: "" })}>
           <RNText>Clear the city</RNText>
         </Pressable>
         <Pressable
-          onPress={() =>
-            onAddressChange({
-              ...address,
-              line1: "PO Box 123",
-              city: "San Francisco",
-              region: "CA",
-              postalCode: "94105",
-              countryCode: "US",
-            })
-          }
+          onPress={() => onAddressChange({ ...address, ...typed, line1: "PO Box 123" })}
         >
           <RNText>Type a PO box</RNText>
         </Pressable>
         <Pressable
-          onPress={() =>
-            onAddressChange({
-              ...address,
-              line1: "500 Market Street",
-              city: "San Francisco",
-              region: "CA",
-              postalCode: "ABCDE",
-              countryCode: "US",
-            })
-          }
+          onPress={() => onAddressChange({ ...address, ...typed, postalCode: "ABCDE" })}
         >
           <RNText>Type a bad ZIP</RNText>
         </Pressable>
@@ -143,7 +122,8 @@ jest.mock("@app/utils/toast", () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
 }))
 
-const REGISTERED_ADDRESS = {
+/** The address on file: the card's stored shipping address. */
+const ADDRESS_ON_FILE = {
   firstName: "Satoshi",
   lastName: "Nakamoto",
   line1: "123 Main Street",
@@ -154,7 +134,21 @@ const REGISTERED_ADDRESS = {
   countryCode: "US",
 }
 
+const KYC_ADDRESS = {
+  firstName: "Satoshi",
+  lastName: "Nakamoto",
+  line1: "9 Verified Lane",
+  line2: "",
+  city: "Miami",
+  region: "FL",
+  postalCode: "33101",
+  countryCode: "US",
+}
+
+/** What the stub types, on a draft that keeps the cardholder's name. */
 const TYPED_ADDRESS = {
+  firstName: "Satoshi",
+  lastName: "Nakamoto",
   line1: "500 Market Street",
   line2: "",
   city: "San Francisco",
@@ -220,11 +214,61 @@ const resetMocks = () => {
     loading: false,
   })
   mockUseShippingAddressData.mockReturnValue({
-    initialAddress: REGISTERED_ADDRESS,
+    initialAddress: ADDRESS_ON_FILE,
+    kycAddress: null,
     phone: PHONE,
     loading: false,
   })
 }
+
+const renderScreen = () =>
+  render(
+    <ContextForScreen>
+      <ReplaceCardScreen />
+    </ContextForScreen>,
+  )
+
+type GetByText = ReturnType<typeof render>["getByText"]
+
+const press = async (getByText: GetByText, label: string) => {
+  await act(async () => {
+    fireEvent.press(getByText(label))
+  })
+}
+
+/** Damaged needs no lock, so it reaches the Delivery step straight away. */
+const toDelivery = async (getByText: GetByText) => {
+  await press(getByText, "Damaged card")
+  await press(getByText, "Continue")
+}
+
+const toConfirmWithTypedAddress = async (getByText: GetByText) => {
+  await toDelivery(getByText)
+  await press(getByText, "Type another address")
+  await press(getByText, "Continue")
+}
+
+const VIRTUAL_CARD = { id: "card-123", cardType: "VIRTUAL" }
+
+/** The flow already on Confirm with Damaged picked, whatever the screen allows. */
+const flowOnConfirmForDamaged = (...args: unknown[]) => {
+  const flow = actualUseReplaceCardFlow(...args)
+  return {
+    ...flow,
+    currentStep: "Confirm",
+    state: { ...flow.state, selectedIssue: "damaged" },
+  }
+}
+
+/** A layout whose button always presses, to prove the submit checks on its own. */
+const forcePressLayout = () =>
+  jest
+    .spyOn(SteppedCardLayoutModule, "SteppedCardLayout")
+    .mockImplementation(({ onButtonPress }) => (
+      <Pressable onPress={onButtonPress}>
+        <Text>Force submit</Text>
+      </Pressable>
+    ))
 
 describe("ReplaceCardScreen", () => {
   beforeEach(resetMocks)
@@ -234,51 +278,18 @@ describe("ReplaceCardScreen", () => {
   })
 
   describe("rendering", () => {
-    it("renders without crashing", async () => {
-      const { toJSON } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
-      expect(toJSON()).toBeTruthy()
-    })
-
-    it("renders at step 1 with report issue content", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it("renders at step 1 with report issue content and Continue", async () => {
+      const { getByText } = renderScreen()
       await flushEffects()
 
       expect(getByText("Report card Issue")).toBeTruthy()
-    })
-
-    it("displays continue button", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
       expect(getByText("Continue")).toBeTruthy()
     })
   })
 
   describe("step 1 - report issue", () => {
     it("displays issue options", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText } = renderScreen()
       await flushEffects()
 
       expect(getByText("Lost card")).toBeTruthy()
@@ -287,87 +298,32 @@ describe("ReplaceCardScreen", () => {
     })
 
     it("selects Damaged and advances to step 2 (delivery for physical)", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
+      await toDelivery(getByText)
 
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      expect(getByText("Delivery options")).toBeTruthy()
+      expect(getByText("Courier delivery")).toBeTruthy()
     })
   })
 
   describe("lock on lost/stolen", () => {
-    it("calls lockCard when Lost selected and Continue pressed", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it.each(["Lost card", "Stolen card"])("locks the card for %s", async (label) => {
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Lost card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+      await press(getByText, label)
+      await press(getByText, "Continue")
 
       expect(mockLockCard).toHaveBeenCalledWith("card-123")
-
-      expect(getByText("Delivery options")).toBeTruthy()
-    })
-
-    it("calls lockCard when Stolen selected", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Stolen card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      expect(mockLockCard).toHaveBeenCalledWith("card-123")
-
-      expect(getByText("Delivery options")).toBeTruthy()
+      expect(getByText("Courier delivery")).toBeTruthy()
     })
 
     it("does NOT call lockCard when Damaged selected", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+      await toDelivery(getByText)
 
       expect(mockLockCard).not.toHaveBeenCalled()
     })
@@ -375,104 +331,86 @@ describe("ReplaceCardScreen", () => {
     it("stays on step 1 when lock fails", async () => {
       mockLockCard.mockResolvedValueOnce(false)
 
-      const { getByText, queryByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText, queryByText } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Lost card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+      await press(getByText, "Lost card")
+      await press(getByText, "Continue")
 
       expect(mockLockCard).toHaveBeenCalledWith("card-123")
-      expect(queryByText("Delivery options")).toBeNull()
+      expect(queryByText("Courier delivery")).toBeNull()
       expect(getByText("Report card Issue")).toBeTruthy()
     })
   })
 
   describe("step 2 - delivery (physical)", () => {
-    const advanceToStep2 = async (getByText: ReturnType<typeof render>["getByText"]) => {
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-    }
-
-    it("displays delivery options after advancing from step 1", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it("offers the courier, with snail mail shown as not offered", async () => {
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await advanceToStep2(getByText)
+      await toDelivery(getByText)
 
       expect(getByText("Snail mail delivery")).toBeTruthy()
       expect(getByText("Courier delivery")).toBeTruthy()
     })
+
+    /** A new address, never the one on file, under the tip (D42, D123). */
+    it("shows the privacy tip and an empty address form", async () => {
+      const { getByText, queryByText } = renderScreen()
+      await flushEffects()
+
+      await toDelivery(getByText)
+
+      expect(getByText("Privacy tip")).toBeTruthy()
+      expect(getByText("Form line 1:")).toBeTruthy()
+      expect(queryByText("123 Main Street")).toBeNull()
+    })
+
+    it("keeps Continue off until an address is typed", async () => {
+      const { getByText, queryByText } = renderScreen()
+      await flushEffects()
+
+      await toDelivery(getByText)
+      await press(getByText, "Continue")
+
+      expect(queryByText("Confirm replacement")).toBeNull()
+    })
+
+    it("keeps Continue off while the typed address misses a required field", async () => {
+      const { getByText, queryByText } = renderScreen()
+      await flushEffects()
+
+      await toDelivery(getByText)
+      await press(getByText, "Type another address")
+      await press(getByText, "Clear the city")
+      await press(getByText, "Continue")
+
+      expect(queryByText("Confirm replacement")).toBeNull()
+    })
   })
 
   describe("step 3 - confirm", () => {
-    const advanceToStep3 = async (getByText: ReturnType<typeof render>["getByText"]) => {
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-    }
-
-    it("displays confirm content after completing flow", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it("displays confirm content once an address is typed", async () => {
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await advanceToStep3(getByText)
+      await toConfirmWithTypedAddress(getByText)
 
       expect(getByText("Confirm replacement")).toBeTruthy()
       expect(getByText("Request summary")).toBeTruthy()
     })
 
-    it("submits and navigates to status screen", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it("submits the typed address and phone, and shows the request with no card yet", async () => {
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await advanceToStep3(getByText)
-
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toConfirmWithTypedAddress(getByText)
+      await press(getByText, "Submit request")
 
       expect(mockCardReplace).toHaveBeenCalledWith({
         cardId: "card-123",
         issue: "damaged",
-        shippingAddress: REGISTERED_ADDRESS,
+        shippingAddress: TYPED_ADDRESS,
         phoneNumber: PHONE,
       })
       expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", {
@@ -487,173 +425,43 @@ describe("ReplaceCardScreen", () => {
       })
     })
 
-    it("ships to the address typed in once the registered one is unticked", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Standard delivery"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Use registered address as shipping address"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Type another address"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
-
-      expect(mockCardReplace).toHaveBeenCalledWith(
-        expect.objectContaining({
-          shippingAddress: { ...REGISTERED_ADDRESS, ...TYPED_ADDRESS },
-        }),
-      )
-    })
-
-    it("keeps Continue off while the typed address misses a required field", async () => {
-      const { getByText, queryByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Standard delivery"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Use registered address as shipping address"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Clear the city"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      expect(queryByText("Confirm replacement")).toBeNull()
-      expect(getByText("Delivery options")).toBeTruthy()
-    })
-
-    describe("with no registered address", () => {
-      beforeEach(() => {
-        mockUseShippingAddressData.mockReturnValue({
-          initialAddress: null,
-          phone: PHONE,
-          loading: false,
-        })
-      })
-
-      it("keeps Continue off until an address is typed", async () => {
-        const { getByText, queryByText } = render(
-          <ContextForScreen>
-            <ReplaceCardScreen />
-          </ContextForScreen>,
-        )
-
-        await flushEffects()
-
-        await act(async () => {
-          fireEvent.press(getByText("Damaged card"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Continue"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Standard delivery"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Continue"))
-        })
-
-        expect(queryByText("Use registered address as shipping address")).toBeNull()
-        expect(queryByText("Confirm replacement")).toBeNull()
-        expect(getByText("Delivery options")).toBeTruthy()
-      })
-
-      it("ships to the address typed in", async () => {
-        const { getByText } = render(
-          <ContextForScreen>
-            <ReplaceCardScreen />
-          </ContextForScreen>,
-        )
-
-        await flushEffects()
-
-        await act(async () => {
-          fireEvent.press(getByText("Damaged card"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Continue"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Standard delivery"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Type another address"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Continue"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Submit request"))
-        })
-
-        expect(mockCardReplace).toHaveBeenCalledWith(
-          expect.objectContaining({
-            shippingAddress: { firstName: "", lastName: "", ...TYPED_ADDRESS },
-          }),
-        )
-      })
-    })
-
     it("stays on screen when replace fails", async () => {
       mockCardReplace.mockResolvedValueOnce(false)
 
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await advanceToStep3(getByText)
-
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toConfirmWithTypedAddress(getByText)
+      await press(getByText, "Submit request")
 
       expect(mockCardReplace).toHaveBeenCalledTimes(1)
       expect(mockReplace).not.toHaveBeenCalled()
     })
 
+    it("requests nothing while no issue is picked", async () => {
+      mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => ({
+        ...actualUseReplaceCardFlow(...args),
+        currentStep: "Confirm",
+      }))
+      mockUseCardData.mockReturnValue({
+        card: VIRTUAL_CARD,
+        cards: [VIRTUAL_CARD],
+        loading: false,
+      })
+
+      const { getByText } = renderScreen()
+      await flushEffects()
+
+      await press(getByText, "Submit request")
+
+      expect(mockCardReplace).not.toHaveBeenCalled()
+    })
+
     describe("with no phone for the courier", () => {
       beforeEach(() => {
         mockUseShippingAddressData.mockReturnValue({
-          initialAddress: REGISTERED_ADDRESS,
+          initialAddress: ADDRESS_ON_FILE,
+          kycAddress: null,
           phone: "",
           loading: false,
         })
@@ -664,278 +472,159 @@ describe("ReplaceCardScreen", () => {
       })
 
       it("keeps Continue off even with a full address", async () => {
-        const { getByText, queryByText } = render(
-          <ContextForScreen>
-            <ReplaceCardScreen />
-          </ContextForScreen>,
-        )
-
+        const { getByText, queryByText } = renderScreen()
         await flushEffects()
 
-        await act(async () => {
-          fireEvent.press(getByText("Damaged card"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Continue"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Standard delivery"))
-        })
-        await act(async () => {
-          fireEvent.press(getByText("Continue"))
-        })
+        await toConfirmWithTypedAddress(getByText)
 
         expect(queryByText("Confirm replacement")).toBeNull()
-        expect(getByText("Delivery options")).toBeTruthy()
       })
 
       /** The button is forced past here, to prove the submit checks on its own. */
       it("sends nothing even when Submit is pressed", async () => {
-        mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => {
-          const flow = actualUseReplaceCardFlow(...args)
-          return {
-            ...flow,
-            currentStep: "Confirm",
-            state: { ...flow.state, selectedIssue: "damaged" },
-          }
-        })
-        jest
-          .spyOn(SteppedCardLayoutModule, "SteppedCardLayout")
-          .mockImplementation(({ onButtonPress }) => (
-            <Pressable onPress={onButtonPress}>
-              <Text>Force submit</Text>
-            </Pressable>
-          ))
+        mockUseReplaceCardFlow.mockImplementation(flowOnConfirmForDamaged)
+        forcePressLayout()
 
-        const { getByText } = render(
-          <ContextForScreen>
-            <ReplaceCardScreen />
-          </ContextForScreen>,
-        )
-
+        const { getByText } = renderScreen()
         await flushEffects()
 
-        await act(async () => {
-          fireEvent.press(getByText("Force submit"))
-        })
+        await press(getByText, "Force submit")
 
         expect(mockCardReplace).not.toHaveBeenCalled()
       })
     })
+  })
 
-    /** The flow starts while the registered address still loads. */
-    it("ships to the registered address that arrived after the flow started", async () => {
-      mockUseShippingAddressData.mockReturnValueOnce({
-        initialAddress: null,
-        phone: "",
-        loading: true,
+  /** The KYC address is a choice, never the default (D42, D123). */
+  describe("KYC address", () => {
+    beforeEach(() => {
+      mockUseShippingAddressData.mockReturnValue({
+        initialAddress: ADDRESS_ON_FILE,
+        kycAddress: KYC_ADDRESS,
+        phone: PHONE,
+        loading: false,
       })
+    })
 
-      const { getByText, rerender } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      rerender(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it("ships to the KYC address once it is picked", async () => {
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await advanceToStep3(getByText)
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toDelivery(getByText)
+      await press(getByText, "Use KYC address as shipping address")
+      await press(getByText, "Continue")
+      await press(getByText, "Submit request")
 
       expect(mockCardReplace).toHaveBeenCalledWith(
-        expect.objectContaining({ shippingAddress: REGISTERED_ADDRESS }),
+        expect.objectContaining({ shippingAddress: KYC_ADDRESS }),
       )
     })
 
-    it("requests nothing while no issue is picked", async () => {
-      mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => ({
-        ...actualUseReplaceCardFlow(...args),
-        currentStep: "Confirm",
-      }))
-
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it("needs a typed address again once it is unticked", async () => {
+      const { getByText, queryByText } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toDelivery(getByText)
+      await press(getByText, "Use KYC address as shipping address")
+      await press(getByText, "Use KYC address as shipping address")
+      await press(getByText, "Continue")
 
-      expect(mockCardReplace).not.toHaveBeenCalled()
+      expect(queryByText("Confirm replacement")).toBeNull()
     })
   })
 
   describe("virtual card flow", () => {
     beforeEach(() => {
-      jest
-        .spyOn(
-          jest.requireMock("@app/hooks/use-card-data") as {
-            useCardData: () => { card: { id: string; cardType: string } }
-          },
-          "useCardData",
-        )
-        .mockReturnValue({ card: { id: "card-123", cardType: "VIRTUAL" } })
-    })
-
-    afterEach(() => {
-      jest.restoreAllMocks()
+      mockUseCardData.mockReturnValue({
+        card: VIRTUAL_CARD,
+        cards: [VIRTUAL_CARD],
+        loading: false,
+      })
     })
 
     it("skips delivery step: ReportIssue then Confirm directly", async () => {
-      const { getByText, queryByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText, queryByText } = renderScreen()
       await flushEffects()
 
-      expect(getByText("Report card Issue")).toBeTruthy()
+      await toDelivery(getByText)
 
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      expect(queryByText("Delivery options")).toBeNull()
+      expect(queryByText("Courier delivery")).toBeNull()
       expect(getByText("Confirm replacement")).toBeTruthy()
     })
 
-    it("sends the registered address, as blink-card takes one even with nothing to ship", async () => {
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+    it("sends the address on file, as blink-card takes one even with nothing to ship", async () => {
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toDelivery(getByText)
+      await press(getByText, "Submit request")
 
       expect(mockCardReplace).toHaveBeenCalledWith({
         cardId: "card-123",
         issue: "damaged",
-        shippingAddress: REGISTERED_ADDRESS,
+        shippingAddress: ADDRESS_ON_FILE,
         phoneNumber: PHONE,
       })
     })
 
-    /** The flow takes its first address while the registered one still loads. */
-    it("sends the registered address that arrived after the flow started", async () => {
+    /** The flow takes its first render while the address still loads. */
+    it("sends the address on file that arrived after the flow started", async () => {
       mockUseShippingAddressData.mockReturnValueOnce({
         initialAddress: null,
+        kycAddress: null,
         phone: "",
         loading: true,
       })
 
-      const { getByText, rerender } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText, rerender } = renderScreen()
       rerender(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
       )
-
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toDelivery(getByText)
+      await press(getByText, "Submit request")
 
       expect(mockCardReplace).toHaveBeenCalledWith(
-        expect.objectContaining({ shippingAddress: REGISTERED_ADDRESS }),
+        expect.objectContaining({ shippingAddress: ADDRESS_ON_FILE }),
       )
     })
 
     it("requests nothing when there is no phone for the courier", async () => {
       mockUseShippingAddressData.mockReturnValue({
-        initialAddress: REGISTERED_ADDRESS,
+        initialAddress: ADDRESS_ON_FILE,
+        kycAddress: null,
         phone: "",
         loading: false,
       })
 
-      const { getByText, getByRole } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText, getByRole } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toDelivery(getByText)
+      await press(getByText, "Submit request")
 
       expect(
         getByRole("button", { name: "Submit request" }).props.accessibilityState,
       ).toEqual(expect.objectContaining({ disabled: true }))
-      expect(getByText("Confirm replacement")).toBeTruthy()
       expect(mockCardReplace).not.toHaveBeenCalled()
     })
 
-    it("requests nothing when there is no registered address to send", async () => {
+    it("requests nothing when there is no address on file to send", async () => {
       mockUseShippingAddressData.mockReturnValue({
         initialAddress: null,
+        kycAddress: null,
         phone: PHONE,
         loading: false,
       })
 
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
+      const { getByText } = renderScreen()
       await flushEffects()
 
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+      await toDelivery(getByText)
+      await press(getByText, "Submit request")
 
       expect(getByText("Confirm replacement")).toBeTruthy()
       expect(mockCardReplace).not.toHaveBeenCalled()
@@ -951,24 +640,10 @@ describe("ReplaceCardScreen request inputs", () => {
     await flushEffects()
   })
 
-  const renderScreen = () =>
-    render(
-      <ContextForScreen>
-        <ReplaceCardScreen />
-      </ContextForScreen>,
-    )
-  type GetByText = ReturnType<typeof render>["getByText"]
-  const press = async (getByText: GetByText, label: string) => {
-    await act(async () => {
-      fireEvent.press(getByText(label))
-    })
-  }
-
   it("follows a card type that arrives after the first render", async () => {
-    const virtualCard = { id: "card-123", cardType: "VIRTUAL" }
     mockUseCardData
       .mockReturnValueOnce({ card: undefined, cards: undefined, loading: true })
-      .mockReturnValue({ card: virtualCard, cards: [virtualCard], loading: false })
+      .mockReturnValue({ card: VIRTUAL_CARD, cards: [VIRTUAL_CARD], loading: false })
 
     const { getByText, queryByText, rerender } = renderScreen()
     rerender(
@@ -978,13 +653,12 @@ describe("ReplaceCardScreen request inputs", () => {
     )
     await flushEffects()
 
-    await press(getByText, "Damaged card")
-    await press(getByText, "Continue")
+    await toDelivery(getByText)
 
-    expect(queryByText("Delivery options")).toBeNull()
+    expect(queryByText("Courier delivery")).toBeNull()
     await press(getByText, "Submit request")
     expect(mockCardReplace).toHaveBeenCalledWith(
-      expect.objectContaining({ shippingAddress: REGISTERED_ADDRESS }),
+      expect.objectContaining({ shippingAddress: ADDRESS_ON_FILE }),
     )
   })
 
@@ -999,10 +673,9 @@ describe("ReplaceCardScreen request inputs", () => {
     const { getByText } = renderScreen()
     await flushEffects()
 
-    await press(getByText, "Damaged card")
-    await press(getByText, "Continue")
+    await toDelivery(getByText)
 
-    expect(getByText("Delivery options")).toBeTruthy()
+    expect(getByText("Courier delivery")).toBeTruthy()
   })
 
   it.each(["Type a PO box", "Type a bad ZIP"])(
@@ -1011,10 +684,7 @@ describe("ReplaceCardScreen request inputs", () => {
       const { getByText, queryByText } = renderScreen()
       await flushEffects()
 
-      await press(getByText, "Damaged card")
-      await press(getByText, "Continue")
-      await press(getByText, "Standard delivery")
-      await press(getByText, "Use registered address as shipping address")
+      await toDelivery(getByText)
       await press(getByText, typeAddress)
       await press(getByText, "Continue")
 
@@ -1025,6 +695,7 @@ describe("ReplaceCardScreen request inputs", () => {
   it("sends nothing when the address and phone failed to load", async () => {
     mockUseShippingAddressData.mockReturnValue({
       initialAddress: null,
+      kycAddress: null,
       phone: "",
       loading: false,
     })
@@ -1032,53 +703,25 @@ describe("ReplaceCardScreen request inputs", () => {
     const { getByText, queryByText } = renderScreen()
     await flushEffects()
 
-    await press(getByText, "Damaged card")
-    await press(getByText, "Continue")
-    await press(getByText, "Standard delivery")
-    await press(getByText, "Type another address")
-    await press(getByText, "Continue")
+    await toConfirmWithTypedAddress(getByText)
 
     expect(queryByText("Confirm replacement")).toBeNull()
     expect(mockCardReplace).not.toHaveBeenCalled()
   })
 
-  it("ships to the registered address again once it is ticked back", async () => {
-    const { getByText } = renderScreen()
-    await flushEffects()
-
-    await press(getByText, "Damaged card")
-    await press(getByText, "Continue")
-    await press(getByText, "Standard delivery")
-    await press(getByText, "Use registered address as shipping address")
-    await press(getByText, "Type another address")
-    await press(getByText, "Use registered address as shipping address")
-    await press(getByText, "Continue")
-    await press(getByText, "Submit request")
-
-    expect(mockCardReplace).toHaveBeenCalledWith(
-      expect.objectContaining({ shippingAddress: REGISTERED_ADDRESS }),
-    )
-  })
-
-  const reasons = [
+  it.each([
     { label: "Lost card", issue: "lost", locks: true },
     { label: "Stolen card", issue: "stolen", locks: true },
     { label: "Damaged card", issue: "damaged", locks: false },
-  ]
-  const deliveries = ["Standard delivery", "Express delivery"]
-  const combinations = reasons.flatMap((reason) =>
-    deliveries.map((delivery) => ({ ...reason, delivery })),
-  )
-
-  it.each(combinations)(
-    "requests $label with $delivery, by courier, with the address and phone",
-    async ({ label, issue, locks, delivery }) => {
+  ])(
+    "requests $label by courier with the address and phone",
+    async ({ label, issue, locks }) => {
       const { getByText } = renderScreen()
       await flushEffects()
 
       await press(getByText, label)
       await press(getByText, "Continue")
-      await press(getByText, delivery)
+      await press(getByText, "Type another address")
       await press(getByText, "Continue")
       await press(getByText, "Submit request")
 
@@ -1086,7 +729,7 @@ describe("ReplaceCardScreen request inputs", () => {
       expect(mockCardReplace).toHaveBeenCalledWith({
         cardId: "card-123",
         issue,
-        shippingAddress: REGISTERED_ADDRESS,
+        shippingAddress: TYPED_ADDRESS,
         phoneNumber: PHONE,
       })
     },
@@ -1105,7 +748,7 @@ describe("ReplaceCardScreen request inputs", () => {
 
       await press(getByText, label)
       await press(getByText, "Continue")
-      await press(getByText, "Standard delivery")
+      await press(getByText, "Type another address")
       await press(getByText, "Continue")
       await press(getByText, "Submit request")
 
@@ -1126,10 +769,7 @@ describe("ReplaceCardScreen request inputs", () => {
     const { getByText } = renderScreen()
     await flushEffects()
 
-    await press(getByText, "Damaged card")
-    await press(getByText, "Continue")
-    await press(getByText, "Standard delivery")
-    await press(getByText, "Continue")
+    await toConfirmWithTypedAddress(getByText)
     await act(async () => {
       fireEvent.press(getByText("Submit request"))
       fireEvent.press(getByText("Submit request"))

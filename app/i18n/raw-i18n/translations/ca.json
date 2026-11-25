@@ -3569,7 +3569,13 @@
       "importantDescription": "Assegureu-vos que la vostra adreça sigui precisa i completa.",
       "noPOBoxes": "Les targetes no es poden lliurar a apartats de correus",
       "signatureRequired": "Es pot requerir signatura en el lliurament",
-      "supportedRegions": "L'adreça ha de ser dins de les regions d'enviament admeses"
+      "supportedRegions": "L'adreça ha de ser dins de les regions d'enviament admeses",
+      "useKycAddress": "Utilitza l'adreça KYC com a adreça d'enviament",
+      "kycAddress": "Adreça KYC",
+      "PrivacyTip": {
+        "title": "Consell de privadesa",
+        "description": "La targeta s'enviarà a aquesta adreça en un sobre discret. Per a més privadesa, potser voldràs enviar-la a una adreça diferent de la de casa teva."
+      }
     },
     "Delivery": {
       "courier": "Lliurament per missatger",
@@ -3638,9 +3644,7 @@
       },
       "Delivery": {
         "title": "Tria la velocitat de lliurament",
-        "subtitle": "Selecciona com de ràpid vols rebre la teva nova targeta",
-        "shippingAddress": "Adreça d'enviament",
-        "useRegisteredAddress": "Utilitza l'adreça registrada com a adreça d'enviament"
+        "subtitle": "Selecciona com de ràpid vols rebre la teva nova targeta"
       },
       "Confirm": {
         "title": "Revisa la teva sol·licitud",
@@ -3683,8 +3687,6 @@
       },
       "Shipping": {
         "title": "Demana la teva targeta física",
-        "registeredAddress": "Adreça registrada",
-        "useRegisteredAddress": "Utilitza l'adreça registrada com a adreça d'enviament",
         "delivery": "Lliurament",
         "deliveryInformation": "Informació de lliurament",
         "bullet1": "Rebràs la informació de seguiment per correu electrònic",

@@ -3569,7 +3569,13 @@
             },
             "noPOBoxes": "私書箱には配達できません",
             "signatureRequired": "配達時に署名が必要な場合があります",
-            "supportedRegions": "配送対応地域内の住所である必要があります"
+            "supportedRegions": "配送対応地域内の住所である必要があります",
+            "useKycAddress": "KYCの住所を配送先住所として使用",
+            "kycAddress": "KYCの住所",
+            "PrivacyTip": {
+                "title": "プライバシーのヒント",
+                "description": "カードは目立たない封筒でこの住所に送られます。プライバシーを守るため、ご自宅以外の住所に送ることもご検討ください。"
+            }
         },
         "Delivery": {
             "courier": "宅配便",
@@ -3639,9 +3645,7 @@
             },
             "Delivery": {
                 "title": "配送速度を選択",
-                "subtitle": "新しいカードをどのくらい早く受け取りたいかを選択してください",
-                "shippingAddress": "配送先住所",
-                "useRegisteredAddress": "登録住所を配送先住所として使用"
+                "subtitle": "新しいカードをどのくらい早く受け取りたいかを選択してください"
             },
             "Confirm": {
                 "title": "リクエストを確認",
@@ -3683,8 +3687,6 @@
             },
             "Shipping": {
                 "title": "物理カードを注文",
-                "registeredAddress": "登録済み住所",
-                "useRegisteredAddress": "登録済み住所を配送先住所として使用",
                 "delivery": "配送",
                 "deliveryInformation": "配送情報",
                 "bullet1": "追跡情報はメールで届きます",

@@ -14,7 +14,6 @@ import { useCardData } from "@app/hooks"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
-import { EMPTY_ADDRESS } from "../types"
 import { isAddressValid } from "../utils"
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
@@ -46,7 +45,12 @@ export const ReplaceCardScreen: React.FC = () => {
   const { cardId } = route.params
 
   const { card, cards, loading: cardLoading } = useCardData()
-  const { initialAddress, phone, loading: addressLoading } = useShippingAddressData()
+  const {
+    initialAddress,
+    kycAddress,
+    phone,
+    loading: addressLoading,
+  } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
   const { lockCard, loading: lockLoading } = useLockCard()
 
@@ -61,7 +65,7 @@ export const ReplaceCardScreen: React.FC = () => {
     state,
     setSelectedIssue,
     setSelectedDelivery,
-    toggleUseRegisteredAddress,
+    toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
     completeFlow,
@@ -76,31 +80,25 @@ export const ReplaceCardScreen: React.FC = () => {
     return stepOrder.map((step) => labelMap[step])
   }, [LL, stepOrder])
 
-  const registeredAddress = useMemo(
-    () => initialAddress ?? EMPTY_ADDRESS,
-    [initialAddress],
-  )
-  const hasRegisteredAddress = initialAddress !== null
-
-  /** A virtual card ships nothing, yet blink-card takes an address: the registered one. */
-  const isRegisteredAddressSent = isVirtualCard || state.useRegisteredAddress
-  const shippingAddress = isRegisteredAddressSent
-    ? registeredAddress
-    : state.customAddress
+  /** A virtual card ships nothing, yet blink-card takes an address: the one on file. A
+   *  physical card ships to the KYC address once the member picks it, else to the
+   *  address they typed, which never starts as home (D42). */
+  const isCustomAddressSent = !isVirtualCard && !state.useKycAddress
+  const chosenAddress = state.useKycAddress ? kycAddress : state.customAddress
+  const shippingAddress = isVirtualCard ? initialAddress : chosenAddress
   const isCustomAddressValid = useMemo(
     () => isAddressValid(state.customAddress, { checkFullName: false }),
     [state.customAddress],
   )
-  /** The registered address only has to exist; a typed one has to pass the form's checks. */
-  const isShippingAddressReady = isRegisteredAddressSent
-    ? hasRegisteredAddress
-    : isCustomAddressValid
+  /** A typed address has to pass the form's checks; one on file only has to exist. */
+  const isShippingAddressReady = isCustomAddressSent
+    ? isCustomAddressValid
+    : shippingAddress !== null
   const hasPhoneNumber = phone !== ""
   /** Everything the request sends: the address and the courier's phone. */
   const isRequestReady = isShippingAddressReady && hasPhoneNumber
-  /** The courier starts chosen, so Continue waits only on the request itself. */
-  const isDeliveryContinueDisabled = !isRequestReady
-  const isSubmitDisabled = !isRequestReady
+  /** Only a request with everything it needs goes out. */
+  const requestAddress = isRequestReady ? shippingAddress : null
 
   const handleReportIssueContinue = useCallback(async () => {
     if (!state.selectedIssue) return
@@ -119,12 +117,12 @@ export const ReplaceCardScreen: React.FC = () => {
   const handleSubmit = useCallback(async () => {
     if (!state.selectedIssue) return
     /** Fails closed on the same check that enables the buttons. */
-    if (!isRequestReady) return
+    if (!requestAddress) return
 
     const isRequested = await replaceCard({
       cardId,
       issue: state.selectedIssue,
-      shippingAddress,
+      shippingAddress: requestAddress,
       phoneNumber: phone,
     })
     if (!isRequested) {
@@ -153,8 +151,7 @@ export const ReplaceCardScreen: React.FC = () => {
     replaceCard,
     cardId,
     state.selectedIssue,
-    isRequestReady,
-    shippingAddress,
+    requestAddress,
     phone,
     completeFlow,
     navigation,
@@ -191,7 +188,8 @@ export const ReplaceCardScreen: React.FC = () => {
           subtitle: LL.CardFlow.ReplaceCard.Delivery.subtitle(),
           buttonLabel: LL.common.continue(),
           onButtonPress: goToNextStep,
-          isButtonDisabled: isDeliveryContinueDisabled,
+          /** The courier starts chosen, so Continue waits only on the request itself. */
+          isButtonDisabled: !isRequestReady,
         }
       case Step.Confirm:
         return {
@@ -201,7 +199,7 @@ export const ReplaceCardScreen: React.FC = () => {
           subtitle: LL.CardFlow.ReplaceCard.Confirm.subtitle(),
           buttonLabel: LL.CardFlow.ReplaceCard.Confirm.submitRequest(),
           onButtonPress: submitOnce,
-          isButtonDisabled: isSubmitDisabled,
+          isButtonDisabled: !isRequestReady,
         }
     }
   }, [
@@ -210,10 +208,9 @@ export const ReplaceCardScreen: React.FC = () => {
     LL,
     handleReportIssueContinue,
     state.selectedIssue,
-    isDeliveryContinueDisabled,
+    isRequestReady,
     goToNextStep,
     submitOnce,
-    isSubmitDisabled,
   ])
 
   const stepContent = useMemo((): React.ReactNode => {
@@ -230,10 +227,9 @@ export const ReplaceCardScreen: React.FC = () => {
           <DeliveryStep
             selectedDelivery={state.selectedDelivery}
             onSelectDelivery={setSelectedDelivery}
-            hasRegisteredAddress={hasRegisteredAddress}
-            registeredAddress={registeredAddress}
-            useRegisteredAddress={state.useRegisteredAddress}
-            onToggleUseRegisteredAddress={toggleUseRegisteredAddress}
+            kycAddress={kycAddress}
+            useKycAddress={state.useKycAddress}
+            onToggleUseKycAddress={toggleUseKycAddress}
             customAddress={state.customAddress}
             onCustomAddressChange={setCustomAddress}
           />
@@ -249,9 +245,8 @@ export const ReplaceCardScreen: React.FC = () => {
     state,
     setSelectedIssue,
     setSelectedDelivery,
-    hasRegisteredAddress,
-    registeredAddress,
-    toggleUseRegisteredAddress,
+    kycAddress,
+    toggleUseKycAddress,
     setCustomAddress,
     isVirtualCard,
   ])
