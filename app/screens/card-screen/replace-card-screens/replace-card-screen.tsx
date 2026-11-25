@@ -14,7 +14,7 @@ import { useCardData } from "@app/hooks"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
-import { Delivery, EMPTY_ADDRESS } from "../types"
+import { EMPTY_ADDRESS } from "../types"
 import { isAddressValid } from "../utils"
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
@@ -98,7 +98,8 @@ export const ReplaceCardScreen: React.FC = () => {
   const hasPhoneNumber = phone !== ""
   /** Everything the request sends: the address and the courier's phone. */
   const isRequestReady = isShippingAddressReady && hasPhoneNumber
-  const isDeliveryContinueDisabled = !state.selectedDelivery || !isRequestReady
+  /** The courier starts chosen, so Continue waits only on the request itself. */
+  const isDeliveryContinueDisabled = !isRequestReady
   const isSubmitDisabled = !isRequestReady
 
   const handleReportIssueContinue = useCallback(async () => {
@@ -188,9 +189,7 @@ export const ReplaceCardScreen: React.FC = () => {
           iconColor: colors.success,
           title: LL.CardFlow.ReplaceCard.Delivery.title(),
           subtitle: LL.CardFlow.ReplaceCard.Delivery.subtitle(),
-          buttonLabel: state.selectedDelivery
-            ? LL.common.continue()
-            : LL.CardFlow.ReplaceCard.Delivery.chooseDeliverySpeed(),
+          buttonLabel: LL.common.continue(),
           onButtonPress: goToNextStep,
           isButtonDisabled: isDeliveryContinueDisabled,
         }
@@ -211,7 +210,6 @@ export const ReplaceCardScreen: React.FC = () => {
     LL,
     handleReportIssueContinue,
     state.selectedIssue,
-    state.selectedDelivery,
     isDeliveryContinueDisabled,
     goToNextStep,
     submitOnce,
@@ -242,13 +240,8 @@ export const ReplaceCardScreen: React.FC = () => {
         )
       case Step.Confirm:
         if (!state.selectedIssue) return null
-        if (!isVirtualCard && !state.selectedDelivery) return null
         return (
-          <ConfirmStep
-            issueType={state.selectedIssue}
-            deliveryType={state.selectedDelivery ?? Delivery.Standard}
-            isVirtualCard={isVirtualCard}
-          />
+          <ConfirmStep issueType={state.selectedIssue} isVirtualCard={isVirtualCard} />
         )
     }
   }, [
