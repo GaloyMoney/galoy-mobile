@@ -33,7 +33,9 @@ const MIGRATION_OPERATIONS = [
  *  for a resend to remove, and a card application that landed refuses a second one. A card
  *  order that landed is refused as in progress, then a resend orders a second card, and a
  *  card can hold only one open replacement request. A card close follows a zero balance
- *  read, which a resend would act on after it went stale. */
+ *  read, which a resend would act on after it went stale. Each Card Balance deposit
+ *  created spends the account's cooldown and one of its pending deposits, so a resend is
+ *  refused for a while. */
 const IRREVERSIBLE_OPERATIONS = [
   ...MIGRATION_OPERATIONS,
   "accountDelete",
@@ -46,6 +48,7 @@ const IRREVERSIBLE_OPERATIONS = [
   "cardCreate",
   "cardReplace",
   "cardClose",
+  "cardCollateralDepositIntentCreate",
 ]
 
 /**

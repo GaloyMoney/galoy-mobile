@@ -98,6 +98,20 @@ const isUnderway = (
   facts: CardActivationFacts | undefined,
 ): facts is CardActivationFacts => facts !== undefined && !facts.isSetupComplete
 
+/** A screen opened over the dashboard once the activation is complete, with the params
+ *  its route takes. */
+export type ActivationThen = {
+  [Name in keyof RootStackParamList]: undefined extends RootStackParamList[Name]
+    ? { name: Name; params?: RootStackParamList[Name] }
+    : { name: Name; params: RootStackParamList[Name] }
+}[keyof RootStackParamList]
+
+type CompleteOptions = {
+  /** The way the member chose to go on with: opened over the dashboard, so leaving it
+   *  lands on the dashboard. */
+  then?: ActivationThen
+}
+
 /** The facts of a member whose activation has started, read from the cards it counts:
  *  a failed order or a canceled card would hold the member on a PIN no card can take. An
  *  open activation at a step this build doesn't know is left unknown, as before the flow
@@ -306,7 +320,7 @@ export const useCardActivation = ({
    *  activation had been read yet or not, unless the member left the step meanwhile: the
    *  completion still counts, and wherever they went stays. */
   const complete = useCallback(
-    () =>
+    ({ then }: CompleteOptions = {}) =>
       run(async () => {
         try {
           await completeActivation()
@@ -316,7 +330,10 @@ export const useCardActivation = ({
           return
         }
         if (!navigation.isFocused()) return
-        resetStack((routes) => routesPastFlow(routes, { name: "cardDashboardScreen" }))
+        resetStack((routes) => {
+          const doneRoutes = routesPastFlow(routes, { name: "cardDashboardScreen" })
+          return then ? [...doneRoutes, then] : doneRoutes
+        })
       }),
     [run, completeActivation, navigation, resetStack, LL],
   )
