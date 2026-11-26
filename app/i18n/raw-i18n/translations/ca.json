@@ -3571,6 +3571,12 @@
         "skip": "Omet la recàrrega"
       }
     },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Espera {seconds} segons i torna-ho a provar.",
+      "tooManyPending": "Tens massa recàrregues pendents. Torna-ho a provar més tard.",
+      "insufficient": "El saldo de la teva targeta no cobreix aquest import.",
+      "inReview": "Estem revisant aquesta transferència. Contacta amb el suport si no arriba aviat."
+    },
     "ShippingAddress": {
       "title": "Adreça d'enviament",
       "firstName": "Nom",

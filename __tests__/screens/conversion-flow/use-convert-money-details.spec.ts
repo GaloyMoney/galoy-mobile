@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react-native"
 
-import { WalletCurrency } from "@app/graphql/generated"
+import { Wallet, WalletCurrency } from "@app/graphql/generated"
 import { useConvertMoneyDetails } from "@app/screens/conversion-flow/use-convert-money-details"
 
 jest.mock("@app/hooks/use-price-conversion", () => ({
@@ -16,8 +16,18 @@ jest.mock("@app/hooks/use-display-currency", () => ({
   }),
 }))
 
-const emptyBtcWallet = { id: "btc-1", balance: 0, walletCurrency: WalletCurrency.Btc }
-const usdWallet = { id: "usd-1", balance: 500, walletCurrency: WalletCurrency.Usd }
+type WalletFragment = Pick<Wallet, "id" | "balance" | "walletCurrency">
+
+const emptyBtcWallet: WalletFragment = {
+  id: "btc-1",
+  balance: 0,
+  walletCurrency: WalletCurrency.Btc,
+}
+const usdWallet: WalletFragment = {
+  id: "usd-1",
+  balance: 500,
+  walletCurrency: WalletCurrency.Usd,
+}
 
 describe("useConvertMoneyDetails", () => {
   it("opens in the direction it is given, even from an empty balance", () => {

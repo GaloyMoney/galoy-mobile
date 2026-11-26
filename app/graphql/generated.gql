@@ -393,6 +393,16 @@ mutation cardCollateralDepositIntentCreate($input: CardCollateralDepositIntentCr
   }
 }
 
+mutation cardCollateralWithdraw($input: CardCollateralWithdrawInput!) {
+  cardCollateralWithdraw(input: $input) {
+    id
+    amountSats
+    status
+    requestedAt
+    __typename
+  }
+}
+
 mutation cardConsumerApplicationCreate($input: CardConsumerApplicationCreateInput!) {
   cardConsumerApplicationCreate(input: $input) {
     id
