@@ -42,6 +42,21 @@ describe("useConvertMoneyDetails", () => {
     expect(result.current.toWallet).toBe(usdWallet)
   })
 
+  it("keeps the extra fields of each side", () => {
+    const btcSide = { ...emptyBtcWallet, balance: 22, kind: "BTC" }
+    const cardSide = {
+      id: "card-1",
+      balance: 125000,
+      walletCurrency: WalletCurrency.Btc,
+      kind: "CARD",
+    }
+    const { result } = renderHook(() =>
+      useConvertMoneyDetails({ initialFromWallet: btcSide, initialToWallet: cardSide }),
+    )
+
+    expect(result.current.toWallet?.kind).toBe("CARD")
+  })
+
   it("has no wallets until they are known", () => {
     const { result } = renderHook(() => useConvertMoneyDetails())
 
