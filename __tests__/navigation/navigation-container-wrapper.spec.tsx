@@ -146,6 +146,7 @@ import {
   processLinkForAction,
   useAuthenticationContext,
 } from "@app/navigation/navigation-container-wrapper"
+import { CARD } from "@app/types/amounts"
 import { MigrationSupportOrigin, MigrationSupportReason } from "@app/types/migration"
 import { AuthenticationScreenPurpose, PinScreenPurpose } from "@app/utils/enum"
 
@@ -459,6 +460,30 @@ describe("NavigationContainerWrapper boot splash", () => {
     })
 
     expect(RNBootSplash.hide).toHaveBeenCalledWith({ fade: true })
+  })
+})
+
+/** blink-wip#2271: a bulletin's or push's card/add-funds link opens the Transfer into the
+ *  Card Balance, which the screens config alone cannot give its params. */
+describe("NavigationContainerWrapper deep links", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockBlockerVisible = false
+    mockIsReady = true
+    mockLinking = undefined
+    mockRootState = STACK_AT_BLOCKER
+    mockIsCustodialAccountConfirmed = true
+  })
+
+  it("opens a card/add-funds link on the Transfer into the Card Balance", async () => {
+    renderWrapper(<Text testID="child">child</Text>)
+
+    await waitFor(() => expect(mockLinking).toBeDefined())
+    expect(mockLinking?.getStateFromPath?.("card/add-funds", mockLinking.config)).toEqual(
+      {
+        routes: [{ name: "conversionDetails", params: { destination: CARD } }],
+      },
+    )
   })
 })
 

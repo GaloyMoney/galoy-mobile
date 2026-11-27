@@ -8,7 +8,6 @@ import { bootSplashGate } from "./boot-splash-gate"
 import analytics from "@react-native-firebase/analytics"
 import {
   createNavigationContainerRef,
-  getStateFromPath,
   LinkingOptions,
   NavigationContainer,
   NavigationState,
@@ -26,7 +25,11 @@ import { useIsCustodialAccountConfirmed } from "@app/hooks/use-is-custodial-acco
 import { useMigrationBlocker } from "@app/screens/account-migration/hooks/use-migration-blocker"
 import { TwoFactorSessionPrompt } from "@app/types/two-factor-enforcement"
 
-import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from "./deep-link-screens"
+import {
+  DEEP_LINK_SCREENS,
+  getDeepLinkState,
+  isCardDeepLinkPath,
+} from "./deep-link-screens"
 import { isMigrationRoute } from "./migration-routes"
 import { RootStackParamList } from "./stack-param-lists"
 import { isSetupKeyAtStake } from "./two-factor-remedy-routes"
@@ -354,7 +357,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
       const isCardLinkWithoutCard =
         !isCustodialAccountConfirmed && isCardDeepLinkPath(path)
       if (isCardLinkWithoutCard) return undefined
-      return getStateFromPath(path, options)
+      return getDeepLinkState(path, options)
     },
     getInitialURL: async () => {
       const url = await Linking.getInitialURL()
