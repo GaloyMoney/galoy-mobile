@@ -58,7 +58,7 @@ const ipapiAdapter: IpLookupAdapter = async (timeout) => {
   return data?.country_code as CountryCode | undefined
 }
 
-// Free fallback, no key and no daily limit: answers the caller's address with "/myip"
+// Free fallback with no key: answers the caller's address with "/myip"
 const vpndetectionAdapter: IpLookupAdapter = async (timeout) => {
   const { data } = await axios.get("https://api.vpndetection.io/myip", { timeout })
   return data?.location?.country as CountryCode | undefined
