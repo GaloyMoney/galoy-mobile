@@ -58,7 +58,7 @@ const lightSemantic = {
 
   accent: "#fc5805",
 
-  error: "#DC2626",
+  error: "#FF5B5B",
   errorBackground: "#FEE2E2",
 
   warning: "#E18E02",
@@ -93,7 +93,7 @@ const darkSemantic = {
 
   accent: "#ffad0d",
 
-  error: "#DC2626",
+  error: "#FF5B5B",
   errorBackground: "#7F1D1D",
 
   warning: "#FFC563",
