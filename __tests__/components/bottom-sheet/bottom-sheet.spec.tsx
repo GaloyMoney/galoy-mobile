@@ -58,11 +58,41 @@ const settle = () =>
     })
   })
 
-jest.mock("react-native-reanimated", () => ({
-  __esModule: true,
-  ...jest.requireActual("react-native-reanimated"),
-  useScrollViewOffset: () => mockScrollOffset,
-}))
+/**
+ * On a device a flag written from JS reaches the UI thread first: a read in the
+ * same tick still returns the old value. Under jest a shared value is a plain
+ * box, so a test that needs that lag turns this on and gets boolean shared
+ * values whose writes land a microtask later.
+ */
+let mockLagFlags = false
+jest.mock("react-native-reanimated", () => {
+  const actual = jest.requireActual("react-native-reanimated")
+  const { useRef } = jest.requireActual("react")
+  return {
+    __esModule: true,
+    ...actual,
+    useScrollViewOffset: () => mockScrollOffset,
+    useSharedValue: (initial: unknown) => {
+      const real = actual.useSharedValue(initial)
+      const lagged = useRef(null)
+      if (!mockLagFlags || typeof initial !== "boolean") return real
+      if (!lagged.current) {
+        let seen = initial
+        lagged.current = {
+          get value() {
+            return seen
+          },
+          set value(next: boolean) {
+            Promise.resolve().then(() => {
+              seen = next
+            })
+          },
+        }
+      }
+      return lagged.current
+    },
+  }
+})
 
 const SHEET_TEST_ID = "sheet"
 
@@ -277,6 +307,27 @@ describe("BottomSheet", () => {
     await waitFor(() =>
       expect(getAnimatedStyle(sheet)).toMatchObject({ transform: [{ translateY: 0 }] }),
     )
+  })
+
+  /** The race a sender met on Send's amount step (blink-wip#2357): a sheet that had
+   *  closed came back with its flag still reading "on its way out", skipped its spring
+   *  and stayed off the bottom of the screen. */
+  it("comes back up when shown again after it has closed", async () => {
+    mockLagFlags = true
+    try {
+      const onClose = jest.fn()
+      const { getByTestId, rerender } = renderSheet({ onClose })
+      await settle()
+
+      rerender(sheetElement({ isVisible: false, onClose }))
+      await settle()
+      rerender(sheetElement({ isVisible: true, onClose }))
+
+      const sheet = await waitFor(() => getByTestId(SHEET_TEST_ID))
+      await waitFor(() => expect(translateYOf(sheet)).toBeLessThan(1))
+    } finally {
+      mockLagFlags = false
+    }
   })
 
   it("takes itself off the screen once it is no longer visible", async () => {
