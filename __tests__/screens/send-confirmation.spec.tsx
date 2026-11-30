@@ -2700,18 +2700,18 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       expect(screen.queryByTestId("Successful Fee")).toBeNull()
     })
 
-    it("shows the fee error under the card, not in the Fee row, and outlines the card red when the quote fails", async () => {
+    it("shows the fee error in the slot under the amount, not in the Fee row, and outlines the card red when the quote fails", async () => {
       mockUseFee.mockReturnValue({ status: "error" })
       await renderReview(buildBtcSettlementRoute(1000))
 
-      expect(textPosition(LL.common.feeError())).toBeGreaterThan(
+      expect(textPosition(LL.common.feeError())).toBeLessThan(
         textPosition(LL.SendBitcoinConfirmationScreen.feeLabel()),
       )
       expect(screen.getByText("—")).toBeTruthy()
       expect(outlineColor()).toBe(colors.light.error)
     })
 
-    it("marks a maximum fee with * and explains it under the card, in grey", async () => {
+    it("marks a maximum fee with * and explains it in the slot under the amount, in grey", async () => {
       mockUseFee.mockReturnValue({
         status: "error",
         amount: { amount: 10, currency: WalletCurrency.Btc, currencyCode: "BTC" },
@@ -2770,7 +2770,46 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
     })
   })
 
-  describe("notices under Details", () => {
+  describe("notices in the slot under the amount", () => {
+    /** The slot's view: the nearest one above a notice that holds the slot's height. */
+    const slotOf = (node: ReturnType<typeof screen.getByText>) => {
+      let at: typeof node | null = node
+      while (at && StyleSheet.flatten(at.props.style)?.minHeight !== 24) at = at.parent
+      if (!at) throw new Error("the notice is not in the slot")
+      return at
+    }
+
+    /** One line, 5 under the amount, above the cards, as drawn (blink-wip#2354); its
+     *  actions follow the line inside it, so they never move the cards. */
+    it("holds the line and its action above the details card, 5 under the amount", async () => {
+      btcBalance(1050)
+      btcFee(100)
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      const [message] = screen.getAllByText(/Total exceeds your balance/)
+      const [chip] = screen.getAllByText(LL.SendBitcoinConfirmationScreen.changeAmount())
+      const slot = slotOf(message)
+
+      expect(StyleSheet.flatten(slot.props.style)).toEqual(
+        expect.objectContaining({ marginTop: 5, minHeight: 24 }),
+      )
+      expect(slotOf(chip)).toBe(slot)
+      expect(textPosition("Total exceeds your balance")).toBeLessThan(
+        textPosition(LL.SendBitcoinConfirmationScreen.feeLabel()),
+      )
+    })
+
+    it("shows a blocking error ahead of the high-fee advice", async () => {
+      btcBalance(1050)
+      btcFee(100)
+      await renderReview(buildOnchainRoute(1000, { payoutSpeed: PayoutSpeed.Fast }))
+
+      expect(screen.getAllByText(/Total exceeds your balance/).length).toBeGreaterThan(0)
+      expect(
+        screen.queryByText(LL.SendBitcoinConfirmationScreen.lightningRecommended()),
+      ).toBeNull()
+    })
+
     it("outlines the card red, explains the shortfall and offers Change amount when the total exceeds the balance", async () => {
       btcBalance(1050)
       btcFee(100)

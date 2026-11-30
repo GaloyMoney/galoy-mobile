@@ -80,15 +80,23 @@ describe("inline messages and the screen reader", () => {
  *  fills its 24 slot; one line sits centred, a wrapped one reads left-aligned. The plain
  *  unfilled line keeps its info look. */
 describe("GaloyErrorBox's centred line", () => {
-  const unfilled = (centered?: boolean) => {
+  const unfilled = (centered?: boolean, isWarning?: boolean) => {
     const screen = render(
-      wrap(<GaloyErrorBox errorMessage="Low funds" filled={false} centered={centered} />),
+      wrap(
+        <GaloyErrorBox
+          errorMessage="Low funds"
+          filled={false}
+          centered={centered}
+          isWarning={isWarning}
+        />,
+      ),
     )
     const text = screen.getByText("Low funds")
     let row = text.parent
     while (row && (row.type as string) !== "View") row = row.parent
     return {
       icon: screen.UNSAFE_getByType(GaloyIcon).props.name,
+      iconColor: screen.UNSAFE_getByType(GaloyIcon).props.color,
       row: StyleSheet.flatten(row?.props.style),
       text: StyleSheet.flatten(text.props.style),
     }
@@ -103,6 +111,16 @@ describe("GaloyErrorBox's centred line", () => {
     expect(row.justifyContent).toBe("center")
     expect(text).toMatchObject({ textAlign: "left", lineHeight: 18, flexShrink: 1 })
     expect(text.flex).toBeUndefined()
+  })
+
+  it("draws an alert in the warning colour and an error in the error colour", () => {
+    const warning = unfilled(true, true)
+    const error = unfilled(true)
+
+    expect(warning.iconColor).toBe(theme.lightColors?.warning)
+    expect(warning.text.color).toBe(theme.lightColors?.warning)
+    expect(error.iconColor).toBe(theme.lightColors?.error)
+    expect(error.text.color).toBe(theme.lightColors?.error)
   })
 
   it("leaves the plain unfilled line as it was", () => {
