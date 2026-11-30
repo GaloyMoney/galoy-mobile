@@ -1,5 +1,6 @@
 import React from "react"
 
+import { StyleSheet } from "react-native"
 import { act, render, screen } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 import { SafeAreaProvider } from "react-native-safe-area-context"
@@ -155,14 +156,24 @@ jest.mock("@app/components/amount-input-screen/use-number-pad", () => ({
   useNumberPad: (args: { onAmountChange: (amount: unknown) => void }) =>
     mockUseNumberPad(args),
 }))
-jest.mock("@app/components/currency-keyboard", () => ({ CurrencyKeyboard: () => null }))
+jest.mock("@app/components/currency-keyboard", () => ({
+  CurrencyKeyboard: () => {
+    const { View } = jest.requireActual("react-native")
+    return <View testID="currency-keyboard" />
+  },
+}))
 jest.mock("@app/screens/send-bitcoin-screen/send-hero", () => ({
   SendHero: () => null,
 }))
 jest.mock("@app/screens/send-bitcoin-screen/amount-entry/send-wallet-summary", () => ({
   SendWalletSummary: () => null,
 }))
-jest.mock("@app/components/note-input", () => ({ NoteInput: () => null }))
+jest.mock("@app/components/note-input", () => ({
+  NoteInput: () => {
+    const { View } = jest.requireActual("react-native")
+    return <View testID="note-input" />
+  },
+}))
 jest.mock("@app/screens/send-bitcoin-screen/high-fee-sheet", () => ({
   HighFeeSheet: () => null,
 }))
@@ -188,6 +199,11 @@ const I18N = { LL: LL_STUB }
 
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => I18N,
+}))
+
+let mockIsSmallDevice = false
+jest.mock("@app/hooks/use-is-small-device", () => ({
+  useIsSmallDevice: () => mockIsSmallDevice,
 }))
 
 const PENDING_TEST_ID = "send-wallet-list-pending"
@@ -426,5 +442,55 @@ describe("SendBitcoinDetailsScreen when a rate arrives after an amount was typed
 
     expect(amountsSet[amountsSet.length - 1]).toEqual(toBtcMoneyAmount(1000))
     expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false)
+  })
+})
+
+/** A short phone spaces the fields, the keypad and the CTA an even 10 apart. */
+describe("SendBitcoinDetailsScreen spacing", () => {
+  /** The nearest view above a node that sets the given style property. */
+  const setting = (testID: string, property: "rowGap" | "paddingTop") => {
+    for (let at = screen.getByTestId(testID).parent; at; at = at.parent) {
+      const value = StyleSheet.flatten(at.props.style)?.[property]
+      if (value !== undefined) return value
+    }
+    return undefined
+  }
+  const gaps = () => ({
+    fields: setting("note-input", "rowGap"),
+    abovePad: setting("currency-keyboard", "paddingTop"),
+    aboveCta: StyleSheet.flatten(
+      screen.UNSAFE_getByType(GaloyPrimaryButton).props.containerStyle,
+    )?.marginTop,
+  })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS)
+    mockCreatePaymentDetail.mockImplementation(
+      ({ convertMoneyAmount, sendingWalletDescriptor }) =>
+        createNoAmountLightningPaymentDetails({
+          paymentRequest: "lnbc1noamount",
+          unitOfAccountAmount: toBtcMoneyAmount(0),
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+    )
+  })
+
+  afterEach(() => {
+    mockIsSmallDevice = false
+  })
+
+  it("keeps 14 between the fields, 14 above the keypad and 20 above the CTA", () => {
+    renderScreen()
+
+    expect(gaps()).toEqual({ fields: 14, abovePad: 14, aboveCta: 20 })
+  })
+
+  it("sets every gap to 10 on a small device", () => {
+    mockIsSmallDevice = true
+    renderScreen()
+
+    expect(gaps()).toEqual({ fields: 10, abovePad: 10, aboveCta: 10 })
   })
 })

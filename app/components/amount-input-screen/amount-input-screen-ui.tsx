@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from "react-native"
 import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 
 import { radius } from "@app/rne-theme/radius"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { haptics } from "@app/utils/haptics"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
@@ -47,7 +48,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   disabledKeys,
 }) => {
   const { LL } = useI18nContext()
-  const styles = useStyles()
+  const styles = useStyles({ isSmallDevice: useIsSmallDevice() })
   const { theme } = useTheme()
 
   const hasSecondary = Boolean(secondaryCurrencyFormattedAmount)
@@ -153,7 +154,9 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   )
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+type StyleProps = { isSmallDevice: boolean }
+
+const useStyles = makeStyles(({ colors }, { isSmallDevice }: StyleProps) => ({
   sheet: {
     paddingTop: 6,
     paddingHorizontal: 20,
@@ -235,8 +238,9 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 8,
     paddingVertical: 3,
   },
+  /** Tighter on a short phone, matching the send amount step. */
   keyboardContainer: {
-    paddingTop: 14,
+    paddingTop: isSmallDevice ? 10 : 14,
     paddingBottom: 0,
   },
   ctaSection: {

@@ -15,6 +15,7 @@ import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { IconHero } from "@app/components/icon-hero"
 import { SUCCESS_BADGE_DURATION_MS, SuccessBadge } from "@app/components/success-badge"
 import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-announcement"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 import { cappedFontScale, MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
@@ -169,6 +170,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
     theme: { colors },
   } = useTheme()
   const { LL } = useI18nContext()
+  const isSmallDevice = useIsSmallDevice()
 
   /** The amount as one phrase: the screen reader reads the hero as a single element. */
   const amountLabel = [primaryAmount, secondaryAmount].filter(Boolean).join(", ")
@@ -421,6 +423,9 @@ export const SendHero: React.FC<SendHeroProps> = ({
       hasIconBackground={false}
       compact
       iconFrameStyle={isMorphing ? sentIconFrameStyle : undefined}
+      // A short phone needs the room on amount entry; review keeps the glyph the sent
+      // badge grows out of.
+      hasIcon={!(active && isSmallDevice)}
       caption={captionNode}
       title={amounts}
     />
