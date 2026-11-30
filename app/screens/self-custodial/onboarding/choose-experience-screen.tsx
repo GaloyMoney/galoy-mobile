@@ -36,7 +36,8 @@ const MODE_ICON_SIZE = 22
 /**
  * Lets a self-custodial user pick their region posture (Enhanced or Anon). The settings
  * entry edits the active account in place; onboarding entries forward to the destination
- * their caller passed, so the same screen serves creation, restore and migration.
+ * their caller passed, so the same screen serves creation and restore. Migration never
+ * asks: it records Enhanced (see useCompleteBackup).
  */
 export const ChooseExperienceScreen: React.FC = () => {
   const styles = useStyles()
@@ -71,8 +72,7 @@ export const ChooseExperienceScreen: React.FC = () => {
 
   /** Settings preselects the active account's mode; a restore that already knows its
    *  account honors that account's stored mode. Re-entry (a back press out of the next
-   *  screen, or a migration resume onto this one) must not silently downgrade a
-   *  deliberate Anon to the Enhanced default. Creation has no account to read yet. */
+   *  screen) must not silently downgrade a deliberate Anon to the Enhanced default. Creation has no account to read yet. */
   const storedOnboardingMode =
     onContinue && "accountId" in onContinue ? getModeFor(onContinue.accountId) : null
   const initialMode = onContinue
@@ -122,8 +122,8 @@ export const ChooseExperienceScreen: React.FC = () => {
   const isContinueWaiting = isChecking || isSettingsBalanceUnknown
 
   /**
-   * Restore and migration arrive with the account already activated and only the screen
-   * ahead resetting to Primary, so leaving backwards would strand a live account on an
+   * Restore arrives with the account already activated and only the screen ahead
+   * resetting to Primary, so leaving backwards would strand a live account on an
    * onboarding screen with no mode recorded. Guarding through the navigator rather than the
    * hidden header arrow alone is deliberate: `beforeRemove` also catches the Android
    * hardware back, which suppressing the arrow does not.
@@ -248,15 +248,6 @@ export const ChooseExperienceScreen: React.FC = () => {
           { mode: selected },
         )
         navigation.navigate("selfCustodialBackupSuccess")
-        return
-      case ChooseExperienceContinueRoute.BalancesOverview:
-        setAccountMode(onContinue.accountId, selected)
-        measureFor(
-          { accountId: onContinue.accountId, mode: selected },
-          ScEvent.AccountModeSelected,
-          { mode: selected },
-        )
-        navigation.navigate("accountMigrationBalancesOverview")
         return
       default: {
         const _exhaustive: never = onContinue
