@@ -15,8 +15,9 @@ type GaloyErrorBoxProps = {
   /** The unfilled variant is a bare left-aligned line, for an error that sits right above the
    *  field it is about (which carries the red outline) rather than in a box of its own. */
   filled?: boolean
-  /** Unfilled only: the Send error row under the amount, centred with the warning glyph at
-   *  P3's own 18 line, so one line fills the 24 slot as drawn. */
+  /** Unfilled only: the Send error row under the amount, with the warning glyph at P3's own
+   *  18 line, so one line fills the 24 slot as drawn. One line sits centred; a message that
+   *  wraps reads left-aligned. */
   centered?: boolean
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
    *  default, since a screen that opens with an error is already read. */
@@ -104,8 +105,9 @@ const useStyles = makeStyles(({ colors }) => ({
   centeredContainer: {
     justifyContent: "center",
   },
+  /** Left-aligned and hugging its text, so one line sits centred with its glyph and a
+   *  wrapped message reads from a straight left edge. */
   centeredText: {
-    textAlign: "center",
     lineHeight: 18,
   },
 }))
