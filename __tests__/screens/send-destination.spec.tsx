@@ -277,6 +277,16 @@ describe("SendBitcoinDestinationScreen", () => {
     }
   }
 
+  const createOwnOnchainAddressResult = (): ParseDestinationResult => ({
+    valid: false,
+    invalidReason: InvalidDestinationReason.OwnOnchainAddress,
+    invalidPaymentDestination: {
+      valid: true,
+      paymentType: PaymentType.Onchain,
+      address: "bc1pown",
+    },
+  })
+
   it.each([
     {
       name: "shows confirm modal for a new phone destination",
@@ -679,6 +689,13 @@ describe("SendBitcoinDestinationScreen", () => {
       result: createInvalidAmountResult(),
       expectedText: (ll: ReturnType<typeof i18nObject>) =>
         ll.SendBitcoinDestinationScreen.invalidAmount(),
+    },
+    {
+      name: "shows the on-chain self-payment error for the wallet's own address",
+      input: "bc1pown",
+      result: createOwnOnchainAddressResult(),
+      expectedText: (ll: ReturnType<typeof i18nObject>) =>
+        ll.SendBitcoinScreen.onchainSelfPayment(),
     },
   ])("$name", async ({ input, result, expectedText }) => {
     parseDestinationMock.mockResolvedValue(result)

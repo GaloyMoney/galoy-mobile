@@ -45,6 +45,7 @@ import { findLatestOnchainReceiptId } from "../providers/wallet-snapshot"
 import {
   latestOnchainReceiptId,
   readIssuedOnchainAddress,
+  mergePreviousAddresses,
   mergeSeenPendingDepositIds,
   saveIssuedOnchainAddress,
 } from "../storage/onchain-address"
@@ -600,6 +601,7 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
           issued?.seenPendingDepositIds,
           pendingIds,
         ),
+        previousAddresses: mergePreviousAddresses(issued, result.address),
       })
       /**
        * A request is an address handed out, not a visit that shows the one issued before

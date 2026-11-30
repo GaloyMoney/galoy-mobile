@@ -1,7 +1,9 @@
 import { WalletCurrency } from "@app/graphql/generated"
 import {
+  isIssuedOnchainAddressOf,
   latestOnchainReceiptId,
   loadIssuedOnchainAddress,
+  mergePreviousAddresses,
   mergeSeenPendingDepositIds,
   readIssuedOnchainAddress,
   saveIssuedOnchainAddress,
@@ -111,6 +113,102 @@ describe("mergeSeenPendingDepositIds", () => {
   })
 })
 
+describe("mergePreviousAddresses", () => {
+  it("has no history for the first address an account gets", () => {
+    expect(mergePreviousAddresses(null, "bc1qfirst")).toBeUndefined()
+  })
+
+  it("moves the replaced address into the history", () => {
+    expect(
+      mergePreviousAddresses(
+        { address: "bc1qsecond", depositMarker: null, previousAddresses: ["bc1qfirst"] },
+        "bc1qthird",
+      ),
+    ).toEqual(["bc1qfirst", "bc1qsecond"])
+  })
+
+  it("adds nothing when the address did not change", () => {
+    expect(
+      mergePreviousAddresses({ address: "bc1qsame", depositMarker: null }, "bc1qsame"),
+    ).toBeUndefined()
+  })
+
+  it("drops an address from the history when it is handed out again", () => {
+    expect(
+      mergePreviousAddresses(
+        { address: "bc1qsecond", depositMarker: null, previousAddresses: ["bc1qfirst"] },
+        "bc1qfirst",
+      ),
+    ).toEqual(["bc1qsecond"])
+  })
+
+  it("keeps the 50 most recent addresses", () => {
+    const previousAddresses = Array.from({ length: 50 }, (_, i) => `bc1q${i}`)
+    const merged = mergePreviousAddresses(
+      { address: "bc1qcurrent", depositMarker: null, previousAddresses },
+      "bc1qnext",
+    )
+
+    expect(merged).toHaveLength(50)
+    expect(merged?.[0]).toBe("bc1q1")
+    expect(merged?.[49]).toBe("bc1qcurrent")
+  })
+})
+
+describe("isIssuedOnchainAddressOf", () => {
+  beforeEach(() => {
+    store.clear()
+    delete storageFailure.read
+    delete storageFailure.write
+    jest.clearAllMocks()
+  })
+
+  const record = {
+    address: "bc1pcurrent",
+    depositMarker: null,
+    previousAddresses: ["bc1pold", "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy"],
+  }
+
+  it("recognises the address on the receive screen", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, record)
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1pcurrent")).toBe(true)
+  })
+
+  it("recognises an address handed out before", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, record)
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1pold")).toBe(true)
+  })
+
+  it("recognises a bech32 address scanned in upper case", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, record)
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "BC1PCURRENT")).toBe(true)
+  })
+
+  it("compares a base58 address as written", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, record)
+    expect(
+      await isIssuedOnchainAddressOf(ACCOUNT_ID, "3j98t1wpez73cnmqviecrnyiwrnqrhwnly"),
+    ).toBe(false)
+  })
+
+  it("does not claim an address it never handed out", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, record)
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1qsomeoneelse")).toBe(false)
+  })
+
+  it("does not claim another account's address", async () => {
+    await saveIssuedOnchainAddress("account-2", record)
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1pcurrent")).toBe(false)
+  })
+
+  it("lets the send through when the store cannot be read", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, record)
+    storageFailure.read = new Error("disk unavailable")
+
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1pcurrent")).toBe(false)
+  })
+})
+
 describe("issued onchain address record", () => {
   beforeEach(() => {
     store.clear()
@@ -199,6 +297,33 @@ describe("issued onchain address record", () => {
       address: "bc1qaddress",
       depositMarker: null,
       seenPendingDepositIds: ["txid-1:0", "txid-2:1"],
+    })
+  })
+
+  it("round-trips the addresses handed out before", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, {
+      address: "bc1qcurrent",
+      depositMarker: null,
+      previousAddresses: ["bc1qfirst", "bc1qsecond"],
+    })
+
+    expect(await loadIssuedOnchainAddress(ACCOUNT_ID)).toEqual({
+      address: "bc1qcurrent",
+      depositMarker: null,
+      previousAddresses: ["bc1qfirst", "bc1qsecond"],
+    })
+  })
+
+  it("keeps the record when the address history is malformed", async () => {
+    store.set(
+      STORAGE_KEY,
+      JSON.stringify({ address: "bc1q", depositMarker: null, previousAddresses: "bc1q" }),
+    )
+
+    expect(await loadIssuedOnchainAddress(ACCOUNT_ID)).toEqual({
+      address: "bc1q",
+      depositMarker: null,
+      previousAddresses: undefined,
     })
   })
 

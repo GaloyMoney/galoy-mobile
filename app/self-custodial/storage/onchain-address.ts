@@ -31,6 +31,12 @@ export type IssuedOnchainAddress = {
    * handled.
    */
   seenPendingDepositIds?: string[]
+  /**
+   * Addresses handed out before `address`, newest last (capped below). The SDK keeps
+   * watching every address it issued, so each still pays this wallet; the send screen
+   * reads them to stop the wallet sending on-chain to itself.
+   */
+  previousAddresses?: string[]
 }
 
 /**
@@ -54,6 +60,28 @@ export const mergeSeenPendingDepositIds = (
   return merged.slice(-SEEN_PENDING_DEPOSIT_LIMIT)
 }
 
+/**
+ * Enough addresses to cover a long run of deposits. One that falls off is only no
+ * longer recognised as the wallet's own, which costs a self-send its fees.
+ */
+const PREVIOUS_ADDRESS_LIMIT = 50
+
+/**
+ * The record's address history after moving from `issued` to `nextAddress`: the
+ * address being replaced joins the history, and the new one leaves it.
+ */
+export const mergePreviousAddresses = (
+  issued: IssuedOnchainAddress | null,
+  nextAddress: string,
+): string[] | undefined => {
+  const previous = [...(issued?.previousAddresses ?? [])]
+  if (issued && !previous.includes(issued.address)) previous.push(issued.address)
+  const merged = previous
+    .filter((address) => address !== nextAddress)
+    .slice(-PREVIOUS_ADDRESS_LIMIT)
+  return merged.length > 0 ? merged : undefined
+}
+
 const isIssuedOnchainAddress = (value: unknown): value is IssuedOnchainAddress => {
   if (!value || typeof value !== "object") return false
   const candidate = value as Record<string, unknown>
@@ -62,14 +90,14 @@ const isIssuedOnchainAddress = (value: unknown): value is IssuedOnchainAddress =
 }
 
 /**
- * A malformed `seenPendingDepositIds` degrades to "none seen" rather than rejecting the
- * whole record: an unreadable record reads as "no address issued yet", which would turn
- * the reuse detection off entirely.
+ * A malformed `seenPendingDepositIds` or `previousAddresses` degrades to an empty list
+ * rather than rejecting the whole record: an unreadable record reads as "no address
+ * issued yet", which would turn the reuse detection off entirely.
  */
-const readSeenPendingDepositIds = (value: unknown): string[] | undefined => {
+const readStringList = (value: unknown): string[] | undefined => {
   if (!Array.isArray(value)) return undefined
-  const ids = value.filter((id): id is string => typeof id === "string")
-  return ids.length > 0 ? ids : undefined
+  const items = value.filter((item): item is string => typeof item === "string")
+  return items.length > 0 ? items : undefined
 }
 
 /**
@@ -107,7 +135,8 @@ export const readIssuedOnchainAddress = async (
       issued: {
         address: parsed.address,
         depositMarker: parsed.depositMarker,
-        seenPendingDepositIds: readSeenPendingDepositIds(parsed.seenPendingDepositIds),
+        seenPendingDepositIds: readStringList(parsed.seenPendingDepositIds),
+        previousAddresses: readStringList(parsed.previousAddresses),
       },
     }
   } catch (err) {
@@ -126,6 +155,32 @@ export const loadIssuedOnchainAddress = async (
 ): Promise<IssuedOnchainAddress | null> => {
   const read = await readIssuedOnchainAddress(accountId)
   return read.ok ? read.issued : null
+}
+
+/**
+ * Bech32 addresses are case-insensitive (a QR may carry one in upper case); base58
+ * addresses are not, and are compared as they are.
+ */
+const normalizeAddress = (address: string): string => {
+  const lower = address.toLowerCase()
+  return /^(bc|tb|bcrt)1/.test(lower) ? lower : address
+}
+
+/**
+ * Whether `address` is one this app handed out for the account, current or past. A
+ * missing or unreadable record answers false: the send goes ahead as it would have
+ * without the check. Never throws.
+ */
+export const isIssuedOnchainAddressOf = async (
+  accountId: string,
+  address: string,
+): Promise<boolean> => {
+  const issued = await loadIssuedOnchainAddress(accountId)
+  if (!issued) return false
+  const target = normalizeAddress(address)
+  return [issued.address, ...(issued.previousAddresses ?? [])].some(
+    (own) => normalizeAddress(own) === target,
+  )
 }
 
 /** Whether the record was written. Never throws. */
