@@ -122,12 +122,22 @@ export const useCardActivation = ({
   const isPending = isActivationKnown && !isComplete
   const isWaiting = loading && data === undefined
 
+  /** A completed activation stays complete, as blink-card keeps it: a step update that
+   *  answers after the completion, still without its date, must not reopen it here. */
   const writeActivation = useCallback(
     (cache: ApolloCache<object>, activation: Activation) => {
       if (!account) return
       cache.modify({
         id: cache.identify({ __typename: account.__typename, id: account.id }),
-        fields: { cardActivation: () => activation },
+        fields: {
+          cardActivation: (existing, { readField }) => {
+            const isCompleteInCache = Boolean(
+              existing && readField("setupCompletedAt", existing),
+            )
+            const wouldReopen = isCompleteInCache && !activation.setupCompletedAt
+            return wouldReopen ? existing : activation
+          },
+        },
       })
     },
     [account],

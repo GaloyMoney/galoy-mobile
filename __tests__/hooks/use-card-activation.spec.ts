@@ -527,6 +527,10 @@ describe("useCardActivation", () => {
   })
 
   describe("the activation in the cache", () => {
+    /** What Apollo hands a field modifier: here, reading a field of the stored value. */
+    const modifierDetails = {
+      readField: (field: string, from?: Record<string, unknown>) => from?.[field],
+    }
     const activation = {
       __typename: "CardActivation" as const,
       step: CardActivationStep.Pin,
@@ -551,7 +555,7 @@ describe("useCardActivation", () => {
         fields: { cardActivation: expect.any(Function) },
       })
       const { fields } = cache.modify.mock.calls[0][0]
-      expect(fields.cardActivation()).toBe(activation)
+      expect(fields.cardActivation(undefined, modifierDetails)).toBe(activation)
     })
 
     it("writes the answer of the completion onto the member's account", () => {
@@ -563,7 +567,21 @@ describe("useCardActivation", () => {
       mockCompleteOptions?.update(cache, { data: { cardActivationComplete: completed } })
 
       const { fields } = cache.modify.mock.calls[0][0]
-      expect(fields.cardActivation()).toBe(completed)
+      expect(fields.cardActivation(activation, modifierDetails)).toBe(completed)
+    })
+
+    it("keeps a completed activation when an older step update answers after it", () => {
+      answerWith(dataWith())
+      renderHook(() => useCardActivation())
+      const cache = fakeCache()
+      const completed = { ...activation, setupCompletedAt: "2026-11-24T00:00:00Z" }
+
+      mockStepUpdateOptions?.update(cache, {
+        data: { cardActivationStepUpdate: activation },
+      })
+
+      const { fields } = cache.modify.mock.calls[0][0]
+      expect(fields.cardActivation(completed, modifierDetails)).toBe(completed)
     })
 
     it("writes nothing without an answer or an account", () => {
