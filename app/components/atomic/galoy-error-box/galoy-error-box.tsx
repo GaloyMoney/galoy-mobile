@@ -19,6 +19,9 @@ type GaloyErrorBoxProps = {
    *  18 line, so one line fills the 24 slot as drawn. One line sits centred; a message that
    *  wraps reads left-aligned. */
   centered?: boolean
+  /** Unfilled only: draws the line in the warning colour, for an alert rather than an
+   *  error, as Send's slot does for its amber advisories. */
+  isWarning?: boolean
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
    *  default, since a screen that opens with an error is already read. */
   announce?: boolean
@@ -29,6 +32,7 @@ export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
   noIcon,
   filled = true,
   centered = false,
+  isWarning = false,
   announce = false,
 }) => {
   const {
@@ -38,20 +42,21 @@ export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
   useAccessibilityAnnouncement(announce ? errorMessage : undefined)
 
   if (!filled) {
+    const lineColor = isWarning ? colors.warning : colors.error
     return (
       <View style={[styles.unfilledContainer, centered && styles.centeredContainer]}>
         {!noIcon && (
           <GaloyIcon
             name={centered ? "warning" : "info"}
             size={16}
-            color={colors.error}
+            color={lineColor}
             style={styles.unfilledIcon}
           />
         )}
         <Text
           style={[styles.unfilledText, centered && styles.centeredText]}
           type="p3"
-          color={colors.error}
+          color={lineColor}
         >
           {errorMessage}
         </Text>
