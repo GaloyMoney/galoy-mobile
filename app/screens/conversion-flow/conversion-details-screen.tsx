@@ -223,12 +223,8 @@ const ConversionDetailsScreenContent = ({
   })
 
   const { LL } = useI18nContext()
-  const {
-    formatMoneyAmount,
-    moneyAmountToDisplayCurrencyString,
-    getCurrencySymbol,
-    displayCurrency,
-  } = useDisplayCurrency()
+  const formatters = useDisplayCurrency()
+  const { formatMoneyAmount, getCurrencySymbol, displayCurrency } = formatters
   const styles = useStyles(displayCurrency !== WalletCurrency.Usd)
 
   const selfCustodialWalletsForConvert = useMemo(() => {
@@ -633,11 +629,6 @@ const ConversionDetailsScreenContent = ({
     }
   }
 
-  const formatters = {
-    displayCurrency,
-    formatMoneyAmount,
-    moneyAmountToDisplayCurrencyString,
-  }
   const fromBalanceTexts = balanceTextsOf(balanceAmounts[fromWallet.kind], formatters)
   const toBalanceTexts = balanceTextsOf(balanceAmounts[toWallet.kind], formatters)
   const { onSourcePillPress, onDestinationPillPress, isFlipOffered } = transferSideSwitch(
