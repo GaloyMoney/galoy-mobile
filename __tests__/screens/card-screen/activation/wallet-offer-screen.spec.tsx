@@ -118,6 +118,7 @@ describe("CardWalletOfferScreen", () => {
     WalletAddResult.Cancelled,
     WalletAddResult.Busy,
     WalletAddResult.Unconfirmed,
+    WalletAddResult.Stale,
     undefined,
   ])(
     "stays unless blink-card recorded the card in the wallet (%s)",

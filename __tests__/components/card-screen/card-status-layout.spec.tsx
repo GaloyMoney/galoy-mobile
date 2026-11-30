@@ -38,16 +38,40 @@ jest.mock("@app/components/atomic/galoy-icon", () => ({
 }))
 
 jest.mock("@app/components/atomic/galoy-primary-button", () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="galoy-primary-button" onTouchEnd={onPress}>
+  GaloyPrimaryButton: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string
+    onPress: () => void
+    disabled?: boolean
+  }) => (
+    <View
+      testID="galoy-primary-button"
+      onTouchEnd={onPress}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+    >
       <RNText>{title}</RNText>
     </View>
   ),
 }))
 
 jest.mock("@app/components/atomic/galoy-secondary-button", () => ({
-  GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="galoy-secondary-button" onTouchEnd={onPress}>
+  GaloySecondaryButton: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string
+    onPress: () => void
+    disabled?: boolean
+  }) => (
+    <View
+      testID="galoy-secondary-button"
+      onTouchEnd={onPress}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+    >
       <RNText>{title}</RNText>
     </View>
   ),
@@ -192,6 +216,41 @@ describe("CardStatusLayout", () => {
 
       expect(getByTestId("add-to-wallet-button").props.accessibilityState).toEqual({
         disabled: true,
+      })
+    })
+
+    /** Until the wallet's sheet shows, leaving for another step would let a late answer
+     *  move the member on from wherever they went. */
+    it("holds the screen's other actions while the card is being added", () => {
+      const { getByTestId, rerender } = render(
+        <CardStatusLayout
+          {...defaultProps}
+          secondaryButtonLabel="Skip for now"
+          onSecondaryButtonPress={jest.fn()}
+          isAddingToWallet={true}
+        />,
+      )
+
+      expect(getByTestId("galoy-primary-button").props.accessibilityState).toEqual({
+        disabled: true,
+      })
+      expect(getByTestId("galoy-secondary-button").props.accessibilityState).toEqual({
+        disabled: true,
+      })
+
+      rerender(
+        <CardStatusLayout
+          {...defaultProps}
+          secondaryButtonLabel="Skip for now"
+          onSecondaryButtonPress={jest.fn()}
+        />,
+      )
+
+      expect(getByTestId("galoy-primary-button").props.accessibilityState).toEqual({
+        disabled: false,
+      })
+      expect(getByTestId("galoy-secondary-button").props.accessibilityState).toEqual({
+        disabled: false,
       })
     })
   })

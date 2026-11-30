@@ -132,4 +132,22 @@ describe("useAddToWallet with the wallet and blink-card behind it", () => {
     expect(after.result.current.canAddToWallet).toBe(false)
     expect(after.result.current.isWalletUnavailable).toBe(false)
   })
+
+  it("adds and records once for two screens, and moves on only the one in front", async () => {
+    mockConfirmMutation.mockResolvedValue(recorded)
+    const inFront = await mountScreen("card-shared", true)
+    const underneath = await mountScreen("card-shared", false)
+
+    let answers: (WalletAddResult | undefined)[] = []
+    await act(async () => {
+      answers = await Promise.all([
+        inFront.result.current.addToWallet(),
+        underneath.result.current.addToWallet(),
+      ])
+    })
+
+    expect(sdk.applePay.showAddPaymentPassView).toHaveBeenCalledTimes(1)
+    expect(mockConfirmMutation).toHaveBeenCalledTimes(1)
+    expect(answers).toEqual([WalletAddResult.Added, WalletAddResult.Stale])
+  })
 })

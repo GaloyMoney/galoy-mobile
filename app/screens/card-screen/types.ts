@@ -41,6 +41,8 @@ export const WalletAddResult = {
   Unconfirmed: "unconfirmed",
   Cancelled: "cancelled",
   Busy: "busy",
+  /** The answer came once the screen or the card that asked for it had moved on. */
+  Stale: "stale",
 } as const
 
 export type WalletAddResult = (typeof WalletAddResult)[keyof typeof WalletAddResult]

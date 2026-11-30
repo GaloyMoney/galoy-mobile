@@ -436,6 +436,79 @@ describe("useAddToWallet", () => {
   })
 
   describe("an answer that comes late", () => {
+    it("is stale once the screen is left, and stops offering the card", async () => {
+      const pendingAdd = deferred<WalletAddResult>()
+      mockAddCardToWallet.mockReturnValue(pendingAdd.promise)
+      const { result } = await renderWithCard()
+
+      let answer: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+      act(() => {
+        answer = result.current.addToWallet()
+      })
+      mockIsFocused = false
+      await act(async () => {
+        pendingAdd.resolve(WalletAddResult.Added)
+      })
+
+      await expect(answer).resolves.toBe(WalletAddResult.Stale)
+      expect(result.current.canAddToWallet).toBe(false)
+    })
+
+    it("is stale once the screen is gone", async () => {
+      const pendingAdd = deferred<WalletAddResult>()
+      mockAddCardToWallet.mockReturnValue(pendingAdd.promise)
+      const { result, unmount } = await renderWithCard()
+
+      let answer: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+      act(() => {
+        answer = result.current.addToWallet()
+      })
+      unmount()
+      await act(async () => {
+        pendingAdd.resolve(WalletAddResult.Added)
+      })
+
+      await expect(answer).resolves.toBe(WalletAddResult.Stale)
+    })
+
+    it("is stale for a card switched mid-add, which stays offered", async () => {
+      const pendingAdd = deferred<WalletAddResult>()
+      mockAddCardToWallet.mockReturnValue(pendingAdd.promise)
+      const { result, rerender } = await renderWithCard("card-1")
+
+      let answer: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+      act(() => {
+        answer = result.current.addToWallet()
+      })
+      rerender({ id: "card-2", digits: "4242" })
+      await act(async () => {})
+      await act(async () => {
+        pendingAdd.resolve(WalletAddResult.Added)
+      })
+
+      await expect(answer).resolves.toBe(WalletAddResult.Stale)
+      expect(result.current.canAddToWallet).toBe(true)
+      expect(result.current.isAdding).toBe(false)
+    })
+
+    it("is stale for an unconfirmed add too, and raises no toast elsewhere", async () => {
+      const pendingAdd = deferred<WalletAddResult>()
+      mockAddCardToWallet.mockReturnValue(pendingAdd.promise)
+      const { result } = await renderWithCard()
+
+      let answer: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+      act(() => {
+        answer = result.current.addToWallet()
+      })
+      mockIsFocused = false
+      await act(async () => {
+        pendingAdd.resolve(WalletAddResult.Unconfirmed)
+      })
+
+      await expect(answer).resolves.toBe(WalletAddResult.Stale)
+      expect(mockToastShow).not.toHaveBeenCalled()
+    })
+
     it("drops the error of an add whose card is no longer shown", async () => {
       const pendingAdd = deferred<WalletAddResult>()
       mockAddCardToWallet.mockReturnValue(
