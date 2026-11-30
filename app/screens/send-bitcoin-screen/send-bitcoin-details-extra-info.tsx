@@ -1,7 +1,6 @@
 import React from "react"
 
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 
 import { AmountInvalidReason, AmountStatus } from "./payment-details"
@@ -17,20 +16,15 @@ export const SendBitcoinDetailsExtraInfo = ({
   amountStatus,
 }: SendBitcoinDetailsExtraInfoProps) => {
   const { LL } = useI18nContext()
-  const { formatMoneyAmount } = useDisplayCurrency()
 
   const message = (() => {
     if (errorMessage) return errorMessage
     if (amountStatus.validAmount) return undefined
     switch (amountStatus.invalidReason) {
       case AmountInvalidReason.InsufficientLimit:
-        return LL.SendBitcoinScreen.amountExceedsLimit({
-          limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
-        })
+        return LL.SendBitcoinScreen.exceedsDailyLimit()
       case AmountInvalidReason.InsufficientBalance:
-        return LL.SendBitcoinScreen.amountExceed({
-          balance: formatMoneyAmount({ moneyAmount: amountStatus.balance }),
-        })
+        return LL.SendBitcoinScreen.amountExceed()
       default:
         return undefined
     }

@@ -415,7 +415,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       const max = toBtcMoneyAmount(lnurlParams.max)
       if (greaterThan({ value: btcAmount, greaterThan: max })) {
         return {
-          message: LL.AmountInputScreen.maxAmountExceeded({
+          message: LL.SendBitcoinScreen.amountMaximum({
             maxAmount: formatMoneyAmount({ moneyAmount: max }),
           }),
           isOverMax: true,
@@ -426,7 +426,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       const min = toBtcMoneyAmount(lnurlParams.min)
       if (lessThan({ value: btcAmount, lessThan: min })) {
         return {
-          message: LL.AmountInputScreen.minAmountNotMet({
+          message: LL.SendBitcoinScreen.amountMinimum({
             minAmount: formatMoneyAmount({ moneyAmount: min }),
           }),
           isOverMax: false,

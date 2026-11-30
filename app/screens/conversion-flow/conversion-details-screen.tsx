@@ -620,7 +620,7 @@ const ConversionDetailsScreenContent = ({
 
   const amountFieldError: string | undefined = (() => {
     if (exceedsBalance) {
-      return LL.SendBitcoinScreen.amountExceed({ balance: fromWalletBalanceFormatted })
+      return LL.SendBitcoinScreen.amountExceed()
     }
     if (selfCustodialLimitsUnavailable) {
       return LL.StableBalance.conversionUnavailable()

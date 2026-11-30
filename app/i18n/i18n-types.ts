@@ -7799,15 +7799,28 @@ type RootTranslation = {
 		 */
 		lowFunds: string
 		/**
-		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}
-		 * @param {string} balance
+		 * E​x​c​e​e​d​s​ ​a​v​a​i​l​a​b​l​e​ ​b​a​l​a​n​c​e
 		 */
-		amountExceed: RequiredParams<'balance'>
+		amountExceed: string
 		/**
 		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}
 		 * @param {string} limit
 		 */
 		amountExceedsLimit: RequiredParams<'limit'>
+		/**
+		 * E​x​c​e​e​d​s​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t
+		 */
+		exceedsDailyLimit: string
+		/**
+		 * {​m​a​x​A​m​o​u​n​t​}​ ​m​a​x​i​m​u​m
+		 * @param {string} maxAmount
+		 */
+		amountMaximum: RequiredParams<'maxAmount'>
+		/**
+		 * {​m​i​n​A​m​o​u​n​t​}​ ​m​i​n​i​m​u​m
+		 * @param {string} minAmount
+		 */
+		amountMinimum: RequiredParams<'minAmount'>
 		/**
 		 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
 		 */
@@ -8017,11 +8030,11 @@ type RootTranslation = {
 		 */
 		walletOffline: string
 		/**
-		 * N​o​t​ ​e​n​o​u​g​h​ ​f​u​n​d​s​ ​f​o​r​ ​t​h​i​s​ ​t​r​a​n​s​a​c​t​i​o​n​.
+		 * I​n​s​u​f​f​i​c​i​e​n​t​ ​f​u​n​d​s
 		 */
 		sdkInsufficientFunds: string
 		/**
-		 * A​m​o​u​n​t​ ​i​s​ ​t​o​o​ ​l​o​w​ ​f​o​r​ ​a​n​ ​o​n​-​c​h​a​i​n​ ​t​r​a​n​s​a​c​t​i​o​n​.
+		 * T​o​o​ ​l​o​w​ ​f​o​r​ ​o​n​-​c​h​a​i​n
 		 */
 		sdkAmountTooLow: string
 		/**
@@ -22464,13 +22477,25 @@ export type TranslationFunctions = {
 		 */
 		lowFunds: () => LocalizedString
 		/**
-		 * Amount exceeds your balance of {balance}
+		 * Exceeds available balance
 		 */
-		amountExceed: (arg: { balance: string }) => LocalizedString
+		amountExceed: () => LocalizedString
 		/**
 		 * Amount exceeds your remaining daily limit of {limit}
 		 */
 		amountExceedsLimit: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Exceeds your daily limit
+		 */
+		exceedsDailyLimit: () => LocalizedString
+		/**
+		 * {maxAmount} maximum
+		 */
+		amountMaximum: (arg: { maxAmount: string }) => LocalizedString
+		/**
+		 * {minAmount} minimum
+		 */
+		amountMinimum: (arg: { minAmount: string }) => LocalizedString
 		/**
 		 * We couldn't check your daily limit. Try again in a moment.
 		 */
@@ -22680,11 +22705,11 @@ export type TranslationFunctions = {
 		 */
 		walletOffline: () => LocalizedString
 		/**
-		 * Not enough funds for this transaction.
+		 * Insufficient funds
 		 */
 		sdkInsufficientFunds: () => LocalizedString
 		/**
-		 * Amount is too low for an on-chain transaction.
+		 * Too low for on-chain
 		 */
 		sdkAmountTooLow: () => LocalizedString
 		/**
