@@ -44,6 +44,7 @@ import * as colors from "@app/rne-theme/colors"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { RouteProp } from "@react-navigation/native"
 import { light } from "@app/rne-theme/colors"
+import { fonts } from "@app/rne-theme/fonts"
 import { haptics } from "@app/utils/haptics"
 import { INFO_SECTION_OUTLINE_TEST_ID } from "@app/components/card-screen/info-section"
 import { FeeTierOption } from "@app/types/fee-tiers"
@@ -662,6 +663,25 @@ describe("SendBitcoinConfirmationScreen", () => {
       LL.common.type(),
     ])
     expect(screen.getByText(LL.common.intraledger())).toBeTruthy()
+  })
+
+  /** The card's labels read as captions, regular in textSecondary, and its values stay
+   *  bold in the text colour (blink-wip#2354). */
+  it("draws the details card's labels regular in textSecondary", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    for (const label of [LL.SendBitcoinConfirmationScreen.feeLabel(), LL.common.type()]) {
+      expect(StyleSheet.flatten(screen.getByText(label).props.style)).toEqual(
+        expect.objectContaining({ fontFamily: fonts.regular, color: light.grey1 }),
+      )
+    }
+    expect(
+      StyleSheet.flatten(screen.getByText(LL.common.intraledger()).props.style),
+    ).toEqual(expect.objectContaining({ fontFamily: fonts.bold, color: light.black }))
   })
 
   it("Send Screen Confirmation - Lightning lnurl Payment", async () => {
