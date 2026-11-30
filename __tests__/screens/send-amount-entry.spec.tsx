@@ -738,8 +738,8 @@ describe("LNURL bounds", () => {
     } as unknown as PaymentDestination
   }
 
-  const minNotMetText = /Amount must be at least/
-  const maxExceededText = /Amount must not exceed/
+  const minNotMetText = / minimum$/
+  const maxExceededText = / maximum$/
 
   /** Every amount starts under a minimum as it is typed: ₦1 is about 4,200 sats, under the
    *  10,000 minimum, on the way to ₦15, which is inside it and the balance. The inline text
@@ -1431,9 +1431,7 @@ describe("fixed amount", () => {
     )
     expect(screen.getByTestId(`${WalletCurrency.Usd} Wallet Balance`)).toBeTruthy()
     expect(
-      screen.queryByText(
-        new RegExp(`^${LL.SendBitcoinScreen.amountExceed({ balance: "" }).trim()}`),
-      ),
+      screen.queryByText(new RegExp(`^${LL.SendBitcoinScreen.amountExceed()}`)),
     ).toBeNull()
   })
 })

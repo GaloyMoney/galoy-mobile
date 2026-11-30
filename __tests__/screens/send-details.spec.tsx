@@ -1087,12 +1087,12 @@ describe("onchain fee tier gating", () => {
       limit: "",
     }).trim()
 
-    // Inline, and in the sheet that opened on top of it when the amount crossed the limit.
+    // Short inline, and in full in the sheet that opened on top of it when the amount
+    // crossed the limit.
     await waitFor(() => {
-      expect(
-        screen.getAllByText(new RegExp(`^${amountExceedsLimitOpening}`)),
-      ).toHaveLength(2)
+      expect(screen.getByText(new RegExp(`^${amountExceedsLimitOpening}`))).toBeTruthy()
     })
+    expect(screen.getByText(LL.SendBitcoinScreen.exceedsDailyLimit())).toBeTruthy()
     expect(screen.queryByText(LL.common.feeError())).toBeNull()
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(
       true,
