@@ -626,6 +626,17 @@ jest.mock("@app/hooks", () => {
   }
 })
 
+/** The card hook reads the instance outside the barrel, so it follows the same override. */
+jest.mock("@app/hooks/use-is-card-backend-available", () => {
+  const actual = jest.requireActual("@app/hooks/use-is-card-backend-available")
+  return {
+    useIsCardBackendAvailable: () => {
+      if (!mockGaloyInstanceId) return actual.useIsCardBackendAvailable()
+      return mockGaloyInstanceId === "Staging"
+    },
+  }
+})
+
 jest.mock("@app/graphql/mocks", () => {
   const actual = jest.requireActual("@app/graphql/mocks")
   return {
