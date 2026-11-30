@@ -1,10 +1,12 @@
 import React from "react"
 import { Platform, View } from "react-native"
-import { HeaderBackButton } from "@react-navigation/elements"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { HeaderBackButton, HeaderHeightContext } from "@react-navigation/elements"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackHeaderBackProps } from "@react-navigation/native-stack"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
+import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 
 import { headerIconTouchArea } from "../header-no-glass"
@@ -121,6 +123,51 @@ export const defaultHeaderBack = headerBackControl()
  *  shows the platform's own back arrow, which pops the screen natively. */
 export const suppressedHeaderBack = headerBackControl({ canGoBack: false })
 
+/** The native header's height on a phone in portrait, under the status bar. Read per call
+ *  for the same reason the styles below read the platform per render. */
+const nativeHeaderRowHeight = (): number => (Platform.OS === "android" ? 56 : 44)
+
+/**
+ * Stands in for the default header on a headerless route whose content rises into the
+ * header's band (the send amount step). A native header, transparent or not, takes every
+ * touch in its band, so content under it can't be pressed. Here only the arrow takes
+ * touches.
+ *
+ * The arrow is the default header's own control, given the props native-stack gives it,
+ * on a row of the native header's height and leading inset, so it sits exactly where the
+ * native one does. It is drawn over whatever the route shows (the screen, its loading
+ * states, the offline notice), first in screen-reader order as the native header is, and
+ * it hands its height on through HeaderHeightContext as the native header does.
+ */
+export const HeaderBackOverlay = ({
+  children,
+}: {
+  children: React.ReactNode
+}): React.ReactNode => {
+  const styles = useStyles()
+  const {
+    theme: { colors },
+  } = useTheme()
+  const { LL } = useI18nContext()
+  const { top } = useSafeAreaInsets()
+  return (
+    <HeaderHeightContext.Provider value={top + nativeHeaderRowHeight()}>
+      <View style={styles.overlayContainer}>
+        <View style={[styles.overlay, { paddingTop: top }]} pointerEvents="box-none">
+          <View style={styles.overlayRow} pointerEvents="box-none">
+            {defaultHeaderBack({
+              tintColor: colors.textOnBackground,
+              canGoBack: true,
+              label: LL.common.back(),
+            })}
+          </View>
+        </View>
+        {children}
+      </View>
+    </HeaderHeightContext.Provider>
+  )
+}
+
 /** The platform check sits inside the factory rather than in a module constant so the
  *  spec can vary `Platform.OS` per case without re-importing the module. makeStyles
  *  memoizes per hook instance, so a fresh render always re-reads it. */
@@ -131,6 +178,25 @@ const useStyles = makeStyles(() => {
   return {
     container: {
       opacity: 0,
+    },
+    overlayContainer: {
+      flex: 1,
+    },
+    /** Over the route's content, which it is rendered before. */
+    overlay: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 1,
+    },
+    /** The native header's row, with the toolbar's 16 leading inset on Android and the
+     *  navigation bar's 8 on iOS. */
+    overlayRow: {
+      height: nativeHeaderRowHeight(),
+      flexDirection: "row",
+      alignItems: "center",
+      paddingStart: isAndroid ? 16 : 8,
     },
     backButton: {
       marginLeft: backButtonInsetCorrection,

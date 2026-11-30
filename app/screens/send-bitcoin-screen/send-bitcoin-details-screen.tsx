@@ -134,7 +134,10 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
   } = useTheme()
-  const styles = useStyles({ isSmallDevice: useIsSmallDevice() })
+  const styles = useStyles({
+    isSmallDevice: useIsSmallDevice(),
+    headerHeight: useContext(HeaderHeightContext) ?? 0,
+  })
 
   const navigation =
     useNavigation<NavigationProp<RootStackParamList, "sendBitcoinDetails">>()
@@ -155,7 +158,6 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     useDisplayCurrency()
   const { LL } = useI18nContext()
   const { copyToClipboard } = useClipboard()
-  const headerHeight = useContext(HeaderHeightContext)
   /** The note is the only text field here, so a raised keyboard means the note is being
    *  typed: the system keyboard takes the keypad's place, and the bottom inset goes, since
    *  the keyboard covers it. */
@@ -725,8 +727,6 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   return (
     <Screen
       preset="fixed"
-      keyboardOffset="navigationHeader"
-      keyboardVerticalOffset={headerHeight}
       avoidKeyboardOnAndroid
       // Android reports a closed keyboard as a keyboard change, which leaves a stale lift.
       // iOS settles back by itself, and needs the lift on as the keyboard starts to move.
@@ -883,19 +883,26 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
 export default SendBitcoinDetailsScreen
 
-type StyleProps = { isSmallDevice: boolean }
+/** How far the hero rises into the header's band, under the back arrow. */
+const HERO_RISE = 20
 
-const useStyles = makeStyles((_theme, { isSmallDevice }: StyleProps) => ({
+type StyleProps = { isSmallDevice: boolean; headerHeight: number }
+
+const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProps) => ({
   walletListPendingContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
+  /** The route draws only a back arrow over the top of the screen (HeaderBackOverlay), so
+   *  the scroll begins just above the foot of the header's band. Starting it there, rather
+   *  than padding its content, keeps scrolled content from running up behind the arrow. */
   scroll: {
     flex: 1,
+    marginTop: Math.max(headerHeight - HERO_RISE, 0),
   },
-  /** Spacing follows the Figma frame: 14 between blocks, 20 at the sides, the hero flush
-   *  with the header and the free space falling between it and the wallet card. */
+  /** Spacing follows the Figma frame: 14 between blocks, 20 at the sides, the hero risen
+   *  into the header and the free space falling between it and the wallet card. */
   scrollContent: {
     flexGrow: 1,
     justifyContent: "space-between",
