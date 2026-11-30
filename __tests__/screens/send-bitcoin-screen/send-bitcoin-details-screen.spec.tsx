@@ -2,6 +2,7 @@ import React from "react"
 
 import { ScrollView, StyleSheet } from "react-native"
 import { act, render, screen } from "@testing-library/react-native"
+import type { ReactTestInstance } from "react-test-renderer"
 import { ThemeProvider } from "@rn-vui/themed"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { HeaderHeightContext } from "@react-navigation/elements"
@@ -9,6 +10,7 @@ import { HeaderHeightContext } from "@react-navigation/elements"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { Screen } from "@app/components/screen"
 import theme from "@app/rne-theme/theme"
+import { AMOUNT_SLIDER_TEST_ID } from "@app/screens/send-bitcoin-screen/amount-entry/amount-slider"
 import { createNoAmountLightningPaymentDetails } from "@app/screens/send-bitcoin-screen/payment-details"
 import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
 import {
@@ -77,12 +79,6 @@ const DISPLAY_CURRENCY = {
 
 jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => DISPLAY_CURRENCY,
-}))
-
-const LEVEL = { currentLevel: "ONE" }
-
-jest.mock("@app/graphql/level-context", () => ({
-  useLevel: () => LEVEL,
 }))
 
 jest.mock("@app/graphql/is-authed-context", () => ({
@@ -165,7 +161,10 @@ jest.mock("@app/components/currency-keyboard", () => ({
   },
 }))
 jest.mock("@app/screens/send-bitcoin-screen/send-hero", () => ({
-  SendHero: () => null,
+  SendHero: () => {
+    const { View } = jest.requireActual("react-native")
+    return <View testID="send-hero" />
+  },
 }))
 jest.mock("@app/screens/send-bitcoin-screen/amount-entry/send-wallet-summary", () => ({
   SendWalletSummary: () => {
@@ -183,7 +182,10 @@ jest.mock("@app/screens/send-bitcoin-screen/high-fee-sheet", () => ({
   HighFeeSheet: () => null,
 }))
 jest.mock("@app/screens/send-bitcoin-screen/send-bitcoin-details-extra-info", () => ({
-  SendBitcoinDetailsExtraInfo: () => null,
+  SendBitcoinDetailsExtraInfo: () => {
+    const { View } = jest.requireActual("react-native")
+    return <View testID="send-extra-info" />
+  },
 }))
 
 jest.mock("@app/components/screen", () => {
@@ -613,5 +615,63 @@ describe("SendBitcoinDetailsScreen field order", () => {
       "send-wallet-summary",
       "currency-keyboard",
     ])
+  })
+})
+
+/** Errors sit in a slot under the amount, above the slider: empty by default, one line high,
+ *  and the only gap between the two, so a one-line error moves nothing (blink-wip#2354). */
+describe("SendBitcoinDetailsScreen error slot", () => {
+  type Node = { props?: { testID?: string }; children?: Array<Node | string> | null }
+
+  const ORDER = ["send-hero", "send-extra-info", AMOUNT_SLIDER_TEST_ID, "note-input"]
+
+  /** The amount block and the first field, in the order the screen lays them out. */
+  const order = () => {
+    const seen: string[] = []
+    const walk = (node: Node | string | null | undefined) => {
+      if (!node || typeof node === "string") return
+      const id = node.props?.testID
+      if (id && ORDER.includes(id) && !seen.includes(id)) seen.push(id)
+      node.children?.forEach(walk)
+    }
+    const tree = screen.toJSON() as Node | Node[] | null
+    ;(Array.isArray(tree) ? tree : [tree]).forEach(walk)
+    return seen
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS)
+    mockCreatePaymentDetail.mockImplementation(
+      ({ convertMoneyAmount, sendingWalletDescriptor }) =>
+        createNoAmountLightningPaymentDetails({
+          paymentRequest: "lnbc1noamount",
+          unitOfAccountAmount: toBtcMoneyAmount(0),
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+    )
+  })
+
+  it("puts the error between the amount and the slider, above the fields", () => {
+    renderScreen()
+
+    expect(order()).toEqual(ORDER)
+  })
+
+  it("holds one 24-high line flush between the amount and the slider", () => {
+    renderScreen()
+
+    /** The nearest native view above a node, past the components that wrap it. */
+    const viewAbove = (node: ReactTestInstance | null) => {
+      let parent = node?.parent ?? null
+      while (parent && (parent.type as string) !== "View") parent = parent.parent
+      return parent
+    }
+    const slot = viewAbove(screen.getByTestId("send-extra-info"))
+    const amount = viewAbove(slot)
+
+    expect(StyleSheet.flatten(slot?.props.style)).toMatchObject({ minHeight: 24 })
+    expect(StyleSheet.flatten(amount?.props.style).rowGap).toBe(0)
   })
 })
