@@ -168,7 +168,10 @@ jest.mock("@app/screens/send-bitcoin-screen/send-hero", () => ({
   SendHero: () => null,
 }))
 jest.mock("@app/screens/send-bitcoin-screen/amount-entry/send-wallet-summary", () => ({
-  SendWalletSummary: () => null,
+  SendWalletSummary: () => {
+    const { View } = jest.requireActual("react-native")
+    return <View testID="send-wallet-summary" />
+  },
 }))
 jest.mock("@app/components/note-input", () => ({
   NoteInput: () => {
@@ -548,5 +551,67 @@ describe("SendBitcoinDetailsScreen under its back arrow", () => {
       screen.UNSAFE_getByType(Screen).props
     expect(keyboardOffset).toBeUndefined()
     expect(keyboardVerticalOffset).toBeUndefined()
+  })
+})
+
+/** The note sits above the wallet card: Transaction priority (on-chain only), note,
+ *  wallet, keypad (blink-wip#2354). */
+describe("SendBitcoinDetailsScreen field order", () => {
+  const FIELDS = [
+    "fee-tier-dropdown",
+    "note-input",
+    "send-wallet-summary",
+    "currency-keyboard",
+  ]
+
+  type Node = { props?: { testID?: string }; children?: Array<Node | string> | null }
+
+  /** The fields in the order the screen lays them out, top to bottom. */
+  const fieldOrder = () => {
+    const seen: string[] = []
+    const walk = (node: Node | string | null | undefined) => {
+      if (!node || typeof node === "string") return
+      const id = node.props?.testID
+      if (id && FIELDS.includes(id) && !seen.includes(id)) seen.push(id)
+      node.children?.forEach(walk)
+    }
+    const tree = screen.toJSON() as Node | Node[] | null
+    ;(Array.isArray(tree) ? tree : [tree]).forEach(walk)
+    return seen
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS)
+    mockCreatePaymentDetail.mockImplementation(
+      ({ convertMoneyAmount, sendingWalletDescriptor }) =>
+        createNoAmountLightningPaymentDetails({
+          paymentRequest: "lnbc1noamount",
+          unitOfAccountAmount: toBtcMoneyAmount(0),
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+    )
+  })
+
+  afterEach(() => {
+    FEE_TIER_OPTIONS.isOnchain = false
+  })
+
+  it("puts the priority and the note above the wallet card on an on-chain send", () => {
+    FEE_TIER_OPTIONS.isOnchain = true
+    renderScreen()
+
+    expect(fieldOrder()).toEqual(FIELDS)
+  })
+
+  it("puts the note above the wallet card where there is no priority to pick", () => {
+    renderScreen()
+
+    expect(fieldOrder()).toEqual([
+      "note-input",
+      "send-wallet-summary",
+      "currency-keyboard",
+    ])
   })
 })
