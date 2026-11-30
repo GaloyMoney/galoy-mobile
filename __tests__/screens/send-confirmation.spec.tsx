@@ -414,6 +414,11 @@ jest.mock("@app/components/hidden-balance-placeholder/hidden-balance-placeholder
   return { HiddenBalancePlaceholder: MockHiddenBalancePlaceholder }
 })
 
+let mockIsSmallDevice = false
+jest.mock("@app/hooks/use-is-small-device", () => ({
+  useIsSmallDevice: () => mockIsSmallDevice,
+}))
+
 const copyToClipboardMock = jest.fn()
 jest.mock("@app/hooks/use-clipboard", () => ({
   useClipboard: () => ({ copyToClipboard: copyToClipboardMock }),
@@ -2638,6 +2643,39 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
           paddingBottom: 10,
         }),
       )
+    })
+
+    /** A short phone spaces the hero, the cards and the CTA an even 10, as amount entry
+     *  does: nothing under the cards, so the slider's own 10 is the whole gap above it. */
+    describe("spacing", () => {
+      const gaps = () => {
+        const content = StyleSheet.flatten(
+          screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle,
+        )
+        let cards: number | undefined
+        let at = screen.getByTestId(`${WalletCurrency.Btc} Wallet Balance`).parent
+        for (; at && cards === undefined; at = at.parent) {
+          cards = StyleSheet.flatten(at.props.style)?.rowGap
+        }
+        return { blocks: content.rowGap, cards, underCards: content.paddingBottom }
+      }
+
+      afterEach(() => {
+        mockIsSmallDevice = false
+      })
+
+      it("keeps 14 between blocks and cards and 10 under the cards", async () => {
+        await renderReview(buildBtcSettlementRoute(1000))
+
+        expect(gaps()).toEqual({ blocks: 14, cards: 14, underCards: 10 })
+      })
+
+      it("sets the gaps to 10 and drops the one under the cards on a small device", async () => {
+        mockIsSmallDevice = true
+        await renderReview(buildBtcSettlementRoute(1000))
+
+        expect(gaps()).toEqual({ blocks: 10, cards: 10, underCards: 0 })
+      })
     })
 
     it("shows the same amounts in the hero that it hands to the completed screen", async () => {

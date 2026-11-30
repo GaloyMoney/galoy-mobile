@@ -463,6 +463,9 @@ describe("SendBitcoinDetailsScreen spacing", () => {
     return undefined
   }
   const gaps = () => ({
+    blocks: StyleSheet.flatten(
+      screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle,
+    )?.rowGap,
     fields: setting("note-input", "rowGap"),
     abovePad: setting("currency-keyboard", "paddingTop"),
     aboveCta: StyleSheet.flatten(
@@ -488,17 +491,17 @@ describe("SendBitcoinDetailsScreen spacing", () => {
     mockIsSmallDevice = false
   })
 
-  it("keeps 14 between the fields, 14 above the keypad and 20 above the CTA", () => {
+  it("keeps 14 between blocks and fields, 14 above the keypad and 20 above the CTA", () => {
     renderScreen()
 
-    expect(gaps()).toEqual({ fields: 14, abovePad: 14, aboveCta: 20 })
+    expect(gaps()).toEqual({ blocks: 14, fields: 14, abovePad: 14, aboveCta: 20 })
   })
 
   it("sets every gap to 10 on a small device", () => {
     mockIsSmallDevice = true
     renderScreen()
 
-    expect(gaps()).toEqual({ fields: 10, abovePad: 10, aboveCta: 10 })
+    expect(gaps()).toEqual({ blocks: 10, fields: 10, abovePad: 10, aboveCta: 10 })
   })
 })
 
