@@ -1,12 +1,16 @@
 import React from "react"
-import { Image, Platform, StyleProp, StyleSheet, ViewStyle } from "react-native"
+import { Image, Platform, StyleProp, StyleSheet, Text, ViewStyle } from "react-native"
 import { fireEvent, render, waitFor } from "@testing-library/react-native"
+import { HeaderHeightContext } from "@react-navigation/elements"
 import { ThemeProvider } from "@rn-vui/themed"
 
+import TypesafeI18n from "@app/i18n/i18n-react"
+import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { fonts } from "@app/rne-theme/fonts"
 import theme from "@app/rne-theme/theme"
 import {
   headerBackControl,
+  HeaderBackOverlay,
   InvisibleBackButton,
 } from "@app/components/header-back-control/header-back-control"
 
@@ -29,6 +33,15 @@ jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
   useNavigation: () => ({ goBack: mockGoBack }),
 }))
+
+/** The status bar's height, which the overlay pads its row below. */
+const TOP_INSET = 24
+jest.mock("react-native-safe-area-context", () => ({
+  ...jest.requireActual("react-native-safe-area-context"),
+  useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
+}))
+
+loadLocale("en")
 
 const BACK_BUTTON_LABEL = "Go back"
 
@@ -259,5 +272,114 @@ describe("headerBackControl", () => {
     const style = backButtonStyle(getByLabelText(BACK_BUTTON_LABEL))
     expect(style.width).toBeUndefined()
     expect(style.height).toBeUndefined()
+  })
+})
+
+/** Stands in for the default header on the send amount step, whose hero rises into the
+ *  header's band (blink-wip#2354). */
+describe("HeaderBackOverlay", () => {
+  const SCREEN_TEST_ID = "screen-under-overlay"
+
+  /** Reads back what the overlay hands the screen, as the details screen does. */
+  const HeaderHeightReadout = () => (
+    <Text testID={SCREEN_TEST_ID}>{React.useContext(HeaderHeightContext)}</Text>
+  )
+
+  const renderOverlay = () =>
+    render(
+      withProviders(
+        <TypesafeI18n locale="en">
+          <HeaderBackOverlay>
+            <HeaderHeightReadout />
+          </HeaderBackOverlay>
+        </TypesafeI18n>,
+      ),
+    )
+
+  const setPlatform = (os: typeof Platform.OS) =>
+    Object.defineProperty(Platform, "OS", { configurable: true, value: os })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  afterEach(() => {
+    setPlatform(originalPlatformOS)
+  })
+
+  it("hands the screen the native header's height on Android: status bar plus 56", () => {
+    setPlatform("android")
+    const { getByTestId } = renderOverlay()
+
+    expect(getByTestId(SCREEN_TEST_ID).props.children).toBe(TOP_INSET + 56)
+  })
+
+  it("hands the screen the native header's height on iOS: status bar plus 44", () => {
+    setPlatform("ios")
+    const { getByTestId } = renderOverlay()
+
+    expect(getByTestId(SCREEN_TEST_ID).props.children).toBe(TOP_INSET + 44)
+  })
+
+  it("draws the default back control, which goes back when pressed", async () => {
+    const { getByLabelText } = renderOverlay()
+
+    fireEvent.press(getByLabelText(BACK_BUTTON_LABEL))
+
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1))
+  })
+
+  /** native-stack hands headerLeft the back title, which iOS draws beside the arrow. */
+  it("gives the iOS control the back label native-stack gives it", () => {
+    setPlatform("ios")
+    const { getAllByText } = renderOverlay()
+
+    expect(getAllByText("Back").length).toBeGreaterThan(0)
+  })
+
+  it("puts the row on the native header's leading inset, under the status bar", () => {
+    setPlatform("android")
+    const { getByLabelText } = renderOverlay()
+
+    const ancestors = []
+    for (let at = getByLabelText(BACK_BUTTON_LABEL).parent; at; at = at.parent) {
+      ancestors.push(StyleSheet.flatten(at.props.style) ?? {})
+    }
+    expect(ancestors).toContainEqual(
+      expect.objectContaining({ height: 56, paddingStart: 16, alignItems: "center" }),
+    )
+    expect(ancestors).toContainEqual(
+      expect.objectContaining({ position: "absolute", top: 0, paddingTop: TOP_INSET }),
+    )
+  })
+
+  /** A native header takes every touch in its band; here only the arrow does. */
+  it("lets every touch but the arrow's through to the screen", () => {
+    const { getByLabelText } = renderOverlay()
+
+    const passThrough = []
+    for (let at = getByLabelText(BACK_BUTTON_LABEL).parent; at; at = at.parent) {
+      const style = StyleSheet.flatten(at.props.style) ?? {}
+      if (style.position === "absolute" || style.height === 44) {
+        passThrough.push(at.props.pointerEvents)
+      }
+    }
+    expect(passThrough.length).toBeGreaterThanOrEqual(2)
+    expect(new Set(passThrough)).toEqual(new Set(["box-none"]))
+  })
+
+  /** Rendered before the screen, so a screen reader meets it first, as it does the native
+   *  header; raised over it, so it draws on top. */
+  it("comes before the screen in reading order and draws over it", () => {
+    const { toJSON } = renderOverlay()
+
+    const container = toJSON() as {
+      children: { props: { style?: StyleProp<ViewStyle>; testID?: string } }[]
+    }
+    const [overlay, content] = container.children
+    expect(StyleSheet.flatten(overlay.props.style)).toEqual(
+      expect.objectContaining({ position: "absolute", zIndex: 1 }),
+    )
+    expect(content.props.testID).toBe(SCREEN_TEST_ID)
   })
 })

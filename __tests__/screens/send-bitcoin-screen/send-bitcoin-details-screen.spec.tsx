@@ -1,11 +1,13 @@
 import React from "react"
 
-import { StyleSheet } from "react-native"
+import { ScrollView, StyleSheet } from "react-native"
 import { act, render, screen } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 import { SafeAreaProvider } from "react-native-safe-area-context"
+import { HeaderHeightContext } from "@react-navigation/elements"
 
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
+import { Screen } from "@app/components/screen"
 import theme from "@app/rne-theme/theme"
 import { createNoAmountLightningPaymentDetails } from "@app/screens/send-bitcoin-screen/payment-details"
 import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
@@ -492,5 +494,59 @@ describe("SendBitcoinDetailsScreen spacing", () => {
     renderScreen()
 
     expect(gaps()).toEqual({ fields: 10, abovePad: 10, aboveCta: 10 })
+  })
+})
+
+/** The route draws only a back arrow over the top of the screen (HeaderBackOverlay), so the
+ *  screen starts at the window's top and the hero rises into the header's band
+ *  (blink-wip#2354). */
+describe("SendBitcoinDetailsScreen under its back arrow", () => {
+  const renderUnderHeader = (headerHeight?: number) =>
+    render(
+      <Wrapper>
+        <HeaderHeightContext.Provider value={headerHeight}>
+          <SendBitcoinDetailsScreen route={route} />
+        </HeaderHeightContext.Provider>
+      </Wrapper>,
+    )
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS)
+    mockCreatePaymentDetail.mockImplementation(
+      ({ convertMoneyAmount, sendingWalletDescriptor }) =>
+        createNoAmountLightningPaymentDetails({
+          paymentRequest: "lnbc1noamount",
+          unitOfAccountAmount: toBtcMoneyAmount(0),
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+    )
+  })
+
+  const scrollTop = () =>
+    StyleSheet.flatten(screen.UNSAFE_getByType(ScrollView).props.style)?.marginTop
+
+  it("starts the scroll 20 above the foot of the header's band", () => {
+    renderUnderHeader(47 + 56)
+
+    expect(scrollTop()).toBe(47 + 56 - 20)
+  })
+
+  it("starts it at the screen's top where no header is drawn", () => {
+    renderUnderHeader(undefined)
+
+    expect(scrollTop()).toBe(0)
+  })
+
+  /** The screen is no longer pushed down by a header, so the keyboard is measured from
+   *  the window's top: no offset of either kind, which Screen takes as 0. */
+  it("offsets the keyboard from the window's top", () => {
+    renderUnderHeader(47 + 56)
+
+    const { keyboardOffset, keyboardVerticalOffset } =
+      screen.UNSAFE_getByType(Screen).props
+    expect(keyboardOffset).toBeUndefined()
+    expect(keyboardVerticalOffset).toBeUndefined()
   })
 })
