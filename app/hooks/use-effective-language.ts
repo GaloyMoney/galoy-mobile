@@ -4,6 +4,11 @@ import { useLanguageQuery, useUserUpdateLanguageMutation } from "@app/graphql/ge
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { usePersistentStateContext } from "@app/store/persistent-state"
 import {
+  chosenCustodialLanguage,
+  getPhoneLanguageSent,
+  withoutPhoneLanguageSent,
+} from "@app/store/persistent-state/phone-language-sent"
+import {
   getSelfCustodialLanguage,
   withSelfCustodialLanguage,
 } from "@app/store/persistent-state/self-custodial-language"
@@ -31,6 +36,12 @@ export const useEffectiveLanguage = (): EffectiveLanguageReturn => {
   const [updateLanguageMutation, { loading: mutationLoading }] =
     useUserUpdateLanguageMutation()
 
+  const me = data?.me
+  const userId = me?.id
+  const hasPhoneLanguageSent = Boolean(
+    userId && getPhoneLanguageSent(persistentState, userId),
+  )
+
   const setLanguageSelfCustodial = useCallback(
     async (language: string) => {
       updateState((prev) => prev && withSelfCustodialLanguage(prev, language))
@@ -40,9 +51,14 @@ export const useEffectiveLanguage = (): EffectiveLanguageReturn => {
 
   const setLanguageCustodial = useCallback(
     async (language: string) => {
-      await updateLanguageMutation({ variables: { input: { language } } })
+      const { data: result } = await updateLanguageMutation({
+        variables: { input: { language } },
+      })
+      const isSaved = result?.userUpdateLanguage.errors.length === 0
+      if (!isSaved || !userId || !hasPhoneLanguageSent) return
+      updateState((prev) => prev && withoutPhoneLanguageSent(prev, userId))
     },
-    [updateLanguageMutation],
+    [updateLanguageMutation, updateState, userId, hasPhoneLanguageSent],
   )
 
   if (isSelfCustodial) {
@@ -54,7 +70,7 @@ export const useEffectiveLanguage = (): EffectiveLanguageReturn => {
   }
 
   return {
-    language: data?.me?.language ?? "DEFAULT",
+    language: me ? chosenCustodialLanguage(persistentState, me) : "DEFAULT",
     setLanguage: setLanguageCustodial,
     loading: queryLoading || mutationLoading,
   }

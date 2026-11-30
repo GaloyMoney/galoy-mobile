@@ -22,6 +22,7 @@ import { getMainDefinition } from "@apollo/client/utilities"
 import { useAppConfig } from "@app/hooks"
 import { AccountRegistryProvider } from "@app/hooks/use-account-registry"
 import { useEffectiveLanguage } from "@app/hooks/use-effective-language"
+import { usePhoneLanguageSync } from "@app/hooks/use-phone-language-sync"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ensureLocaleLoaded } from "@app/i18n/lazy-locale-loader"
 import { getAppCheckToken } from "@app/screens/get-started-screen/use-device-token"
@@ -341,6 +342,7 @@ const MyPriceUpdates = () => {
 
 const LanguageSync = () => {
   const { language } = useEffectiveLanguage()
+  usePhoneLanguageSync()
 
   const userPreferredLocale = getLocaleFromLanguage(getLanguageFromString(language))
   const { locale, setLocale } = useI18nContext()
