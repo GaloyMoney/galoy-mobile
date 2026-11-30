@@ -18,6 +18,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
       SendBitcoinScreen: {
         exceedsDailyLimit: () => "Exceeds your daily limit",
         amountExceed: () => "Exceeds available balance",
+        errorLineHint: () => "Shows the details",
       },
     },
   }),
@@ -44,7 +45,7 @@ const renderInfo = (props: React.ComponentProps<typeof SendBitcoinDetailsExtraIn
   )
 
 /** The amount step's error is one centred line in the slot under the amount
- *  (blink-wip#2354); the daily limit's upgrade actions were dropped with the move. */
+ *  (blink-wip#2354); the daily limit's upgrade action lives in its sheet (blink-wip#2357). */
 describe("SendBitcoinDetailsExtraInfo", () => {
   it("shows only the message over the daily limit, with no upgrade action", () => {
     renderInfo({ amountStatus: overLimit })
@@ -78,5 +79,22 @@ describe("SendBitcoinDetailsExtraInfo", () => {
     renderInfo({ amountStatus: { validAmount: true } })
 
     expect(screen.UNSAFE_queryByType(GaloyErrorBox)).toBeNull()
+  })
+
+  /** blink-wip#2357: a line whose details are in the error sheet opens it again. */
+  it("makes the line a button that shows its details when it has some", () => {
+    const onPress = jest.fn()
+    renderInfo({ amountStatus: overLimit, onPress })
+
+    expect(screen.UNSAFE_getByType(GaloyErrorBox).props).toMatchObject({
+      onPress,
+      pressHint: "Shows the details",
+    })
+  })
+
+  it("leaves a line with nothing more to show as text", () => {
+    renderInfo({ amountStatus: overBalance })
+
+    expect(screen.UNSAFE_getByType(GaloyErrorBox).props.onPress).toBeUndefined()
   })
 })

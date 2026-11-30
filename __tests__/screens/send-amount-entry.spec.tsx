@@ -405,6 +405,7 @@ const settle = async () => {
 }
 
 const nextButton = () => screen.getByTestId(LL.common.next())
+const ERROR_SHEET_TEST_ID = "amount-entry-error-msg-bottom-sheet"
 const isNextDisabled = () => nextButton().props.accessibilityState?.disabled
 
 const typeKeys = (...keys: string[]) =>
@@ -922,6 +923,64 @@ describe("a self-custodial on-chain fee", () => {
     expect(mockHapticReject).not.toHaveBeenCalled()
   })
 
+  /** blink-wip#2357: too long for the line, so the line says "Something went wrong" and
+   *  the sheet has the sentence and the way on. */
+  it("tells a fee error no amount fixes in the sheet, with Change amount", async () => {
+    mockPrepareSend.mockRejectedValueOnce(new Error("Failed to select leaves"))
+    renderScreen(onchainDestination)
+    await settle()
+    typeKeys("1", "0")
+    await settle()
+
+    fireEvent.press(nextButton())
+    await settle()
+
+    expect(
+      screen.getByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong()),
+    ).toBeTruthy()
+    const sheet = within(screen.getByTestId(ERROR_SHEET_TEST_ID))
+    expect(sheet.getByText(LL.SendBitcoinScreen.sdkGenericError())).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.changeAmount()))
+    })
+    await settle()
+
+    expect(screen.getByText(LL.SendBitcoinScreen.addAmount())).toBeTruthy()
+    expect(
+      screen.queryByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong()),
+    ).toBeNull()
+  })
+
+  /** The race a sender can hit: a retry that fails the same way must say so again, not
+   *  leave a spinner that ends in nothing. */
+  it("opens the sheet again when Try again fails with the same network error", async () => {
+    const networkError = () =>
+      Object.assign(new Error("offline"), { tag: "NetworkError" })
+    mockPrepareSend.mockRejectedValueOnce(networkError())
+    mockPrepareSend.mockRejectedValueOnce(networkError())
+    renderScreen(onchainDestination)
+    await settle()
+    typeKeys("1", "0")
+    await settle()
+
+    fireEvent.press(nextButton())
+    await settle()
+    const tryAgain = within(screen.getByTestId(ERROR_SHEET_TEST_ID)).getByText(
+      LL.SendBitcoinConfirmationScreen.tryAgain(),
+    )
+
+    await act(async () => {
+      fireEvent.press(tryAgain)
+    })
+    await settle()
+
+    expect(mockPrepareSend).toHaveBeenCalledTimes(2)
+    const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID))
+    expect(sheet.getByText(LL.SendBitcoinScreen.sdkNetworkError())).toBeTruthy()
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
+
   /** The reported bug: a quote that failed for a cause no amount fixes left the sender
    *  stuck until they typed a different amount. Next stays on and asks again. */
   it("keeps Next on after a failed quote, and pressing it again retries", async () => {
@@ -1107,8 +1166,14 @@ describe("a custodial on-chain payment to the sender's own address", () => {
     typeKeys("1")
     await settle()
 
-    // Inline, and in the error message sheet opened over it.
-    expect(screen.getAllByText(selfPayment)).toHaveLength(2)
+    // In full in the error message sheet, short on the line under it (blink-wip#2357).
+    expect(
+      within(screen.getByTestId(ERROR_SHEET_TEST_ID)).getByText(selfPayment),
+    ).toBeTruthy()
+    expect(screen.getAllByText(selfPayment)).toHaveLength(1)
+    expect(
+      screen.getByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong()),
+    ).toBeTruthy()
     expect(screen.queryByText(LL.common.feeError())).toBeNull()
     expect(isNextDisabled()).toBe(true)
     // The sheet's error haptic is the one buzz; the inline error adds no refusal.

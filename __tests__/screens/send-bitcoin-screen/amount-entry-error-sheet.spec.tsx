@@ -1,7 +1,10 @@
 import React from "react"
-import { act, render } from "@testing-library/react-native"
+import { act, fireEvent, render } from "@testing-library/react-native"
+
+import { ThemeProvider } from "@rn-vui/themed"
 
 import TypesafeI18n from "@app/i18n/i18n-react"
+import theme from "@app/rne-theme/theme"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import {
@@ -13,7 +16,7 @@ type SheetProps = {
   isVisible: boolean
   onClose: () => void
   title: string
-  body: string
+  body: React.ReactNode
   primaryLabel: string
   onPrimaryPress: () => void
 }
@@ -32,6 +35,12 @@ jest.mock("@app/screens/send-bitcoin-screen/hooks/use-review-exits", () => ({
   useReviewExits: () => ({ startOver: mockStartOver }),
 }))
 
+const mockNavigate = jest.fn()
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual("@react-navigation/native"),
+  useNavigation: () => ({ navigate: mockNavigate }),
+}))
+
 loadLocale("en")
 const LL = i18nObject("en")
 
@@ -41,22 +50,31 @@ const noErrors: Props = {
   lnurlError: undefined,
   limitMessage: undefined,
   selfPaymentMessage: undefined,
+  feeError: undefined,
+  canSetAmount: true,
+  reopenRequest: 0,
   onRetryLimits: undefined,
   onRetry: undefined,
   onChangeAmount: jest.fn(),
 }
 
+const wrap = (children: React.ReactNode) => (
+  <ThemeProvider theme={theme}>
+    <TypesafeI18n locale="en">{children}</TypesafeI18n>
+  </ThemeProvider>
+)
+
 const renderSheet = (props: Partial<Props> = {}) => {
-  const ui = (next: Partial<Props>) => (
-    <TypesafeI18n locale="en">
-      <AmountEntryErrorSheet {...noErrors} {...next} />
-    </TypesafeI18n>
-  )
+  const ui = (next: Partial<Props>) =>
+    wrap(<AmountEntryErrorSheet {...noErrors} {...next} />)
   const { rerender } = render(ui(props))
   return { rerender: (next: Partial<Props>) => rerender(ui(next)) }
 }
 
 const press = () => act(() => mockSheet.onPrimaryPress())
+
+/** The body as the sheet draws it, for one that carries a link. */
+const renderBody = () => render(wrap(mockSheet.body))
 
 const unreachable: LnurlInvoiceError = {
   title: "Couldn't reach the recipient",
@@ -76,7 +94,7 @@ describe("AmountEntryErrorSheet", () => {
   })
 
   describe("over the daily limit (A3)", () => {
-    const limitMessage = "You can send up to $100.00 today."
+    const limitMessage = "Over by $100.00. To increase your limit, <link>Upgrade</link>"
 
     it("opens on its own with Change amount", () => {
       renderSheet({ limitMessage })
@@ -84,9 +102,33 @@ describe("AmountEntryErrorSheet", () => {
       expect(mockSheet).toMatchObject({
         isVisible: true,
         title: LL.SendBitcoinScreen.problemSheetTitle(),
-        body: limitMessage,
         primaryLabel: LL.SendBitcoinConfirmationScreen.changeAmount(),
       })
+      expect(renderBody().getByText("Upgrade")).toBeTruthy()
+    })
+
+    /** blink-wip#2357, Figma 17226:68092: every level gets the way to raise the limit. */
+    it("closes and opens Account settings on Upgrade", () => {
+      const onChangeAmount = jest.fn()
+      renderSheet({ limitMessage, onChangeAmount })
+
+      fireEvent.press(renderBody().getByText("Upgrade"))
+
+      expect(mockNavigate).toHaveBeenCalledWith("accountScreen")
+      expect(mockSheet.isVisible).toBe(false)
+      expect(onChangeAmount).not.toHaveBeenCalled()
+    })
+
+    it("offers Cancel, which starts the send over, when the payment carries its amount", () => {
+      const onChangeAmount = jest.fn()
+      renderSheet({ limitMessage, onChangeAmount, canSetAmount: false })
+
+      expect(mockSheet.primaryLabel).toBe(LL.common.cancel())
+      press()
+
+      expect(mockStartOver).toHaveBeenCalledTimes(1)
+      expect(onChangeAmount).not.toHaveBeenCalled()
+      expect(mockSheet.isVisible).toBe(false)
     })
 
     it("closes and empties the amount on Change amount", () => {
@@ -134,21 +176,23 @@ describe("AmountEntryErrorSheet", () => {
       expect(mockSheet.isVisible).toBe(false)
     })
 
-    it("offers only Close when retrying is unsafe", () => {
+    /** L3: asking the same service again could only bring another wrong invoice. */
+    it("starts the send over on Change destination when retrying is unsafe", () => {
       const onRetry = jest.fn()
       renderSheet({ lnurlError: { ...unreachable, canRetry: false }, onRetry })
 
-      expect(mockSheet.primaryLabel).toBe(LL.common.close())
+      expect(mockSheet.primaryLabel).toBe(LL.SendBitcoinScreen.changeDestination())
       press()
 
       expect(onRetry).not.toHaveBeenCalled()
+      expect(mockStartOver).toHaveBeenCalledTimes(1)
       expect(mockSheet.isVisible).toBe(false)
     })
 
-    it("offers only Close when the screen has no retry to give", () => {
+    it("offers Change destination when the screen has no retry to give", () => {
       renderSheet({ lnurlError: unreachable })
 
-      expect(mockSheet.primaryLabel).toBe(LL.common.close())
+      expect(mockSheet.primaryLabel).toBe(LL.SendBitcoinScreen.changeDestination())
     })
   })
 
@@ -221,6 +265,95 @@ describe("AmountEntryErrorSheet", () => {
     })
   })
 
+  describe("a self-custodial fee quote that failed (blink-wip#2357)", () => {
+    const networkError = {
+      message: LL.SendBitcoinScreen.sdkNetworkError(),
+      canRetry: true,
+      attempt: 1,
+    }
+    const genericError = {
+      message: LL.SendBitcoinScreen.sdkGenericError(),
+      canRetry: false,
+      attempt: 1,
+    }
+
+    it("repeats Next on Try again after a network error", () => {
+      const onRetry = jest.fn()
+      renderSheet({ feeError: networkError, onRetry })
+
+      expect(mockSheet).toMatchObject({
+        isVisible: true,
+        body: networkError.message,
+        primaryLabel: LL.SendBitcoinConfirmationScreen.tryAgain(),
+      })
+      press()
+
+      expect(onRetry).toHaveBeenCalledTimes(1)
+      expect(mockSheet.isVisible).toBe(false)
+    })
+
+    it("empties the amount on Change amount after any other failure", () => {
+      const onChangeAmount = jest.fn()
+      renderSheet({ feeError: genericError, onRetry: jest.fn(), onChangeAmount })
+
+      expect(mockSheet.primaryLabel).toBe(LL.SendBitcoinConfirmationScreen.changeAmount())
+      press()
+
+      expect(onChangeAmount).toHaveBeenCalledTimes(1)
+    })
+
+    it("offers Cancel instead when the payment carries its amount", () => {
+      renderSheet({ feeError: genericError, canSetAmount: false })
+
+      expect(mockSheet.primaryLabel).toBe(LL.common.cancel())
+      press()
+
+      expect(mockStartOver).toHaveBeenCalledTimes(1)
+    })
+
+    it("stays closed while the same failure stands, though it is passed in anew", () => {
+      const { rerender } = renderSheet({ feeError: networkError })
+      act(() => mockSheet.onClose())
+
+      rerender({ feeError: { ...networkError } })
+
+      expect(mockSheet.isVisible).toBe(false)
+    })
+
+    /** A fast failure can land in the same render as the retry: only its count tells it
+     *  from the one that was closed. */
+    it("opens again when a retry fails the same way, with nothing between them", () => {
+      const { rerender } = renderSheet({ feeError: networkError, onRetry: jest.fn() })
+      press()
+
+      rerender({ feeError: { ...networkError, attempt: networkError.attempt + 1 } })
+
+      expect(mockSheet.isVisible).toBe(true)
+    })
+  })
+
+  describe("a tap on the line under the amount", () => {
+    it("shows a closed sheet again", () => {
+      const limitMessage = "Over the limit"
+      const { rerender } = renderSheet({ limitMessage })
+      act(() => mockSheet.onClose())
+      expect(mockSheet.isVisible).toBe(false)
+
+      rerender({ limitMessage, reopenRequest: 1 })
+
+      expect(mockSheet.isVisible).toBe(true)
+    })
+
+    it("shows nothing once the error is gone", () => {
+      const { rerender } = renderSheet({ limitMessage: "Over the limit" })
+      act(() => mockSheet.onClose())
+
+      rerender({ reopenRequest: 1 })
+
+      expect(mockSheet.isVisible).toBe(false)
+    })
+  })
+
   describe("several errors at once", () => {
     const everything: Partial<Props> = {
       lnurlError: unreachable,
@@ -228,6 +361,7 @@ describe("AmountEntryErrorSheet", () => {
       onRetryLimits: jest.fn(),
       limitMessage: "Over the limit",
       selfPaymentMessage: "Your own address",
+      feeError: { message: "Fee failed", canRetry: true, attempt: 1 },
     }
 
     it("leads with the failed invoice request", () => {
@@ -236,15 +370,18 @@ describe("AmountEntryErrorSheet", () => {
       expect(mockSheet.body).toBe(unreachable.message)
     })
 
-    it("then the unread limit, then the limit, then the address", () => {
+    it("then the unread limit, then the limit, then the address, then the fee", () => {
       const { rerender } = renderSheet({ ...everything, lnurlError: undefined })
       expect(mockSheet.body).toBe(LL.SendBitcoinScreen.limitsUnavailable())
 
       rerender({ ...everything, lnurlError: undefined, onRetryLimits: undefined })
-      expect(mockSheet.body).toBe("Over the limit")
+      expect(renderBody().getByText("Over the limit")).toBeTruthy()
 
-      rerender({ selfPaymentMessage: "Your own address" })
+      rerender({ selfPaymentMessage: "Your own address", feeError: everything.feeError })
       expect(mockSheet.body).toBe("Your own address")
+
+      rerender({ feeError: everything.feeError })
+      expect(mockSheet.body).toBe("Fee failed")
     })
   })
 })

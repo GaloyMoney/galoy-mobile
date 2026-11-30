@@ -1,6 +1,6 @@
 import React from "react"
 import { AccessibilityInfo, StyleSheet } from "react-native"
-import { act, render } from "@testing-library/react-native"
+import { act, fireEvent, render } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
@@ -129,5 +129,36 @@ describe("GaloyErrorBox's centred line", () => {
     expect(icon).toBe("info")
     expect(row.justifyContent).toBe("flex-start")
     expect(text).toMatchObject({ textAlign: "left", lineHeight: 20 })
+  })
+})
+
+/** Send's line under the amount opens its sheet again on a tap (blink-wip#2357). */
+describe("GaloyErrorBox's tappable line", () => {
+  it("is a button that tells a screen reader what the tap does", () => {
+    const onPress = jest.fn()
+    const screen = render(
+      wrap(
+        <GaloyErrorBox
+          errorMessage="Something went wrong"
+          filled={false}
+          centered
+          onPress={onPress}
+          pressHint="Shows the details"
+        />,
+      ),
+    )
+
+    const button = screen.getByRole("button")
+    expect(button.props.accessibilityHint).toBe("Shows the details")
+    fireEvent.press(screen.getByText("Something went wrong"))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("is no button without an action", () => {
+    const screen = render(
+      wrap(<GaloyErrorBox errorMessage="Low funds" filled={false} centered />),
+    )
+
+    expect(screen.queryByRole("button")).toBeNull()
   })
 })
