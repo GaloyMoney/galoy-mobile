@@ -7808,6 +7808,11 @@ type RootTranslation = {
 		 */
 		amountExceedsLimit: RequiredParams<'limit'>
 		/**
+		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​.​ ​T​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t​,​ ​<​l​i​n​k​>​U​p​g​r​a​d​e​<​/​l​i​n​k​>
+		 * @param {string} limit
+		 */
+		amountExceedsLimitUpgrade: RequiredParams<'limit'>
+		/**
 		 * E​x​c​e​e​d​s​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t
 		 */
 		exceedsDailyLimit: string
@@ -7821,6 +7826,10 @@ type RootTranslation = {
 		 * @param {string} minAmount
 		 */
 		amountMinimum: RequiredParams<'minAmount'>
+		/**
+		 * S​h​o​w​s​ ​t​h​e​ ​d​e​t​a​i​l​s
+		 */
+		errorLineHint: string
 		/**
 		 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
 		 */
@@ -22485,6 +22494,10 @@ export type TranslationFunctions = {
 		 */
 		amountExceedsLimit: (arg: { limit: string }) => LocalizedString
 		/**
+		 * Amount exceeds your remaining daily limit of {limit}. To increase your limit, <link>Upgrade</link>
+		 */
+		amountExceedsLimitUpgrade: (arg: { limit: string }) => LocalizedString
+		/**
 		 * Exceeds your daily limit
 		 */
 		exceedsDailyLimit: () => LocalizedString
@@ -22496,6 +22509,10 @@ export type TranslationFunctions = {
 		 * {minAmount} minimum
 		 */
 		amountMinimum: (arg: { minAmount: string }) => LocalizedString
+		/**
+		 * Shows the details
+		 */
+		errorLineHint: () => LocalizedString
 		/**
 		 * We couldn't check your daily limit. Try again in a moment.
 		 */

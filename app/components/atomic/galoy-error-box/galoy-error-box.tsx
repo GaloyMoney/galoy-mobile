@@ -1,5 +1,5 @@
 import React from "react"
-import { View } from "react-native"
+import { Pressable, View } from "react-native"
 
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
@@ -25,6 +25,10 @@ type GaloyErrorBoxProps = {
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
    *  default, since a screen that opens with an error is already read. */
   announce?: boolean
+  /** Unfilled only: makes the line a button, for an error whose details are a tap away.
+   *  `pressHint` tells screen readers what the tap does. */
+  onPress?: () => void
+  pressHint?: string
 }
 
 export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
@@ -34,6 +38,8 @@ export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
   centered = false,
   isWarning = false,
   announce = false,
+  onPress,
+  pressHint,
 }) => {
   const {
     theme: { colors, mode },
@@ -43,8 +49,16 @@ export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
 
   if (!filled) {
     const lineColor = isWarning ? colors.warning : colors.error
+    const Container = onPress ? Pressable : View
     return (
-      <View style={[styles.unfilledContainer, centered && styles.centeredContainer]}>
+      <Container
+        style={[styles.unfilledContainer, centered && styles.centeredContainer]}
+        {...(onPress && {
+          onPress,
+          accessibilityRole: "button" as const,
+          accessibilityHint: pressHint,
+        })}
+      >
         {!noIcon && (
           <GaloyIcon
             name={centered ? "warning" : "info"}
@@ -60,7 +74,7 @@ export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
         >
           {errorMessage}
         </Text>
-      </View>
+      </Container>
     )
   }
 

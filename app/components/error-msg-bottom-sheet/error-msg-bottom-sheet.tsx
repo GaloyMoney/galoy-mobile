@@ -13,7 +13,8 @@ type ErrorMsgBottomSheetProps = {
   isVisible: boolean
   onClose: () => void
   title: string
-  body: string
+  /** Usually text; a node for a body that carries a link, styled as the text one is. */
+  body: React.ReactNode
   primaryLabel: string
   onPrimaryPress: () => void
   /** A second way on, under the action, for a warning the user may accept. */

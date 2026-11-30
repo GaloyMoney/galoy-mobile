@@ -1,0 +1,85 @@
+import { TranslationFunctions } from "@app/i18n/i18n-types"
+
+import { SdkFeeError } from "../hooks/use-onchain-fee-tiers"
+import { AmountInvalidReason, AmountStatus } from "../payment-details"
+
+import type { LnurlInvoiceError } from "./amount-entry-error-sheet"
+
+type Params = {
+  lnurlError: LnurlInvoiceError | undefined
+  lnurlBoundsErrorMessage: string | undefined
+  amountStatus: AmountStatus
+  feeErrorMessage: string | undefined
+  feeSdkError: SdkFeeError | null | undefined
+  /** Counts the failed quotes, so a retry that fails the same way is a new error. */
+  feeFailures: number | undefined
+  /** A self-custodial quote is out again, so the last one's failure no longer stands. */
+  isRequotingFee: boolean
+  isSelfPayment: boolean
+  hasLimitsError: boolean
+  LL: TranslationFunctions
+}
+
+/** A fee error the sender can't fix by typing, told in full in the error sheet. */
+export type SheetFeeError = { message: string; canRetry: boolean; attempt: number }
+
+/**
+ * The one line under the amount (blink-wip#2357). It has room for one line, so a message
+ * too long for it reads "Something went wrong" and the error sheet tells the rest; tapping
+ * the line opens that sheet again. An invalid amount is the one the sender can act on, so a
+ * fee error only takes the line once the amount is valid. An unread limit stays on the line
+ * after its sheet is closed, unless an amount problem holds it.
+ */
+export const amountEntryErrorLine = ({
+  lnurlError,
+  lnurlBoundsErrorMessage,
+  amountStatus,
+  feeErrorMessage,
+  feeSdkError,
+  feeFailures,
+  isRequotingFee,
+  isSelfPayment,
+  hasLimitsError,
+  LL,
+}: Params) => {
+  const isAmountBlocked =
+    !amountStatus.validAmount &&
+    amountStatus.invalidReason !== AmountInvalidReason.NoAmount
+  const isOverLimit =
+    !amountStatus.validAmount &&
+    amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
+
+  // Set aside while a quote is out again, so one that fails again is a new error that
+  // opens the sheet again, rather than the one the sender already closed.
+  const amountFeeError =
+    amountStatus.validAmount && !isRequotingFee ? feeErrorMessage : undefined
+  // Not enough funds and too low are the sender's to fix right here, so they stay inline.
+  const isSheetFeeError =
+    feeSdkError === SdkFeeError.NetworkError || feeSdkError === SdkFeeError.Generic
+  const sheetFeeError: SheetFeeError | undefined =
+    amountFeeError && isSheetFeeError
+      ? {
+          message: amountFeeError,
+          canRetry: feeSdkError === SdkFeeError.NetworkError,
+          attempt: feeFailures ?? 0,
+        }
+      : undefined
+
+  const wentWrong = LL.SendBitcoinConfirmationScreen.somethingWentWrong()
+  const line = ((): { message: string | undefined; isInSheet: boolean } => {
+    if (lnurlError) return { message: wentWrong, isInSheet: true }
+    if (lnurlBoundsErrorMessage)
+      return { message: lnurlBoundsErrorMessage, isInSheet: false }
+    if (amountFeeError) {
+      return isSelfPayment || isSheetFeeError
+        ? { message: wentWrong, isInSheet: true }
+        : { message: amountFeeError, isInSheet: false }
+    }
+    if (hasLimitsError && !isAmountBlocked) return { message: wentWrong, isInSheet: true }
+    // The amount's own problem, which the extra info tells; over the daily limit the sheet
+    // has the rest.
+    return { message: undefined, isInSheet: isOverLimit }
+  })()
+
+  return { ...line, sheetFeeError }
+}

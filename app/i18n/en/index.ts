@@ -2483,9 +2483,12 @@ const en: BaseTranslation = {
     lowFunds: "Low funds",
     amountExceed: "Exceeds available balance",
     amountExceedsLimit: "Amount exceeds your remaining daily limit of {limit: string}",
+    amountExceedsLimitUpgrade:
+      "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Upgrade</link>",
     exceedsDailyLimit: "Exceeds your daily limit",
     amountMaximum: "{maxAmount: string} maximum",
     amountMinimum: "{minAmount: string} minimum",
+    errorLineHint: "Shows the details",
     limitsUnavailable: "We couldn't check your daily limit. Try again in a moment.",
     problemSheetTitle: "A small problem",
     changeDestination: "Change destination",

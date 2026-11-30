@@ -1,20 +1,34 @@
-import React, { useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 
 import { ErrorMsgBottomSheet } from "@app/components/error-msg-bottom-sheet"
+import { RichText } from "@app/components/rich-text"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { useNavigation } from "@react-navigation/native"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { makeStyles } from "@rn-vui/themed"
 
 import { useDismissibleErrorMsg } from "../hooks/use-dismissible-error-msg"
 import { useReviewExits } from "../hooks/use-review-exits"
+
+import type { SheetFeeError } from "./amount-entry-error-line"
 
 /** An invoice request on Next that failed: `canRetry` is false when retrying is unsafe. */
 export type LnurlInvoiceError = { title: string; message: string; canRetry: boolean }
 
 type Props = {
   lnurlError: LnurlInvoiceError | undefined
-  /** The daily-limit message while the amount is over the limit (A3). */
+  /** The daily-limit message while the amount is over the limit (A3), its <link> the way
+   *  to raise the limit. */
   limitMessage: string | undefined
   /** The on-chain address is the sending wallet's own (blink-mobile#4261). */
   selfPaymentMessage: string | undefined
+  /** A self-custodial fee quote that failed for a reason the amount can't fix. */
+  feeError: SheetFeeError | undefined
+  /** False for a payment that carries its own amount: no amount here can change it. */
+  canSetAmount: boolean
+  /** Bumped by a tap on the line under the amount, to show the sheet again. */
+  reopenRequest: number
   /** The daily limit could not be read, so nothing may go on until it is: Try again reads
    *  it again, and settles once that read has answered. */
   onRetryLimits: (() => Promise<unknown> | void) | undefined
@@ -26,29 +40,39 @@ type Props = {
  * The error message sheet on amount entry (blink-wip#1275), opened on top of the inline
  * error, which stays. Rulings 2026-09-17:
  * - L1/L2, "Couldn't reach the recipient": Try again repeats Next
- * - L3, "Recipient sent the wrong amount": Close only
+ * - L3, "Recipient sent the wrong amount": Change destination starts the send over; asking
+ *   the same service again could only bring another wrong invoice (blink-wip#2357)
  * - A3, over the daily limit: Change amount empties the amount here. It opens by itself on
  *   crossing the limit, stays closed while the amount stays over, and opens again on the
- *   next crossing
+ *   next crossing. Upgrade, in the message, opens Account settings (blink-wip#2357)
  * - the daily limit could not be read: Try again reads it again. The screen holds Next
  *   until a read answers
  * - an on-chain address of the sending wallet (blink-mobile#4261): Change destination
  *   starts the send over, since no amount or wallet on this screen can fix it
+ * - a self-custodial fee quote that failed (blink-wip#2357): Try again repeats Next on a
+ *   network error, which only asks for a quote again; any other failure is Change amount
+ * - a payment that carries its own amount has nothing to change here, so Change amount is
+ *   Cancel, which starts the send over (to be checked by product)
  */
 export const AmountEntryErrorSheet: React.FC<Props> = ({
   lnurlError,
   limitMessage,
   selfPaymentMessage,
+  feeError,
+  canSetAmount,
+  reopenRequest,
   onRetryLimits,
   onRetry,
   onChangeAmount,
 }) => {
   const { LL } = useI18nContext()
+  const styles = useStyles()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { startOver } = useReviewExits()
 
   // Same text for as long as the amount stays over, so the same error by identity.
   const limitError = useMemo(
-    () => (limitMessage ? { message: limitMessage } : undefined),
+    () => (limitMessage ? { message: limitMessage, isLimit: true } : undefined),
     [limitMessage],
   )
 
@@ -76,14 +100,33 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
     [selfPaymentMessage],
   )
 
+  // Rebuilt on every render, so held by its content and its attempt: a retry that fails
+  // the same way is a new error, and opens the sheet again.
+  const feeErrorMessage = feeError?.message
+  const canRetryFee = feeError?.canRetry
+  const feeAttempt = feeError?.attempt
+  const sheetFeeError = useMemo(
+    () =>
+      feeErrorMessage ? { message: feeErrorMessage, canRetry: canRetryFee } : undefined,
+    // A new attempt is a new error, though nothing in it reads the count.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [feeErrorMessage, canRetryFee, feeAttempt],
+  )
+
   const sheet = useDismissibleErrorMsg<{
     title?: string
     message: string
     canRetry?: boolean
     isLimitsError?: boolean
     isSelfPayment?: boolean
-  }>(lnurlError ?? limitsError ?? limitError ?? selfPaymentError)
+    isLimit?: boolean
+  }>(lnurlError ?? limitsError ?? limitError ?? selfPaymentError ?? sheetFeeError)
   const shown = sheet.shown
+
+  const { reopen } = sheet
+  useEffect(() => {
+    if (reopenRequest) reopen()
+  }, [reopenRequest, reopen])
 
   const button = (() => {
     if (shown?.isLimitsError && onRetryLimits) {
@@ -107,16 +150,32 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
         },
       }
     }
-    if (shown && "canRetry" in shown) {
-      return shown.canRetry && onRetry
-        ? {
-            primaryLabel: LL.SendBitcoinConfirmationScreen.tryAgain(),
-            onPrimaryPress: () => {
-              sheet.dismiss()
-              onRetry()
-            },
-          }
-        : { primaryLabel: LL.common.close(), onPrimaryPress: sheet.dismiss }
+    if (shown?.canRetry && onRetry) {
+      return {
+        primaryLabel: LL.SendBitcoinConfirmationScreen.tryAgain(),
+        onPrimaryPress: () => {
+          sheet.dismiss()
+          onRetry()
+        },
+      }
+    }
+    if (shown && "title" in shown) {
+      return {
+        primaryLabel: LL.SendBitcoinScreen.changeDestination(),
+        onPrimaryPress: () => {
+          sheet.dismiss()
+          startOver()
+        },
+      }
+    }
+    if (!canSetAmount) {
+      return {
+        primaryLabel: LL.common.cancel(),
+        onPrimaryPress: () => {
+          sheet.dismiss()
+          startOver()
+        },
+      }
     }
     return {
       primaryLabel: LL.SendBitcoinConfirmationScreen.changeAmount(),
@@ -127,15 +186,44 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
     }
   })()
 
+  const openAccount = () => {
+    sheet.dismiss()
+    navigation.navigate("accountScreen")
+  }
+  const message = shown?.message ?? ""
+  const body = shown?.isLimit ? (
+    <RichText
+      text={message}
+      style={styles.body}
+      tags={{ link: { style: styles.link, onPress: openAccount } }}
+    />
+  ) : (
+    message
+  )
+
   // Mounted all along and only toggled, as `BottomSheet` expects; with no error it is hidden.
   return (
     <ErrorMsgBottomSheet
       isVisible={sheet.isVisible}
       onClose={sheet.dismiss}
       title={shown?.title ?? LL.SendBitcoinScreen.problemSheetTitle()}
-      body={shown?.message ?? ""}
+      body={body}
       {...button}
       testID="amount-entry-error-msg-bottom-sheet"
     />
   )
 }
+
+// The hero's subtitle, as a plain string body is drawn.
+const useStyles = makeStyles(({ colors }) => ({
+  body: {
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: "center",
+    color: colors.textOnBackground,
+  },
+  link: {
+    textDecorationLine: "underline",
+    color: colors.textOnBackground,
+  },
+}))

@@ -8,12 +8,15 @@ import { AmountInvalidReason, AmountStatus } from "./payment-details"
 export type SendBitcoinDetailsExtraInfoProps = {
   errorMessage?: string
   amountStatus: AmountStatus
+  /** Shows the error sheet again, for a line whose details are in it. */
+  onPress?: () => void
 }
 
 /** The amount step's one error line, drawn in the slot under the amount. */
 export const SendBitcoinDetailsExtraInfo = ({
   errorMessage,
   amountStatus,
+  onPress,
 }: SendBitcoinDetailsExtraInfoProps) => {
   const { LL } = useI18nContext()
 
@@ -32,5 +35,14 @@ export const SendBitcoinDetailsExtraInfo = ({
 
   if (!message) return null
 
-  return <GaloyErrorBox errorMessage={message} filled={false} centered announce />
+  return (
+    <GaloyErrorBox
+      errorMessage={message}
+      filled={false}
+      centered
+      announce
+      onPress={onPress}
+      pressHint={onPress && LL.SendBitcoinScreen.errorLineHint()}
+    />
+  )
 }

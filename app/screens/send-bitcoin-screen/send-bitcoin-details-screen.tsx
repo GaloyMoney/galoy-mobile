@@ -62,6 +62,7 @@ import {
 } from "./amount-entry/amount-entry-error-sheet"
 import { AmountSlider } from "./amount-entry/amount-slider"
 import { SendWalletSummary } from "./amount-entry/send-wallet-summary"
+import { amountEntryErrorLine } from "./amount-entry/amount-entry-error-line"
 import { formatDestination } from "./format-destination"
 import { HighFeeSheet } from "./high-fee-sheet"
 import { SendHero } from "./send-hero"
@@ -167,6 +168,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   } = useAppConfig()
   const [isLoadingLnurl, setIsLoadingLnurl] = useState(false)
   const [isHighFeeSheetVisible, setIsHighFeeSheetVisible] = useState(false)
+  const [errorSheetReopens, setErrorSheetReopens] = useState(0)
   /** The thumb is held: the screen holds its scroll so the drag stays a drag, and the
    *  on-chain fee is quoted once it is let go. */
   const [isSliding, setIsSliding] = useState(false)
@@ -201,6 +203,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     feeTierErrorMessage,
     isSelfPayment,
     isFeeTierAmountTooLow,
+    feeTierSdkError,
+    feeTierSdkFailures,
     isQuotingFees,
     isQuotingFeesForNext,
     isOnchain,
@@ -631,21 +635,18 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const isNextLoading =
     isLoadingLnurl || isQuotingFeesForNext || (isQuotingFees && !isNextDisabled)
 
-  /**
-   * The extra-info box shows one message, and an invalid amount is the one the sender can
-   * act on, so a fee error only takes the box once the amount is valid. An unread limit
-   * stays in the box after its sheet is closed, unless an amount problem holds it.
-   */
-  const isAmountBlocked =
-    !amountStatus.validAmount &&
-    amountStatus.invalidReason !== AmountInvalidReason.NoAmount
-  const extraInfoErrorMessage =
-    lnurlError?.message ||
-    lnurlBoundsErrorMessage ||
-    (amountStatus.validAmount ? feeTierErrorMessage : undefined) ||
-    (retryLimits && !isAmountBlocked
-      ? LL.SendBitcoinScreen.limitsUnavailable()
-      : undefined)
+  const errorLine = amountEntryErrorLine({
+    lnurlError,
+    lnurlBoundsErrorMessage,
+    amountStatus,
+    feeErrorMessage: feeTierErrorMessage,
+    feeSdkError: feeTierSdkError,
+    feeFailures: feeTierSdkFailures,
+    isRequotingFee: isQuotingFeesForNext,
+    isSelfPayment,
+    hasLimitsError: Boolean(retryLimits),
+    LL,
+  })
 
   const walletCurrency = sendingWalletDescriptor.currency
 
@@ -735,12 +736,15 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         limitMessage={
           !amountStatus.validAmount &&
           amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
-            ? LL.SendBitcoinScreen.amountExceedsLimit({
+            ? LL.SendBitcoinScreen.amountExceedsLimitUpgrade({
                 limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
               })
             : undefined
         }
         selfPaymentMessage={isSelfPayment ? feeTierErrorMessage : undefined}
+        feeError={errorLine.sheetFeeError}
+        canSetAmount={paymentDetail.canSetAmount}
+        reopenRequest={errorSheetReopens}
         onRetryLimits={retryLimits}
         onRetry={goToNextScreen || undefined}
         onChangeAmount={clearAmount}
@@ -799,8 +803,11 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           />
           <View style={styles.errorSlot}>
             <SendBitcoinDetailsExtraInfo
-              errorMessage={extraInfoErrorMessage}
+              errorMessage={errorLine.message}
               amountStatus={amountStatus}
+              onPress={
+                errorLine.isInSheet ? () => setErrorSheetReopens((n) => n + 1) : undefined
+              }
             />
           </View>
           {paymentDetail.canSetAmount && (

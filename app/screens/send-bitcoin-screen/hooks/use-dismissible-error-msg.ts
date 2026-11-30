@@ -6,7 +6,7 @@ import { useCallback, useRef, useState } from "react"
  * while the same error holds, and any new error opens it again, even with the same text.
  *
  * `shown` is the last error there was, so a sheet whose error has just cleared keeps its
- * content while it slides out.
+ * content while it slides out. `reopen` shows a dismissed error again.
  */
 export const useDismissibleErrorMsg = <T extends object>(error: T | undefined) => {
   const [dismissedError, setDismissedError] = useState<T>()
@@ -14,11 +14,13 @@ export const useDismissibleErrorMsg = <T extends object>(error: T | undefined) =
   if (error) lastError.current = error
 
   const dismiss = useCallback(() => setDismissedError(error), [error])
+  const reopen = useCallback(() => setDismissedError(undefined), [])
 
   return {
     error,
     shown: lastError.current,
     isVisible: Boolean(error) && error !== dismissedError,
     dismiss,
+    reopen,
   }
 }
