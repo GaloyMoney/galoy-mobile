@@ -302,8 +302,9 @@ export const BottomSheet: React.FC<Props> = ({
       setLeaving(false)
     }
     // On its way out, nothing that changed has anything to say about where the
-    // sheet should rest.
-    if (isDismissing.value) return
+    // sheet should rest. A sheet shown again just now isn't on its way out: the
+    // flag cleared above still reads true until the UI thread has taken it.
+    if (hadBeenVisible && isDismissing.value) return
     // Follow the measurement only while resting low. A header can grow after
     // the sheet has arrived — details landing on it — and a sheet the user has
     // already pulled up must not drop back down under them when that happens.
