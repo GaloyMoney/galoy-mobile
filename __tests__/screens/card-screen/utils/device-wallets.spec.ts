@@ -3,6 +3,7 @@ import { Platform } from "react-native"
 
 import {
   WalletAddResult,
+  WalletEligibility,
   type CardholderAddress,
   type CardProvisioningData,
 } from "@app/screens/card-screen/types"
@@ -82,36 +83,42 @@ describe("deviceWalletFor on iOS", () => {
   it("asks Apple Pay and never Google Pay", async () => {
     const sdk = fakeSdk()
 
-    await deviceWalletFor(sdk).canAdd(card)
+    await deviceWalletFor(sdk).eligibility(card)
 
     expect(sdk.applePay.canAddPaymentPass).toHaveBeenCalled()
     expect(sdk.googlePay.isWalletAvailable).not.toHaveBeenCalled()
   })
 
-  it("does not offer the card where the device cannot add payment passes", async () => {
+  it("is unavailable where the device cannot add payment passes", async () => {
     const sdk = fakeSdk()
     sdk.applePay.canAddPaymentPass.mockResolvedValue(false)
 
-    await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(false)
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.Unavailable,
+    )
     expect(
       sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix,
     ).not.toHaveBeenCalled()
   })
 
-  it("offers the card when Apple Pay can take that card", async () => {
+  it("is eligible when Apple Pay can take that card", async () => {
     const sdk = fakeSdk()
 
-    await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(true)
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.Eligible,
+    )
     expect(
       sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix,
     ).toHaveBeenCalledWith("4242")
   })
 
-  it("does not offer a card Apple Pay already holds", async () => {
+  it("tells a card Apple Pay already holds apart from a phone without Apple Pay", async () => {
     const sdk = fakeSdk()
     sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockResolvedValue(false)
 
-    await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(false)
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.AlreadyHeld,
+    )
   })
 
   it("adds the card through Apple's sheet as Rain's processor knows it", async () => {
@@ -235,36 +242,53 @@ describe("deviceWalletFor on Android", () => {
   it("asks Google Pay and never Apple Pay", async () => {
     const sdk = fakeSdk()
 
-    await deviceWalletFor(sdk).canAdd(card)
+    await deviceWalletFor(sdk).eligibility(card)
 
     expect(sdk.googlePay.isWalletAvailable).toHaveBeenCalled()
     expect(sdk.applePay.canAddPaymentPass).not.toHaveBeenCalled()
   })
 
-  it("does not offer the card where Google Wallet is not available", async () => {
+  it("is unavailable where Google Wallet is not available", async () => {
     const sdk = fakeSdk()
     sdk.googlePay.isWalletAvailable.mockResolvedValue(false)
 
-    await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(false)
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.Unavailable,
+    )
     expect(sdk.googlePay.checkWalletForCardSuffix).not.toHaveBeenCalled()
   })
 
-  it("offers the card when Google Wallet holds no token for it", async () => {
+  it("is eligible when Google Wallet holds no token for it", async () => {
     const sdk = fakeSdk()
 
-    await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(true)
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.Eligible,
+    )
     expect(sdk.googlePay.checkWalletForCardSuffix).toHaveBeenCalledWith("4242")
   })
 
-  it.each(["TOKEN_STATE_ACTIVE", "TOKEN_STATE_SUSPENDED", "TOKEN_STATE_PENDING"])(
-    "does not offer a card Google Wallet holds in %s",
+  it.each(["TOKEN_STATE_ACTIVE", "TOKEN_STATE_SUSPENDED"])(
+    "knows Google Wallet already holds a card in %s",
     async (tokenState) => {
       const sdk = fakeSdk()
       sdk.googlePay.checkWalletForCardSuffix.mockResolvedValue([{ tokenState }])
 
-      await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(false)
+      await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+        WalletEligibility.AlreadyHeld,
+      )
     },
   )
+
+  it("tells a token Google Wallet is still provisioning apart from a held card", async () => {
+    const sdk = fakeSdk()
+    sdk.googlePay.checkWalletForCardSuffix.mockResolvedValue([
+      { tokenState: "TOKEN_STATE_PENDING" },
+    ])
+
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.Pending,
+    )
+  })
 
   /** A user who left Google's identity check before finishing must be able to try again. */
   it.each([
@@ -275,17 +299,22 @@ describe("deviceWalletFor on Android", () => {
     const sdk = fakeSdk()
     sdk.googlePay.checkWalletForCardSuffix.mockResolvedValue([{ tokenState }])
 
-    await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(true)
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.Eligible,
+    )
   })
 
-  it("does not offer the card when any of its tokens holds it", async () => {
+  it("knows the card is held when any of its tokens holds it", async () => {
     const sdk = fakeSdk()
     sdk.googlePay.checkWalletForCardSuffix.mockResolvedValue([
+      { tokenState: "TOKEN_STATE_PENDING" },
       { tokenState: "TOKEN_STATE_NEEDS_IDENTITY_VERIFICATION" },
       { tokenState: "TOKEN_STATE_ACTIVE" },
     ])
 
-    await expect(deviceWalletFor(sdk).canAdd(card)).resolves.toBe(false)
+    await expect(deviceWalletFor(sdk).eligibility(card)).resolves.toBe(
+      WalletEligibility.AlreadyHeld,
+    )
   })
 
   it("pushes the card to Google Pay with its secret, name and address", async () => {

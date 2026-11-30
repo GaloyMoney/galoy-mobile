@@ -114,8 +114,13 @@ describe("CardWalletOfferScreen", () => {
     })
   })
 
-  it.each([WalletAddResult.Cancelled, WalletAddResult.Busy, undefined])(
-    "stays when the wallet does not take the card (%s)",
+  it.each([
+    WalletAddResult.Cancelled,
+    WalletAddResult.Busy,
+    WalletAddResult.Unconfirmed,
+    undefined,
+  ])(
+    "stays unless blink-card recorded the card in the wallet (%s)",
     async (walletAnswer) => {
       mockAddToWallet.mockResolvedValue(walletAnswer)
       const { getByLabelText } = await renderScreen()
@@ -170,6 +175,18 @@ describe("CardWalletOfferScreen", () => {
 
       expect(mockMoveOn).not.toHaveBeenCalled()
     })
+  })
+
+  /** A failed wallet check says nothing about the wallet, so the member gets the button
+   *  to try again, or skips the offer themselves. */
+  it("keeps the offer, and the way to try again, after a failed wallet check", async () => {
+    mockWallet = { canAddToWallet: true, isWalletUnavailable: false, isAdding: false }
+
+    const { getByText, getByLabelText } = await renderScreen()
+
+    expect(mockMoveOn).not.toHaveBeenCalled()
+    expect(getByLabelText("Add to Apple Wallet")).toBeTruthy()
+    expect(getByText("Skip for now")).toBeTruthy()
   })
 
   it("keeps the offer while the wallet is still checking", async () => {

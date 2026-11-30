@@ -35,12 +35,33 @@ export const EMPTY_ADDRESS: ShippingAddress = {
 }
 
 export const WalletAddResult = {
+  /** The wallet took the card and blink-card recorded it. */
   Added: "added",
+  /** The wallet holds the card, but blink-card has not recorded it yet. */
+  Unconfirmed: "unconfirmed",
   Cancelled: "cancelled",
   Busy: "busy",
 } as const
 
 export type WalletAddResult = (typeof WalletAddResult)[keyof typeof WalletAddResult]
+
+/** What the wallet on this device says about taking the card. */
+export const WalletEligibility = {
+  /** Not answered yet. */
+  Checking: "checking",
+  Eligible: "eligible",
+  /** No wallet here takes cards: a build without the SDK, a phone without a wallet, or
+   *  one that takes no payment passes. */
+  Unavailable: "unavailable",
+  /** The wallet already holds the card. */
+  AlreadyHeld: "alreadyHeld",
+  /** Google Wallet is still provisioning a token for the card. */
+  Pending: "pending",
+  /** The check failed, which says nothing about the wallet. */
+  Error: "error",
+} as const
+
+export type WalletEligibility = (typeof WalletEligibility)[keyof typeof WalletEligibility]
 
 export type WalletCard = {
   cardId: string
@@ -76,6 +97,6 @@ export type FetchCardProvisioningData = (cardId: string) => Promise<CardProvisio
 /** A wallet on the device that can take the card: Apple Pay on iOS, Google Pay on
  *  Android. */
 export type DeviceWallet = {
-  canAdd: (card: WalletCard) => Promise<boolean>
+  eligibility: (card: WalletCard) => Promise<WalletEligibility>
   add: (card: WalletCard, data: CardProvisioningData) => Promise<WalletAddResult>
 }

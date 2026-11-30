@@ -40,7 +40,8 @@ export const CardApprovedScreen: React.FC = () => {
     navigation.navigate("orderCardScreen")
   }
 
-  /** The wallet is the other first way: once it takes the card, the PIN comes next. */
+  /** The wallet is the other first way: once it holds the card and blink-card has
+   *  recorded it, the PIN comes next. */
   const handleAddToWallet = async () => {
     const result = await addToWallet()
     const isCardAdded = result === WalletAddResult.Added

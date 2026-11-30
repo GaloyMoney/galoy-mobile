@@ -303,8 +303,13 @@ describe("CardApprovedScreen", () => {
       })
     })
 
-    it.each([WalletAddResult.Cancelled, WalletAddResult.Busy, undefined])(
-      "stays when the wallet does not take the card (%s)",
+    it.each([
+      WalletAddResult.Cancelled,
+      WalletAddResult.Busy,
+      WalletAddResult.Unconfirmed,
+      undefined,
+    ])(
+      "stays unless blink-card recorded the card in the wallet (%s)",
       async (walletAnswer) => {
         mockAddToWallet.mockResolvedValue(walletAnswer)
         await renderScreen()

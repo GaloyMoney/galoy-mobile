@@ -6,12 +6,15 @@ import { useCardWalletAddConfirmMutation } from "@app/graphql/generated"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useIsMounted } from "@app/hooks/use-is-mounted"
 import { useI18nContext } from "@app/i18n/i18n-react"
-import { recordAppError, toError } from "@app/utils/error-reporting"
 import { toastShow } from "@app/utils/toast"
 
-import { WalletAddResult, type WalletCard } from "../types"
+import { WalletAddResult, WalletEligibility, type WalletCard } from "../types"
 import { fetchCardProvisioningData } from "../utils/card-provisioning-data"
-import { addCardToWallet, canAddCardToWallet } from "../utils/wallet-provisioning"
+import {
+  addCardToWallet,
+  checkWalletEligibility,
+  confirmCardInWallet,
+} from "../utils/wallet-provisioning"
 
 gql`
   mutation cardWalletAddConfirm($input: CardWalletAddConfirmInput!) {
@@ -22,6 +25,11 @@ gql`
   }
 `
 
+/** Cards blink-card has recorded in the wallet in this run of the app, so each screen
+ *  that finds one there does not record it again. A failed record is left out, so the
+ *  next screen, or the next start, tries once more. */
+const recordedHeldCardIds = new Set<string>()
+
 export const useAddToWallet = (
   cardId: string | undefined,
   lastFour: string | undefined,
@@ -29,10 +37,14 @@ export const useAddToWallet = (
   const { LL } = useI18nContext()
   const navigation = useNavigation()
   const client = useApolloClient()
-  const [confirmWalletAdd] = useCardWalletAddConfirmMutation()
-  /** Unknown until the wallet on this device answers whether it can take the card. */
-  const [canWalletTakeCard, setCanWalletTakeCard] = useState<boolean | undefined>()
+  const [confirmWalletAddMutation] = useCardWalletAddConfirmMutation()
+  const [eligibility, setEligibility] = useState<WalletEligibility>(
+    WalletEligibility.Checking,
+  )
   const [isAdded, setIsAdded] = useState(false)
+  /** The wallet took the card but blink-card has not recorded it: only the record is
+   *  tried again, since a second add would push the card to the wallet twice. */
+  const [isUnconfirmed, setIsUnconfirmed] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
   const { run } = useInFlightGuard()
   const isMounted = useIsMounted()
@@ -44,42 +56,94 @@ export const useAddToWallet = (
   }, [cardId, lastFour])
   const shownCardRef = useRef(walletCard)
 
+  const confirmWalletAdd = useCallback(
+    async (id: string) => {
+      const { data } = await confirmWalletAddMutation({
+        variables: { input: { cardId: id } },
+      })
+      if (!data?.cardWalletAddConfirm.walletAddedAt) {
+        throw new Error("blink-card did not record the card in the wallet")
+      }
+    },
+    [confirmWalletAddMutation],
+  )
+
+  /** A check that fails says nothing about the wallet, so it is kept apart from a wallet
+   *  that cannot take the card, and the button stays to try again. */
+  const checkEligibility = useCallback(
+    (card: WalletCard): Promise<WalletEligibility> =>
+      checkWalletEligibility(card).catch(() => WalletEligibility.Error),
+    [],
+  )
+
   useEffect(() => {
     shownCardRef.current = walletCard
-    setCanWalletTakeCard(undefined)
+    setEligibility(WalletEligibility.Checking)
     setIsAdded(false)
+    setIsUnconfirmed(false)
     if (!walletCard) return
 
     let isCurrent = true
-    /** The button only shows once the wallet confirms it can take the card, so a
-     *  failed check keeps it hidden. */
     const checkWallet = async () => {
-      const canAdd = await canAddCardToWallet(walletCard).catch(() => false)
-      if (isCurrent) setCanWalletTakeCard(canAdd)
+      const answer = await checkEligibility(walletCard)
+      if (isCurrent) setEligibility(answer)
     }
     checkWallet()
 
     return () => {
       isCurrent = false
     }
-  }, [walletCard])
+  }, [walletCard, checkEligibility])
+
+  /** A card the wallet already holds, as after an add whose record failed, possibly
+   *  before a restart, is recorded rather than pushed to the wallet again. */
+  useEffect(() => {
+    const isHeld = eligibility === WalletEligibility.AlreadyHeld
+    if (!isHeld || !walletCard) return
+    if (recordedHeldCardIds.has(walletCard.cardId)) return
+    recordedHeldCardIds.add(walletCard.cardId)
+
+    let isCurrent = true
+    const recordHeldCard = async () => {
+      const result = await confirmCardInWallet(walletCard, confirmWalletAdd)
+      const isRecorded = result === WalletAddResult.Added
+      if (!isRecorded) recordedHeldCardIds.delete(walletCard.cardId)
+      if (isRecorded && isCurrent) setIsAdded(true)
+    }
+    recordHeldCard()
+
+    return () => {
+      isCurrent = false
+    }
+  }, [eligibility, walletCard, confirmWalletAdd])
 
   const fetchProvisioningData = useCallback(
     (id: string) => fetchCardProvisioningData(client, id),
     [client],
   )
 
-  /** The wallet holds the card whatever blink-card answers, so a failed report is only
-   *  recorded, and the activation may offer the wallet once more. */
-  const reportWalletAdd = useCallback(
-    async (id: string) => {
-      try {
-        await confirmWalletAdd({ variables: { input: { cardId: id } } })
-      } catch (err) {
-        recordAppError(toError(err))
+  /** What the button does now: record an add the wallet already took, look at the wallet
+   *  again after a failed check, or push the card to it. */
+  const runWalletAdd = useCallback(
+    async (card: WalletCard): Promise<WalletAddResult | undefined> => {
+      if (isUnconfirmed) return confirmCardInWallet(card, confirmWalletAdd)
+      if (eligibility !== WalletEligibility.Error) {
+        return addCardToWallet(card, fetchProvisioningData, confirmWalletAdd)
       }
+      const answer = await checkEligibility(card)
+      if (isMounted()) setEligibility(answer)
+      if (answer === WalletEligibility.Error) throw new Error("The wallet check failed")
+      if (answer !== WalletEligibility.Eligible) return undefined
+      return addCardToWallet(card, fetchProvisioningData, confirmWalletAdd)
     },
-    [confirmWalletAdd],
+    [
+      isUnconfirmed,
+      eligibility,
+      checkEligibility,
+      isMounted,
+      fetchProvisioningData,
+      confirmWalletAdd,
+    ],
   )
 
   const addToWallet = useCallback(async (): Promise<WalletAddResult | undefined> => {
@@ -89,29 +153,39 @@ export const useAddToWallet = (
      *  that asked for it: a card switched or a screen left mid-add drops the late result. */
     return run(async () => {
       const isStillShown = () => isMounted() && shownCardRef.current === walletCard
+      const isStillInFront = () => isStillShown() && navigation.isFocused()
       setIsAdding(true)
       try {
-        const result = await addCardToWallet(walletCard, fetchProvisioningData)
+        const result = await runWalletAdd(walletCard)
         const isCardAdded = result === WalletAddResult.Added
-        if (isCardAdded) await reportWalletAdd(walletCard.cardId)
-        const shouldStopOffering = isCardAdded && isStillShown()
-        if (shouldStopOffering) setIsAdded(true)
+        const isCardUnconfirmed = result === WalletAddResult.Unconfirmed
+        if (isCardAdded) recordedHeldCardIds.add(walletCard.cardId)
+        if (isStillShown()) {
+          setIsAdded(isCardAdded)
+          setIsUnconfirmed(isCardUnconfirmed)
+        }
+        const shouldWarnUnconfirmed = isCardUnconfirmed && isStillInFront()
+        if (shouldWarnUnconfirmed) toastShow({ message: LL.errors.unexpectedError(), LL })
         return result
       } catch {
         /** A screen left mounted under the one the user moved on to keeps its state, but
          *  does not raise its toast over that screen. */
-        const shouldShowError = isStillShown() && navigation.isFocused()
-        if (shouldShowError) toastShow({ message: LL.errors.unexpectedError(), LL })
+        if (isStillInFront()) toastShow({ message: LL.errors.unexpectedError(), LL })
         return undefined
       } finally {
         if (isMounted()) setIsAdding(false)
       }
     })
-  }, [walletCard, run, isMounted, fetchProvisioningData, reportWalletAdd, navigation, LL])
+  }, [walletCard, run, isMounted, runWalletAdd, navigation, LL])
 
-  const canAddToWallet = canWalletTakeCard === true && !isAdded
-  /** The wallet answered that it cannot take this card, as on a phone without one. */
-  const isWalletUnavailable = canWalletTakeCard === false
+  /** The button stays for a card the wallet can take, after a check that failed, and for
+   *  an add blink-card has not recorded yet; a card already held is recorded, not added. */
+  const isOffered =
+    eligibility === WalletEligibility.Eligible || eligibility === WalletEligibility.Error
+  const canAddToWallet = !isAdded && (isOffered || isUnconfirmed)
+  /** Only a wallet that cannot take a card at all: a failed check, a card already held,
+   *  or one Google is still provisioning, is not. */
+  const isWalletUnavailable = eligibility === WalletEligibility.Unavailable
 
   return { canAddToWallet, isWalletUnavailable, isAdding, addToWallet }
 }
