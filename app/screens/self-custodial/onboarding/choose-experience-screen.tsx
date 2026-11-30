@@ -72,7 +72,8 @@ export const ChooseExperienceScreen: React.FC = () => {
 
   /** Settings preselects the active account's mode; a restore that already knows its
    *  account honors that account's stored mode. Re-entry (a back press out of the next
-   *  screen) must not silently downgrade a deliberate Anon to the Enhanced default. Creation has no account to read yet. */
+   *  screen) must not silently downgrade a deliberate Anon to the Enhanced default.
+   *  Creation has no account to read yet. */
   const storedOnboardingMode =
     onContinue && "accountId" in onContinue ? getModeFor(onContinue.accountId) : null
   const initialMode = onContinue
