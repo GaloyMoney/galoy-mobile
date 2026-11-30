@@ -9,6 +9,7 @@ import { SUCCESS_BADGE_DURATION_MS, SuccessBadge } from "@app/components/success
 import {
   SUCCESS_HOLD_MS,
   SUCCESS_SCREEN_EXIT_MS,
+  SUCCESS_SHORT_HOLD_MS,
   SUCCESS_SCREEN_TEST_ID,
   SuccessScreen,
 } from "@app/components/success-screen"
@@ -179,6 +180,33 @@ describe("SuccessScreen", () => {
     renderScreen({ onHoldEnd })
 
     act(() => jest.advanceTimersByTime(SUCCESS_HOLD_MS - 1))
+    expect(onHoldEnd).not.toHaveBeenCalled()
+
+    act(() => jest.advanceTimersByTime(1))
+    expect(onHoldEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it("holds for the caller's hold when it sets one", () => {
+    expect(SUCCESS_SHORT_HOLD_MS).toBe(2000)
+
+    const onHoldEnd = jest.fn()
+    renderScreen({ onHoldEnd, holdMs: SUCCESS_SHORT_HOLD_MS })
+
+    act(() =>
+      jest.advanceTimersByTime(SUCCESS_BADGE_DURATION_MS + SUCCESS_SHORT_HOLD_MS - 1),
+    )
+    expect(onHoldEnd).not.toHaveBeenCalled()
+
+    act(() => jest.advanceTimersByTime(1))
+    expect(onHoldEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it("holds the caller's hold from opening with Reduce Motion", () => {
+    mockReduceMotion.enabled = true
+    const onHoldEnd = jest.fn()
+    renderScreen({ onHoldEnd, holdMs: SUCCESS_SHORT_HOLD_MS })
+
+    act(() => jest.advanceTimersByTime(SUCCESS_SHORT_HOLD_MS - 1))
     expect(onHoldEnd).not.toHaveBeenCalled()
 
     act(() => jest.advanceTimersByTime(1))

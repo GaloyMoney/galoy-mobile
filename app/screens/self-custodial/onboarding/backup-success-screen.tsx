@@ -7,7 +7,7 @@ import {
   useRoute,
 } from "@react-navigation/native"
 
-import { SuccessScreen } from "@app/components/success-screen"
+import { SUCCESS_SHORT_HOLD_MS, SuccessScreen } from "@app/components/success-screen"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { isBackwardAction, RootStackParamList } from "@app/navigation/stack-param-lists"
 
@@ -46,5 +46,11 @@ export const BackupSuccessScreen: React.FC = () => {
 
   const message = customMessage ?? fallbackMessage
 
-  return <SuccessScreen title={message} onHoldEnd={navigateToHome} />
+  return (
+    <SuccessScreen
+      title={message}
+      holdMs={SUCCESS_SHORT_HOLD_MS}
+      onHoldEnd={navigateToHome}
+    />
+  )
 }

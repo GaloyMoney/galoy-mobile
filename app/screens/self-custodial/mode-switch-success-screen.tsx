@@ -1,6 +1,6 @@
 import React, { useCallback } from "react"
 
-import { SuccessScreen } from "@app/components/success-screen"
+import { SUCCESS_SHORT_HOLD_MS, SuccessScreen } from "@app/components/success-screen"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { AccountMode } from "@app/types/account"
@@ -23,5 +23,7 @@ export const ModeSwitchSuccessScreen = () => {
 
   const goBack = useCallback(() => navigation.goBack(), [navigation])
 
-  return <SuccessScreen title={message} onHoldEnd={goBack} />
+  return (
+    <SuccessScreen title={message} holdMs={SUCCESS_SHORT_HOLD_MS} onHoldEnd={goBack} />
+  )
 }

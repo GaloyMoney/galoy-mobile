@@ -31,9 +31,14 @@ const SLIDE_MS = 120
 const SLIDE_DISTANCE = 16
 /** How long a settled screen with no actions stays up before it moves on. */
 export const SUCCESS_HOLD_MS = 3000
+/** For a screen that is only its title (a transfer, a mode switch, a checked backup):
+ *  live user testing found 3 s too long there. */
+export const SUCCESS_SHORT_HOLD_MS = 2000
 /** From mount to the screen moving on by itself. With Reduce Motion the badge lands at
  *  once, so it is the hold alone. */
-export const SUCCESS_SCREEN_EXIT_MS = SUCCESS_BADGE_DURATION_MS + SUCCESS_HOLD_MS
+export const successScreenExitMs = (holdMs = SUCCESS_HOLD_MS) =>
+  SUCCESS_BADGE_DURATION_MS + holdMs
+export const SUCCESS_SCREEN_EXIT_MS = successScreenExitMs()
 
 export const SUCCESS_SCREEN_TEST_ID = "success-screen"
 
@@ -46,12 +51,14 @@ type SuccessScreenProps = {
   actions?: React.ReactNode
   /** Called once the badge has settled and held, on screens with no actions. */
   onHoldEnd?: () => void
+  /** How long the settled badge holds before `onHoldEnd`. */
+  holdMs?: number
 }
 
 /**
  * The one "it worked" screen: the success badge drawing itself in over a glow, a bold title
  * and whatever the caller adds rising in under it. A screen with no actions moves on by
- * itself `SUCCESS_HOLD_MS` after the badge settles, screen reader on or not; the title and
+ * itself `holdMs` after the badge settles, screen reader on or not; the title and
  * subtitle are spoken as it opens. Reanimated's default reduce-motion handling jumps every step to its
  * end, and the hold then runs from mount.
  */
@@ -61,6 +68,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   children,
   actions,
   onHoldEnd,
+  holdMs = SUCCESS_HOLD_MS,
 }) => {
   const styles = useStyles()
   const {
@@ -104,10 +112,10 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
 
   useEffect(() => {
     if (hasActions) return
-    const exitMs = reduceMotion ? SUCCESS_HOLD_MS : SUCCESS_SCREEN_EXIT_MS
+    const exitMs = reduceMotion ? holdMs : successScreenExitMs(holdMs)
     const timer = setTimeout(() => onHoldEndRef.current?.(), exitMs)
     return () => clearTimeout(timer)
-  }, [hasActions, reduceMotion])
+  }, [hasActions, reduceMotion, holdMs])
 
   const slideStyle = useAnimatedStyle(
     () => ({

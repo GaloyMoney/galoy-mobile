@@ -1,6 +1,6 @@
 import React, { useCallback } from "react"
 
-import { SuccessScreen } from "@app/components/success-screen"
+import { SUCCESS_SHORT_HOLD_MS, SuccessScreen } from "@app/components/success-screen"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import {
   ChooseExperienceEntry,
@@ -57,6 +57,7 @@ export const ConversionSuccessScreen = () => {
   return (
     <SuccessScreen
       title={LL.ConversionSuccessScreen.message()}
+      holdMs={SUCCESS_SHORT_HOLD_MS}
       onHoldEnd={continueAfterSuccess}
     />
   )

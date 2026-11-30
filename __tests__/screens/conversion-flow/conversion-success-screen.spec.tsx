@@ -1,7 +1,10 @@
 import React from "react"
 import { render, act } from "@testing-library/react-native"
 
-import { SUCCESS_SCREEN_EXIT_MS } from "@app/components/success-screen"
+import {
+  SUCCESS_SHORT_HOLD_MS,
+  successScreenExitMs,
+} from "@app/components/success-screen"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { ConversionSuccessScreen } from "@app/screens/conversion-flow/conversion-success-screen"
 
@@ -25,7 +28,7 @@ jest.mock("@react-navigation/native", () => {
   }
 })
 
-const SUCCESS_DELAY = SUCCESS_SCREEN_EXIT_MS
+const SUCCESS_DELAY = successScreenExitMs(SUCCESS_SHORT_HOLD_MS)
 
 describe("ConversionSuccessScreen", () => {
   beforeEach(() => {
