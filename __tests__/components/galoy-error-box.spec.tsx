@@ -76,8 +76,9 @@ describe("inline messages and the screen reader", () => {
   })
 })
 
-/** The Send error row under the amount: centred, the warning glyph, P3's own 18 line so one
- *  line fills its 24 slot. The plain unfilled line keeps its left-aligned info look. */
+/** The Send error row under the amount: the warning glyph, P3's own 18 line so one line
+ *  fills its 24 slot; one line sits centred, a wrapped one reads left-aligned. The plain
+ *  unfilled line keeps its info look. */
 describe("GaloyErrorBox's centred line", () => {
   const unfilled = (centered?: boolean) => {
     const screen = render(
@@ -93,12 +94,15 @@ describe("GaloyErrorBox's centred line", () => {
     }
   }
 
-  it("centres the warning glyph and the message on an 18 line", () => {
+  /** The text hugs its width rather than filling the row, so the row centres one line with
+   *  its glyph, and a wrapped message keeps a straight left edge. */
+  it("centres the warning glyph and a hugging, left-aligned message on an 18 line", () => {
     const { icon, row, text } = unfilled(true)
 
     expect(icon).toBe("warning")
     expect(row.justifyContent).toBe("center")
-    expect(text).toMatchObject({ textAlign: "center", lineHeight: 18 })
+    expect(text).toMatchObject({ textAlign: "left", lineHeight: 18, flexShrink: 1 })
+    expect(text.flex).toBeUndefined()
   })
 
   it("leaves the plain unfilled line as it was", () => {
