@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useState } from "react"
 import { Platform, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { HeaderBackButton, HeaderHeightContext } from "@react-navigation/elements"
@@ -123,9 +123,18 @@ export const defaultHeaderBack = headerBackControl()
  *  shows the platform's own back arrow, which pops the screen natively. */
 export const suppressedHeaderBack = headerBackControl({ canGoBack: false })
 
-/** The native header's height on a phone in portrait, under the status bar. Read per call
- *  for the same reason the styles below read the platform per render. */
+/** The native header's height on a phone in portrait, under the status bar, and its
+ *  leading inset (the toolbar's 16 on Android, the navigation bar's 8 on iOS). Read per
+ *  call for the same reason the styles below read the platform per render. */
 const nativeHeaderRowHeight = (): number => (Platform.OS === "android" ? 56 : 44)
+const nativeHeaderLeadingInset = (): number => (Platform.OS === "android" ? 16 : 8)
+
+/**
+ * How far in from the screen's edge the back control reaches, for content that shares
+ * the header's band and has to keep clear of it. Measured, since iOS draws the back
+ * label beside the arrow and its length follows the language. 0 outside an overlay.
+ */
+export const HeaderBackExtentContext = React.createContext(0)
 
 /**
  * Stands in for the default header on a headerless route whose content rises into the
@@ -137,7 +146,8 @@ const nativeHeaderRowHeight = (): number => (Platform.OS === "android" ? 56 : 44
  * on a row of the native header's height and leading inset, so it sits exactly where the
  * native one does. It is drawn over whatever the route shows (the screen, its loading
  * states, the offline notice), first in screen-reader order as the native header is, and
- * it hands its height on through HeaderHeightContext as the native header does.
+ * it hands its height on through HeaderHeightContext as the native header does, and how
+ * far the control reaches through HeaderBackExtentContext.
  */
 export const HeaderBackOverlay = ({
   children,
@@ -150,20 +160,32 @@ export const HeaderBackOverlay = ({
   } = useTheme()
   const { LL } = useI18nContext()
   const { top } = useSafeAreaInsets()
+  const [backExtent, setBackExtent] = useState(0)
   return (
     <HeaderHeightContext.Provider value={top + nativeHeaderRowHeight()}>
-      <View style={styles.overlayContainer}>
-        <View style={[styles.overlay, { paddingTop: top }]} pointerEvents="box-none">
-          <View style={styles.overlayRow} pointerEvents="box-none">
-            {defaultHeaderBack({
-              tintColor: colors.textOnBackground,
-              canGoBack: true,
-              label: LL.common.back(),
-            })}
+      <HeaderBackExtentContext.Provider value={backExtent}>
+        <View style={styles.overlayContainer}>
+          <View style={[styles.overlay, { paddingTop: top }]} pointerEvents="box-none">
+            <View style={styles.overlayRow} pointerEvents="box-none">
+              {/* Its width takes in the control's own margins, so the inset before it
+                  is all that is added to reach the far edge of its touch box. */}
+              <View
+                pointerEvents="box-none"
+                onLayout={({ nativeEvent: { layout } }) =>
+                  setBackExtent(nativeHeaderLeadingInset() + layout.width)
+                }
+              >
+                {defaultHeaderBack({
+                  tintColor: colors.textOnBackground,
+                  canGoBack: true,
+                  label: LL.common.back(),
+                })}
+              </View>
+            </View>
           </View>
+          {children}
         </View>
-        {children}
-      </View>
+      </HeaderBackExtentContext.Provider>
     </HeaderHeightContext.Provider>
   )
 }
@@ -190,13 +212,12 @@ const useStyles = makeStyles(() => {
       right: 0,
       zIndex: 1,
     },
-    /** The native header's row, with the toolbar's 16 leading inset on Android and the
-     *  navigation bar's 8 on iOS. */
+    /** The native header's row. */
     overlayRow: {
       height: nativeHeaderRowHeight(),
       flexDirection: "row",
       alignItems: "center",
-      paddingStart: isAndroid ? 16 : 8,
+      paddingStart: nativeHeaderLeadingInset(),
     },
     backButton: {
       marginLeft: backButtonInsetCorrection,

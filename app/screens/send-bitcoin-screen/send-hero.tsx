@@ -1,4 +1,4 @@
-import React, { useEffect } from "react"
+import React, { useContext, useEffect } from "react"
 import { Pressable, View } from "react-native"
 import Animated, {
   Easing,
@@ -13,6 +13,7 @@ import { makeStyles, useTheme } from "@rn-vui/themed"
 
 import { useBounceInAnimation } from "@app/components/animations"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { HeaderBackExtentContext } from "@app/components/header-back-control/header-back-control"
 import { IconHero } from "@app/components/icon-hero"
 import { SUCCESS_BADGE_DURATION_MS, SuccessBadge } from "@app/components/success-badge"
 import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-announcement"
@@ -26,6 +27,8 @@ export const SEND_HERO_PRIMARY_TEST_ID = "send-hero-amount-primary"
 export const SEND_HERO_SECONDARY_TEST_ID = "send-hero-amount-secondary"
 
 const ICON_SIZE = 32
+/** How far in from each side both send screens lay the hero out (Figma's body padding). */
+const SCREEN_SIDE_PADDING = 20
 /** How long typing pauses before the screen reader speaks the new amount. */
 const AMOUNT_ANNOUNCE_DELAY_MS = 600
 
@@ -159,6 +162,14 @@ export const SendHero: React.FC<SendHeroProps> = ({
   } = useTheme()
   const { LL } = useI18nContext()
   const isSmallDevice = useIsSmallDevice()
+  // A short phone needs the room on amount entry; review keeps the glyph the sent badge
+  // grows out of.
+  const hasIcon = !(active && isSmallDevice)
+  /** Without the icon the caption rises level with the back arrow, so it keeps clear of
+   *  the back control on both sides: it stays centred, and a caption too long for the
+   *  room left shortens in the middle rather than running under the arrow. */
+  const backExtent = useContext(HeaderBackExtentContext)
+  const captionInset = hasIcon ? 0 : Math.max(backExtent - SCREEN_SIDE_PADDING, 0)
 
   /** The amount as one phrase: the screen reader reads the hero as a single element. */
   const amountLabel = [primaryAmount, secondaryAmount].filter(Boolean).join(", ")
@@ -283,6 +294,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
 
   const captionNode = (
     <Pressable
+      style={{ marginHorizontal: captionInset }}
       onPress={onCaptionPress}
       disabled={!onCaptionPress}
       accessibilityLabel={caption}
@@ -382,9 +394,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
       hasIconBackground={false}
       compact
       iconFrameStyle={isMorphing ? sentIconFrameStyle : undefined}
-      // A short phone needs the room on amount entry; review keeps the glyph the sent
-      // badge grows out of.
-      hasIcon={!(active && isSmallDevice)}
+      hasIcon={hasIcon}
       caption={captionNode}
       title={amounts}
     />
