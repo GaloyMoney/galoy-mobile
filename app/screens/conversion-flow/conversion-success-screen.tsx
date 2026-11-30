@@ -58,6 +58,8 @@ export const ConversionSuccessScreen = () => {
     <SuccessScreen
       title={LL.ConversionSuccessScreen.message()}
       holdMs={SUCCESS_SHORT_HOLD_MS}
+      /** The conversion hook already buzzed as the conversion succeeded. */
+      withHaptic={false}
       onHoldEnd={continueAfterSuccess}
     />
   )

@@ -142,6 +142,12 @@ describe("SuccessScreen", () => {
     )
   })
 
+  it("stays silent when the caller already buzzed for this success", () => {
+    renderScreen({ withHaptic: false })
+
+    expect(ReactNativeHapticFeedback.trigger).not.toHaveBeenCalled()
+  })
+
   it("speaks the title and subtitle together, once", () => {
     renderScreen({ subtitle: "satoshi@blink.sv" })
     act(() => jest.runOnlyPendingTimers())

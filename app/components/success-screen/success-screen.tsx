@@ -53,6 +53,9 @@ type SuccessScreenProps = {
   onHoldEnd?: () => void
   /** How long the settled badge holds before `onHoldEnd`. */
   holdMs?: number
+  /** False when the caller already buzzed for this success: a conversion's hook fires it,
+   *  because the convert modals with no success screen need it too. */
+  withHaptic?: boolean
 }
 
 /**
@@ -69,6 +72,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   actions,
   onHoldEnd,
   holdMs = SUCCESS_HOLD_MS,
+  withHaptic = true,
 }) => {
   const styles = useStyles()
   const {
@@ -91,8 +95,11 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   const label = [title, subtitle].filter(Boolean).join(", ")
   useAccessibilityAnnouncement(label)
 
+  /** Read once, at open: the buzz belongs to the moment of success, not to a re-render. */
+  const withHapticRef = useRef(withHaptic)
+
   useEffect(() => {
-    haptics.success()
+    if (withHapticRef.current) haptics.success()
     slideProgress.value = withDelay(
       SLIDE_DELAY_MS,
       withTiming(1, { duration: SLIDE_MS, easing: Easing.out(Easing.quad) }),
