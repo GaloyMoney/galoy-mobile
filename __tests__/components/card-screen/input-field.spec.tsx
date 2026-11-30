@@ -14,7 +14,7 @@ jest.mock("@rn-vui/themed", () => ({
     value: {},
     editableInput: {},
     helperText: {},
-    helperTextError: {},
+    helperTextError: { color: "#f00" },
     helperTextContainer: { minHeight: 13 },
   }),
   useTheme: () => ({
@@ -208,6 +208,52 @@ describe("InputField", () => {
     it("does not render helper text in read-only mode when not provided", () => {
       const { queryByText } = render(<InputField label="Name" value="Satoshi" />)
       expect(queryByText("This is your legal name")).toBeNull()
+    })
+
+    /** A picker is never typed in or blurred, so its error cannot wait for that. */
+    it("shows a picker's error at once, in the error style", () => {
+      const { getByText } = render(
+        <InputField
+          label="State"
+          value="TX"
+          onPress={jest.fn()}
+          errorMessage="Invalid"
+        />,
+      )
+
+      expect(getByText("Invalid").props.style).toEqual(
+        expect.arrayContaining([{ color: "#f00" }]),
+      )
+    })
+
+    it("shows a picker's error over its helper text", () => {
+      const { getByText, queryByText } = render(
+        <InputField
+          label="State"
+          value="TX"
+          onPress={jest.fn()}
+          helperText="Where the card goes"
+          errorMessage="Invalid"
+        />,
+      )
+
+      expect(getByText("Invalid")).toBeTruthy()
+      expect(queryByText("Where the card goes")).toBeNull()
+    })
+
+    it("keeps a picker's helper text in the plain style without an error", () => {
+      const { getByText } = render(
+        <InputField
+          label="State"
+          value="NY"
+          onPress={jest.fn()}
+          helperText="Where the card goes"
+        />,
+      )
+
+      expect(getByText("Where the card goes").props.style).not.toEqual(
+        expect.arrayContaining([{ color: "#f00" }]),
+      )
     })
   })
 

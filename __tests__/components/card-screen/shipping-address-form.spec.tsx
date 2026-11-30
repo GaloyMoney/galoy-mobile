@@ -325,6 +325,17 @@ describe("ShippingAddressForm", () => {
       expect(getByTestId("error-Postal code").props.children).toBe("Max 9 chars")
     })
 
+    /** A picked region the member cannot type over would otherwise block the form
+     *  without a word. */
+    it("shows the error of a picked region", () => {
+      const address = { ...mockAddress, region: "TX" }
+      const { getByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      )
+
+      expect(getByTestId("error-State").props.children).toBe("Invalid region")
+    })
+
     it("shows the error of a typed region", () => {
       const address = { ...mockAddress, countryCode: "SV", region: "Сан-Сальвадор" }
       const { getByTestId } = render(
