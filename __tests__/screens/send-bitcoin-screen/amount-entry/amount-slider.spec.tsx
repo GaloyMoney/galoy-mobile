@@ -226,8 +226,7 @@ describe("AmountSlider", () => {
     it("rings the held thumb 20 out all round", async () => {
       await renderSlider()
 
-      const ring = screen.UNSAFE_root
-        .findAll((node) => typeof node.type === "string")
+      const ring = screen.UNSAFE_root.findAll((node) => typeof node.type === "string")
         .map((node) => StyleSheet.flatten(node.props.style) as ViewStyle | undefined)
         .find((style) => style?.position === "absolute" && style.borderRadius === 29)
 
