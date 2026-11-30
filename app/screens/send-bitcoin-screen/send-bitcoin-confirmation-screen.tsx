@@ -44,7 +44,6 @@ import {
 } from "@app/types/amounts"
 import { useSendDustWarning } from "@app/self-custodial/hooks"
 import { logPaymentAttempt, logPaymentResult } from "@app/utils/analytics"
-import { groupTitleGap } from "@app/rne-theme/tokens"
 import { reportError } from "@app/utils/error-logging"
 import { haptics } from "@app/utils/haptics"
 import { CommonActions, RouteProp, useNavigation } from "@react-navigation/native"
@@ -768,28 +767,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             pointerEvents={isSent ? "none" : "auto"}
             {...goneWhenSent}
           >
-            <View>
-              <Text type="p3" style={styles.fieldTitleText}>
-                {LL.SendBitcoinConfirmationScreen.fromBalance()}
-              </Text>
-              <SendWalletSummary
-                inactive
-                currency={sendingWalletDescriptor.currency}
-                isBalanceHidden={isBalanceHidden}
-                onReveal={isBalanceHidden ? () => setIsBalanceRevealed(true) : undefined}
-                balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
-                balanceSecondary={
-                  walletBalanceSecondary &&
-                  formatMoneyAmount({
-                    moneyAmount: walletBalanceSecondary,
-                    isApproximate: true,
-                  })
-                }
-              />
-            </View>
             <View style={styles.group}>
               <InfoSection
-                title={LL.SendBitcoinConfirmationScreen.details()}
                 items={detailItems}
                 outlineColor={detailsOutline}
                 // Labels read as captions: regular, in textSecondary (blink-wip#2354).
@@ -826,6 +805,20 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
                 onSendAnyway={() => sendAnyway(handleSendPayment)}
               />
             </View>
+            <SendWalletSummary
+              inactive
+              currency={sendingWalletDescriptor.currency}
+              isBalanceHidden={isBalanceHidden}
+              onReveal={isBalanceHidden ? () => setIsBalanceRevealed(true) : undefined}
+              balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
+              balanceSecondary={
+                walletBalanceSecondary &&
+                formatMoneyAmount({
+                  moneyAmount: walletBalanceSecondary,
+                  isApproximate: true,
+                })
+              }
+            />
           </Animated.View>
         </ScrollView>
         {/* disable slide gestures in area around the slider button */}
@@ -907,11 +900,14 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   /** Figma's body column: 14 between blocks, 20 at the sides, the hero flush with the
-   *  header. */
+   *  header and the free space falling between it and the details, which sit at the
+   *  bottom, 20 above the CTA with the slider's own 10. */
   scrollContent: {
+    flexGrow: 1,
+    justifyContent: "space-between",
     rowGap: 14,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: 10,
   },
   /** Holds the amounts 10 further off the destination than the blocks below sit apart. */
   hero: {
@@ -921,12 +917,7 @@ const useStyles = makeStyles(({ colors }) => ({
   details: {
     rowGap: 14,
   },
-  /** A title above a card, as on the Destination field and the Details card. */
-  fieldTitleText: {
-    color: colors.textSecondary,
-    marginBottom: groupTitleGap,
-  },
-  /** The Details card and the notices under it. */
+  /** The details card, untitled as drawn, and the notices under it; the wallet card follows. */
   group: {
     rowGap: 7,
   },

@@ -19,7 +19,8 @@ type InfoItem = {
 }
 
 type InfoSectionProps = {
-  title: string
+  /** The caption above the card; leave it out for a card that stands on its own. */
+  title?: string
   items: InfoItem[]
   /** Outlines the card. The outline is drawn over the card rather than as its border, so
    *  it appearing or changing colour never moves the rows. */
@@ -41,7 +42,7 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+      {title ? <Text style={styles.title}>{title}</Text> : null}
       <View style={styles.card}>
         {items.map((item) => (
           <InfoRow
