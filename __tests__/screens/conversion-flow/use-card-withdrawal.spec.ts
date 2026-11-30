@@ -32,8 +32,11 @@ jest.mock("@app/i18n/i18n-react", () => ({
 }))
 
 const mockHaptic = jest.fn()
-jest.mock("@app/utils/helper", () => ({
-  triggerHapticFeedback: (...args: unknown[]) => mockHaptic(...args),
+jest.mock("@app/utils/haptics", () => ({
+  haptics: {
+    success: () => mockHaptic("success"),
+    error: () => mockHaptic("error"),
+  },
 }))
 
 const mockRecordAppError = jest.fn()
@@ -86,7 +89,7 @@ describe("useCardWithdrawal", () => {
       refetchQueries: [HomeAuthedDocument],
     })
     expect(onSuccess).toHaveBeenCalledTimes(1)
-    expect(mockHaptic).toHaveBeenCalledWith("notificationSuccess")
+    expect(mockHaptic).toHaveBeenCalledWith("success")
   })
 
   it("counts a withdrawal still on its way as done for the member", async () => {
@@ -178,7 +181,7 @@ describe("useCardWithdrawal", () => {
     await run(result)
 
     expect(result.current.errorMessage).toBe("Something went wrong")
-    expect(mockHaptic).toHaveBeenCalledWith("notificationError")
+    expect(mockHaptic).toHaveBeenCalledWith("error")
   })
 
   it("withdraws once while a withdrawal is out", async () => {

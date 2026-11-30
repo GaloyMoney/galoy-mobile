@@ -16,7 +16,7 @@ import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { recordAppError, toError } from "@app/utils/error-reporting"
-import { triggerHapticFeedback } from "@app/utils/helper"
+import { haptics } from "@app/utils/haptics"
 
 type CardTopUpRequest = {
   /** The Bitcoin or Dollar wallet the funds leave. */
@@ -68,7 +68,7 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
 
   const fail = (message: string) => {
     setErrorMessage(message)
-    triggerHapticFeedback("notificationError")
+    haptics.error()
   }
 
   const depositFor = async (amountSats: number) => {
@@ -100,7 +100,7 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
         const status = payload?.status
 
         if (status && PAID_STATUSES.has(status)) {
-          triggerHapticFeedback("notificationSuccess")
+          haptics.success()
           onSuccess()
           return
         }

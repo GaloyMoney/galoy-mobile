@@ -10,7 +10,7 @@ import {
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { recordAppError, toError } from "@app/utils/error-reporting"
-import { triggerHapticFeedback } from "@app/utils/helper"
+import { haptics } from "@app/utils/haptics"
 
 gql`
   mutation cardCollateralWithdraw($input: CardCollateralWithdrawInput!) {
@@ -62,7 +62,7 @@ export const useCardWithdrawal = ({
 
   const fail = (message: string) => {
     setErrorMessage(message)
-    triggerHapticFeedback("notificationError")
+    haptics.error()
   }
 
   const refuse = () => {
@@ -87,7 +87,7 @@ export const useCardWithdrawal = ({
         const status = data?.cardCollateralWithdraw.status
 
         if (status && MOVED_STATUSES.has(status)) {
-          triggerHapticFeedback("notificationSuccess")
+          haptics.success()
           onSuccess()
           return
         }

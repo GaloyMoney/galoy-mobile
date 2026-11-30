@@ -34,8 +34,11 @@ jest.mock("@app/i18n/i18n-react", () => ({
 }))
 
 const mockHaptic = jest.fn()
-jest.mock("@app/utils/helper", () => ({
-  triggerHapticFeedback: (...args: unknown[]) => mockHaptic(...args),
+jest.mock("@app/utils/haptics", () => ({
+  haptics: {
+    success: () => mockHaptic("success"),
+    error: () => mockHaptic("error"),
+  },
 }))
 
 const mockRecordAppError = jest.fn()
@@ -95,7 +98,7 @@ describe("useCardTopUp", () => {
       refetchQueries: [HomeAuthedDocument],
     })
     expect(onSuccess).toHaveBeenCalledTimes(1)
-    expect(mockHaptic).toHaveBeenCalledWith("notificationSuccess")
+    expect(mockHaptic).toHaveBeenCalledWith("success")
     expect(result.current.errorMessage).toBeUndefined()
   })
 
@@ -157,7 +160,7 @@ describe("useCardTopUp", () => {
 
     expect(result.current.errorMessage).toBe("Wait 22 seconds")
     expect(mockPay).not.toHaveBeenCalled()
-    expect(mockHaptic).toHaveBeenCalledWith("notificationError")
+    expect(mockHaptic).toHaveBeenCalledWith("error")
     expect(mockRecordAppError).toHaveBeenCalled()
   })
 
