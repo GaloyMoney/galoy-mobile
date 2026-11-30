@@ -75,9 +75,10 @@ const BOUNCE_PEAK = 1.3
 
 /**
  * Once the payment is sent the settled read-out grows into the centred Sent hero: each line
- * runs from its review size to its sent size as `sentProgress` goes from 0 to 1.
+ * runs from its review size to its sent size as `sentProgress` goes from 0 to 1. Until
+ * then the caption is the destination, at Paragraph 3 on amount entry and review alike.
  */
-const CAPTION_SIZE = { review: 12, sent: 16 } as const
+const CAPTION_SIZE = { review: 14, sent: 16 } as const
 const CAPTION_LINE_HEIGHT = { review: 18, sent: 22 } as const
 const SENT_AMOUNT_SIZE = { secondary: 16 } as const
 const SENT_LINE_HEIGHT = { secondary: 22 } as const
@@ -118,8 +119,7 @@ export const sentHeroGrowth = ({
 }
 
 type SendHeroProps = {
-  /** The line above the amount: the destination while entering it, what the screen is
-   *  doing once it is settled. */
+  /** The line above the amount: the destination, until the payment is sent. */
   caption: string
   primaryAmount: string
   secondaryAmount?: string
@@ -134,8 +134,9 @@ type SendHeroProps = {
   isEmpty?: boolean
   /** Present while the amount is typed on the keypad: swaps which currency the keys enter. */
   onSwapCurrency?: () => void
-  /** Long press on the caption, where the caption is a destination worth copying. */
-  onCaptionLongPress?: () => void
+  /** A tap on the caption, where the caption is a destination worth copying. Nothing
+   *  marks it: it is a quiet shortcut, answered by the copy toast. */
+  onCaptionPress?: () => void
   /** 0 on review, 1 once sent: grows the lines and turns the icon green. Settled only. */
   sentProgress?: SharedValue<number>
   /** The payment has landed: the sent badge mounts and draws itself in. */
@@ -158,7 +159,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
   primaryCurrency,
   isEmpty = false,
   onSwapCurrency,
-  onCaptionLongPress,
+  onCaptionPress,
   sentProgress,
   isSent = false,
   sentPlay = 1,
@@ -314,16 +315,12 @@ export const SendHero: React.FC<SendHeroProps> = ({
 
   const captionNode = (
     <Pressable
-      onLongPress={onCaptionLongPress}
-      disabled={!onCaptionLongPress}
+      onPress={onCaptionPress}
+      disabled={!onCaptionPress}
       accessibilityLabel={caption}
-      /* A long press can't be found by ear, so the copy is offered as an action. */
-      accessibilityActions={
-        onCaptionLongPress
-          ? [{ name: "longpress", label: LL.Accessibility.copy() }]
-          : undefined
-      }
-      onAccessibilityAction={onCaptionLongPress}
+      /* Nothing on screen marks the tap, so a screen reader names it. */
+      accessibilityRole={onCaptionPress ? "button" : undefined}
+      accessibilityHint={onCaptionPress ? LL.Accessibility.copy() : undefined}
     >
       <Animated.Text
         maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}

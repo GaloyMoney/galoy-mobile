@@ -798,7 +798,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             primaryCurrency={primaryCurrency}
             isEmpty={paymentDetail.canSetAmount && !hasAmount}
             onSwapCurrency={paymentDetail.canSetAmount ? swapTypedCurrency : undefined}
-            onCaptionLongPress={handleCopyToClipboard}
+            onCaptionPress={handleCopyToClipboard}
           />
           {paymentDetail.canSetAmount && (
             <AmountSlider

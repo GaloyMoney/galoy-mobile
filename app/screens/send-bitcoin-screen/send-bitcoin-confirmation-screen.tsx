@@ -66,7 +66,7 @@ import {
 import { useSendFailureCopy } from "./hooks/use-send-failure-copy"
 import { ETA_MINUTES } from "./hooks/use-onchain-fee-tiers"
 import { ReviewHighFeeSheet } from "./review/review-high-fee-sheet"
-import { SendReviewDestination } from "./review/send-review-destination"
+import { useReviewDestination } from "./review/use-review-destination"
 import { useSentTransition } from "./review/use-sent-transition"
 import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
@@ -169,6 +169,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const failureCopy = useSendFailureCopy()
   const { copyToClipboard } = useClipboard()
   const tierLabels = feeTierLabels(LL)
+  const reviewDestination = useReviewDestination({ destination, paymentType })
 
   const { fee, recipientAmount, isAwaitingIncludedFee, isFeeOverAmount, requote } =
     useReviewQuote(paymentDetail)
@@ -687,6 +688,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       loading: isFeeLoading,
       valueTestId: fee.status === "set" ? "Successful Fee" : undefined,
     },
+    { label: LL.common.type(), value: reviewDestination.typeLabel },
     ...(note ? [{ label: LL.common.note(), value: note }] : []),
   ]
 
@@ -739,7 +741,12 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
                 caption={
                   isSent
                     ? LL.SendBitcoinConfirmationScreen.sent()
-                    : LL.SendBitcoinConfirmationScreen.sending()
+                    : reviewDestination.caption
+                }
+                onCaptionPress={
+                  isSent
+                    ? undefined
+                    : () => handleCopyToClipboard(reviewDestination.copyText)
                 }
                 primaryAmount={hero.heroPrimaryText}
                 secondaryAmount={hero.heroSecondaryText}
@@ -761,11 +768,6 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             pointerEvents={isSent ? "none" : "auto"}
             {...goneWhenSent}
           >
-            <SendReviewDestination
-              destination={destination}
-              paymentType={paymentType}
-              onCopy={handleCopyToClipboard}
-            />
             <View>
               <Text type="p3" style={styles.fieldTitleText}>
                 {LL.SendBitcoinConfirmationScreen.fromBalance()}
