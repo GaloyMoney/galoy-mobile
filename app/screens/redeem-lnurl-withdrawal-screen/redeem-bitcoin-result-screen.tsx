@@ -9,7 +9,7 @@ import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { staticSurface } from "@app/rne-theme/surfaces"
-import { triggerHapticFeedback } from "@app/utils/helper"
+import { haptics } from "@app/utils/haptics"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
@@ -70,7 +70,7 @@ const RedeemBitcoinResultScreen: React.FC<Prop> = ({ route }) => {
   }, [navigation, LL])
 
   useEffect(() => {
-    if (paid) triggerHapticFeedback("notificationSuccess")
+    if (paid) haptics.success()
   }, [paid])
 
   /** The badge is the only sign it worked, and appearing moves no focus. */

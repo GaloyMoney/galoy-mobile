@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-announcement"
-import { triggerHapticFeedback } from "@app/utils/helper"
+import { haptics } from "@app/utils/haptics"
 
 import { IconHero } from "../icon-hero"
 import { Screen } from "../screen"
@@ -92,7 +92,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   useAccessibilityAnnouncement(label)
 
   useEffect(() => {
-    triggerHapticFeedback("notificationSuccess")
+    haptics.success()
     slideProgress.value = withDelay(
       SLIDE_DELAY_MS,
       withTiming(1, { duration: SLIDE_MS, easing: Easing.out(Easing.quad) }),

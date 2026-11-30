@@ -17,6 +17,7 @@ import { i18nObject } from "@app/i18n/i18n-util"
 
 import { WalletCurrency } from "@app/graphql/generated"
 import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
+import { AmountSlider } from "@app/screens/send-bitcoin-screen/amount-entry/amount-slider"
 import {
   ConvertMoneyAmount,
   PaymentDetail,
@@ -722,6 +723,34 @@ describe("SendBitcoinDetailsScreen — LNURL invoice errors", () => {
     expect(mockNavigate).not.toHaveBeenCalled()
   })
 
+  it("clears the invoice error on a slid amount, as on a typed one", async () => {
+    const LL = i18nObject("en")
+    mockRequestInvoiceWithServiceParams.mockResolvedValue({
+      invoice: "lnbc-wrong-amount",
+      successAction: undefined,
+    })
+    mockNextDecodedInvoice.current = { millisatoshis: "1000" }
+    await renderLnurl()
+    await pressNext(LL)
+    await act(async () => {
+      fireEvent.press(
+        within(screen.getByTestId(ERROR_SHEET_TEST_ID)).getByText(LL.common.close()),
+      )
+    })
+    expect(
+      screen.getByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount()),
+    ).toBeTruthy()
+
+    await act(async () => {
+      screen.UNSAFE_getByType(AmountSlider).props.onSlide(50)
+    })
+    await flushAsync()
+
+    expect(
+      screen.queryByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount()),
+    ).toBeNull()
+  })
+
   /** Over the limit Next is off, so only a new amount can clear the old request's error. */
   it("clears the invoice error on a new amount, so crossing the limit opens its sheet (L3 then A3)", async () => {
     const LL = i18nObject("en")
@@ -995,9 +1024,10 @@ describe("onchain fee tier gating", () => {
 
   /**
    * The high-fee warning is judged by the fee the selector quoted, so leaving before the
-   * quote lands would leave without the warning.
+   * quote lands would leave without the warning. The hold shows as Next's spinner, since a
+   * quote can take seconds and a dimmed Next said nothing about why.
    */
-  it("holds Next while the custodial quote is still out", async () => {
+  it("holds Next on its spinner while the custodial quote is still out", async () => {
     loadLocale("en")
     const LL = i18nObject("en")
     mockQuoteFees.mockResolvedValue(failedQuote)
@@ -1012,15 +1042,17 @@ describe("onchain fee tier gating", () => {
     fireEvent.press(screen.getByTestId("Key 1"))
 
     // Asserted before flushing: the quote goes out on this render and nothing is back yet.
-    expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(
-      true,
-    )
+    const next = screen.getByTestId(LL.common.next())
+    expect(next.props.accessibilityState?.busy).toBe(true)
+    mockNavigate.mockClear()
+    fireEvent.press(next)
+    expect(mockNavigate).not.toHaveBeenCalled()
 
     await waitFor(() => {
       expect(screen.getByText(LL.common.feeError())).toBeTruthy()
     })
-    expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(
-      false,
+    expect(screen.getByTestId(LL.common.next()).props.accessibilityState).toEqual(
+      expect.objectContaining({ busy: false, disabled: false }),
     )
   })
 

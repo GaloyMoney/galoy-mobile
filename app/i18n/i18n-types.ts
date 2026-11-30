@@ -7482,6 +7482,10 @@ type RootTranslation = {
 		 */
 		totalExceed: RequiredParams<'balance'>
 		/**
+		 * T​h​e​ ​n​e​t​w​o​r​k​ ​f​e​e​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​t​h​e​ ​a​m​o​u​n​t​ ​y​o​u​'​r​e​ ​s​e​n​d​i​n​g
+		 */
+		feeExceedsAmount: string
+		/**
 		 * T​h​i​s​ ​i​s​ ​t​h​e​ ​m​a​x​i​m​u​m​ ​f​e​e​ ​y​o​u​ ​w​i​l​l​ ​b​e​ ​c​h​a​r​g​e​d​ ​f​o​r​ ​t​h​i​s​ ​t​r​a​n​s​a​c​t​i​o​n​.​ ​ ​I​t​ ​m​a​y​ ​e​n​d​ ​u​p​ ​b​e​i​n​g​ ​l​e​s​s​ ​o​n​c​e​ ​t​h​e​ ​p​a​y​m​e​n​t​ ​h​a​s​ ​b​e​e​n​ ​m​a​d​e​.
 		 */
 		maxFeeSelected: string
@@ -7786,6 +7790,10 @@ type RootTranslation = {
 		 * A​d​d​ ​a​m​o​u​n​t
 		 */
 		addAmount: string
+		/**
+		 * S​l​i​d​e​ ​t​o​ ​s​e​l​e​c​t​ ​a​m​o​u​n​t
+		 */
+		slideToSelectAmount: string
 		/**
 		 * L​o​w​ ​f​u​n​d​s
 		 */
@@ -13911,6 +13919,14 @@ type RootTranslation = {
 		 * I​n​v​a​l​i​d​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​.​ ​P​l​e​a​s​e​ ​c​h​e​c​k​ ​i​f​ ​t​h​e​ ​w​o​r​d​ ​o​r​d​e​r​ ​i​s​ ​c​o​r​r​e​c​t​.
 		 */
 		invalidMnemonic: string
+		/**
+		 * I​n​v​a​l​i​d​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​.​ ​P​l​e​a​s​e​ ​c​h​e​c​k​ ​i​f​ ​t​h​e​ ​w​o​r​d​ ​o​r​d​e​r​ ​i​s​ ​c​o​r​r​e​c​t​.​ ​C​o​n​t​a​c​t​ ​<​l​i​n​k​>​S​u​p​p​o​r​t​<​/​l​i​n​k​>​ ​i​f​ ​p​r​o​b​l​e​m​ ​p​e​r​s​i​s​t​s​.
+		 */
+		invalidPhrase: string
+		/**
+		 * I​n​v​a​l​i​d​ ​w​o​r​d​,​ ​p​l​e​a​s​e​ ​c​h​e​c​k​ ​t​h​e​ ​s​p​e​l​l​i​n​g
+		 */
+		invalidWord: string
 		/**
 		 * R​e​s​t​o​r​i​n​g​ ​y​o​u​r​ ​w​a​l​l​e​t​.​.​.
 		 */
@@ -22160,6 +22176,10 @@ export type TranslationFunctions = {
 		 */
 		totalExceed: (arg: { balance: string }) => LocalizedString
 		/**
+		 * The network fee is more than the amount you're sending
+		 */
+		feeExceedsAmount: () => LocalizedString
+		/**
 		 * This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made.
 		 */
 		maxFeeSelected: () => LocalizedString
@@ -22443,6 +22463,10 @@ export type TranslationFunctions = {
 		 * Add amount
 		 */
 		addAmount: () => LocalizedString
+		/**
+		 * Slide to select amount
+		 */
+		slideToSelectAmount: () => LocalizedString
 		/**
 		 * Low funds
 		 */
@@ -28442,6 +28466,14 @@ export type TranslationFunctions = {
 		 * Invalid backup phrase. Please check if the word order is correct.
 		 */
 		invalidMnemonic: () => LocalizedString
+		/**
+		 * Invalid backup phrase. Please check if the word order is correct. Contact <link>Support</link> if problem persists.
+		 */
+		invalidPhrase: () => LocalizedString
+		/**
+		 * Invalid word, please check the spelling
+		 */
+		invalidWord: () => LocalizedString
 		/**
 		 * Restoring your wallet...
 		 */

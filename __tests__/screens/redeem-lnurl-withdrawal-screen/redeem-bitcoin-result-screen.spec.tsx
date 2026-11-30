@@ -92,10 +92,9 @@ jest.mock("@app/components/success-badge", () => {
   }
 })
 
-const mockTriggerHapticFeedback = jest.fn()
-jest.mock("@app/utils/helper", () => ({
-  ...jest.requireActual("@app/utils/helper"),
-  triggerHapticFeedback: (...args: unknown[]) => mockTriggerHapticFeedback(...args),
+const mockSuccessHaptic = jest.fn()
+jest.mock("@app/utils/haptics", () => ({
+  haptics: { success: () => mockSuccessHaptic() },
 }))
 
 jest.mock("@app/screens/receive-bitcoin-screen/my-ln-updates-sub", () => {
@@ -220,8 +219,7 @@ describe("RedeemBitcoinResultScreen", () => {
 
     expect(queryByTestId("success-badge")).toBeTruthy()
     expect(queryByTestId("icon-payment-success")).toBeNull()
-    expect(mockTriggerHapticFeedback).toHaveBeenCalledTimes(1)
-    expect(mockTriggerHapticFeedback).toHaveBeenCalledWith("notificationSuccess")
+    expect(mockSuccessHaptic).toHaveBeenCalledTimes(1)
   })
 
   it("speaks success and labels the badge for screen readers once paid", async () => {

@@ -2379,6 +2379,7 @@ const en: BaseTranslation = {
     title: "Confirm Payment",
     totalLabel: "Total:",
     totalExceed: "Total exceeds your balance of {balance: string}",
+    feeExceedsAmount: "The network fee is more than the amount you're sending",
     maxFeeSelected:
       "This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made.",
     invoiceAlreadyPaid: "This invoice has already been paid",
@@ -2478,6 +2479,7 @@ const en: BaseTranslation = {
     willBeSentToMempoolBy: "Transaction should be submitted to mempool",
     amount: "Amount",
     addAmount: "Add amount",
+    slideToSelectAmount: "Slide to select amount",
     lowFunds: "Low funds",
     amountExceed: "Amount exceeds your balance of {balance: string}",
     amountExceedsLimit: "Amount exceeds your remaining daily limit of {limit: string}",
@@ -4394,6 +4396,10 @@ const en: BaseTranslation = {
     pasteFailed: "Couldn't read from clipboard. Please enter your backup phrase manually.",
     enterWord: "Word",
     invalidMnemonic: "Invalid backup phrase. Please check if the word order is correct.",
+    // Inline under the phrase fields; <link> opens Support.
+    invalidPhrase:
+      "Invalid backup phrase. Please check if the word order is correct. Contact <link>Support</link> if problem persists.",
+    invalidWord: "Invalid word, please check the spelling",
     restoring: "Restoring your wallet...",
     restoreSuccess: "Wallet restored successfully",
     restoreFailed: "Failed to restore wallet. Please try again.",
