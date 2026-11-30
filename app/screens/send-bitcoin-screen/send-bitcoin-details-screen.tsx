@@ -712,8 +712,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       (amountStatus.invalidReason === AmountInvalidReason.InsufficientBalance ||
         amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit))
 
-  /** The note is the last field, so while it is being typed the end of the scroll is the
-   *  note: follow it as the screen shrinks over the keyboard and as the note grows. */
+  /** Only the wallet card sits under the note, so while it is typed the end of the scroll
+   *  keeps it in view: follow it as the screen shrinks over the keyboard and as it grows. */
   const scrollNoteIntoView = () => {
     if (isKeyboardVisible) scrollRef.current?.scrollToEnd({ animated: true })
   }
@@ -812,6 +812,26 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           )}
         </View>
         <View style={styles.fields}>
+          {isOnchain && (
+            <FeeTierSelector
+              title={LL.SendBitcoinScreen.feeTier()}
+              options={priorityOptions}
+              selected={feeTier}
+              onSelect={handleFeeTierChange}
+              disabled={isQuotingFeesForNext}
+            />
+          )}
+          <NoteInput
+            onChangeText={(text) =>
+              paymentDetail.setMemo && setPaymentDetail(paymentDetail.setMemo(text))
+            }
+            value={paymentDetail.memo || ""}
+            editable={paymentDetail.canSetMemo && !isQuotingFeesForNext}
+            big={false}
+            iconSize={16}
+            fontSize={14}
+            style={styles.noteField}
+          />
           {/* The one error slot sits right above the wallet card it is usually about. */}
           <View style={styles.walletWithError}>
             <SendBitcoinDetailsExtraInfo
@@ -833,26 +853,6 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               onSwitch={(!isQuotingFeesForNext && switchWallet) || undefined}
             />
           </View>
-          {isOnchain && (
-            <FeeTierSelector
-              title={LL.SendBitcoinScreen.feeTier()}
-              options={priorityOptions}
-              selected={feeTier}
-              onSelect={handleFeeTierChange}
-              disabled={isQuotingFeesForNext}
-            />
-          )}
-          <NoteInput
-            onChangeText={(text) =>
-              paymentDetail.setMemo && setPaymentDetail(paymentDetail.setMemo(text))
-            }
-            value={paymentDetail.memo || ""}
-            editable={paymentDetail.canSetMemo && !isQuotingFeesForNext}
-            big={false}
-            iconSize={16}
-            fontSize={14}
-            style={styles.noteField}
-          />
         </View>
       </ScrollView>
       <View style={styles.bottom}>
