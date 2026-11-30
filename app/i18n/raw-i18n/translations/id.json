@@ -3714,6 +3714,7 @@
         "submitRequest": "Kirim permintaan",
         "importantInformation": "Informasi penting",
         "samePin": "Kartu baru Anda akan memiliki PIN yang sama",
+        "shippingAddress": "Alamat pengiriman",
         "issueType": "Alasan",
         "deliveryTime": "Waktu pengiriman",
         "shippingCost": "Biaya pengiriman"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Gagal mengunci kartu Anda. Silakan coba lagi.",
         "replaceFailed": "Gagal mengganti kartu Anda. Silakan coba lagi.",
-        "replaceFailedCardLocked": "Kartu Anda telah dikunci tetapi penggantian gagal. Silakan hubungi dukungan untuk bantuan."
+        "replaceFailedCardLocked": "Kartu Anda telah dikunci tetapi penggantian gagal. Silakan hubungi dukungan untuk bantuan.",
+        "alreadyRequested": "Anda sudah meminta penggantian kartu ini. Hubungi dukungan untuk mengubah permintaan."
       }
     },
     "OrderPhysicalCard": {

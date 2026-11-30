@@ -3714,6 +3714,7 @@
         "submitRequest": "Wasilisha ombi",
         "importantInformation": "Taarifa muhimu",
         "samePin": "Kadi yako mpya itakuwa na PIN ile ile",
+        "shippingAddress": "Anwani ya usafirishaji",
         "issueType": "Sababu",
         "deliveryTime": "Muda wa uwasilishaji",
         "shippingCost": "Gharama ya utoaji"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Imeshindikana kufunga kadi yako. Tafadhali jaribu tena.",
         "replaceFailed": "Imeshindikana kubadilisha kadi yako. Tafadhali jaribu tena.",
-        "replaceFailedCardLocked": "Kadi yako ilifungwa lakini ubadilishaji umeshindwa. Tafadhali wasiliana na msaada kwa usaidizi."
+        "replaceFailedCardLocked": "Kadi yako ilifungwa lakini ubadilishaji umeshindwa. Tafadhali wasiliana na msaada kwa usaidizi.",
+        "alreadyRequested": "Tayari umeomba kubadilishiwa kadi hii. Wasiliana na msaada ili kubadilisha ombi."
       }
     },
     "OrderPhysicalCard": {

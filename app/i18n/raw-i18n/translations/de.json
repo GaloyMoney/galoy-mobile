@@ -3717,6 +3717,7 @@
                 "shippingCost": "Lieferkosten",
                 "importantInformation": "Wichtige Informationen",
                 "samePin": "Deine neue Karte hat dieselbe PIN",
+                "shippingAddress": "Lieferadresse",
                 "submitRequest": "Anfrage absenden"
             },
             "Status": {
@@ -3727,7 +3728,8 @@
             "errors": {
                 "lockFailed": "Karte konnte nicht gesperrt werden. Bitte versuche es erneut.",
                 "replaceFailed": "Karte konnte nicht ersetzt werden. Bitte versuche es erneut.",
-                "replaceFailedCardLocked": "Deine Karte wurde gesperrt, aber der Ersatz ist fehlgeschlagen. Bitte kontaktiere den Support für Hilfe."
+                "replaceFailedCardLocked": "Deine Karte wurde gesperrt, aber der Ersatz ist fehlgeschlagen. Bitte kontaktiere den Support für Hilfe.",
+                "alreadyRequested": "Du hast bereits einen Ersatz für diese Karte angefordert. Kontaktiere den Support, um die Anfrage zu ändern."
             }
         },
         "OrderPhysicalCard": {

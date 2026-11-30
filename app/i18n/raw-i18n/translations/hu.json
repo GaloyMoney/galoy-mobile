@@ -3714,6 +3714,7 @@
         "submitRequest": "Kérelem beküldése",
         "importantInformation": "Fontos információk",
         "samePin": "Az új kártyádnak ugyanaz lesz a PIN-kódja",
+        "shippingAddress": "Szállítási cím",
         "issueType": "Ok",
         "deliveryTime": "Szállítási idő",
         "shippingCost": "Szállítási költség"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Nem sikerült zárolni a kártyádat. Kérjük, próbáld újra.",
         "replaceFailed": "Nem sikerült lecserélni a kártyádat. Kérjük, próbáld újra.",
-        "replaceFailedCardLocked": "A kártyád zárolva lett, de a csere sikertelen volt. Kérjük, lépj kapcsolatba az ügyfélszolgálattal segítségért."
+        "replaceFailedCardLocked": "A kártyád zárolva lett, de a csere sikertelen volt. Kérjük, lépj kapcsolatba az ügyfélszolgálattal segítségért.",
+        "alreadyRequested": "Már kérted ennek a kártyának a cseréjét. A kérés módosításához lépj kapcsolatba az ügyfélszolgálattal."
       }
     },
     "OrderPhysicalCard": {

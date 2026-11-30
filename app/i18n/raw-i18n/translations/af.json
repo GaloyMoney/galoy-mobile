@@ -3714,6 +3714,7 @@
         "submitRequest": "Dien versoek in",
         "importantInformation": "Belangrike inligting",
         "samePin": "Jou nuwe kaart sal dieselfde PIN hê",
+        "shippingAddress": "Versendingsadres",
         "issueType": "Rede",
         "deliveryTime": "Afleweringstyd",
         "shippingCost": "Afleweringskoste"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Kon nie jou kaart sluit nie. Probeer asseblief weer.",
         "replaceFailed": "Kon nie jou kaart vervang nie. Probeer asseblief weer.",
-        "replaceFailedCardLocked": "Jou kaart is gesluit maar die vervanging het misluk. Kontak asseblief ondersteuning vir hulp."
+        "replaceFailedCardLocked": "Jou kaart is gesluit maar die vervanging het misluk. Kontak asseblief ondersteuning vir hulp.",
+        "alreadyRequested": "Jy het reeds gevra om hierdie kaart te vervang. Kontak ondersteuning om die versoek te verander."
       }
     },
     "OrderPhysicalCard": {

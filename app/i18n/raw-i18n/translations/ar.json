@@ -3714,6 +3714,7 @@
         "submitRequest": "إرسال الطلب",
         "importantInformation": "معلومات مهمة",
         "samePin": "ستحمل بطاقتك الجديدة رمز PIN نفسه",
+        "shippingAddress": "عنوان الشحن",
         "issueType": "السبب",
         "deliveryTime": "وقت التسليم",
         "shippingCost": "تكلفة التوصيل"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "فشل في قفل بطاقتك. يرجى المحاولة مرة أخرى.",
         "replaceFailed": "فشل في استبدال بطاقتك. يرجى المحاولة مرة أخرى.",
-        "replaceFailedCardLocked": "تم قفل بطاقتك لكن الاستبدال فشل. يرجى الاتصال بالدعم للمساعدة."
+        "replaceFailedCardLocked": "تم قفل بطاقتك لكن الاستبدال فشل. يرجى الاتصال بالدعم للمساعدة.",
+        "alreadyRequested": "لقد طلبت بالفعل استبدال هذه البطاقة. تواصل مع الدعم لتغيير الطلب."
       }
     },
     "OrderPhysicalCard": {

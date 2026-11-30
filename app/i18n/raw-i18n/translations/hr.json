@@ -3714,6 +3714,7 @@
         "submitRequest": "Pošalji zahtjev",
         "importantInformation": "Važne informacije",
         "samePin": "Vaša nova kartica imat će isti PIN",
+        "shippingAddress": "Adresa dostave",
         "issueType": "Razlog",
         "deliveryTime": "Vrijeme isporuke",
         "shippingCost": "Trošak dostave"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Zaključavanje kartice nije uspjelo. Pokušajte ponovo.",
         "replaceFailed": "Zamjena kartice nije uspjela. Pokušajte ponovo.",
-        "replaceFailedCardLocked": "Vaša kartica je zaključana, ali zamjena nije uspjela. Molimo kontaktirajte podršku za pomoć."
+        "replaceFailedCardLocked": "Vaša kartica je zaključana, ali zamjena nije uspjela. Molimo kontaktirajte podršku za pomoć.",
+        "alreadyRequested": "Već ste zatražili zamjenu ove kartice. Kontaktirajte podršku kako biste promijenili zahtjev."
       }
     },
     "OrderPhysicalCard": {

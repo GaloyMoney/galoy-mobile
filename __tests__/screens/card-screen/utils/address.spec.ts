@@ -462,4 +462,11 @@ describe("toShippingAddressInput", () => {
     expect(input).not.toHaveProperty("lastName")
     expect(input.line1).toBe("12 Rue Helene")
   })
+
+  it("sends no phone for an account without one, so blink-card uses the cardholder's", () => {
+    const input = toShippingAddressInput(address, "")
+
+    expect(input).not.toHaveProperty("phoneNumber")
+    expect(input.line1).toBe("12 Rue Helene")
+  })
 })

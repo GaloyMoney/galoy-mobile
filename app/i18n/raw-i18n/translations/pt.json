@@ -3717,6 +3717,7 @@
                 "shippingCost": "Custo de entrega",
                 "importantInformation": "Informações importantes",
                 "samePin": "O seu novo cartão terá o mesmo PIN",
+                "shippingAddress": "Endereço de envio",
                 "submitRequest": "Enviar pedido"
             },
             "Status": {
@@ -3727,7 +3728,8 @@
             "errors": {
                 "lockFailed": "Falha ao bloquear seu cartão. Por favor, tente novamente.",
                 "replaceFailed": "Falha ao substituir seu cartão. Por favor, tente novamente.",
-                "replaceFailedCardLocked": "O seu cartão foi bloqueado mas a substituição falhou. Por favor contacte o suporte para assistência."
+                "replaceFailedCardLocked": "O seu cartão foi bloqueado mas a substituição falhou. Por favor contacte o suporte para assistência.",
+                "alreadyRequested": "Já pediu a substituição deste cartão. Contacte o suporte para alterar o pedido."
             }
         },
         "OrderPhysicalCard": {

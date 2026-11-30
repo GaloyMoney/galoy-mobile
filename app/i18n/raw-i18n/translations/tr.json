@@ -3714,6 +3714,7 @@
         "submitRequest": "Talebi gönder",
         "importantInformation": "Önemli bilgiler",
         "samePin": "Yeni kartınız aynı PIN'e sahip olacak",
+        "shippingAddress": "Kargo adresi",
         "issueType": "Neden",
         "deliveryTime": "Teslimat süresi",
         "shippingCost": "Teslimat ücreti"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Kartınız kilitlenemedi. Lütfen tekrar deneyin.",
         "replaceFailed": "Kartınız değiştirilemedi. Lütfen tekrar deneyin.",
-        "replaceFailedCardLocked": "Kartınız kilitlendi ancak değiştirme başarısız oldu. Lütfen yardım için destek ile iletişime geçin."
+        "replaceFailedCardLocked": "Kartınız kilitlendi ancak değiştirme başarısız oldu. Lütfen yardım için destek ile iletişime geçin.",
+        "alreadyRequested": "Bu kartın değiştirilmesini zaten talep ettiniz. Talebi değiştirmek için destek ile iletişime geçin."
       }
     },
     "OrderPhysicalCard": {

@@ -3714,6 +3714,7 @@
         "submitRequest": "Odeslat žádost",
         "importantInformation": "Důležité informace",
         "samePin": "Vaše nová karta bude mít stejný PIN",
+        "shippingAddress": "Doručovací adresa",
         "issueType": "Důvod",
         "deliveryTime": "Doba doručení",
         "shippingCost": "Cena doručení"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Nepodařilo se zamknout vaši kartu. Zkuste to prosím znovu.",
         "replaceFailed": "Nepodařilo se vyměnit vaši kartu. Zkuste to prosím znovu.",
-        "replaceFailedCardLocked": "Vaše karta byla uzamčena, ale výměna selhala. Kontaktujte prosím podporu pro pomoc."
+        "replaceFailedCardLocked": "Vaše karta byla uzamčena, ale výměna selhala. Kontaktujte prosím podporu pro pomoc.",
+        "alreadyRequested": "O výměnu této karty jste již požádali. Pro změnu žádosti kontaktujte podporu."
       }
     },
     "OrderPhysicalCard": {

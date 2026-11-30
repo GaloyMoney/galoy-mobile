@@ -3714,6 +3714,7 @@
         "submitRequest": "Weereza okusaba",
         "importantInformation": "Amawulire ag'omugaso",
         "samePin": "Kaadi yo empya ejja kuba ne PIN y'emu",
+        "shippingAddress": "Endagiriro y'okutuusa",
         "issueType": "Ensonga",
         "deliveryTime": "Obudde bw'okutuusa",
         "shippingCost": "Bbeeyi y'okutwala"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Tebisobeddwa kusiba kaadi yo. Gezaako oddemu.",
         "replaceFailed": "Tebisobeddwa kukyusa kaadi yo. Gezaako oddemu.",
-        "replaceFailedCardLocked": "Kaadi yo yakkomeddwa naye okukyusa kwagaanye. Tuukirira bambi okusobola okuyambibwa."
+        "replaceFailedCardLocked": "Kaadi yo yakkomeddwa naye okukyusa kwagaanye. Tuukirira bambi okusobola okuyambibwa.",
+        "alreadyRequested": "Wasabye dda okukyusa kaadi eno. Tuukirira abayambi okukyusa okusaba kwo."
       }
     },
     "OrderPhysicalCard": {

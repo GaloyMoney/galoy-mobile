@@ -68,7 +68,9 @@ export const romanizeAddress = (address: ShippingAddress): ShippingAddress => ({
 })
 
 /** The address as blink-card takes it, in the letters Rain ships with. Neither the form
- *  nor the design asks for a phone, so the account's phone goes with it. */
+ *  nor the design asks for a phone, so the account's phone goes with it. An account
+ *  without one sends none, and blink-card ships with the phone Rain has for the
+ *  cardholder. */
 export const toShippingAddressInput = (
   address: ShippingAddress,
   phoneNumber: string,
@@ -76,7 +78,9 @@ export const toShippingAddressInput = (
 ): ShippingAddressInput => {
   const { firstName, lastName, ...lines } = romanizeAddress(address)
   const fullName = includeFullName ? { firstName, lastName } : {}
-  return { ...fullName, ...lines, phoneNumber }
+  const hasPhone = phoneNumber.length > 0
+  const phone = hasPhone ? { phoneNumber } : {}
+  return { ...fullName, ...lines, ...phone }
 }
 
 // Multilingual PO Box patterns:

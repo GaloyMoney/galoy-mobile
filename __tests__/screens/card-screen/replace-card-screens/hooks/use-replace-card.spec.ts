@@ -1,9 +1,15 @@
+import { GraphQLError } from "graphql"
+import { ApolloError } from "@apollo/client"
 import { it } from "@jest/globals"
 import { renderHook, act } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
 
-import { useReplaceCard } from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card"
-import { Issue } from "@app/screens/card-screen/replace-card-screens/steps/types"
+import { ShippingAddressInput } from "@app/graphql/generated"
+import {
+  ReplaceCardOutcome,
+  ReplaceCardOutcomeType,
+  useReplaceCard,
+} from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card"
+import { Issue, IssueType } from "@app/screens/card-screen/replace-card-screens/steps"
 
 const mockMutate = jest.fn()
 jest.mock("@app/graphql/generated", () => ({
@@ -27,6 +33,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
         ReplaceCard: {
           errors: {
             replaceFailed: () => "Failed to replace card. Please try again.",
+            alreadyRequested: () => "You already asked to replace this card.",
           },
         },
       },
@@ -36,130 +43,158 @@ jest.mock("@app/i18n/i18n-react", () => ({
 
 import { toastShow } from "@app/utils/toast"
 
-const ADDRESS = {
-  firstName: "Satoshi",
-  lastName: "Nakamoto",
+const shippingAddress: ShippingAddressInput = {
   line1: "123 Main Street",
-  line2: "Apt 4B",
+  line2: "",
   city: "New York",
   region: "NY",
   postalCode: "10001",
   countryCode: "US",
+  phoneNumber: "+15555550100",
 }
 
-const REQUEST = {
-  cardId: "card-123",
-  issue: Issue.Damaged,
-  shippingAddress: ADDRESS,
-  phoneNumber: "+15555550123",
+const alreadyRequested = () =>
+  new GraphQLError("A replacement is already requested", {
+    extensions: { code: "REPLACEMENT_ALREADY_REQUESTED" },
+  })
+
+const replace = async (issue: IssueType = Issue.Lost) => {
+  const { result } = renderHook(() => useReplaceCard())
+  let outcome: ReplaceCardOutcomeType | undefined
+  await act(async () => {
+    outcome = await result.current.replaceCard({
+      cardId: "card-123",
+      issue,
+      shippingAddress,
+    })
+  })
+  return outcome
 }
 
 describe("useReplaceCard", () => {
   beforeEach(() => {
-    loadLocale("en")
     jest.clearAllMocks()
-  })
-
-  it("requests the replacement with its reason, address and the courier", async () => {
-    mockMutate.mockResolvedValue({
-      data: { cardReplace: { id: "replacement-1" } },
-      errors: undefined,
-    })
-
-    const { result } = renderHook(() => useReplaceCard())
-
-    let isRequested = false
-    await act(async () => {
-      isRequested = await result.current.replaceCard(REQUEST)
-    })
-
-    expect(isRequested).toBe(true)
-    expect(mockMutate).toHaveBeenCalledWith({
-      variables: {
-        input: {
-          cardId: "card-123",
-          reason: "DAMAGED",
-          shippingAddress: { ...ADDRESS, phoneNumber: "+15555550123" },
-          deliveryOption: "COURIER",
-        },
-      },
-    })
   })
 
   it.each([
     [Issue.Lost, "LOST"],
     [Issue.Stolen, "STOLEN"],
     [Issue.Damaged, "DAMAGED"],
-  ])("sends a %s card as the %s reason", async (issue, reason) => {
-    mockMutate.mockResolvedValue({
-      data: { cardReplace: { id: "replacement-1" } },
-      errors: undefined,
-    })
+  ])(
+    "sends a %s card's request with its reason, address and courier",
+    async (issue, reason) => {
+      mockMutate.mockResolvedValue({ data: { cardReplace: { id: "r-1" } } })
 
+      const outcome = await replace(issue)
+
+      expect(outcome).toBe(ReplaceCardOutcome.Requested)
+      expect(mockMutate).toHaveBeenCalledWith({
+        variables: {
+          input: {
+            cardId: "card-123",
+            reason,
+            shippingAddress,
+            deliveryOption: "COURIER",
+          },
+        },
+      })
+      expect(toastShow).not.toHaveBeenCalled()
+    },
+  )
+
+  it("sends a virtual card's request without an address or a delivery", async () => {
+    mockMutate.mockResolvedValue({ data: { cardReplace: { id: "r-1" } } })
     const { result } = renderHook(() => useReplaceCard())
 
+    let outcome: ReplaceCardOutcomeType | undefined
     await act(async () => {
-      await result.current.replaceCard({ ...REQUEST, issue })
+      outcome = await result.current.replaceCard({
+        cardId: "card-123",
+        issue: Issue.Lost,
+      })
     })
 
+    expect(outcome).toBe(ReplaceCardOutcome.Requested)
     expect(mockMutate).toHaveBeenCalledWith({
-      variables: { input: expect.objectContaining({ reason }) },
+      variables: { input: { cardId: "card-123", reason: "LOST" } },
     })
   })
 
-  it("shows toast on GraphQL errors", async () => {
-    mockMutate.mockResolvedValue({
-      data: null,
-      errors: [{ message: "Some error" }],
-    })
+  it("shows the server's message when the request is refused", async () => {
+    mockMutate.mockResolvedValue({ data: null, errors: [{ message: "Some error" }] })
 
-    const { result } = renderHook(() => useReplaceCard())
+    const outcome = await replace()
 
-    let isRequested = true
-    await act(async () => {
-      isRequested = await result.current.replaceCard(REQUEST)
-    })
-
-    expect(isRequested).toBe(false)
+    expect(outcome).toBe(ReplaceCardOutcome.Failed)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Some error" }),
     )
   })
 
-  it("shows toast when cardReplace is null", async () => {
-    mockMutate.mockResolvedValue({
-      data: { cardReplace: null },
-      errors: undefined,
-    })
+  it("tells the member a replacement is already requested, in their language", async () => {
+    mockMutate.mockResolvedValue({ data: null, errors: [alreadyRequested()] })
 
-    const { result } = renderHook(() => useReplaceCard())
+    const outcome = await replace()
 
-    let isRequested = true
-    await act(async () => {
-      isRequested = await result.current.replaceCard(REQUEST)
-    })
-
-    expect(isRequested).toBe(false)
+    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested)
+    expect(toastShow).toHaveBeenCalledTimes(1)
     expect(toastShow).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message: "Failed to replace card. Please try again.",
-      }),
+      expect.objectContaining({ message: "You already asked to replace this card." }),
     )
   })
 
-  it("shows toast on network error", async () => {
+  it("reads an already requested refusal that arrives as a thrown error", async () => {
+    mockMutate.mockRejectedValue(new ApolloError({ graphQLErrors: [alreadyRequested()] }))
+
+    const outcome = await replace()
+
+    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested)
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "You already asked to replace this card." }),
+    )
+  })
+
+  it("shows the thrown message for any other thrown refusal", async () => {
+    mockMutate.mockRejectedValue(
+      new ApolloError({ graphQLErrors: [new GraphQLError("Invalid address")] }),
+    )
+
+    const outcome = await replace()
+
+    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Invalid address" }),
+    )
+  })
+
+  it("fails with the generic message when the answer has no request", async () => {
+    mockMutate.mockResolvedValue({ data: { cardReplace: null } })
+
+    const outcome = await replace()
+
+    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Failed to replace card. Please try again." }),
+    )
+  })
+
+  it("shows a network error's message", async () => {
     mockMutate.mockRejectedValue(new Error("Network error"))
 
-    const { result } = renderHook(() => useReplaceCard())
+    const outcome = await replace()
 
-    let isRequested = true
-    await act(async () => {
-      isRequested = await result.current.replaceCard(REQUEST)
-    })
-
-    expect(isRequested).toBe(false)
+    expect(outcome).toBe(ReplaceCardOutcome.Failed)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Network error" }),
     )
+  })
+
+  it("fails quietly on a throw that is not an error", async () => {
+    mockMutate.mockRejectedValue("boom")
+
+    const outcome = await replace()
+
+    expect(outcome).toBe(ReplaceCardOutcome.Failed)
+    expect(toastShow).not.toHaveBeenCalled()
   })
 })

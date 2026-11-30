@@ -3714,6 +3714,7 @@
         "submitRequest": "Mañakuyta apachiy",
         "importantInformation": "Allin yuyaykuna",
         "samePin": "Musuq tarjetaykiqa kikin PIN-niyuqmi kanqa",
+        "shippingAddress": "Apachina dirección",
         "issueType": "Imarayku",
         "deliveryTime": "Apachiy pacha",
         "shippingCost": "Apachiy chanin"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Mana atikurqachu tarjetaykita wisq'ayta. Musuqmanta ruwayña.",
         "replaceFailed": "Mana atikurqachu tarjetaykita tikrayta. Musuqmanta ruwayña.",
-        "replaceFailedCardLocked": "Tarjetayki wichqasqa karqan ichaqa tikrayqa mana allinchu karqan. Yanapakuqkunawan rimanakuy."
+        "replaceFailedCardLocked": "Tarjetayki wichqasqa karqan ichaqa tikrayqa mana allinchu karqan. Yanapakuqkunawan rimanakuy.",
+        "alreadyRequested": "Kay tarjeta tikrayta ñam mañakurqankiña. Mañakuyniykita tikranaykipaq yanapakuqkunawan rimanakuy."
       }
     },
     "OrderPhysicalCard": {

@@ -3714,6 +3714,7 @@
         "submitRequest": "Trimite solicitarea",
         "importantInformation": "Informații importante",
         "samePin": "Noul tău card va avea același PIN",
+        "shippingAddress": "Adresă de livrare",
         "issueType": "Motiv",
         "deliveryTime": "Timp de livrare",
         "shippingCost": "Cost de livrare"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Nu s-a putut bloca cardul tău. Te rugăm să încerci din nou.",
         "replaceFailed": "Nu s-a putut înlocui cardul tău. Te rugăm să încerci din nou.",
-        "replaceFailedCardLocked": "Cardul tău a fost blocat dar înlocuirea a eșuat. Te rugăm să contactezi suportul pentru asistență."
+        "replaceFailedCardLocked": "Cardul tău a fost blocat dar înlocuirea a eșuat. Te rugăm să contactezi suportul pentru asistență.",
+        "alreadyRequested": "Ai cerut deja înlocuirea acestui card. Contactează suportul pentru a schimba cererea."
       }
     },
     "OrderPhysicalCard": {

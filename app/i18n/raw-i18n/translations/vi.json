@@ -3714,6 +3714,7 @@
         "submitRequest": "Gửi yêu cầu",
         "importantInformation": "Thông tin quan trọng",
         "samePin": "Thẻ mới của bạn sẽ có cùng mã PIN",
+        "shippingAddress": "Địa chỉ giao hàng",
         "issueType": "Lý do",
         "deliveryTime": "Thời gian giao hàng",
         "shippingCost": "Phí giao hàng"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Không thể khóa thẻ của bạn. Vui lòng thử lại.",
         "replaceFailed": "Không thể thay thế thẻ của bạn. Vui lòng thử lại.",
-        "replaceFailedCardLocked": "Thẻ của bạn đã bị khóa nhưng việc thay thế không thành công. Vui lòng liên hệ hỗ trợ để được trợ giúp."
+        "replaceFailedCardLocked": "Thẻ của bạn đã bị khóa nhưng việc thay thế không thành công. Vui lòng liên hệ hỗ trợ để được trợ giúp.",
+        "alreadyRequested": "Bạn đã yêu cầu thay thế thẻ này rồi. Hãy liên hệ hỗ trợ để thay đổi yêu cầu."
       }
     },
     "OrderPhysicalCard": {

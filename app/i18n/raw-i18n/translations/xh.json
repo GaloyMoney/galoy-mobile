@@ -3714,6 +3714,7 @@
         "submitRequest": "Ngenisa isicelo",
         "importantInformation": "Ulwazi olubalulekileyo",
         "samePin": "Ikhadi lakho elitsha liya kuba nePIN efanayo",
+        "shippingAddress": "Idilesi yokuhanjiswa",
         "issueType": "Isizathu",
         "deliveryTime": "Ixesha lokunikezela",
         "shippingCost": "Iindleko zokuhanjiswa"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Ayiphumelelanga ukutshixa ikhadi yakho. Nceda uzame kwakhona.",
         "replaceFailed": "Ayiphumelelanga ukutshintsha ikhadi yakho. Nceda uzame kwakhona.",
-        "replaceFailedCardLocked": "Ikhadi lakho litshixiwe kodwa ukutshintsha akuphumelelanga. Nceda uqhagamshelane nenkxaso ukuze ufumane uncedo."
+        "replaceFailedCardLocked": "Ikhadi lakho litshixiwe kodwa ukutshintsha akuphumelelanga. Nceda uqhagamshelane nenkxaso ukuze ufumane uncedo.",
+        "alreadyRequested": "Sele ucelile ukuba eli khadi litshintshwe. Qhagamshelana nenkxaso ukuze utshintshe isicelo."
       }
     },
     "OrderPhysicalCard": {

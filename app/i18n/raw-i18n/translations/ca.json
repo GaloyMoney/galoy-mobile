@@ -3714,6 +3714,7 @@
         "submitRequest": "Enviar sol·licitud",
         "importantInformation": "Informació important",
         "samePin": "La teva nova targeta tindrà el mateix PIN",
+        "shippingAddress": "Adreça d'enviament",
         "issueType": "Motiu",
         "deliveryTime": "Temps de lliurament",
         "shippingCost": "Cost de lliurament"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "No s'ha pogut bloquejar la teva targeta. Si us plau, torna-ho a provar.",
         "replaceFailed": "No s'ha pogut reemplaçar la teva targeta. Si us plau, torna-ho a provar.",
-        "replaceFailedCardLocked": "La teva targeta va ser bloquejada però el reemplaçament va fallar. Si us plau contacta amb suport per obtenir assistència."
+        "replaceFailedCardLocked": "La teva targeta va ser bloquejada però el reemplaçament va fallar. Si us plau contacta amb suport per obtenir assistència.",
+        "alreadyRequested": "Ja has demanat reemplaçar aquesta targeta. Contacta amb suport per canviar la sol·licitud."
       }
     },
     "OrderPhysicalCard": {

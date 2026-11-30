@@ -12525,6 +12525,10 @@ type RootTranslation = {
 				 */
 				samePin: string
 				/**
+				 * S​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
+				 */
+				shippingAddress: string
+				/**
 				 * S​u​b​m​i​t​ ​r​e​q​u​e​s​t
 				 */
 				submitRequest: string
@@ -12556,6 +12560,10 @@ type RootTranslation = {
 				 * Y​o​u​r​ ​c​a​r​d​ ​w​a​s​ ​l​o​c​k​e​d​ ​b​u​t​ ​t​h​e​ ​r​e​p​l​a​c​e​m​e​n​t​ ​f​a​i​l​e​d​.​ ​P​l​e​a​s​e​ ​c​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​f​o​r​ ​a​s​s​i​s​t​a​n​c​e​.
 				 */
 				replaceFailedCardLocked: string
+				/**
+				 * Y​o​u​ ​a​l​r​e​a​d​y​ ​a​s​k​e​d​ ​t​o​ ​r​e​p​l​a​c​e​ ​t​h​i​s​ ​c​a​r​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​r​e​q​u​e​s​t​.
+				 */
+				alreadyRequested: string
 			}
 		}
 		OrderPhysicalCard: {
@@ -27255,6 +27263,10 @@ export type TranslationFunctions = {
 				 */
 				samePin: () => LocalizedString
 				/**
+				 * Shipping address
+				 */
+				shippingAddress: () => LocalizedString
+				/**
 				 * Submit request
 				 */
 				submitRequest: () => LocalizedString
@@ -27286,6 +27298,10 @@ export type TranslationFunctions = {
 				 * Your card was locked but the replacement failed. Please contact support for assistance.
 				 */
 				replaceFailedCardLocked: () => LocalizedString
+				/**
+				 * You already asked to replace this card. Contact support to change the request.
+				 */
+				alreadyRequested: () => LocalizedString
 			}
 		}
 		OrderPhysicalCard: {

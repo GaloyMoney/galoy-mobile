@@ -3717,6 +3717,7 @@
                 "shippingCost": "配送料",
                 "importantInformation": "重要な情報",
                 "samePin": "新しいカードのPINは変わりません",
+                "shippingAddress": "配送先住所",
                 "submitRequest": "リクエストを送信"
             },
             "Status": {
@@ -3727,7 +3728,8 @@
             "errors": {
                 "lockFailed": "カードのロックに失敗しました。もう一度お試しください。",
                 "replaceFailed": "カードの交換に失敗しました。もう一度お試しください。",
-                "replaceFailedCardLocked": "カードはロックされましたが、交換に失敗しました。サポートにお問い合わせください。"
+                "replaceFailedCardLocked": "カードはロックされましたが、交換に失敗しました。サポートにお問い合わせください。",
+                "alreadyRequested": "このカードの交換はすでにリクエスト済みです。リクエストを変更するにはサポートにお問い合わせください。"
             }
         },
         "OrderPhysicalCard": {

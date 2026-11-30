@@ -3714,6 +3714,7 @@
         "submitRequest": "Hantar permintaan",
         "importantInformation": "Maklumat penting",
         "samePin": "Kad baru anda akan mempunyai PIN yang sama",
+        "shippingAddress": "Alamat penghantaran",
         "issueType": "Sebab",
         "deliveryTime": "Masa penghantaran",
         "shippingCost": "Kos penghantaran"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Gagal mengunci kad anda. Sila cuba lagi.",
         "replaceFailed": "Gagal menggantikan kad anda. Sila cuba lagi.",
-        "replaceFailedCardLocked": "Kad anda telah dikunci tetapi penggantian gagal. Sila hubungi sokongan untuk bantuan."
+        "replaceFailedCardLocked": "Kad anda telah dikunci tetapi penggantian gagal. Sila hubungi sokongan untuk bantuan.",
+        "alreadyRequested": "Anda sudah meminta penggantian kad ini. Hubungi sokongan untuk menukar permintaan."
       }
     },
     "OrderPhysicalCard": {

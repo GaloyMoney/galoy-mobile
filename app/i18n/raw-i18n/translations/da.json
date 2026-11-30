@@ -3714,6 +3714,7 @@
         "submitRequest": "Indsend anmodning",
         "importantInformation": "Vigtig information",
         "samePin": "Dit nye kort får den samme pinkode",
+        "shippingAddress": "Leveringsadresse",
         "issueType": "Årsag",
         "deliveryTime": "Leveringstid",
         "shippingCost": "Leveringsomkostninger"
@@ -3727,7 +3728,8 @@
       "errors": {
         "lockFailed": "Kunne ikke låse dit kort. Prøv venligst igen.",
         "replaceFailed": "Kunne ikke erstatte dit kort. Prøv venligst igen.",
-        "replaceFailedCardLocked": "Dit kort blev låst, men udskiftningen mislykkedes. Kontakt venligst support for hjælp."
+        "replaceFailedCardLocked": "Dit kort blev låst, men udskiftningen mislykkedes. Kontakt venligst support for hjælp.",
+        "alreadyRequested": "Du har allerede bedt om at få dette kort udskiftet. Kontakt support for at ændre anmodningen."
       }
     },
     "OrderPhysicalCard": {
