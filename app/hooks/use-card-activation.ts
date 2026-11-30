@@ -19,6 +19,7 @@ import {
   ACTIVATION_DONE,
   ActivationPlace,
   CardActivationFacts,
+  activationCards,
   activationPlace,
   activationScreen,
   isStepDone,
@@ -42,6 +43,7 @@ gql`
           cards {
             id
             cardType
+            status
             pinSetAt
           }
         }
@@ -70,19 +72,20 @@ type FlowRoute = { name: keyof RootStackParamList; params?: object; key?: string
 type LearnedFacts = Partial<Pick<CardActivationFacts, "isPinSet" | "hasPhysicalCard">>
 type OrderPlacedParams = RootStackParamList["cardStatusScreen"]
 
-/** The facts of a member whose activation has started. Cards come newest first, the
- *  order the rest of the app reads them in, so the first is the card it shows. */
+/** The facts of a member whose activation has started, read from the cards it counts:
+ *  a failed order or a canceled card would hold the member on a PIN no card can take. */
 const activationFacts = (
   account: ActivationAccount | undefined,
 ): CardActivationFacts | undefined => {
   const activation = account?.cardActivation
   if (!account || !activation) return undefined
 
+  const cards = activationCards(account.cards)
   return {
     step: activation.step,
     isSetupComplete: Boolean(activation.setupCompletedAt),
-    isPinSet: Boolean(account.cards[0]?.pinSetAt),
-    hasPhysicalCard: account.cards.some(({ cardType }) => cardType === CardType.Physical),
+    isPinSet: Boolean(cards[0]?.pinSetAt),
+    hasPhysicalCard: cards.some(({ cardType }) => cardType === CardType.Physical),
   }
 }
 

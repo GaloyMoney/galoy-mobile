@@ -1,7 +1,8 @@
-import { CardActivationStep } from "@app/graphql/generated"
+import { CardActivationStep, CardStatus } from "@app/graphql/generated"
 import {
   ACTIVATION_DONE,
   CardActivationFacts,
+  activationCards,
   activationPlace,
   activationScreen,
   isStepDone,
@@ -96,6 +97,26 @@ describe("activationPlace", () => {
     expect(activationPlace({ ...orderedAfterPin, step: CardActivationStep.TopUp })).toBe(
       CardActivationStep.Pin,
     )
+  })
+})
+
+describe("activationCards", () => {
+  it("leaves out a failed order and a canceled card, newest first as they came", () => {
+    const cards = [
+      { id: "failed", status: CardStatus.Failed },
+      { id: "ordered", status: CardStatus.NotActivated },
+      { id: "canceled", status: CardStatus.Canceled },
+      { id: "requested", status: CardStatus.Requested },
+      { id: "locked", status: CardStatus.Locked },
+      { id: "active", status: CardStatus.Active },
+    ]
+
+    expect(activationCards(cards).map(({ id }) => id)).toEqual([
+      "ordered",
+      "requested",
+      "locked",
+      "active",
+    ])
   })
 })
 

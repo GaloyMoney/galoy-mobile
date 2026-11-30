@@ -2,6 +2,7 @@ import { gql } from "@apollo/client"
 
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { ApplicationStatus, CardType, useCardQuery } from "@app/graphql/generated"
+import { activationCards } from "@app/utils/card-activation"
 
 gql`
   query card {
@@ -45,7 +46,11 @@ export const useCardData = ({ skip = false }: { skip?: boolean } = {}) => {
 
   const cards = account?.cards
   const card = cards?.[0]
-  const hasPhysicalCard = cards?.some((c) => c.cardType === CardType.Physical) ?? false
+  /** A failed order or a canceled card is no card to hold or to set a PIN on. */
+  const liveCards = activationCards(cards ?? [])
+  const hasPhysicalCard = liveCards.some((c) => c.cardType === CardType.Physical)
+  /** The card a PIN goes on: the newest one blink-card has not given up on. */
+  const pinCard = liveCards[0]
 
   const applicationId =
     account?.cardConsumerApplications?.find(
@@ -55,6 +60,7 @@ export const useCardData = ({ skip = false }: { skip?: boolean } = {}) => {
   return {
     card,
     cards,
+    pinCard,
     hasPhysicalCard,
     applicationId,
     hasLoaded,

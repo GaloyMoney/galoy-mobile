@@ -1,8 +1,9 @@
 import { act, renderHook } from "@testing-library/react-native"
 import { NavigationState } from "@react-navigation/native"
 
-import { CardActivationStep, CardType } from "@app/graphql/generated"
+import { CardActivationStep, CardStatus, CardType } from "@app/graphql/generated"
 import { useCardActivation } from "@app/hooks/use-card-activation"
+import { activationScreen } from "@app/utils/card-activation"
 
 const mockUseIsAuthed = jest.fn()
 jest.mock("@app/graphql/is-authed-context", () => ({
@@ -83,6 +84,7 @@ type CardRow = {
   __typename: "Card"
   id: string
   cardType: CardType
+  status: CardStatus
   pinSetAt: string | null
 }
 
@@ -90,6 +92,7 @@ const virtualCard: CardRow = {
   __typename: "Card",
   id: "card-virtual",
   cardType: CardType.Virtual,
+  status: CardStatus.Active,
   pinSetAt: null,
 }
 
@@ -100,6 +103,7 @@ const physicalCard: CardRow = {
   __typename: "Card",
   id: "card-physical",
   cardType: CardType.Physical,
+  status: CardStatus.NotActivated,
   pinSetAt: null,
 }
 
@@ -242,6 +246,38 @@ describe("useCardActivation", () => {
 
       expect(orderedSince.result.current.place).toBe(CardActivationStep.Pin)
     })
+
+    /** blink-card keeps the dead row newest first and refuses it a PIN, so reading it
+     *  would hold the member on a PIN step no card can take. */
+    for (const status of [CardStatus.Failed, CardStatus.Canceled]) {
+      it(`resumes past a ${status} newest physical card, on the valid virtual card`, () => {
+        const deadPhysical = { ...physicalCard, id: "card-dead", status }
+        answerWith(
+          dataWith({
+            step: CardActivationStep.Pin,
+            cards: [deadPhysical, virtualCardWithPin],
+          }),
+        )
+        const { result } = renderHook(() => useCardActivation())
+
+        expect(result.current.place).toBe(CardActivationStep.OfferOtherWay)
+
+        result.current.resume()
+        expect(mockNavigate).toHaveBeenCalledWith(
+          activationScreen(CardActivationStep.OfferOtherWay),
+        )
+      })
+
+      it(`still asks for the PIN of a virtual card under a ${status} physical one`, () => {
+        const deadPhysical = { ...physicalCard, id: "card-dead", status }
+        answerWith(
+          dataWith({ step: CardActivationStep.Pin, cards: [deadPhysical, virtualCard] }),
+        )
+        const { result } = renderHook(() => useCardActivation())
+
+        expect(result.current.place).toBe(CardActivationStep.Pin)
+      })
+    }
 
     it("is complete once the setup has a date", () => {
       answerWith(dataWith({ setupCompletedAt: "2026-11-20T00:00:00Z" }))

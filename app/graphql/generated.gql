@@ -1458,6 +1458,7 @@ query cardActivation {
         cards {
           id
           cardType
+          status
           pinSetAt
           __typename
         }

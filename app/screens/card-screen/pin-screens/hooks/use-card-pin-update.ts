@@ -18,12 +18,12 @@ gql`
 export const useCardPinUpdate = () => {
   const [cardPinUpdateMutation, { loading: mutationLoading }] = useCardPinUpdateMutation()
   const { fetchPublicKey, loading: publicKeyLoading } = useCardEncryption()
-  const { card } = useCardData()
+  const { pinCard } = useCardData()
   const { LL } = useI18nContext()
 
   const updatePin = useCallback(
     async (pin: string): Promise<boolean> => {
-      const cardId = card?.id
+      const cardId = pinCard?.id
       if (!cardId) {
         toastShow({ message: LL.CardFlow.PinScreens.common.cardNotFound(), LL })
         return false
@@ -67,7 +67,7 @@ export const useCardPinUpdate = () => {
         return false
       }
     },
-    [cardPinUpdateMutation, fetchPublicKey, card, LL],
+    [cardPinUpdateMutation, fetchPublicKey, pinCard, LL],
   )
 
   return { updatePin, loading: mutationLoading || publicKeyLoading }

@@ -1,4 +1,4 @@
-import { CardActivationStep } from "@app/graphql/generated"
+import { CardActivationStep, CardStatus } from "@app/graphql/generated"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 
 /** What places a member in the activation flow: where blink-card says they are, and
@@ -6,11 +6,24 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 export type CardActivationFacts = {
   step: CardActivationStep
   isSetupComplete: boolean
-  /** The card the app shows, the newest, has its PIN: a physical card ordered during
+  /** The newest card the activation counts has its PIN: a physical card ordered during
    *  the flow comes without one. */
   isPinSet: boolean
   hasPhysicalCard: boolean
 }
+
+/** blink-card keeps a failed order and a canceled card as rows and refuses either a PIN,
+ *  so neither counts for the activation. */
+const isActivationCard = ({ status }: { status: CardStatus }): boolean => {
+  const isGivenUp = status === CardStatus.Failed || status === CardStatus.Canceled
+  return !isGivenUp
+}
+
+/** The member's cards the activation counts, still newest first, so the first is the
+ *  one that takes the PIN. */
+export const activationCards = <Card extends { status: CardStatus }>(
+  cards: readonly Card[],
+): Card[] => cards.filter(isActivationCard)
 
 export const ACTIVATION_DONE = "DONE"
 
