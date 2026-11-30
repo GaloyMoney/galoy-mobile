@@ -1,6 +1,6 @@
 import React from "react"
-import { Text as ReactNativeText, View } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+import { StyleSheet, Text as ReactNativeText, View } from "react-native"
+import { render, fireEvent, screen } from "@testing-library/react-native"
 
 import { WalletCurrency } from "@app/graphql/generated"
 import { ReceiveAmountRow } from "@app/components/receive-amount-row"
@@ -22,6 +22,11 @@ jest.mock("@app/hooks/use-display-currency", () => ({
     formatMoneyAmount: mockFormatMoneyAmount,
     getSecondaryAmountIfCurrencyIsDifferent: mockGetSecondary,
   }),
+}))
+
+let mockIsSmallDevice = false
+jest.mock("@app/hooks/use-is-small-device", () => ({
+  useIsSmallDevice: () => mockIsSmallDevice,
 }))
 
 jest.mock("@rn-vui/themed", () => ({
@@ -48,6 +53,8 @@ jest.mock("@rn-vui/themed", () => ({
     placeholderText: {},
     secondaryText: {},
     walletSection: {},
+    containerCompact: { minHeight: 60 },
+    sectionCompact: { paddingVertical: 10 },
   }),
 }))
 
@@ -274,6 +281,43 @@ describe("ReceiveAmountRow", () => {
       fireEvent.press(getByLabelText("Toggle wallet"))
 
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  /** A short phone slims the row to the send wallet card's 60 (blink-wip#2351). */
+  describe("small device", () => {
+    const amountSection = () => screen.getByLabelText("Tap to set amount")
+    const walletSection = () => screen.getByLabelText("Toggle wallet")
+    const paddingOf = (node: ReturnType<typeof amountSection>) =>
+      StyleSheet.flatten(node.props.style).paddingVertical
+    /** The first height floor above the amount section: the row's own view. */
+    const rowMinHeight = () => {
+      for (let at = amountSection().parent; at; at = at.parent) {
+        const minHeight = StyleSheet.flatten(at.props.style)?.minHeight
+        if (minHeight !== undefined) return minHeight
+      }
+      return undefined
+    }
+
+    afterEach(() => {
+      mockIsSmallDevice = false
+    })
+
+    it("leaves the row as it was on a regular device", () => {
+      render(<ReceiveAmountRow {...defaultProps} />)
+
+      expect(paddingOf(amountSection())).toBeUndefined()
+      expect(paddingOf(walletSection())).toBeUndefined()
+      expect(rowMinHeight()).toBeUndefined()
+    })
+
+    it("pads both sections 10 and lets the row go down to 60", () => {
+      mockIsSmallDevice = true
+      render(<ReceiveAmountRow {...defaultProps} />)
+
+      expect(paddingOf(amountSection())).toBe(10)
+      expect(paddingOf(walletSection())).toBe(10)
+      expect(rowMinHeight()).toBe(60)
     })
   })
 })
