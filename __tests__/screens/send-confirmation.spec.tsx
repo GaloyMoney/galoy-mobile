@@ -3151,7 +3151,7 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
       expect(heroLines()).toEqual(["₦10", "1,000 SAT"])
-      expect(feeRow()).toBe("₦1 (50 SAT)")
+      expect(feeRow()).toBe("~ ₦1 (50 SAT)")
     })
 
     it("leads the hero and Fee row with sats when the sender typed in sats", async () => {
@@ -3160,7 +3160,7 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
       expect(heroLines()).toEqual(["1,000 SAT", "₦10"])
-      expect(feeRow()).toBe("50 SAT (₦1)")
+      expect(feeRow()).toBe("50 SAT (~ ₦1)")
     })
 
     it("pairs the display currency with dollars, not sats, for a dollar wallet", async () => {
@@ -3196,7 +3196,7 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       } as unknown as ReturnType<typeof buildBtcSettlementRoute>)
 
       expect(heroLines()).toEqual(["₦10", "1,000 SAT"])
-      expect(feeRow()).toBe("₦1 (50 SAT)")
+      expect(feeRow()).toBe("~ ₦1 (50 SAT)")
     })
   })
 

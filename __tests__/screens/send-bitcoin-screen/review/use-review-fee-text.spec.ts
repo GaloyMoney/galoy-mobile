@@ -26,8 +26,13 @@ jest.mock("@app/self-custodial/hooks", () => ({
   useTranslateSdkError: () => (code: string) => `translated ${code}`,
 }))
 
-const format = ({ moneyAmount }: { moneyAmount: MoneyAmount<WalletOrDisplayCurrency> }) =>
-  `${moneyAmount.amount} ${moneyAmount.currency}`
+const format = ({
+  moneyAmount,
+  isApproximate,
+}: {
+  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>
+  isApproximate?: boolean
+}) => `${isApproximate ? "~ " : ""}${moneyAmount.amount} ${moneyAmount.currency}`
 
 /** The real hook's pairing: the secondary is whichever of display and wallet the primary
  *  isn't, and nothing when both are the same currency. */
@@ -77,9 +82,17 @@ const convertMoneyAmount = <W extends WalletOrDisplayCurrency>(
   currencyCode: toCurrency === DisplayCurrency ? "EUR" : toCurrency,
 })
 
-const detailFor = (currency: WalletCurrency) =>
+const detailFor = (currency: WalletCurrency, displayCode = "EUR") =>
   ({
-    convertMoneyAmount,
+    convertMoneyAmount: <W extends WalletOrDisplayCurrency>(
+      moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
+      toCurrency: W,
+    ) => {
+      const converted = convertMoneyAmount(moneyAmount, toCurrency)
+      return toCurrency === DisplayCurrency
+        ? { ...converted, currencyCode: displayCode }
+        : converted
+    },
     sendingWalletDescriptor: { id: "wallet", currency },
   }) as unknown as PaymentDetail<WalletCurrency>
 
@@ -97,12 +110,17 @@ const run = (
   {
     currency = WalletCurrency.Btc,
     leadsWithWalletCurrency = false,
-  }: { currency?: WalletCurrency; leadsWithWalletCurrency?: boolean } = {},
+    displayCode,
+  }: {
+    currency?: WalletCurrency
+    leadsWithWalletCurrency?: boolean
+    displayCode?: string
+  } = {},
 ) =>
   renderHook(() =>
     useReviewFeeText({
       fee,
-      paymentDetail: detailFor(currency),
+      paymentDetail: detailFor(currency, displayCode),
       leadsWithWalletCurrency,
     }),
   ).result.current
@@ -137,10 +155,12 @@ describe("useReviewFeeText", () => {
     expect(result.feeErrorText).toBe(feeError)
   })
 
-  it("leads the Fee row with the display currency, the wallet amount in brackets", () => {
+  /** A fee paid in sats is exact only in sats; its fiat figure is a conversion, so it
+   *  reads "~" (blink-wip#2354). */
+  it("leads the Fee row with the approximate display amount, the sats in brackets", () => {
     const result = run({ status: "set", amount: fee11Sats })
 
-    expect(result.feeDisplayText).toBe(`110 ${DisplayCurrency} (11 BTC)`)
+    expect(result.feeDisplayText).toBe(`~ 110 ${DisplayCurrency} (11 BTC)`)
     expect(result.feeErrorCode).toBeUndefined()
   })
 
@@ -150,16 +170,22 @@ describe("useReviewFeeText", () => {
       { leadsWithWalletCurrency: true },
     )
 
-    expect(result.feeDisplayText).toBe(`11 BTC (110 ${DisplayCurrency})`)
+    expect(result.feeDisplayText).toBe(`11 BTC (~ 110 ${DisplayCurrency})`)
   })
 
-  it("brackets a Dollar wallet's fee in dollars, not sats", () => {
+  it("brackets a Dollar wallet's fee in dollars, not sats, with no ~", () => {
     const result = run(
       { status: "set", amount: fee11Sats },
       { currency: WalletCurrency.Usd },
     )
 
     expect(result.feeDisplayText).toBe(`110 ${DisplayCurrency} (33 USD)`)
+  })
+
+  it("writes no ~ when the display currency is sats", () => {
+    const result = run({ status: "set", amount: fee11Sats }, { displayCode: "SAT" })
+
+    expect(result.feeDisplayText).not.toContain("~")
   })
 
   it("keeps the receipt's fee in display currency and sats, whatever the row leads with", () => {
@@ -175,7 +201,7 @@ describe("useReviewFeeText", () => {
   it("writes a max fee from its amount and still hands back why the probe failed", () => {
     const result = run(failedFee("no route", fee11Sats))
 
-    expect(result.feeDisplayText).toBe(`110 ${DisplayCurrency} (11 BTC)`)
+    expect(result.feeDisplayText).toBe(`~ 110 ${DisplayCurrency} (11 BTC)`)
     expect(result.feeErrorCode).toBe("no route")
   })
 })
