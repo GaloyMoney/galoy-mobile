@@ -9,6 +9,7 @@ import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { fonts } from "@app/rne-theme/fonts"
 import theme from "@app/rne-theme/theme"
 import {
+  HeaderBackExtentContext,
   headerBackControl,
   HeaderBackOverlay,
   InvisibleBackButton,
@@ -381,5 +382,91 @@ describe("HeaderBackOverlay", () => {
       expect.objectContaining({ position: "absolute", zIndex: 1 }),
     )
     expect(content.props.testID).toBe(SCREEN_TEST_ID)
+  })
+})
+
+/** On a short phone the send amount step's caption rises level with the arrow, so it has
+ *  to know how far the control reaches (blink-wip#2354). */
+describe("HeaderBackExtentContext", () => {
+  const EXTENT_TEST_ID = "back-extent"
+
+  const ExtentReadout = () => (
+    <Text testID={EXTENT_TEST_ID}>{React.useContext(HeaderBackExtentContext)}</Text>
+  )
+
+  const renderOverlay = () =>
+    render(
+      withProviders(
+        <TypesafeI18n locale="en">
+          <HeaderBackOverlay>
+            <ExtentReadout />
+          </HeaderBackOverlay>
+        </TypesafeI18n>,
+      ),
+    )
+
+  /** The view the overlay measures: the nearest one above the control that listens for
+   *  its layout. */
+  const measuredBox = (
+    button: ReturnType<ReturnType<typeof render>["getByLabelText"]>,
+  ) => {
+    for (let at = button.parent; at; at = at.parent) if (at.props.onLayout) return at
+    throw new Error("no measured box above the back control")
+  }
+
+  const layOut = (
+    view: ReturnType<ReturnType<typeof render>["getByLabelText"]>,
+    width: number,
+  ) =>
+    fireEvent(view, "layout", {
+      nativeEvent: { layout: { x: 0, y: 0, width, height: 48 } },
+    })
+
+  afterEach(() => {
+    Object.defineProperty(Platform, "OS", {
+      configurable: true,
+      value: originalPlatformOS,
+    })
+  })
+
+  it("reads 0 outside an overlay", () => {
+    const { getByTestId } = render(<ExtentReadout />)
+
+    expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(0)
+  })
+
+  it("reads 0 until the control has been laid out", () => {
+    const { getByTestId } = renderOverlay()
+
+    expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(0)
+  })
+
+  /** The 48 touch box, less the -10 that pulls it onto the arrow's spot, past the
+   *  toolbar's 16 inset: the far edge of the box sits 54 in. */
+  it("reaches the far edge of the control past Android's 16 inset", () => {
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" })
+    const { getByLabelText, getByTestId } = renderOverlay()
+
+    layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 48 - 10)
+
+    expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(54)
+  })
+
+  /** iOS draws the back label beside the arrow, so its reach follows the label's length. */
+  it("takes in the iOS back label past the navigation bar's 8 inset", () => {
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" })
+    const { getByLabelText, getByTestId } = renderOverlay()
+
+    layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 70)
+
+    expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(78)
+  })
+
+  it("lets touches past the measured box through as well", () => {
+    const { getByLabelText } = renderOverlay()
+
+    expect(measuredBox(getByLabelText(BACK_BUTTON_LABEL)).props.pointerEvents).toBe(
+      "box-none",
+    )
   })
 })

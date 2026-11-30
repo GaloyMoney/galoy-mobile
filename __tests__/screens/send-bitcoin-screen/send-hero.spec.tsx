@@ -7,6 +7,7 @@ import { ThemeProvider } from "@rn-vui/themed"
 
 import TypesafeI18n from "@app/i18n/i18n-react"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { HeaderBackExtentContext } from "@app/components/header-back-control/header-back-control"
 import { SuccessBadge } from "@app/components/success-badge"
 import { light } from "@app/rne-theme/colors"
 import { fonts } from "@app/rne-theme/fonts"
@@ -593,6 +594,64 @@ describe("SendHero", () => {
       renderHero({ active: true })
 
       expect(screen.getByTestId("icon-send")).toBeTruthy()
+    })
+
+    /** Without the icon the caption rises level with the back arrow, so it keeps clear of
+     *  the back control on both sides (blink-wip#2354). The control reaches 54 in on
+     *  Android; the hero starts 20 in, so 34 more each side. */
+    describe("caption clear of the back control", () => {
+      const BACK_EXTENT = 54
+
+      const renderUnderArrow = (
+        props: Partial<React.ComponentProps<typeof SendHero>>,
+        backExtent = BACK_EXTENT,
+      ) =>
+        render(
+          <HeaderBackExtentContext.Provider value={backExtent}>
+            {hero({ onCaptionPress: jest.fn(), ...props })}
+          </HeaderBackExtentContext.Provider>,
+        )
+
+      const captionMargin = () =>
+        StyleSheet.flatten(screen.getByLabelText("alice@blink.sv").props.style)
+          ?.marginHorizontal
+
+      it("keeps the caption clear of it on both sides on a small device", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({ active: true })
+
+        expect(captionMargin()).toBe(BACK_EXTENT - 20)
+      })
+
+      /** A long one shortens in the middle within that room rather than running under. */
+      it("shortens a caption too long for the room in the middle, on one line", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({ active: true })
+
+        const text = screen.getByTestId(SEND_HERO_CAPTION_TEST_ID)
+        expect(text.props.numberOfLines).toBe(1)
+        expect(text.props.ellipsizeMode).toBe("middle")
+      })
+
+      it("leaves the caption its full width where the icon keeps it under the arrow", () => {
+        renderUnderArrow({ active: true })
+
+        expect(captionMargin()).toBe(0)
+      })
+
+      it("leaves review's caption its full width, since review keeps its icon", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({})
+
+        expect(captionMargin()).toBe(0)
+      })
+
+      it("adds nothing where the control doesn't reach past the hero's own inset", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({ active: true }, 12)
+
+        expect(captionMargin()).toBe(0)
+      })
     })
   })
 })
