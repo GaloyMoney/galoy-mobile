@@ -10,6 +10,9 @@ type InfoRowProps = {
   valueColor?: string
   isValueMuted?: boolean
   isLabelRegular?: boolean
+  /** The label's colour, where a screen reads it as a quieter caption than the default
+   *  muted one (send review's textSecondary). */
+  labelColor?: string
   /** Swaps the value for a spinner that keeps the row's height, so it doesn't jump when the
    *  value lands. */
   loading?: boolean
@@ -23,6 +26,7 @@ export const InfoRow: React.FC<InfoRowProps> = ({
   valueColor,
   isValueMuted,
   isLabelRegular,
+  labelColor,
   loading = false,
   valueTestId,
 }) => {
@@ -31,7 +35,11 @@ export const InfoRow: React.FC<InfoRowProps> = ({
     theme: { colors },
   } = useTheme()
 
-  const labelStyle = isLabelRegular ? [styles.label, styles.regularLabel] : styles.label
+  const labelStyle = [
+    styles.label,
+    isLabelRegular && styles.regularLabel,
+    labelColor ? { color: labelColor } : null,
+  ]
   const valueStyle = isValueMuted
     ? [styles.value, styles.mutedValue]
     : [styles.value, { color: valueColor ?? colors.textOnBackground }]

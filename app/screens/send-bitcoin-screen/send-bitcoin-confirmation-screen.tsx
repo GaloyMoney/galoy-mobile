@@ -792,6 +792,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
                 title={LL.SendBitcoinConfirmationScreen.details()}
                 items={detailItems}
                 outlineColor={detailsOutline}
+                // Labels read as captions: regular, in textSecondary (blink-wip#2354).
+                isLabelRegular
+                labelColor={colors.textSecondary}
               />
               {blockingError ? (
                 <View style={styles.errorWithAction}>

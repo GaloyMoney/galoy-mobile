@@ -24,12 +24,18 @@ type InfoSectionProps = {
   /** Outlines the card. The outline is drawn over the card rather than as its border, so
    *  it appearing or changing colour never moves the rows. */
   outlineColor?: string
+  /** Every row's label in the regular weight, and in this colour where given. Rows keep
+   *  their bold, muted labels otherwise. */
+  isLabelRegular?: boolean
+  labelColor?: string
 }
 
 export const InfoSection: React.FC<InfoSectionProps> = ({
   title,
   items,
   outlineColor,
+  isLabelRegular,
+  labelColor,
 }) => {
   const styles = useStyles()
 
@@ -45,6 +51,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({
             valueColor={item.valueColor}
             loading={item.loading}
             valueTestId={item.valueTestId}
+            isLabelRegular={isLabelRegular}
+            labelColor={labelColor}
           />
         ))}
         {outlineColor ? (
