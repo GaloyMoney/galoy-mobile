@@ -69,6 +69,16 @@ describe("InfoSection", () => {
       expect(toJSON()).toBeTruthy()
     })
 
+    /** Send's review card stands on its own, untitled as drawn (blink-wip#2354). */
+    it("draws no title row without a title", () => {
+      const { title: _title, ...untitled } = defaultProps
+      render(<InfoSection {...untitled} />)
+
+      expect(
+        screen.UNSAFE_getAllByType(RNText).map((text) => text.props.children),
+      ).toEqual(["Amount", "-$12.50", "Time", "Jan 30, 10:58 AM"])
+    })
+
     it("displays the section title", () => {
       const { getByText } = render(<InfoSection {...defaultProps} />)
 

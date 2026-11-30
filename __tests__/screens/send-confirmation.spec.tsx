@@ -4,6 +4,7 @@ import ReactNativeHapticFeedback from "react-native-haptic-feedback"
 import {
   AccessibilityInfo,
   AppState,
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
   Text,
@@ -2596,18 +2597,47 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
   })
 
   describe("sections", () => {
-    /** The destination reads in the hero, with no field of its own (blink-wip#2354). */
-    it("renders the hero, From Balance and Details in that order", async () => {
+    /** The destination reads in the hero, with no field of its own; the details card
+     *  comes before the wallet card, and neither has a title (blink-wip#2354). */
+    it("renders the hero, the details card and the wallet card in that order", async () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
+      const balance = screen.getByTestId(`${WalletCurrency.Btc} Wallet Balance`).props
+        .children as string
       const positions = [
         "test@blink.sv",
-        LL.SendBitcoinConfirmationScreen.fromBalance(),
-        LL.SendBitcoinConfirmationScreen.details(),
+        LL.SendBitcoinConfirmationScreen.feeLabel(),
+        balance,
       ].map(textPosition)
 
       expect(positions.every((position) => position >= 0)).toBe(true)
       expect([...positions].sort((a, b) => a - b)).toEqual(positions)
+    })
+
+    it("draws the details and wallet cards without titles", async () => {
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.details())).toBeNull()
+      expect(
+        screen.queryByText(LL.SendBitcoinConfirmationScreen.fromBalance()),
+      ).toBeNull()
+    })
+
+    /** As drawn: the hero at the top, the cards at the bottom with the free space between,
+     *  and 20 from the wallet card to the CTA (10 here, 10 on the slider's container). */
+    it("sits the cards at the bottom, 20 above the CTA", async () => {
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      const content = StyleSheet.flatten(
+        screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle,
+      )
+      expect(content).toEqual(
+        expect.objectContaining({
+          flexGrow: 1,
+          justifyContent: "space-between",
+          paddingBottom: 10,
+        }),
+      )
     })
 
     it("shows the same amounts in the hero that it hands to the completed screen", async () => {
@@ -4035,7 +4065,7 @@ describe("SendBitcoinConfirmationScreen — Sent", () => {
   const dissolvingWrappers = () => [
     hidingWrapper(screen.getByLabelText("Go back", { includeHiddenElements: true })),
     hidingWrapper(
-      screen.getByText(LL.SendBitcoinConfirmationScreen.fromBalance(), {
+      screen.getByText(LL.SendBitcoinConfirmationScreen.feeLabel(), {
         includeHiddenElements: true,
       }),
     ),
