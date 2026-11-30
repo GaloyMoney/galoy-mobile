@@ -4,12 +4,14 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { useTranslateSdkError } from "@app/self-custodial/hooks"
 import { isSelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 import { DisplayCurrency, ZeroUsdMoneyAmount } from "@app/types/amounts"
+import { SATS_DISPLAY_CURRENCY } from "@app/types/price"
 
 import { PaymentDetail } from "../payment-details/index.types"
 import { FeeType } from "../use-fee"
 
 type ReviewFeeText = {
-  /** The Fee row: display and wallet amounts, led like the hero. */
+  /** The Fee row: display and wallet amounts, led like the hero. A fiat fee converted from
+   *  sats reads "~"; one paid from the Dollar wallet is exact. */
   feeDisplayText: string
   /** The receipt's fee in the display currency, and in sats when that differs. */
   currencyFeeAmount: string
@@ -67,12 +69,23 @@ export const useReviewFeeText = ({
     displayAmount: feeDisplayAmount,
   })
 
+  const isFeeApproximate =
+    sendingWalletDescriptor.currency === WalletCurrency.Btc &&
+    feeDisplayAmount.currencyCode !== SATS_DISPLAY_CURRENCY
+  const approximateFeeText = () => {
+    const fiat = formatMoneyAmount({ moneyAmount: feeDisplayAmount, isApproximate: true })
+    const sats = formatMoneyAmount({ moneyAmount: feeWalletAmount })
+    return leadsWithWalletCurrency ? `${sats} (${fiat})` : `${fiat} (${sats})`
+  }
+
   return {
-    feeDisplayText: formatDisplayAndWalletAmount({
-      primaryAmount: leadsWithWalletCurrency ? feeWalletAmount : feeDisplayAmount,
-      displayAmount: feeDisplayAmount,
-      walletAmount: feeWalletAmount,
-    }),
+    feeDisplayText: isFeeApproximate
+      ? approximateFeeText()
+      : formatDisplayAndWalletAmount({
+          primaryAmount: leadsWithWalletCurrency ? feeWalletAmount : feeDisplayAmount,
+          displayAmount: feeDisplayAmount,
+          walletAmount: feeWalletAmount,
+        }),
     currencyFeeAmount: formatMoneyAmount({ moneyAmount: feeDisplayAmount }),
     satFeeAmount: formatMoneyAmount({
       moneyAmount: secondaryFeeAmount ?? ZeroUsdMoneyAmount,
