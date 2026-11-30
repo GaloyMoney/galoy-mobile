@@ -1,8 +1,83 @@
-import { ShippingAddress as GqlShippingAddress } from "@app/graphql/generated"
+import {
+  ShippingAddress as GqlShippingAddress,
+  ShippingAddressInput,
+} from "@app/graphql/generated"
 import { getCountryLabel } from "@app/utils/address-metadata"
 import { ShippingAddress } from "@app/screens/card-screen/types"
 
-import { buildAddressSchema, FieldRule } from "./address-schema"
+import {
+  ALLOWED_CHARACTERS,
+  buildAddressSchema,
+  CharacterSet,
+  CharacterSetType,
+  FieldRule,
+} from "./address-schema"
+
+const COMBINING_MARKS = /[̀-ͯ]/g
+
+/** Letters that carry no accent to strip, and the typographic marks phones type for
+ *  the plain ones Rain takes. */
+const PLAIN_EQUIVALENTS: Record<string, string> = {
+  "ß": "ss",
+  "ẞ": "SS",
+  "æ": "ae",
+  "Æ": "AE",
+  "œ": "oe",
+  "Œ": "OE",
+  "ø": "o",
+  "Ø": "O",
+  "ł": "l",
+  "Ł": "L",
+  "đ": "d",
+  "Đ": "D",
+  "ð": "d",
+  "Ð": "D",
+  "þ": "th",
+  "Þ": "Th",
+  "ı": "i",
+  "‘": "'",
+  "’": "'",
+  "ʼ": "'",
+  "–": "-",
+  "—": "-",
+}
+
+const PLAIN_EQUIVALENT_PATTERN = new RegExp(
+  `[${Object.keys(PLAIN_EQUIVALENTS).join("")}]`,
+  "g",
+)
+
+/** Rain ships only to addresses in plain Latin letters, so accented letters become
+ *  plain ones ("José" becomes "Jose"). Other scripts stay as they are, for the
+ *  validation to point out. */
+export const romanize = (text: string): string =>
+  text
+    .normalize("NFD")
+    .replace(COMBINING_MARKS, "")
+    .replace(PLAIN_EQUIVALENT_PATTERN, (char) => PLAIN_EQUIVALENTS[char])
+
+export const romanizeAddress = (address: ShippingAddress): ShippingAddress => ({
+  firstName: romanize(address.firstName),
+  lastName: romanize(address.lastName),
+  line1: romanize(address.line1),
+  line2: romanize(address.line2),
+  city: romanize(address.city),
+  region: romanize(address.region),
+  postalCode: romanize(address.postalCode),
+  countryCode: address.countryCode,
+})
+
+/** The address as blink-card takes it, in the letters Rain ships with. Neither the form
+ *  nor the design asks for a phone, so the account's phone goes with it. */
+export const toShippingAddressInput = (
+  address: ShippingAddress,
+  phoneNumber: string,
+  { includeFullName = true }: { includeFullName?: boolean } = {},
+): ShippingAddressInput => {
+  const { firstName, lastName, ...lines } = romanizeAddress(address)
+  const fullName = includeFullName ? { firstName, lastName } : {}
+  return { ...fullName, ...lines, phoneNumber }
+}
 
 // Multilingual PO Box patterns:
 // English: P.O. Box, PO Box, POB, Post Office Box
@@ -21,6 +96,15 @@ type FieldCheck = {
   rule: FieldRule
 }
 
+const CHARACTER_MESSAGES: Record<
+  CharacterSetType,
+  "addressCharacters" | "nameCharacters"
+> = {
+  [CharacterSet.Address]: "addressCharacters",
+  [CharacterSet.Name]: "nameCharacters",
+}
+
+/** Rain's length and character rules apply to what is sent, after `romanize`. */
 const validateField = (
   { trimmed, raw, rule }: FieldCheck,
   messages: ValidationMessages,
@@ -28,10 +112,18 @@ const validateField = (
   if (rule.required && trimmed.length === 0) return messages.required
   if (trimmed.length === 0) return undefined
 
+  const sent = romanize(trimmed)
+
   if (rule.minLength && trimmed.length < rule.minLength)
     return messages.minChars({ min: rule.minLength })
 
+  if (rule.maxLength && sent.length > rule.maxLength)
+    return messages.maxChars({ max: rule.maxLength })
+
   if (rule.noPOBox && isPOBox(raw)) return messages.noPOBoxes
+
+  if (rule.characters && !ALLOWED_CHARACTERS[rule.characters].test(sent))
+    return messages[CHARACTER_MESSAGES[rule.characters]]
 
   if (rule.pattern && !rule.pattern.test(trimmed)) return messages.invalidPostalCode
 
@@ -43,7 +135,10 @@ const validateField = (
 export type ValidationMessages = {
   required: string
   minChars: (params: { min: number }) => string
+  maxChars: (params: { max: number }) => string
   noPOBoxes: string
+  addressCharacters: string
+  nameCharacters: string
   invalidPostalCode: string
   invalidRegion: string
 }
@@ -95,7 +190,10 @@ export const validateAddress = (
 const EMPTY_MESSAGES: ValidationMessages = {
   required: "",
   minChars: () => "",
+  maxChars: () => "",
   noPOBoxes: "",
+  addressCharacters: "",
+  nameCharacters: "",
   invalidPostalCode: "",
   invalidRegion: "",
 }

@@ -102,8 +102,40 @@ describe("buildAddressSchema", () => {
     it("always requires firstName and lastName with minLength 2", () => {
       const schema = buildAddressSchema("US")
 
-      expect(schema.fields.firstName).toEqual({ required: true, minLength: 2 })
-      expect(schema.fields.lastName).toEqual({ required: true, minLength: 2 })
+      expect(schema.fields.firstName).toEqual(
+        expect.objectContaining({ required: true, minLength: 2 }),
+      )
+      expect(schema.fields.lastName).toEqual(
+        expect.objectContaining({ required: true, minLength: 2 }),
+      )
+    })
+
+    /** Rain ships to names of letters, spaces and hyphens, at most 50 characters each. */
+    it("holds the names to Rain's characters and length", () => {
+      const schema = buildAddressSchema("US")
+
+      expect(schema.fields.firstName).toEqual(
+        expect.objectContaining({ characters: "name", maxLength: 50 }),
+      )
+      expect(schema.fields.lastName).toEqual(
+        expect.objectContaining({ characters: "name", maxLength: 50 }),
+      )
+    })
+
+    it("holds every address line to Rain's characters", () => {
+      const { fields } = buildAddressSchema("US")
+
+      expect(fields.line1.characters).toBe("address")
+      expect(fields.line2.characters).toBe("address")
+      expect(fields.city.characters).toBe("address")
+      expect(fields.region.characters).toBe("address")
+      expect(fields.postalCode.characters).toBe("address")
+      expect(fields.countryCode.characters).toBeUndefined()
+    })
+
+    it("caps the postal code at Rain's 9 characters", () => {
+      expect(buildAddressSchema("US").fields.postalCode.maxLength).toBe(9)
+      expect(buildAddressSchema("XYZ").fields.postalCode.maxLength).toBe(9)
     })
 
     it("always requires countryCode", () => {

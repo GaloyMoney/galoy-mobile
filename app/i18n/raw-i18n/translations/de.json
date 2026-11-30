@@ -3120,6 +3120,7 @@
         "validation": {
             "required": "Dieses Feld ist erforderlich",
             "minChars": "Muss mindestens {min} Zeichen lang sein",
+            "maxChars": "Darf höchstens {max} Zeichen lang sein",
             "invalidPostalCode": "Ungültige Postleitzahl, wahrscheinlich ein Tippfehler",
             "invalidRegion": "Ungültige Regionsauswahl"
         },
@@ -3618,6 +3619,8 @@
                 "pin": "PIN-Code"
             },
             "noPOBoxes": "Karten können nicht an Postfächer geliefert werden",
+            "addressCharacters": "Verwende nur die Buchstaben A-Z, Ziffern und . , # ' / & ( ) ° -",
+            "nameCharacters": "Verwende nur die Buchstaben A-Z, Leerzeichen und Bindestriche",
             "signatureRequired": "Bei der Zustellung kann eine Unterschrift erforderlich sein",
             "supportedRegions": "Die Adresse muss innerhalb der unterstützten Versandregionen liegen",
             "useKycAddress": "KYC-Adresse als Lieferadresse verwenden",

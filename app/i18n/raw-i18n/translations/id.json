@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Bidang ini wajib diisi",
       "minChars": "Harus minimal {min} karakter",
+      "maxChars": "Maksimal {max} karakter",
       "invalidPostalCode": "Kode pos tidak valid, mungkin salah ketik",
       "invalidRegion": "Pilihan wilayah tidak valid"
     },
@@ -3618,6 +3619,8 @@
       "important": "Penting",
       "importantDescription": "Pastikan alamat Anda akurat dan lengkap.",
       "noPOBoxes": "Kartu tidak dapat dikirim ke kotak pos",
+      "addressCharacters": "Gunakan hanya huruf A-Z, angka, dan . , # ' / & ( ) ° -",
+      "nameCharacters": "Gunakan hanya huruf A-Z, spasi, dan tanda hubung",
       "signatureRequired": "Tanda tangan mungkin diperlukan saat pengiriman",
       "supportedRegions": "Alamat harus berada dalam wilayah pengiriman yang didukung",
       "useKycAddress": "Gunakan alamat KYC sebagai alamat pengiriman",

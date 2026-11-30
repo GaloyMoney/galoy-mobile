@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Ovo polje je obavezno",
       "minChars": "Mora imati najmanje {min} znakova",
+      "maxChars": "Smije imati najviše {max} znakova",
       "invalidPostalCode": "Nevažeći poštanski broj, vjerojatno tipfeler",
       "invalidRegion": "Nevažeći odabir regije"
     },
@@ -3618,6 +3619,8 @@
       "important": "Važno",
       "importantDescription": "Molimo provjerite da je vaša adresa točna i potpuna.",
       "noPOBoxes": "Kartice se ne mogu dostaviti na poštanske pretince",
+      "addressCharacters": "Koristite samo slova A-Z, brojeve i . , # ' / & ( ) ° -",
+      "nameCharacters": "Koristite samo slova A-Z, razmake i crtice",
       "signatureRequired": "Potpis može biti potreban prilikom dostave",
       "supportedRegions": "Adresa mora biti unutar podržanih regija za dostavu",
       "useKycAddress": "Koristi KYC adresu kao adresu za dostavu",

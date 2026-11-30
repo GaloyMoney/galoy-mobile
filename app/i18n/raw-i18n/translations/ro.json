@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Acest câmp este obligatoriu",
       "minChars": "Trebuie să aibă cel puțin {min} caractere",
+      "maxChars": "Trebuie să aibă cel mult {max} caractere",
       "invalidPostalCode": "Cod poștal invalid, probabil o greșeală de tastare",
       "invalidRegion": "Selectarea regiunii este invalidă"
     },
@@ -3618,6 +3619,8 @@
       "important": "Important",
       "importantDescription": "Asigurați-vă că adresa dumneavoastră este corectă și completă.",
       "noPOBoxes": "Cardurile nu pot fi livrate la căsuțe poștale",
+      "addressCharacters": "Folosește doar literele A-Z, cifre și . , # ' / & ( ) ° -",
+      "nameCharacters": "Folosește doar literele A-Z, spații și cratime",
       "signatureRequired": "Semnătura poate fi necesară la livrare",
       "supportedRegions": "Adresa trebuie să fie în regiunile de livrare acceptate",
       "useKycAddress": "Folosește adresa KYC ca adresă de livrare",

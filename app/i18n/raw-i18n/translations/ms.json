@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Medan ini diperlukan",
       "minChars": "Mesti sekurang-kurangnya {min} aksara",
+      "maxChars": "Mesti tidak melebihi {max} aksara",
       "invalidPostalCode": "Poskod tidak sah, mungkin kesilapan taip",
       "invalidRegion": "Pilihan wilayah tidak sah"
     },
@@ -3618,6 +3619,8 @@
       "important": "Penting",
       "importantDescription": "Sila pastikan alamat anda tepat dan lengkap.",
       "noPOBoxes": "Kad tidak boleh dihantar ke peti surat",
+      "addressCharacters": "Gunakan hanya huruf A-Z, nombor dan . , # ' / & ( ) ° -",
+      "nameCharacters": "Gunakan hanya huruf A-Z, ruang dan sempang",
       "signatureRequired": "Tandatangan mungkin diperlukan semasa penghantaran",
       "supportedRegions": "Alamat mesti berada dalam kawasan penghantaran yang disokong",
       "useKycAddress": "Gunakan alamat KYC sebagai alamat penghantaran",

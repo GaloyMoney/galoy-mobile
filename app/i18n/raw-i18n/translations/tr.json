@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Bu alan zorunludur",
       "minChars": "En az {min} karakter olmalıdır",
+      "maxChars": "En fazla {max} karakter olmalıdır",
       "invalidPostalCode": "Geçersiz posta kodu, muhtemelen yazım hatası",
       "invalidRegion": "Geçersiz bölge seçimi"
     },
@@ -3618,6 +3619,8 @@
       "important": "Önemli",
       "importantDescription": "Lütfen adresinizin doğru ve eksiksiz olduğundan emin olun.",
       "noPOBoxes": "Kartlar posta kutularına teslim edilemez",
+      "addressCharacters": "Yalnızca A-Z harfleri, rakamlar ve . , # ' / & ( ) ° - kullanın",
+      "nameCharacters": "Yalnızca A-Z harfleri, boşluk ve kısa çizgi kullanın",
       "signatureRequired": "Teslimatta imza gerekebilir",
       "supportedRegions": "Adres desteklenen gönderi bölgeleri içinde olmalıdır",
       "useKycAddress": "KYC adresini teslimat adresi olarak kullan",

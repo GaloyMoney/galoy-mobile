@@ -2,6 +2,9 @@ import {
   validateAddress,
   isAddressValid,
   addressToLines,
+  romanize,
+  romanizeAddress,
+  toShippingAddressInput,
   AddressFields,
   ValidationMessages,
 } from "@app/screens/card-screen/utils/address"
@@ -18,7 +21,10 @@ jest.mock(
 const messages: ValidationMessages = {
   required: "Required",
   minChars: ({ min }) => `Min ${min} chars`,
+  maxChars: ({ max }) => `Max ${max} chars`,
   noPOBoxes: "No PO Boxes",
+  addressCharacters: "Address characters only",
+  nameCharacters: "Name characters only",
   invalidPostalCode: "Invalid postal code",
   invalidRegion: "Invalid region",
 }
@@ -184,6 +190,84 @@ describe("validateAddress", () => {
     })
   })
 
+  /** Rain ships only to plain Latin letters, numbers and its punctuation, and takes
+   *  names of letters, spaces and hyphens; the checks run on what is sent. */
+  describe("Rain's characters and lengths", () => {
+    it("accepts accented letters, which are sent romanized", () => {
+      const { errors, isValid } = validateAddress(
+        { ...validAddress, firstName: "José", lastName: "Núñez", line1: "12 Rue Hélène" },
+        messages,
+      )
+      expect(errors).toEqual({})
+      expect(isValid).toBe(true)
+    })
+
+    it("accepts every punctuation mark Rain takes in an address", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, line1: "Apt #4, 2° (rear) O'Neil & Co./B-1." },
+        messages,
+      )
+      expect(errors.line1).toBeUndefined()
+    })
+
+    it("flags another script, which cannot be romanized", () => {
+      const { errors } = validateAddress({ ...validAddress, city: "Москва" }, messages)
+      expect(errors.city).toBe("Address characters only")
+    })
+
+    it("flags punctuation Rain does not take", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, line2: "Floor 3 @ the back" },
+        messages,
+      )
+      expect(errors.line2).toBe("Address characters only")
+    })
+
+    it("flags a typed region in another script", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, countryCode: "SV", region: "Сан-Сальвадор" },
+        messages,
+      )
+      expect(errors.region).toBe("Address characters only")
+    })
+
+    it("flags digits or punctuation in a name", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, firstName: "R2", lastName: "O'Neil" },
+        messages,
+      )
+      expect(errors.firstName).toBe("Name characters only")
+      expect(errors.lastName).toBe("Name characters only")
+    })
+
+    it("accepts names with spaces and hyphens", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, firstName: "Mary Ann", lastName: "Smith-Jones" },
+        messages,
+      )
+      expect(errors.firstName).toBeUndefined()
+      expect(errors.lastName).toBeUndefined()
+    })
+
+    it("caps each name at 50 characters, counted as sent", () => {
+      const fifty = "A".repeat(50)
+      const { errors } = validateAddress(
+        { ...validAddress, firstName: fifty, lastName: `${"A".repeat(49)}ß` },
+        messages,
+      )
+      expect(errors.firstName).toBeUndefined()
+      expect(errors.lastName).toBe("Max 50 chars")
+    })
+
+    it("caps the postal code at 9 characters", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, countryCode: "XYZ", postalCode: "1234567890" },
+        messages,
+      )
+      expect(errors.postalCode).toBe("Max 9 chars")
+    })
+  })
+
   describe("multiple errors", () => {
     it("flags all invalid fields at once", () => {
       const { errors, isValid } = validateAddress(
@@ -216,6 +300,10 @@ describe("isAddressValid", () => {
 
   it("returns false when any field is invalid", () => {
     expect(isAddressValid({ ...validAddress, firstName: "A" })).toBe(false)
+  })
+
+  it("returns false for a name longer than Rain takes", () => {
+    expect(isAddressValid({ ...validAddress, lastName: "A".repeat(51) })).toBe(false)
   })
 
   it("returns true without checking fullName when checkFullName is false", () => {
@@ -291,5 +379,87 @@ describe("addressToLines", () => {
     const lines = addressToLines(address)
 
     expect(lines[0]).toBe("Satoshi")
+  })
+})
+
+describe("romanize", () => {
+  it("drops the accents", () => {
+    expect(romanize("José Núñez, São Paulo, Mönchengladbach")).toBe(
+      "Jose Nunez, Sao Paulo, Monchengladbach",
+    )
+  })
+
+  it("spells out the letters that carry no accent", () => {
+    expect(romanize("Straße Łódź Ağrı Ærø Œuvre Đà Þór")).toBe(
+      "Strasse Lodz Agri AEro OEuvre Da Thor",
+    )
+  })
+
+  it("turns the typographic marks phones type into plain ones", () => {
+    expect(romanize("O’Neil ‘B’ Bà Rịa–Vũng Tàu — 2ʼ")).toBe(
+      "O'Neil 'B' Ba Ria-Vung Tau - 2'",
+    )
+  })
+
+  it("leaves other scripts for the validation to point out", () => {
+    expect(romanize("Москва 東京")).toBe("Москва 東京")
+  })
+})
+
+describe("romanizeAddress", () => {
+  it("romanizes every line and keeps the country code", () => {
+    expect(
+      romanizeAddress({
+        firstName: "José",
+        lastName: "Núñez",
+        line1: "Calle Ñandú 5",
+        line2: "Piso 2°",
+        city: "Bogotá",
+        region: "Bogotá",
+        postalCode: "110111",
+        countryCode: "CO",
+      }),
+    ).toEqual({
+      firstName: "Jose",
+      lastName: "Nunez",
+      line1: "Calle Nandu 5",
+      line2: "Piso 2°",
+      city: "Bogota",
+      region: "Bogota",
+      postalCode: "110111",
+      countryCode: "CO",
+    })
+  })
+})
+
+describe("toShippingAddressInput", () => {
+  const address: ShippingAddress = {
+    ...validAddress,
+    firstName: "José",
+    line1: "12 Rue Hélène",
+  }
+
+  it("sends the romanized address with the name and the phone", () => {
+    expect(toShippingAddressInput(address, "+15555550100")).toEqual({
+      firstName: "Jose",
+      lastName: "Nakamoto",
+      line1: "12 Rue Helene",
+      line2: "",
+      city: "New York",
+      region: "NY",
+      postalCode: "10001",
+      countryCode: "US",
+      phoneNumber: "+15555550100",
+    })
+  })
+
+  it("leaves the name out when the flow does not ask for it", () => {
+    const input = toShippingAddressInput(address, "+15555550100", {
+      includeFullName: false,
+    })
+
+    expect(input).not.toHaveProperty("firstName")
+    expect(input).not.toHaveProperty("lastName")
+    expect(input.line1).toBe("12 Rue Helene")
   })
 })

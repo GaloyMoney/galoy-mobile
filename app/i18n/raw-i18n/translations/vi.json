@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Trường này là bắt buộc",
       "minChars": "Phải có ít nhất {min} ký tự",
+      "maxChars": "Tối đa {max} ký tự",
       "invalidPostalCode": "Mã bưu chính không hợp lệ, có thể do lỗi đánh máy",
       "invalidRegion": "Lựa chọn vùng không hợp lệ"
     },
@@ -3618,6 +3619,8 @@
       "important": "Quan trọng",
       "importantDescription": "Vui lòng đảm bảo địa chỉ của bạn chính xác và đầy đủ.",
       "noPOBoxes": "Thẻ không thể giao đến hộp thư bưu điện",
+      "addressCharacters": "Chỉ dùng chữ cái A-Z, chữ số và . , # ' / & ( ) ° -",
+      "nameCharacters": "Chỉ dùng chữ cái A-Z, khoảng trắng và dấu gạch ngang",
       "signatureRequired": "Có thể yêu cầu chữ ký khi nhận hàng",
       "supportedRegions": "Địa chỉ phải nằm trong vùng giao hàng được hỗ trợ",
       "useKycAddress": "Dùng địa chỉ KYC làm địa chỉ giao hàng",

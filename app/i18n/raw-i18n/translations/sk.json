@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Toto pole je povinné",
       "minChars": "Musí obsahovať aspoň {min} znakov",
+      "maxChars": "Môže obsahovať najviac {max} znakov",
       "invalidPostalCode": "Neplatné PSČ, pravdepodobne preklep",
       "invalidRegion": "Neplatný výber regiónu"
     },
@@ -3618,6 +3619,8 @@
       "important": "Dôležité",
       "importantDescription": "Uistite sa, že vaša adresa je presná a úplná.",
       "noPOBoxes": "Karty nemožno doručiť na poštové schránky",
+      "addressCharacters": "Použite iba písmená A-Z, číslice a . , # ' / & ( ) ° -",
+      "nameCharacters": "Použite iba písmená A-Z, medzery a spojovníky",
       "signatureRequired": "Pri doručení môže byť vyžadovaný podpis",
       "supportedRegions": "Adresa musí byť v podporovaných oblastiach doručenia",
       "useKycAddress": "Použiť adresu z KYC ako doručovaciu adresu",

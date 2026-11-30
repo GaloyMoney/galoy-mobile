@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Dette felt er påkrævet",
       "minChars": "Skal være mindst {min} tegn",
+      "maxChars": "Må højst være {max} tegn",
       "invalidPostalCode": "Ugyldigt postnummer, sandsynligvis en tastefejl",
       "invalidRegion": "Ugyldigt regionsvalg"
     },
@@ -3618,6 +3619,8 @@
       "important": "Vigtigt",
       "importantDescription": "Sørg for at din adresse er nøjagtig og komplet.",
       "noPOBoxes": "Kort kan ikke leveres til postbokse",
+      "addressCharacters": "Brug kun bogstaverne A-Z, tal og . , # ' / & ( ) ° -",
+      "nameCharacters": "Brug kun bogstaverne A-Z, mellemrum og bindestreger",
       "signatureRequired": "Underskrift kan være påkrævet ved levering",
       "supportedRegions": "Adressen skal være inden for understøttede leveringsområder",
       "useKycAddress": "Brug KYC-adressen som leveringsadresse",

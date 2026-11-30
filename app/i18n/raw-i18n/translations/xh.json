@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Le ndawo iyafuneka",
       "minChars": "Kufuneka ibe nobuncinane {min} oonobumba",
+      "maxChars": "Kufuneka ibe nobuninzi {max} oonobumba",
       "invalidPostalCode": "Ikhowudi yeposi engekho mthethweni, mhlawumbi yimpazamo yokutayipha",
       "invalidRegion": "Ukukhetha kwengingqi okungekho semthethweni"
     },
@@ -3618,6 +3619,8 @@
       "important": "Important",
       "importantDescription": "Please ensure your address is accurate and complete.",
       "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
+      "addressCharacters": "Sebenzisa oonobumba A-Z kuphela, amanani kunye ne . , # ' / & ( ) ° -",
+      "nameCharacters": "Sebenzisa oonobumba A-Z kuphela, izithuba kunye no -",
       "signatureRequired": "Signature may be required upon delivery",
       "supportedRegions": "Address must be within supported shipping regions",
       "useKycAddress": "Sebenzisa idilesi ye-KYC njengedilesi yokuthumela",

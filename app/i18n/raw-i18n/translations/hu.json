@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Ez a mező kötelező",
       "minChars": "Legalább {min} karakter szükséges",
+      "maxChars": "Legfeljebb {max} karakter lehet",
       "invalidPostalCode": "Érvénytelen irányítószám, valószínűleg elgépelés",
       "invalidRegion": "Érvénytelen régióválasztás"
     },
@@ -3618,6 +3619,8 @@
       "important": "Fontos",
       "importantDescription": "Kérjük, győződjön meg róla, hogy címe pontos és teljes.",
       "noPOBoxes": "A kártyák nem kézbesíthetők postafiókokba",
+      "addressCharacters": "Csak A-Z betűket, számokat és . , # ' / & ( ) ° - jeleket használj",
+      "nameCharacters": "Csak A-Z betűket, szóközt és kötőjelet használj",
       "signatureRequired": "Aláírás szükséges lehet a kézbesítéskor",
       "supportedRegions": "A címnek a támogatott szállítási régiókban kell lennie",
       "useKycAddress": "A KYC-cím használata szállítási címként",

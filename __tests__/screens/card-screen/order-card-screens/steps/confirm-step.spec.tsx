@@ -60,6 +60,9 @@ jest.mock("@app/screens/card-screen/utils", () => ({
   addressToLines: jest.requireActual<typeof import("../../helpers/mock-address-utils")>(
     "../../helpers/mock-address-utils",
   ).mockAddressToLines,
+  romanizeAddress: jest.requireActual<
+    typeof import("@app/screens/card-screen/utils/address")
+  >("@app/screens/card-screen/utils/address").romanizeAddress,
 }))
 
 jest.mock("@app/components/card-screen", () => ({
@@ -171,6 +174,22 @@ describe("ConfirmStep", () => {
       expect(getByText("Apt 4B")).toBeTruthy()
       expect(getByText("New York, NY, 10001")).toBeTruthy()
       expect(getByText("United States")).toBeTruthy()
+    })
+
+    it("shows the address as it is sent, in the plain letters Rain ships with", () => {
+      const { getByText } = render(
+        <ConfirmStep
+          shippingAddress={{
+            ...mockAddress,
+            firstName: "José",
+            lastName: "Núñez",
+            line1: "12 Rue Hélène",
+          }}
+        />,
+      )
+
+      expect(getByText("Jose Nunez")).toBeTruthy()
+      expect(getByText("12 Rue Helene")).toBeTruthy()
     })
   })
 })

@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Aquest camp és obligatori",
       "minChars": "Ha de tenir almenys {min} caràcters",
+      "maxChars": "Ha de tenir com a màxim {max} caràcters",
       "invalidPostalCode": "Codi postal no vàlid, probablement un error tipogràfic",
       "invalidRegion": "Selecció de regió no vàlida"
     },
@@ -3618,6 +3619,8 @@
       "important": "Important",
       "importantDescription": "Assegureu-vos que la vostra adreça sigui precisa i completa.",
       "noPOBoxes": "Les targetes no es poden lliurar a apartats de correus",
+      "addressCharacters": "Fes servir només lletres A-Z, números i . , # ' / & ( ) ° -",
+      "nameCharacters": "Fes servir només lletres A-Z, espais i guions",
       "signatureRequired": "Es pot requerir signatura en el lliurament",
       "supportedRegions": "L'adreça ha de ser dins de les regions d'enviament admeses",
       "useKycAddress": "Utilitza l'adreça KYC com a adreça d'enviament",

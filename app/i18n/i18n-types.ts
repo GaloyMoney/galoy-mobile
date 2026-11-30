@@ -10483,6 +10483,11 @@ type RootTranslation = {
 			 */
 			minChars: RequiredParams<'min'>
 			/**
+			 * M​u​s​t​ ​b​e​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s
+			 * @param {number} max
+			 */
+			maxChars: RequiredParams<'max'>
+			/**
 			 * I​n​v​a​l​i​d​ ​p​o​s​t​a​l​ ​c​o​d​e​,​ ​p​r​o​b​a​b​l​y​ ​a​ ​t​y​p​o
 			 */
 			invalidPostalCode: string
@@ -12049,6 +12054,14 @@ type RootTranslation = {
 			 * C​a​r​d​s​ ​c​a​n​n​o​t​ ​b​e​ ​d​e​l​i​v​e​r​e​d​ ​t​o​ ​P​.​O​.​ ​b​o​x​e​s
 			 */
 			noPOBoxes: string
+			/**
+			 * U​s​e​ ​o​n​l​y​ ​l​e​t​t​e​r​s​ ​A​-​Z​,​ ​n​u​m​b​e​r​s​ ​a​n​d​ ​.​ ​,​ ​#​ ​'​ ​/​ ​&​ ​(​ ​)​ ​°​ ​-
+			 */
+			addressCharacters: string
+			/**
+			 * U​s​e​ ​o​n​l​y​ ​l​e​t​t​e​r​s​ ​A​-​Z​,​ ​s​p​a​c​e​s​ ​a​n​d​ ​h​y​p​h​e​n​s
+			 */
+			nameCharacters: string
 			/**
 			 * S​i​g​n​a​t​u​r​e​ ​m​a​y​ ​b​e​ ​r​e​q​u​i​r​e​d​ ​u​p​o​n​ ​d​e​l​i​v​e​r​y
 			 */
@@ -25243,6 +25256,10 @@ export type TranslationFunctions = {
 			 */
 			minChars: (arg: { min: number }) => LocalizedString
 			/**
+			 * Must be at most {max} characters
+			 */
+			maxChars: (arg: { max: number }) => LocalizedString
+			/**
 			 * Invalid postal code, probably a typo
 			 */
 			invalidPostalCode: () => LocalizedString
@@ -26776,6 +26793,14 @@ export type TranslationFunctions = {
 			 * Cards cannot be delivered to P.O. boxes
 			 */
 			noPOBoxes: () => LocalizedString
+			/**
+			 * Use only letters A-Z, numbers and . , # ' / & ( ) ° -
+			 */
+			addressCharacters: () => LocalizedString
+			/**
+			 * Use only letters A-Z, spaces and hyphens
+			 */
+			nameCharacters: () => LocalizedString
 			/**
 			 * Signature may be required upon delivery
 			 */

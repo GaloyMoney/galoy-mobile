@@ -3120,6 +3120,7 @@
         "validation": {
             "required": "この項目は必須です",
             "minChars": "{min}文字以上で入力してください",
+            "maxChars": "{max}文字以内で入力してください",
             "invalidPostalCode": "無効な郵便番号です。入力ミスの可能性があります",
             "invalidRegion": "地域の選択が無効です"
         },
@@ -3618,6 +3619,8 @@
                 "pin": "PINコード"
             },
             "noPOBoxes": "私書箱には配達できません",
+            "addressCharacters": "半角英字A-Z、数字、. , # ' / & ( ) ° - のみ使用できます",
+            "nameCharacters": "半角英字A-Z、スペース、ハイフンのみ使用できます",
             "signatureRequired": "配達時に署名が必要な場合があります",
             "supportedRegions": "配送対応地域内の住所である必要があります",
             "useKycAddress": "KYCの住所を配送先住所として使用",

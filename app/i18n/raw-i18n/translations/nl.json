@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Dit veld is verplicht",
       "minChars": "Moet minimaal {min} tekens bevatten",
+      "maxChars": "Mag maximaal {max} tekens bevatten",
       "invalidPostalCode": "Ongeldige postcode, waarschijnlijk een typefout",
       "invalidRegion": "Ongeldige regioselectie"
     },
@@ -3618,6 +3619,8 @@
       "important": "Belangrijk",
       "importantDescription": "Zorg ervoor dat uw adres nauwkeurig en volledig is.",
       "noPOBoxes": "Kaarten kunnen niet worden bezorgd bij postbussen",
+      "addressCharacters": "Gebruik alleen de letters A-Z, cijfers en . , # ' / & ( ) ° -",
+      "nameCharacters": "Gebruik alleen de letters A-Z, spaties en koppeltekens",
       "signatureRequired": "Bij bezorging kan een handtekening vereist zijn",
       "supportedRegions": "Het adres moet binnen de ondersteunde verzendregio's liggen",
       "useKycAddress": "KYC-adres gebruiken als verzendadres",

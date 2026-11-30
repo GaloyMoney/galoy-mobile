@@ -3134,6 +3134,7 @@
         "validation": {
             "required": "This field is required",
             "minChars": "Must be at least {min:number} characters",
+            "maxChars": "Must be at most {max:number} characters",
             "invalidPostalCode": "Invalid postal code, probably a typo",
             "invalidRegion": "Invalid region selection"
         }
@@ -3584,6 +3585,8 @@
             "important": "Important",
             "importantDescription": "Please ensure your address is accurate and complete.",
             "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
+            "addressCharacters": "Use only letters A-Z, numbers and . , # ' / & ( ) ° -",
+            "nameCharacters": "Use only letters A-Z, spaces and hyphens",
             "signatureRequired": "Signature may be required upon delivery",
             "supportedRegions": "Address must be within supported shipping regions",
             "useKycAddress": "Use KYC address as shipping address",

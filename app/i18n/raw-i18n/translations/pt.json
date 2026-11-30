@@ -3120,6 +3120,7 @@
         "validation": {
             "required": "Este campo é obrigatório",
             "minChars": "Deve ter pelo menos {min} caracteres",
+            "maxChars": "Deve ter no máximo {max} caracteres",
             "invalidPostalCode": "Código postal inválido, provavelmente um erro de digitação",
             "invalidRegion": "Seleção de região inválida"
         },
@@ -3618,6 +3619,8 @@
                 "pin": "Código PIN"
             },
             "noPOBoxes": "Cartões não podem ser entregues em caixas postais",
+            "addressCharacters": "Use apenas letras A-Z, números e . , # ' / & ( ) ° -",
+            "nameCharacters": "Use apenas letras A-Z, espaços e hífenes",
             "signatureRequired": "Pode ser necessária assinatura na entrega",
             "supportedRegions": "O endereço deve estar dentro das regiões de envio suportadas",
             "useKycAddress": "Usar o endereço KYC como endereço de entrega",

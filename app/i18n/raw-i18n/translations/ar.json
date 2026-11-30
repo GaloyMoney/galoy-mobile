@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "هذا الحقل مطلوب",
       "minChars": "يجب أن يكون {min} أحرف على الأقل",
+      "maxChars": "يجب ألا يزيد عن {max} أحرف",
       "invalidPostalCode": "رمز بريدي غير صالح، ربما خطأ مطبعي",
       "invalidRegion": "اختيار منطقة غير صالح"
     },
@@ -3618,6 +3619,8 @@
       "important": "مهم",
       "importantDescription": "يرجى التأكد من أن عنوانك دقيق وكامل.",
       "noPOBoxes": "لا يمكن توصيل البطاقات إلى صناديق البريد",
+      "addressCharacters": "استخدم فقط الأحرف A-Z والأرقام و . , # ' / & ( ) ° -",
+      "nameCharacters": "استخدم فقط الأحرف A-Z والمسافات والشرطات",
       "signatureRequired": "قد يكون التوقيع مطلوبًا عند التسليم",
       "supportedRegions": "يجب أن يكون العنوان ضمن مناطق الشحن المدعومة",
       "useKycAddress": "استخدم عنوان KYC كعنوان للشحن",
