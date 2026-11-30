@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "La meva targeta està físicament danyada",
         "whatHappensNext": "Què passa després?",
         "cardManagement": "Gestió de targetes",
-        "bullet1": "La teva targeta actual serà congelada per seguretat",
-        "bullet2": "S'emetrà una nova targeta amb números diferents",
-        "bullet3": "Pots descongelar-la si trobes la teva targeta més tard"
+        "bullet1": "Una targeta perduda o robada es cancel·la definitivament",
+        "bullet2": "S'emetrà una nova targeta amb números diferents"
       },
       "Delivery": {
         "title": "Tria la velocitat de lliurament",

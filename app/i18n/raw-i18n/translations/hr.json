@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Moja kartica je fizički oštećena",
         "whatHappensNext": "Što slijedi?",
         "cardManagement": "Upravljanje karticom",
-        "bullet1": "Vaša trenutna kartica bit će zamrznuta radi sigurnosti",
-        "bullet2": "Izdat će se nova kartica s drugim brojevima",
-        "bullet3": "Možete je odmrznuti ako kasnije pronađete svoju karticu"
+        "bullet1": "Izgubljena ili ukradena kartica trajno se poništava",
+        "bullet2": "Izdat će se nova kartica s drugim brojevima"
       },
       "Delivery": {
         "title": "Odaberite brzinu dostave",

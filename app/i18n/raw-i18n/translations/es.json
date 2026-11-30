@@ -3700,9 +3700,8 @@
                 "damagedCard": "Tarjeta dañada",
                 "damagedCardDescription": "Mi tarjeta está físicamente dañada",
                 "whatHappensNext": "¿Qué sucede después?",
-                "bullet1": "Tu tarjeta actual será congelada por seguridad",
-                "bullet2": "Se emitirá una nueva tarjeta con números diferentes",
-                "bullet3": "Puedes descongelarla si encuentras tu tarjeta después"
+                "bullet1": "Una tarjeta perdida o robada se cancela definitivamente",
+                "bullet2": "Se emitirá una nueva tarjeta con números diferentes"
             },
             "Delivery": {
                 "title": "Elige tu velocidad de entrega",

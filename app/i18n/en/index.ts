@@ -3902,9 +3902,8 @@ const en: BaseTranslation = {
         damagedCard: "Damaged card",
         damagedCardDescription: "My card is physically damaged.",
         whatHappensNext: "What happens next?",
-        bullet1: "Your current card will be frozen for security",
+        bullet1: "A lost or stolen card is canceled for good",
         bullet2: "A new card with different numbers will be issued",
-        bullet3: "You can unfreeze if you find your card later",
       },
       Delivery: {
         title: "Delivery options",

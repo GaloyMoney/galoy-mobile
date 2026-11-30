@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "My kaart is fisies beskadig",
         "whatHappensNext": "Wat gebeur volgende?",
         "cardManagement": "Kaartbestuur",
-        "bullet1": "Jou huidige kaart sal gevries word vir sekuriteit",
-        "bullet2": "'n Nuwe kaart met verskillende nommers sal uitgereik word",
-        "bullet3": "Jy kan ontdooi as jy jou kaart later vind"
+        "bullet1": "'n Verlore of gesteelde kaart word permanent gekanselleer",
+        "bullet2": "'n Nuwe kaart met verskillende nommers sal uitgereik word"
       },
       "Delivery": {
         "title": "Kies jou afleweringspoed",

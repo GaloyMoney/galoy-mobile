@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Kad saya rosak secara fizikal",
         "whatHappensNext": "Apa yang berlaku seterusnya?",
         "cardManagement": "Pengurusan kad",
-        "bullet1": "Kad semasa anda akan dibekukan untuk keselamatan",
-        "bullet2": "Kad baharu dengan nombor berbeza akan dikeluarkan",
-        "bullet3": "Anda boleh menyahbekukan jika menemui kad anda kemudian"
+        "bullet1": "Kad yang hilang atau dicuri dibatalkan secara kekal",
+        "bullet2": "Kad baharu dengan nombor berbeza akan dikeluarkan"
       },
       "Delivery": {
         "title": "Pilih kelajuan penghantaran anda",

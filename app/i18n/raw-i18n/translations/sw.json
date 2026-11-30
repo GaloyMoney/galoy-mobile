@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Kadi yangu imeharibiwa kimwili",
         "whatHappensNext": "Nini kitatokea baadaye?",
         "cardManagement": "Usimamizi wa kadi",
-        "bullet1": "Kadi yako ya sasa itagandishwa kwa usalama",
-        "bullet2": "Kadi mpya yenye nambari tofauti itatolewa",
-        "bullet3": "Unaweza kuigandua ikiwa utaipata kadi yako baadaye"
+        "bullet1": "Kadi iliyopotea au kuibwa inafutwa kabisa",
+        "bullet2": "Kadi mpya yenye nambari tofauti itatolewa"
       },
       "Delivery": {
         "title": "Chagua kasi ya utoaji",

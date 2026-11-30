@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Mijn kaart is fysiek beschadigd",
         "whatHappensNext": "Wat gebeurt er nu?",
         "cardManagement": "Kaartbeheer",
-        "bullet1": "Je huidige kaart wordt bevroren voor de veiligheid",
-        "bullet2": "Een nieuwe kaart met andere nummers wordt uitgegeven",
-        "bullet3": "Je kunt de kaart ontdooien als je hem later vindt"
+        "bullet1": "Een verloren of gestolen kaart wordt definitief geannuleerd",
+        "bullet2": "Een nieuwe kaart met andere nummers wordt uitgegeven"
       },
       "Delivery": {
         "title": "Kies je bezorgsnelheid",

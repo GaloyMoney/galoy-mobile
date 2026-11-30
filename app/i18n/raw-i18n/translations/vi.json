@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Thẻ của tôi bị hỏng vật lý",
         "whatHappensNext": "Điều gì xảy ra tiếp theo?",
         "cardManagement": "Quản lý thẻ",
-        "bullet1": "Thẻ hiện tại của bạn sẽ bị đóng băng vì lý do bảo mật",
-        "bullet2": "Thẻ mới với số khác sẽ được phát hành",
-        "bullet3": "Bạn có thể mở đóng băng nếu tìm thấy thẻ sau này"
+        "bullet1": "Thẻ bị mất hoặc bị đánh cắp sẽ bị hủy vĩnh viễn",
+        "bullet2": "Thẻ mới với số khác sẽ được phát hành"
       },
       "Delivery": {
         "title": "Chọn tốc độ giao hàng",

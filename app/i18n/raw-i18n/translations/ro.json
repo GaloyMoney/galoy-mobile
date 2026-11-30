@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Cardul meu este deteriorat fizic",
         "whatHappensNext": "Ce urmează?",
         "cardManagement": "Gestionare card",
-        "bullet1": "Cardul tău actual va fi înghețat pentru securitate",
-        "bullet2": "Va fi emis un card nou cu numere diferite",
-        "bullet3": "Poți dezgheța dacă îți găsești cardul mai târziu"
+        "bullet1": "Un card pierdut sau furat este anulat definitiv",
+        "bullet2": "Va fi emis un card nou cu numere diferite"
       },
       "Delivery": {
         "title": "Alege viteza de livrare",

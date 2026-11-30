@@ -12469,17 +12469,13 @@ type RootTranslation = {
 				 */
 				whatHappensNext: string
 				/**
-				 * Y​o​u​r​ ​c​u​r​r​e​n​t​ ​c​a​r​d​ ​w​i​l​l​ ​b​e​ ​f​r​o​z​e​n​ ​f​o​r​ ​s​e​c​u​r​i​t​y
+				 * A​ ​l​o​s​t​ ​o​r​ ​s​t​o​l​e​n​ ​c​a​r​d​ ​i​s​ ​c​a​n​c​e​l​e​d​ ​f​o​r​ ​g​o​o​d
 				 */
 				bullet1: string
 				/**
 				 * A​ ​n​e​w​ ​c​a​r​d​ ​w​i​t​h​ ​d​i​f​f​e​r​e​n​t​ ​n​u​m​b​e​r​s​ ​w​i​l​l​ ​b​e​ ​i​s​s​u​e​d
 				 */
 				bullet2: string
-				/**
-				 * Y​o​u​ ​c​a​n​ ​u​n​f​r​e​e​z​e​ ​i​f​ ​y​o​u​ ​f​i​n​d​ ​y​o​u​r​ ​c​a​r​d​ ​l​a​t​e​r
-				 */
-				bullet3: string
 			}
 			Delivery: {
 				/**
@@ -27203,17 +27199,13 @@ export type TranslationFunctions = {
 				 */
 				whatHappensNext: () => LocalizedString
 				/**
-				 * Your current card will be frozen for security
+				 * A lost or stolen card is canceled for good
 				 */
 				bullet1: () => LocalizedString
 				/**
 				 * A new card with different numbers will be issued
 				 */
 				bullet2: () => LocalizedString
-				/**
-				 * You can unfreeze if you find your card later
-				 */
-				bullet3: () => LocalizedString
 			}
 			Delivery: {
 				/**

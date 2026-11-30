@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Kartu saya rusak secara fisik",
         "whatHappensNext": "Apa yang terjadi selanjutnya?",
         "cardManagement": "Manajemen kartu",
-        "bullet1": "Kartu Anda saat ini akan dibekukan demi keamanan",
-        "bullet2": "Kartu baru dengan nomor berbeda akan diterbitkan",
-        "bullet3": "Anda dapat membuka pembekuan jika menemukan kartu Anda nanti"
+        "bullet1": "Kartu yang hilang atau dicuri dibatalkan secara permanen",
+        "bullet2": "Kartu baru dengan nomor berbeda akan diterbitkan"
       },
       "Delivery": {
         "title": "Pilih kecepatan pengiriman",

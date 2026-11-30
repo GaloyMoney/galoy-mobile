@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Kartım fiziksel olarak hasar gördü",
         "whatHappensNext": "Bundan sonra ne olacak?",
         "cardManagement": "Kart yönetimi",
-        "bullet1": "Mevcut kartınız güvenlik için dondurulacak",
-        "bullet2": "Farklı numaralarla yeni bir kart düzenlenecek",
-        "bullet3": "Kartınızı daha sonra bulursanız dondurma işlemini kaldırabilirsiniz"
+        "bullet1": "Kaybolan veya çalınan kart kalıcı olarak iptal edilir",
+        "bullet2": "Farklı numaralarla yeni bir kart düzenlenecek"
       },
       "Delivery": {
         "title": "Teslimat hızınızı seçin",

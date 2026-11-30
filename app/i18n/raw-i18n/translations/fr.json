@@ -3700,9 +3700,8 @@
                 "damagedCard": "Carte endommagée",
                 "damagedCardDescription": "Ma carte est physiquement endommagée",
                 "whatHappensNext": "Que se passe-t-il ensuite ?",
-                "bullet1": "Votre carte actuelle sera gelée pour des raisons de sécurité",
-                "bullet2": "Une nouvelle carte avec des numéros différents sera émise",
-                "bullet3": "Vous pouvez la dégeler si vous retrouvez votre carte plus tard"
+                "bullet1": "Une carte perdue ou volée est annulée définitivement",
+                "bullet2": "Une nouvelle carte avec des numéros différents sera émise"
             },
             "Delivery": {
                 "title": "Choisissez votre vitesse de livraison",

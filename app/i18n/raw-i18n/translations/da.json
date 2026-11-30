@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Mit kort er fysisk beskadiget",
         "whatHappensNext": "Hvad sker der nu?",
         "cardManagement": "Kortadministration",
-        "bullet1": "Dit nuværende kort vil blive frosset af sikkerhedshensyn",
-        "bullet2": "Et nyt kort med andre numre vil blive udstedt",
-        "bullet3": "Du kan optø det, hvis du finder dit kort senere"
+        "bullet1": "Et mistet eller stjålet kort bliver annulleret permanent",
+        "bullet2": "Et nyt kort med andre numre vil blive udstedt"
       },
       "Delivery": {
         "title": "Vælg din leveringshastighed",

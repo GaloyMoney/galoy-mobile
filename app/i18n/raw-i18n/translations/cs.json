@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Moje karta je fyzicky poškozená",
         "whatHappensNext": "Co bude následovat?",
         "cardManagement": "Správa karty",
-        "bullet1": "Vaše aktuální karta bude z bezpečnostních důvodů zmrazena",
-        "bullet2": "Bude vydána nová karta s jinými čísly",
-        "bullet3": "Pokud kartu později najdete, můžete ji odblokovat"
+        "bullet1": "Ztracená nebo odcizená karta bude trvale zrušena",
+        "bullet2": "Bude vydána nová karta s jinými čísly"
       },
       "Delivery": {
         "title": "Vyberte rychlost doručení",

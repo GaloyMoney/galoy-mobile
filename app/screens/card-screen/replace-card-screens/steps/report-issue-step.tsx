@@ -73,7 +73,6 @@ export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
         bulletItems={[
           LL.CardFlow.ReplaceCard.ReportIssue.bullet1(),
           LL.CardFlow.ReplaceCard.ReportIssue.bullet2(),
-          LL.CardFlow.ReplaceCard.ReportIssue.bullet3(),
         ]}
         showIcon={false}
         size="lg"

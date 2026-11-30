@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "Ikhadi lam lonakele ngokwasemzimbeni",
         "whatHappensNext": "Kuzokwenzeka ntoni ngokulandelayo?",
         "cardManagement": "Ulawulo lwekhadi",
-        "bullet1": "Ikhadi lakho langoku liza kumiswa ngenxa yokhuseleko",
-        "bullet2": "Ikhadi elitsha elineminani eyahlukileyo liza kukhutshwa",
-        "bullet3": "Ungalicima ukumiswa ukuba ulifumana ikhadi lakho kamva"
+        "bullet1": "Ikhadi elilahlekileyo okanye elibiweyo liza kurhoxiswa ngokusisigxina",
+        "bullet2": "Ikhadi elitsha elineminani eyahlukileyo liza kukhutshwa"
       },
       "Delivery": {
         "title": "Khetha isantya sokuhanjiswa",

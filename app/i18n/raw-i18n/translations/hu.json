@@ -3699,9 +3699,8 @@
         "damagedCardDescription": "A kártyám fizikailag sérült",
         "whatHappensNext": "Mi történik ezután?",
         "cardManagement": "Kártyakezelés",
-        "bullet1": "Jelenlegi kártyáját biztonsági okokból befagyasztjuk",
-        "bullet2": "Új kártya kerül kiállításra eltérő számokkal",
-        "bullet3": "Feloldhatja a befagyasztást, ha később megtalálja kártyáját"
+        "bullet1": "Az elveszett vagy ellopott kártyát véglegesen letiltjuk",
+        "bullet2": "Új kártya kerül kiállításra eltérő számokkal"
       },
       "Delivery": {
         "title": "Válassza ki a szállítási sebességet",

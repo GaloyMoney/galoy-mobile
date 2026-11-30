@@ -3700,9 +3700,8 @@
                 "damagedCard": "Beschädigte Karte",
                 "damagedCardDescription": "Meine Karte ist physisch beschädigt",
                 "whatHappensNext": "Was passiert als Nächstes?",
-                "bullet1": "Ihre aktuelle Karte wird aus Sicherheitsgründen eingefroren",
-                "bullet2": "Eine neue Karte mit anderen Nummern wird ausgestellt",
-                "bullet3": "Sie können die Karte entsperren, wenn Sie sie später finden"
+                "bullet1": "Eine verlorene oder gestohlene Karte wird endgültig gesperrt",
+                "bullet2": "Eine neue Karte mit anderen Nummern wird ausgestellt"
             },
             "Delivery": {
                 "title": "Wählen Sie Ihre Liefergeschwindigkeit",
