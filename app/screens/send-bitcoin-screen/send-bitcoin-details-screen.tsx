@@ -896,12 +896,13 @@ const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProp
     flex: 1,
     marginTop: Math.max(headerHeight - HERO_RISE, 0),
   },
-  /** Spacing follows the Figma frame: 14 between blocks, 20 at the sides, the hero risen
-   *  into the header and the free space falling between it and the wallet card. */
+  /** Spacing follows the Figma frame: 14 between blocks (10 on a short phone), 20 at the
+   *  sides, the hero risen into the header and the free space falling between it and the
+   *  wallet card. */
   scrollContent: {
     flexGrow: 1,
     justifyContent: "space-between",
-    rowGap: 14,
+    rowGap: isSmallDevice ? 10 : 14,
     paddingHorizontal: 20,
   },
   /** The hero, the error slot and the slider, flush as drawn: the slot is the gap. */

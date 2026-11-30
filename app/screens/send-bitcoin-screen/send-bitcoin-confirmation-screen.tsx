@@ -27,6 +27,7 @@ import { useClipboard, useDisplayCurrency } from "@app/hooks"
 import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-announcement"
 import { useAmountSliderHint } from "@app/hooks/use-amount-slider-hint"
 import { useInitialAccessibilityFocus } from "@app/hooks/use-initial-accessibility-focus"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import {
@@ -103,7 +104,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
   } = useTheme()
-  const styles = useStyles()
+  const styles = useStyles({ isSmallDevice: useIsSmallDevice() })
 
   const navigation =
     useNavigation<
@@ -892,7 +893,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
 export default SendBitcoinConfirmationScreen
 
-const useStyles = makeStyles(({ colors }) => ({
+type StyleProps = { isSmallDevice: boolean }
+
+const useStyles = makeStyles(({ colors }, { isSmallDevice }: StyleProps) => ({
   /** The whole screen, header and system bars included; clips the glow as it blooms past
    *  the edges. */
   stage: {
@@ -912,13 +915,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   /** Figma's body column: 14 between blocks, 20 at the sides, the hero flush with the
    *  header and the free space falling between it and the details, which sit at the
-   *  bottom, 20 above the CTA with the slider's own 10. */
+   *  bottom, 20 above the CTA with the slider's own 10. A short phone spaces them an even
+   *  10, as amount entry does. */
   scrollContent: {
     flexGrow: 1,
     justifyContent: "space-between",
-    rowGap: 14,
+    rowGap: isSmallDevice ? 10 : 14,
     paddingHorizontal: 20,
-    paddingBottom: 10,
+    paddingBottom: isSmallDevice ? 0 : 10,
   },
   /** Under the hero, at the top while the cards sit at the bottom, so a notice or its
    *  actions grow into the free space and move neither. Empty by default and one line (24)
@@ -931,7 +935,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   /** The cards at the bottom, which dissolve with the slot once the payment lands. */
   details: {
-    rowGap: 14,
+    rowGap: isSmallDevice ? 10 : 14,
   },
   changeAmountChip: {
     alignSelf: "center",
