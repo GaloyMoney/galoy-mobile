@@ -15,6 +15,9 @@ type GaloyErrorBoxProps = {
   /** The unfilled variant is a bare left-aligned line, for an error that sits right above the
    *  field it is about (which carries the red outline) rather than in a box of its own. */
   filled?: boolean
+  /** Unfilled only: the Send error row under the amount, centred with the warning glyph at
+   *  P3's own 18 line, so one line fills the 24 slot as drawn. */
+  centered?: boolean
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
    *  default, since a screen that opens with an error is already read. */
   announce?: boolean
@@ -24,6 +27,7 @@ export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
   errorMessage,
   noIcon,
   filled = true,
+  centered = false,
   announce = false,
 }) => {
   const {
@@ -34,16 +38,20 @@ export const GaloyErrorBox: React.FC<GaloyErrorBoxProps> = ({
 
   if (!filled) {
     return (
-      <View style={styles.unfilledContainer}>
+      <View style={[styles.unfilledContainer, centered && styles.centeredContainer]}>
         {!noIcon && (
           <GaloyIcon
-            name="info"
+            name={centered ? "warning" : "info"}
             size={16}
             color={colors.error}
             style={styles.unfilledIcon}
           />
         )}
-        <Text style={styles.unfilledText} type="p3" color={colors.error}>
+        <Text
+          style={[styles.unfilledText, centered && styles.centeredText]}
+          type="p3"
+          color={colors.error}
+        >
           {errorMessage}
         </Text>
       </View>
@@ -92,5 +100,12 @@ const useStyles = makeStyles(({ colors }) => ({
     flexShrink: 1,
     textAlign: "left",
     lineHeight: 20,
+  },
+  centeredContainer: {
+    justifyContent: "center",
+  },
+  centeredText: {
+    textAlign: "center",
+    lineHeight: 18,
   },
 }))

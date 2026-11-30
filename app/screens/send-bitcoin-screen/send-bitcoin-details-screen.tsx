@@ -18,7 +18,6 @@ import {
   WalletCurrency,
 } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useLevel } from "@app/graphql/level-context"
 
 import {
   decodeInvoiceString,
@@ -141,8 +140,6 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
   const navigation =
     useNavigation<NavigationProp<RootStackParamList, "sendBitcoinDetails">>()
-
-  const { currentLevel } = useLevel()
 
   const {
     wallets,
@@ -800,6 +797,12 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             onSwapCurrency={paymentDetail.canSetAmount ? swapTypedCurrency : undefined}
             onCaptionPress={handleCopyToClipboard}
           />
+          <View style={styles.errorSlot}>
+            <SendBitcoinDetailsExtraInfo
+              errorMessage={extraInfoErrorMessage}
+              amountStatus={amountStatus}
+            />
+          </View>
           {paymentDetail.canSetAmount && (
             <AmountSlider
               share={balanceShare}
@@ -832,27 +835,19 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             fontSize={14}
             style={styles.noteField}
           />
-          {/* The one error slot sits right above the wallet card it is usually about. */}
-          <View style={styles.walletWithError}>
-            <SendBitcoinDetailsExtraInfo
-              errorMessage={extraInfoErrorMessage}
-              amountStatus={amountStatus}
-              currentLevel={currentLevel}
-            />
-            <SendWalletSummary
-              currency={walletCurrency}
-              balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
-              balanceSecondary={
-                walletBalanceSecondary &&
-                formatMoneyAmount({
-                  moneyAmount: walletBalanceSecondary,
-                  isApproximate: true,
-                })
-              }
-              hasError={isAmountError}
-              onSwitch={(!isQuotingFeesForNext && switchWallet) || undefined}
-            />
-          </View>
+          <SendWalletSummary
+            currency={walletCurrency}
+            balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
+            balanceSecondary={
+              walletBalanceSecondary &&
+              formatMoneyAmount({
+                moneyAmount: walletBalanceSecondary,
+                isApproximate: true,
+              })
+            }
+            hasError={isAmountError}
+            onSwitch={(!isQuotingFeesForNext && switchWallet) || undefined}
+          />
         </View>
       </ScrollView>
       <View style={styles.bottom}>
@@ -909,16 +904,19 @@ const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProp
     rowGap: 14,
     paddingHorizontal: 20,
   },
-  /** The hero and the slider under it, 14 apart as drawn. */
+  /** The hero, the error slot and the slider, flush as drawn: the slot is the gap. */
   amount: {
-    rowGap: 14,
+    rowGap: 0,
+  },
+  /** Empty by default and at least one error line high, so a one-line error or its clearing
+   *  moves nothing; a longer one grows it until blink-wip#2357 settles the copy. */
+  errorSlot: {
+    minHeight: 24,
+    justifyContent: "center",
   },
   /** A short phone spaces the fields, keypad and CTA an even 10 apart. */
   fields: {
     rowGap: isSmallDevice ? 10 : 14,
-  },
-  walletWithError: {
-    rowGap: 5,
   },
   /** Same height as the priority row above it, as drawn. */
   noteField: {
