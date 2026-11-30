@@ -45,7 +45,7 @@ loadLocale("en")
 const hero = (props: Partial<React.ComponentProps<typeof SendHero>> = {}) => (
   <TypesafeI18n locale="en">
     <ThemeProvider theme={theme}>
-      <SendHero caption="Sending" primaryAmount="$0.57" {...props} />
+      <SendHero caption="alice@blink.sv" primaryAmount="$0.57" {...props} />
     </ThemeProvider>
   </TypesafeI18n>
 )
@@ -57,7 +57,9 @@ describe("SendHero", () => {
   it("shows the caption, the amount and the wallet-unit amount", () => {
     renderHero({ secondaryAmount: "746 SAT" })
 
-    expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe("Sending")
+    expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe(
+      "alice@blink.sv",
+    )
     expect(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID).props.children).toBe("$0.57")
     expect(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID).props.children).toBe("746 SAT")
   })
@@ -79,12 +81,13 @@ describe("SendHero", () => {
     expect(style(frame as ReactTestInstance).backgroundColor).toBeUndefined()
   })
 
-  /** Review reads the amount back at Figma's heading sizes. */
+  /** Review reads the amount back at Figma's heading sizes, under the destination at
+   *  Paragraph 3. */
   it("uses the settled type sizes when it is not active", () => {
     renderHero({ secondaryAmount: "746 SAT" })
 
     expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
-      expect.objectContaining({ fontSize: 12, lineHeight: 18 }),
+      expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
     )
     expect(style(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID))).toEqual(
       expect.objectContaining({ fontSize: 20, lineHeight: 24 }),
@@ -94,10 +97,14 @@ describe("SendHero", () => {
     )
   })
 
-  /** Amount entry leads with the amount being typed, so both lines are larger there. */
+  /** Amount entry leads with the amount being typed, so both lines are larger there. The
+   *  destination above them reads at Paragraph 3, as on review. */
   it("uses the entry type sizes when it is active", () => {
     renderHero({ active: true, secondaryAmount: "746 SAT" })
 
+    expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
+      expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
+    )
     expect(style(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID))).toEqual(
       expect.objectContaining({ fontSize: 36, lineHeight: 38 }),
     )
@@ -159,13 +166,22 @@ describe("SendHero", () => {
     expect(onSwapCurrency).toHaveBeenCalledTimes(1)
   })
 
-  it("copies the caption on a long press where one is offered", () => {
-    const onCaptionLongPress = jest.fn()
-    renderHero({ active: true, onCaptionLongPress })
+  it("copies the caption on a tap where one is offered", () => {
+    const onCaptionPress = jest.fn()
+    renderHero({ active: true, onCaptionPress })
 
-    fireEvent(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID), "longPress")
+    fireEvent.press(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))
 
-    expect(onCaptionLongPress).toHaveBeenCalledTimes(1)
+    expect(onCaptionPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("copies on a tap on review too, where nothing swaps", () => {
+    const onCaptionPress = jest.fn()
+    renderHero({ onCaptionPress })
+
+    fireEvent.press(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))
+
+    expect(onCaptionPress).toHaveBeenCalledTimes(1)
   })
 
   describe("screen reader", () => {
@@ -192,19 +208,25 @@ describe("SendHero", () => {
       expect(screen.queryByLabelText(SEND_HERO_CAPTION_TEST_ID)).toBeNull()
     })
 
-    it("offers the caption's copy as an action, since a long press can't be found by ear", () => {
-      const onCaptionLongPress = jest.fn()
-      renderHero({ caption: "alice@blink.sv", onCaptionLongPress })
+    /** Nothing on screen marks the tap, so a screen reader has to name it. */
+    it("names the caption's copy as a button with a hint", () => {
+      const onCaptionPress = jest.fn()
+      renderHero({ caption: "alice@blink.sv", onCaptionPress })
 
       const caption = screen.getByLabelText("alice@blink.sv")
-      expect(caption.props.accessibilityActions).toEqual([
-        { name: "longpress", label: "Copy" },
-      ])
-      fireEvent(caption, "accessibilityAction", {
-        nativeEvent: { actionName: "longpress" },
-      })
+      expect(caption.props.accessibilityRole).toBe("button")
+      expect(caption.props.accessibilityHint).toBe("Copy")
+      fireEvent.press(caption)
 
-      expect(onCaptionLongPress).toHaveBeenCalledTimes(1)
+      expect(onCaptionPress).toHaveBeenCalledTimes(1)
+    })
+
+    it("leaves a caption with nothing to copy as plain text", () => {
+      renderHero({ caption: "alice@blink.sv" })
+
+      const caption = screen.getByLabelText("alice@blink.sv")
+      expect(caption.props.accessibilityRole).toBeUndefined()
+      expect(caption.props.accessibilityHint).toBeUndefined()
     })
 
     it("says what pressing the amount does where it swaps the currency", () => {
@@ -413,7 +435,7 @@ describe("SendHero", () => {
       render(sentHero({ progress: 0, secondaryAmount: "746 SAT" }))
 
       expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
-        expect.objectContaining({ fontSize: 12, lineHeight: 18 }),
+        expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
       )
       expect(style(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID))).toEqual(
         expect.objectContaining({ fontSize: 20, lineHeight: 24 }),
@@ -488,7 +510,7 @@ describe("SendHero", () => {
         expect.objectContaining({ fontSize: 36, lineHeight: 38 }),
       )
       expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
-        expect.objectContaining({ fontSize: 12, lineHeight: 18 }),
+        expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
       )
     })
   })

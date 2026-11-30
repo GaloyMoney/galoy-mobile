@@ -46,7 +46,6 @@ import { RouteProp } from "@react-navigation/native"
 import { light } from "@app/rne-theme/colors"
 import { haptics } from "@app/utils/haptics"
 import { INFO_SECTION_OUTLINE_TEST_ID } from "@app/components/card-screen/info-section"
-import { SEND_REVIEW_DESTINATION_TEST_ID } from "@app/screens/send-bitcoin-screen/review/send-review-destination"
 import { FeeTierOption } from "@app/types/fee-tiers"
 import {
   SEND_HERO_CAPTION_TEST_ID,
@@ -590,7 +589,7 @@ describe("SendBitcoinConfirmationScreen", () => {
     expect(feeRow().getByText("₦0 ($0.00)")).toBeTruthy()
   })
 
-  it("paints the review fields static and keeps the copyable destination interactive", async () => {
+  it("paints the review fields static", async () => {
     const note = "Dinner split"
     const routeWithNote = {
       ...route,
@@ -608,10 +607,6 @@ describe("SendBitcoinConfirmationScreen", () => {
       </ContextForScreen>,
     )
 
-    // The destination is review's one press target: it copies.
-    const destination = screen.getByTestId(SEND_REVIEW_DESTINATION_TEST_ID)
-    expect(surfaceColor(destination)).toBe(light.surfaceInteractive)
-
     // One value per card, so dropping the static style from any one of them fails here:
     // the file-level guard only counts the style, not the cards that use it.
     const from = screen.getByTestId(`${WalletCurrency.Usd} Wallet Balance`)
@@ -619,6 +614,54 @@ describe("SendBitcoinConfirmationScreen", () => {
     for (const value of [from, screen.getByText(note), fee]) {
       expect(surfaceColor(value)).toBe(light.surfaceStatic)
     }
+  })
+
+  /** As on amount entry: no Destination field, the destination is the hero's caption,
+   *  and a tap on it copies it (blink-wip#2354). */
+  it("reads the destination in the hero and copies it on a tap", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    const caption = screen.getByTestId(SEND_HERO_CAPTION_TEST_ID)
+    expect(caption.props.children).toBe("test@blink.sv")
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.sending())).toBeNull()
+    expect(
+      screen.queryByText(LL.SendBitcoinScreen.destination(), { exact: false }),
+    ).toBeNull()
+
+    copyToClipboardMock.mockClear()
+    fireEvent.press(caption)
+
+    expect(copyToClipboardMock).toHaveBeenCalledWith({
+      content: "test@blink.sv",
+      message: LL.SendBitcoinConfirmationScreen.copiedDestination(),
+    })
+  })
+
+  /** The type the Destination field carried in its title moves into the details card,
+   *  between Fee and Note. */
+  it("shows the payment type as a row of the details card", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    const labels = screen
+      .getAllByText(
+        new RegExp(
+          `^(${LL.SendBitcoinConfirmationScreen.feeLabel()}|${LL.common.type()})$`,
+        ),
+      )
+      .map((label) => label.props.children)
+    expect(labels).toEqual([
+      LL.SendBitcoinConfirmationScreen.feeLabel(),
+      LL.common.type(),
+    ])
+    expect(screen.getByText(LL.common.intraledger())).toBeTruthy()
   })
 
   it("Send Screen Confirmation - Lightning lnurl Payment", async () => {
@@ -759,7 +802,8 @@ describe("SendBitcoinConfirmationScreen", () => {
         screen.queryByText(i18nObject("en").SendBitcoinConfirmationScreen.receipt()),
       ).toBeNull()
       expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe(
-        i18nObject("en").SendBitcoinConfirmationScreen.sending(),
+        PaymentDetailsLightning.createLnurlPaymentDetails(defaultLightningParams)
+          .destination,
       )
       expect(navigationDispatchMock).toHaveBeenCalledTimes(1)
     })
@@ -2532,16 +2576,14 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
   })
 
   describe("sections", () => {
-    it("renders the hero, Destination, From Balance and Details in that order", async () => {
+    /** The destination reads in the hero, with no field of its own (blink-wip#2354). */
+    it("renders the hero, From Balance and Details in that order", async () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
       const positions = [
-        LL.SendBitcoinConfirmationScreen.sending(),
-        `${LL.SendBitcoinScreen.destination()}`,
+        "test@blink.sv",
         LL.SendBitcoinConfirmationScreen.fromBalance(),
         LL.SendBitcoinConfirmationScreen.details(),
-        // The destination label carries its payment type ("Destination - Intraledger"), so
-        // each section is found by the start of its string rather than the whole of it.
       ].map(textPosition)
 
       expect(positions.every((position) => position >= 0)).toBe(true)
@@ -2570,11 +2612,12 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       expect(completed?.params.satAmount).toBe(secondary)
     })
 
-    it("copies the destination as the Destination field shows it", async () => {
+    it("copies the destination as the hero shows it", async () => {
       await renderReview(buildBtcSettlementRoute(1000))
-      const shown = screen.getByTestId(SEND_REVIEW_DESTINATION_TEST_ID).props.children
+      const caption = screen.getByTestId(SEND_HERO_CAPTION_TEST_ID)
+      const shown = caption.props.children
 
-      fireEvent.press(screen.getByTestId("send-review-copy-destination"))
+      fireEvent.press(caption)
 
       expect(shown).toMatch(/^test@/)
       expect(copyToClipboardMock).toHaveBeenCalledWith(
@@ -4032,7 +4075,7 @@ describe("SendBitcoinConfirmationScreen — Sent", () => {
 
     expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.receipt())).toBeNull()
     expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe(
-      LL.SendBitcoinConfirmationScreen.sending(),
+      "test@blink.sv",
     )
   })
 
