@@ -2511,7 +2511,7 @@ const en: BaseTranslation = {
       "The lnurl server responded with an invoice with an incorrect amount.",
     highFeeSheet: {
       title: "High fee alert!",
-      body: "Your fee is 50% or more of the amount you're sending. Are you sure you want to proceed?",
+      body: "Your fee is more than 25% of the amount you're sending. Are you sure you want to proceed?",
       cancelPayment: "Cancel payment",
       acceptFee: "Accept fee",
     },

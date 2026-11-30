@@ -2461,7 +2461,7 @@
     "lnurlInvoiceIncorrectAmount": "Server lnurl odpovedal faktúrou s nesprávnou sumou.",
     "highFeeSheet": {
       "title": "Upozornenie na vysoké poplatky!",
-      "body": "Váš poplatok je 50 % alebo viac z odosielanej sumy. Naozaj chcete pokračovať?",
+      "body": "Váš poplatok je viac ako 25 % z odosielanej sumy. Naozaj chcete pokračovať?",
       "cancelPayment": "Zrušiť platbu",
       "acceptFee": "Prijať poplatok"
     },
