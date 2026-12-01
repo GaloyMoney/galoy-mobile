@@ -79,12 +79,14 @@ export const amountEntryErrorLine = ({
     if (lnurlError) return { message: wentWrong, isInSheet: true }
     if (lnurlBoundsErrorMessage)
       return { message: lnurlBoundsErrorMessage, isInSheet: false }
+    // Ahead of a fee error, as in the sheet: the unread limit holds Next, so the line has to
+    // keep leading back to its Try again.
+    if (hasLimitsError && !isAmountBlocked) return { message: wentWrong, isInSheet: true }
     if (amountFeeError) {
       return isSelfPayment || isSheetFeeError
         ? { message: wentWrong, isInSheet: true }
         : { message: amountFeeError, isInSheet: false }
     }
-    if (hasLimitsError && !isAmountBlocked) return { message: wentWrong, isInSheet: true }
     // The amount's own problem, which the extra info tells; over the daily limit the sheet
     // has the rest.
     return { message: undefined, isInSheet: Boolean(limitMessage) }
