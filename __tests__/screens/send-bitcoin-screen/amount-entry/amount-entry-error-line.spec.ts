@@ -43,6 +43,7 @@ const line = (overrides: Partial<Parameters<typeof amountEntryErrorLine>[0]> = {
     isRequotingFee: false,
     isSelfPayment: false,
     hasLimitsError: false,
+    formatMoneyAmount: ({ moneyAmount }) => `$${moneyAmount.amount / 100}`,
     LL,
     ...overrides,
   })
@@ -51,7 +52,11 @@ const line = (overrides: Partial<Parameters<typeof amountEntryErrorLine>[0]> = {
  *  "Something went wrong" and its sheet tells the rest. */
 describe("amountEntryErrorLine", () => {
   it("is empty with nothing wrong, and empty for an amount not typed yet", () => {
-    expect(line()).toEqual({ message: undefined, isInSheet: false, sheetFeeError: undefined })
+    expect(line()).toEqual({
+      message: undefined,
+      isInSheet: false,
+      sheetFeeError: undefined,
+    })
     expect(line({ amountStatus: noAmount, hasLimitsError: false })).toMatchObject({
       message: undefined,
       isInSheet: false,
@@ -70,8 +75,20 @@ describe("amountEntryErrorLine", () => {
     })
   })
 
+  it("tells the daily limit's sheet what is left, and nothing under the limit", () => {
+    expect(line({ amountStatus: overLimit }).limitMessage).toBe(
+      LL.SendBitcoinScreen.amountExceedsLimitUpgrade({ limit: "$5" }),
+    )
+    expect(line({ amountStatus: overBalance }).limitMessage).toBeUndefined()
+    expect(line({ amountStatus: noAmount }).limitMessage).toBeUndefined()
+  })
+
   it("tells a failed invoice request in the sheet", () => {
-    const lnurlError = { title: "t", message: "Failed to fetch lnurl invoice", canRetry: true }
+    const lnurlError = {
+      title: "t",
+      message: "Failed to fetch lnurl invoice",
+      canRetry: true,
+    }
     expect(line({ lnurlError })).toMatchObject({ message: wentWrong, isInSheet: true })
   })
 
