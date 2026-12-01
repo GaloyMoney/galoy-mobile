@@ -2461,7 +2461,7 @@
     "lnurlInvoiceIncorrectAmount": "De ln-url server reageerde met een factuur met een onjuist bedrag.",
     "highFeeSheet": {
       "title": "Waarschuwing: hoge kosten!",
-      "body": "Je kosten zijn 50% of meer van het bedrag dat je verstuurt. Weet je zeker dat je wilt doorgaan?",
+      "body": "Je kosten zijn meer dan 25% van het bedrag dat je verstuurt. Weet je zeker dat je wilt doorgaan?",
       "cancelPayment": "Betaling annuleren",
       "acceptFee": "Accepteer kosten"
     },

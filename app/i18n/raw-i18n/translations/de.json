@@ -2461,7 +2461,7 @@
         "lnurlInvoiceIncorrectAmount": "Der LNURL-Server hat mit einer Zahlungsaufforderung mit einem abweichenden Betrag geantwortet.",
         "highFeeSheet": {
             "title": "Hochgebührenalarm!",
-            "body": "Deine Gebühr beträgt 50 % oder mehr des Betrags, den du sendest. Möchtest du wirklich fortfahren?",
+            "body": "Deine Gebühr beträgt mehr als 25% des Betrags, den du sendest. Möchtest du wirklich fortfahren?",
             "cancelPayment": "Zahlung abbrechen",
             "acceptFee": "Gebühr akzeptieren"
         },

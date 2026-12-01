@@ -2461,7 +2461,7 @@
         "lnurlInvoiceIncorrectAmount": "lnurlサーバーが不正な金額のインボイスで応答しました。",
         "highFeeSheet": {
             "title": "手数料が高額です！",
-            "body": "手数料が送金額の50%以上です。続行してもよろしいですか？",
+            "body": "手数料が送金額の25%を超えています。続行してもよろしいですか？",
             "cancelPayment": "支払いをキャンセル",
             "acceptFee": "手数料を承認"
         },
