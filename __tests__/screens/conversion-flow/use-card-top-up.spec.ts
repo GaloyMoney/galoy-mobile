@@ -1,11 +1,44 @@
 import { act, renderHook } from "@testing-library/react-native"
 
 import {
+  CardCollateralDepositIntentStatus,
   CardCollateralDepositMethod,
   HomeAuthedDocument,
   PaymentSendResult,
 } from "@app/graphql/generated"
+import {
+  CardTopUpAttempt,
+  loadCardTopUpAttempt,
+} from "@app/screens/conversion-flow/hooks/card-transfer-attempt"
 import { useCardTopUp } from "@app/screens/conversion-flow/hooks/use-card-top-up"
+
+/** The phone's storage, kept in memory across the test like the real one across launches. */
+const mockStorage = new Map<string, string>()
+const mockGetItem = jest.fn((key: string) =>
+  Promise.resolve(mockStorage.get(key) ?? null),
+)
+const mockSetItem = jest.fn(async (key: string, value: string) => {
+  mockStorage.set(key, value)
+})
+const mockRemoveItem = jest.fn(async (key: string) => {
+  mockStorage.delete(key)
+})
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: {
+    getItem: (key: string) => mockGetItem(key),
+    setItem: (key: string, value: string) => mockSetItem(key, value),
+    removeItem: (key: string) => mockRemoveItem(key),
+  },
+}))
+
+const ACCOUNT_ID = "account-1"
+let mockAccountId: string | undefined = ACCOUNT_ID
+jest.mock("@app/hooks/use-account-registry", () => ({
+  useAccountRegistry: () => ({
+    activeAccount: mockAccountId ? { id: mockAccountId } : undefined,
+  }),
+}))
 
 const mockCreate = jest.fn()
 let mockCreating = false
@@ -15,9 +48,15 @@ jest.mock("@app/hooks/use-card-deposit-intent", () => ({
 
 const mockPay = jest.fn()
 let mockPaying = false
+const mockReadDeposit = jest.fn()
+let mockReading = false
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
   useLnInvoicePaymentSendMutation: () => [mockPay, { loading: mockPaying }],
+  useCardCollateralDepositIntentLazyQuery: () => [
+    mockReadDeposit,
+    { loading: mockReading },
+  ],
 }))
 
 const mockLL = {
@@ -26,6 +65,8 @@ const mockLL = {
     CardBalanceTransfer: {
       waitAndRetry: ({ seconds }: { seconds: number }) => `Wait ${seconds} seconds`,
       tooManyPending: () => "Too many top-ups waiting",
+      earlierTransferArrived: () => "Your last transfer already went through",
+      earlierTransferPending: () => "Your last transfer is still being confirmed",
     },
   },
 }
@@ -47,12 +88,36 @@ jest.mock("@app/utils/error-reporting", () => ({
   recordAppError: (...args: unknown[]) => mockRecordAppError(...args),
 }))
 
+const PAYABLE_UNTIL = "2099-01-01T00:00:00Z"
+const EXPIRED_AT = "2020-01-01T00:00:00Z"
+
 const intent = {
   intentId: "intent-1",
   method: CardCollateralDepositMethod.Lightning,
   destination: "lnbcrt214200n1invoice",
-  expiresAt: "2026-11-26T20:00:00Z",
+  expiresAt: PAYABLE_UNTIL,
 }
+
+/** What an earlier move left kept, as the screen or the app left it. */
+const keptAttempt = (overrides: Partial<CardTopUpAttempt> = {}): CardTopUpAttempt => ({
+  intentId: "intent-0",
+  destination: "lnbcrt214200n1kept",
+  amountSats: 21420,
+  expiresAt: PAYABLE_UNTIL,
+  recordedAtMs: Date.now(),
+  ...overrides,
+})
+
+const keep = (attempt: CardTopUpAttempt) =>
+  mockStorage.set(`cardTransferAttempt:topUp:${ACCOUNT_ID}`, JSON.stringify(attempt))
+
+const kept = () => loadCardTopUpAttempt(ACCOUNT_ID)
+
+const depositAt = (status: CardCollateralDepositIntentStatus | null) => ({
+  data: {
+    cardCollateralDepositIntent: status ? { id: "intent-0", status } : null,
+  },
+})
 
 const paidWith = (status: PaymentSendResult, message?: string) => ({
   data: {
@@ -70,8 +135,11 @@ describe("useCardTopUp", () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockStorage.clear()
+    mockAccountId = ACCOUNT_ID
     mockCreating = false
     mockPaying = false
+    mockReading = false
     mockCreate.mockResolvedValue({ intent })
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.Success))
   })
@@ -257,5 +325,238 @@ describe("useCardTopUp", () => {
     mockPaying = true
     rerender({})
     expect(result.current.loading).toBe(true)
+
+    mockPaying = false
+    mockReading = true
+    rerender({})
+    expect(result.current.loading).toBe(true)
+  })
+
+  it("keeps the deposit before its invoice is paid, and forgets it once paid", async () => {
+    let answer: (value: unknown) => void = () => undefined
+    mockPay.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    let pending: Promise<void> = Promise.resolve()
+    await act(async () => {
+      pending = result.current.execute(request)
+    })
+    expect(await kept()).toMatchObject({
+      intentId: "intent-1",
+      destination: "lnbcrt214200n1invoice",
+      amountSats: 21420,
+    })
+
+    await act(async () => {
+      answer(paidWith(PaymentSendResult.Success))
+      await pending
+    })
+    expect(await kept()).toBeNull()
+  })
+
+  it("forgets the deposit once the payment answered that it failed", async () => {
+    mockPay.mockResolvedValue(paidWith(PaymentSendResult.Failure, "Insufficient balance"))
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(await kept()).toBeNull()
+  })
+
+  it("keeps the deposit when the payment came back without an answer", async () => {
+    mockPay.mockResolvedValue({ data: null })
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(await kept()).toMatchObject({ intentId: "intent-1" })
+  })
+
+  it("doesn't pay an invoice it couldn't keep", async () => {
+    mockSetItem.mockRejectedValueOnce(new Error("disk full"))
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(mockPay).not.toHaveBeenCalled()
+    expect(result.current.errorMessage).toBe("Something went wrong")
+    expect(mockRecordAppError).toHaveBeenCalled()
+  })
+
+  it("moves nothing when what was kept can't be read", async () => {
+    mockGetItem.mockRejectedValueOnce(new Error("disk"))
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(mockPay).not.toHaveBeenCalled()
+    expect(result.current.errorMessage).toBe("Something went wrong")
+  })
+
+  it("still counts the move as done when the paid deposit can't be forgotten", async () => {
+    mockRemoveItem.mockRejectedValueOnce(new Error("disk"))
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(mockRecordAppError).toHaveBeenCalled()
+  })
+
+  it("moves nothing without an account to keep the move for", async () => {
+    mockAccountId = undefined
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(result.current.errorMessage).toBe("Something went wrong")
+  })
+
+  describe("after leaving the screen or restarting the app", () => {
+    it("pays the same invoice again after the screen was left on a lost answer", async () => {
+      mockPay.mockRejectedValueOnce(new Error("Network request failed"))
+      const first = renderHook(() => useCardTopUp({ onSuccess }))
+      await run(first.result)
+      first.unmount()
+
+      mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid))
+      const second = renderHook(() => useCardTopUp({ onSuccess }))
+      await run(second.result)
+
+      expect(mockCreate).toHaveBeenCalledTimes(1)
+      const invoices = mockPay.mock.calls.map(
+        ([options]) => options.variables.input.paymentRequest,
+      )
+      expect(invoices).toEqual(["lnbcrt214200n1invoice", "lnbcrt214200n1invoice"])
+      expect(onSuccess).toHaveBeenCalledTimes(1)
+      expect(await kept()).toBeNull()
+    })
+
+    it("pays the invoice a previous launch kept, never a second deposit", async () => {
+      keep(keptAttempt())
+      mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid))
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result)
+
+      expect(mockCreate).not.toHaveBeenCalled()
+      expect(mockReadDeposit).not.toHaveBeenCalled()
+      expect(mockPay).toHaveBeenCalledWith({
+        variables: {
+          input: { walletId: "btc-wallet-id", paymentRequest: "lnbcrt214200n1kept" },
+        },
+        refetchQueries: [HomeAuthedDocument],
+      })
+      expect(onSuccess).toHaveBeenCalledTimes(1)
+    })
+
+    const landedStatuses = [
+      CardCollateralDepositIntentStatus.Processing,
+      CardCollateralDepositIntentStatus.Consumed,
+    ]
+    landedStatuses.forEach((status) =>
+      it(`tells a kept deposit ${status} at blink-card went through, and moves nothing`, async () => {
+        keep(keptAttempt({ amountSats: 10000 }))
+        mockReadDeposit.mockResolvedValue(depositAt(status))
+        const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+        await run(result)
+
+        expect(mockReadDeposit).toHaveBeenCalledWith({
+          variables: { intentId: "intent-0" },
+        })
+        expect(result.current.errorMessage).toBe(
+          "Your last transfer already went through",
+        )
+        expect(mockCreate).not.toHaveBeenCalled()
+        expect(mockPay).not.toHaveBeenCalled()
+        expect(await kept()).toBeNull()
+      }),
+    )
+
+    it("tells a kept deposit whose invoice ran out went through once blink-card has it", async () => {
+      keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+      mockReadDeposit.mockResolvedValue(
+        depositAt(CardCollateralDepositIntentStatus.Consumed),
+      )
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result)
+
+      expect(result.current.errorMessage).toBe("Your last transfer already went through")
+      expect(mockPay).not.toHaveBeenCalled()
+    })
+
+    it("starts no other deposit while the kept one may still be paid", async () => {
+      keep(keptAttempt({ amountSats: 10000 }))
+      mockReadDeposit.mockResolvedValue(
+        depositAt(CardCollateralDepositIntentStatus.Pending),
+      )
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result)
+
+      expect(result.current.errorMessage).toBe(
+        "Your last transfer is still being confirmed",
+      )
+      expect(mockCreate).not.toHaveBeenCalled()
+      expect(await kept()).toMatchObject({ intentId: "intent-0" })
+    })
+
+    const unpaidStatuses = [
+      CardCollateralDepositIntentStatus.Expired,
+      CardCollateralDepositIntentStatus.Failed,
+      null,
+    ]
+    unpaidStatuses.forEach((status) =>
+      it(`starts a new deposit once the kept one reads ${status ?? "unknown"}`, async () => {
+        keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+        mockReadDeposit.mockResolvedValue(depositAt(status))
+        const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+        await run(result)
+
+        expect(mockCreate).toHaveBeenCalledWith(
+          21420,
+          CardCollateralDepositMethod.Lightning,
+        )
+        expect(mockPay.mock.calls[0][0].variables.input.paymentRequest).toBe(
+          "lnbcrt214200n1invoice",
+        )
+        expect(onSuccess).toHaveBeenCalledTimes(1)
+      }),
+    )
+
+    it("moves nothing when blink-card can't say where the kept deposit stands", async () => {
+      keep(keptAttempt({ amountSats: 10000 }))
+      mockReadDeposit.mockResolvedValue({ data: undefined, error: new Error("offline") })
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result)
+
+      expect(result.current.errorMessage).toBe("Something went wrong")
+      expect(mockCreate).not.toHaveBeenCalled()
+      expect(await kept()).toMatchObject({ intentId: "intent-0" })
+    })
+
+    it("still tells a landed deposit went through when it can't be forgotten", async () => {
+      keep(keptAttempt({ amountSats: 10000 }))
+      mockReadDeposit.mockResolvedValue(
+        depositAt(CardCollateralDepositIntentStatus.Consumed),
+      )
+      mockRemoveItem.mockRejectedValueOnce(new Error("disk"))
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result)
+
+      expect(result.current.errorMessage).toBe("Your last transfer already went through")
+      expect(mockRecordAppError).toHaveBeenCalled()
+    })
   })
 })
