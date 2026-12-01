@@ -19,6 +19,7 @@ type SheetProps = {
   body: React.ReactNode
   primaryLabel: string
   onPrimaryPress: () => void
+  onHidden?: () => void
 }
 
 /** What the sheet was last asked to show; its own behaviour has a spec of its own. */
@@ -128,7 +129,8 @@ describe("AmountEntryErrorSheet", () => {
       const onChangeAmount = jest.fn()
       renderSheet({ limitMessage, limitLink: "upgrade", onChangeAmount })
 
-      fireEvent.press(renderBody().getByText("Upgrade"))
+      fireEvent.press(renderBody().getByRole("link", { name: "Upgrade" }))
+      act(() => mockSheet.onHidden?.())
 
       expect(mockNavigate).toHaveBeenCalledWith("accountScreen")
       expect(mockContact.isVisible).toBe(false)
@@ -147,11 +149,15 @@ describe("AmountEntryErrorSheet", () => {
       })
       expect(mockContact.isVisible).toBe(false)
 
-      fireEvent.press(renderBody().getByText("Contact support"))
+      fireEvent.press(renderBody().getByRole("link", { name: "Contact support" }))
+
+      // Not alongside the close: only once the sheet's window has gone.
+      expect(mockContact.isVisible).toBe(false)
+      expect(mockSheet.isVisible).toBe(false)
+      act(() => mockSheet.onHidden?.())
 
       expect(mockContact.isVisible).toBe(true)
       expect(mockNavigate).not.toHaveBeenCalled()
-      expect(mockSheet.isVisible).toBe(false)
       expect(onChangeAmount).not.toHaveBeenCalled()
 
       act(() => mockContact.toggleModal())
@@ -172,9 +178,11 @@ describe("AmountEntryErrorSheet", () => {
 
     it("closes and empties the amount on Change amount", () => {
       const onChangeAmount = jest.fn()
-      renderSheet({ limitMessage, onChangeAmount })
+      renderSheet({ limitMessage, limitLink: "support", onChangeAmount })
 
       press()
+      act(() => mockSheet.onHidden?.())
+      expect(mockContact.isVisible).toBe(false)
 
       expect(onChangeAmount).toHaveBeenCalledTimes(1)
       expect(mockSheet.isVisible).toBe(false)
