@@ -42,7 +42,7 @@ type Args = {
  *   failures carry raw text and stay inline.
  * - the USD dust sweep notice (R5), with OK only closing the sheet
  *
- * It also formats the dust sweep text for the banner under Details.
+ * It also formats the dust sweep text for the notice slot under the amount.
  *
  * Custodial fee failures carry raw text and stay inline, yet block the send just the same,
  * so they get the error haptic the sheet gives the rest, unless a sheet error buzzed first.
