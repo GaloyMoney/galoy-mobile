@@ -816,7 +816,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             />
           )}
         </View>
-        <View style={styles.fields}>
+        <View testID="send-amount-fields" style={styles.fields}>
           {isOnchain && (
             <FeeTierSelector
               title={LL.SendBitcoinScreen.feeTier()}
@@ -854,7 +854,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       </ScrollView>
       <View style={styles.bottom}>
         {paymentDetail.canSetAmount && !isKeyboardVisible && (
-          <View style={styles.pad}>
+          <View testID="send-amount-keypad" style={styles.pad}>
             <CurrencyKeyboard
               onPress={amountPad.onKeyPress}
               disabledKeys={amountPad.disabledKeys}

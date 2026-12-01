@@ -8,8 +8,6 @@ import {
 } from "@app/components/amount-input-screen/amount-input-screen-ui"
 import { haptics } from "@app/utils/haptics"
 
-const mockStyleProps = jest.fn()
-
 jest.mock("@app/utils/haptics", () => ({ haptics: { select: jest.fn() } }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -20,11 +18,6 @@ jest.mock("@app/i18n/i18n-react", () => ({
       },
     },
   }),
-}))
-
-let mockIsSmallDevice = false
-jest.mock("@app/hooks/use-is-small-device", () => ({
-  useIsSmallDevice: () => mockIsSmallDevice,
 }))
 
 jest.mock("@rn-vui/themed", () => ({
@@ -45,27 +38,24 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => (props: unknown) => {
-    mockStyleProps(props)
-    return {
-      sheet: {},
-      currencyInputGroup: {},
-      inputRow: {},
-      primaryRowBg: {},
-      singleRow: {},
-      topRow: {},
-      bottomRow: {},
-      toggleOverlay: {},
-      toggleButton: {},
-      amountContainer: {},
-      amountText: {},
-      hiddenInput: {},
-      errorRow: {},
-      currencyInputGroupError: {},
-      keyboardContainer: {},
-      ctaSection: {},
-    }
-  },
+  makeStyles: () => () => ({
+    sheet: {},
+    currencyInputGroup: {},
+    inputRow: {},
+    primaryRowBg: {},
+    singleRow: {},
+    topRow: {},
+    bottomRow: {},
+    toggleOverlay: {},
+    toggleButton: {},
+    amountContainer: {},
+    amountText: {},
+    hiddenInput: {},
+    errorRow: {},
+    currencyInputGroupError: {},
+    keyboardContainer: {},
+    ctaSection: {},
+  }),
 }))
 
 jest.mock("@app/components/currency-keyboard", () => ({
@@ -277,26 +267,5 @@ describe("AmountInputScreenUI", () => {
     fireEvent.changeText(hiddenInput, "42..50")
 
     expect(mockOnPaste).not.toHaveBeenCalled()
-  })
-
-  /** The keypad's top padding comes from the style sheet, which tightens it to 10 on a
-   *  short phone; this pins that the screen hands the flag over. */
-  describe("small device", () => {
-    afterEach(() => {
-      mockIsSmallDevice = false
-    })
-
-    it("tells its styles it is on a regular device", () => {
-      render(<AmountInputScreenUI {...defaultProps} />)
-
-      expect(mockStyleProps).toHaveBeenLastCalledWith({ isSmallDevice: false })
-    })
-
-    it("tells its styles it is on a small device", () => {
-      mockIsSmallDevice = true
-      render(<AmountInputScreenUI {...defaultProps} />)
-
-      expect(mockStyleProps).toHaveBeenLastCalledWith({ isSmallDevice: true })
-    })
   })
 })

@@ -15,6 +15,8 @@ import { CurrencyPill } from "../atomic/currency-pill/currency-pill"
 import { CurrencyKeyboard } from "../currency-keyboard"
 import { Key } from "./number-pad-reducer"
 
+export const AMOUNT_INPUT_KEYPAD_TEST_ID = "amount-input-keypad"
+
 export type AmountInputScreenUIProps = {
   primaryCurrencySymbol?: string
   primaryCurrencyFormattedAmount?: string
@@ -138,7 +140,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
             {errorMessage || " "}
           </Text>
         </View>
-        <View style={styles.keyboardContainer}>
+        <View testID={AMOUNT_INPUT_KEYPAD_TEST_ID} style={styles.keyboardContainer}>
           <CurrencyKeyboard onPress={onKeyPress} disabledKeys={disabledKeys} />
         </View>
       </View>

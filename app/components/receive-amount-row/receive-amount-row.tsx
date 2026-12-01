@@ -19,6 +19,8 @@ import {
 import { fonts } from "@app/rne-theme/fonts"
 import { haptics } from "@app/utils/haptics"
 
+export const RECEIVE_AMOUNT_ROW_TEST_ID = "receive-amount-row"
+
 type FormattedAmounts = { formattedPrimary: string; formattedSecondary: string }
 
 type FormatAmountsParams = {
@@ -105,6 +107,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
   return (
     <>
       <View
+        testID={RECEIVE_AMOUNT_ROW_TEST_ID}
         style={[
           styles.container,
           isSmallDevice && styles.containerCompact,
