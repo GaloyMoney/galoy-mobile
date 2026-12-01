@@ -15,7 +15,9 @@ import { isCardFrozen } from "../utils/card-display"
 export const CardApprovedScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { LL } = useI18nContext()
-  const { card, hasPhysicalCard } = useCardData()
+  /** The newest card blink-card has not given up on: a failed order or a canceled card
+   *  is never the one offered to the wallet. */
+  const { pinCard: card, hasPhysicalCard } = useCardData()
   const {
     isComplete: isActivationComplete,
     redirect,

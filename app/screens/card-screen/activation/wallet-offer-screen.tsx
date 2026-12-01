@@ -13,7 +13,9 @@ import { isCardFrozen } from "../utils/card-display"
 /** Offers the wallet, once, to a member whose first way was the physical card. */
 export const CardWalletOfferScreen: React.FC = () => {
   const { LL } = useI18nContext()
-  const { card } = useCardData()
+  /** The newest card blink-card has not given up on: a failed order or a canceled card
+   *  is never the one offered to the wallet. */
+  const { pinCard: card } = useCardData()
   const { isPending, moveOn } = useCardActivation({
     step: CardActivationStep.OfferOtherWay,
   })

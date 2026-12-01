@@ -2,7 +2,7 @@ import React from "react"
 import { it } from "@jest/globals"
 import { act, fireEvent, render } from "@testing-library/react-native"
 
-import { CardActivationStep } from "@app/graphql/generated"
+import { CardActivationStep, CardStatus, CardType } from "@app/graphql/generated"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { CardWalletOfferScreen } from "@app/screens/card-screen/activation/wallet-offer-screen"
@@ -18,15 +18,26 @@ jest.mock("react-native-linear-gradient", () => ({
   LinearGradient: "LinearGradient",
 }))
 
-type CardFixture = { id: string; lastFour: string; status: string }
-const physicalCard: CardFixture = {
+type CardRow = { id: string; lastFour: string; cardType: CardType; status: CardStatus }
+const physicalCard: CardRow = {
   id: "card-physical",
   lastFour: "4242",
-  status: "ACTIVE",
+  cardType: CardType.Physical,
+  status: CardStatus.Active,
 }
-let mockCard: CardFixture | undefined = physicalCard
-jest.mock("@app/hooks/use-card-data", () => ({
-  useCardData: () => ({ card: mockCard, hasPhysicalCard: true, loading: false }),
+/** The cards blink-card lists, newest first, read through the app's own card hook;
+ *  undefined until the query answers. */
+let mockCards: CardRow[] | undefined = [physicalCard]
+const cardQueryData = (cards: CardRow[] | undefined) =>
+  cards && {
+    me: {
+      id: "user-1",
+      defaultAccount: { id: "acct-1", cards, cardConsumerApplications: [] },
+    },
+  }
+jest.mock("@app/graphql/generated", () => ({
+  ...jest.requireActual("@app/graphql/generated"),
+  useCardQuery: () => ({ data: cardQueryData(mockCards), loading: false }),
 }))
 
 const mockMoveOn = jest.fn()
@@ -77,7 +88,7 @@ describe("CardWalletOfferScreen", () => {
   beforeEach(() => {
     loadLocale("en")
     jest.clearAllMocks()
-    mockCard = physicalCard
+    mockCards = [physicalCard]
     mockIsPending = true
     mockWallet = walletReady
   })
@@ -100,6 +111,31 @@ describe("CardWalletOfferScreen", () => {
     ).toBeTruthy()
     expect(getByLabelText("Add to Apple Wallet")).toBeTruthy()
   })
+
+  it.each([CardStatus.Failed, CardStatus.Canceled])(
+    "offers the live card beneath a newest one that is %s, and goes on with it",
+    async (givenUpStatus) => {
+      const givenUpCard: CardRow = {
+        id: "card-given-up",
+        lastFour: "9999",
+        cardType: CardType.Physical,
+        status: givenUpStatus,
+      }
+      mockCards = [givenUpCard, physicalCard]
+      mockAddToWallet.mockResolvedValue(WalletAddResult.Added)
+      const { getByLabelText } = await renderScreen()
+
+      await act(async () => {
+        fireEvent.press(getByLabelText("Add to Apple Wallet"))
+      })
+
+      expect(mockUseAddToWallet).toHaveBeenCalledWith("card-physical", "4242")
+      expect(mockUseAddToWallet).not.toHaveBeenCalledWith("card-given-up", "9999")
+      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay, {
+        isWalletAdded: true,
+      })
+    },
+  )
 
   it("goes on once the wallet takes the card", async () => {
     mockAddToWallet.mockResolvedValue(WalletAddResult.Added)
@@ -201,7 +237,7 @@ describe("CardWalletOfferScreen", () => {
   })
 
   it("draws no frozen card while the card is still loading", async () => {
-    mockCard = undefined
+    mockCards = undefined
 
     const { getByText } = await renderScreen()
 
