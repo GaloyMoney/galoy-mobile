@@ -2357,15 +2357,41 @@
         "title": "送金する",
         "totalLabel": "総額：",
         "totalExceed": "合計金額が{balance: string}を超えています",
+        "feeExceedsAmount": "ネットワーク手数料が送金額を上回っています",
         "maxFeeSelected": "これは今回のトランザクションで請求される手数料の上限です。 お取引完了後に、手数料は少なくなる場合があります。",
         "invoiceAlreadyPaid": "このインボイスは既に支払い済みです",
         "somethingWentWrong": "エラーが発生しました",
+        "priceUpdated": "価格が変動したため、金額を更新しました。送金前にご確認ください。",
         "paymentAlreadyAttempted": "支払いは既に試行済みです。\n\nこの支払いを再度送信する場合は、最初からやり直してください。",
-        "slideToConfirm": "スライドして確認",
+        "paymentMayStillLand": "少しお待ちください。まもなく完了する可能性が高いです。お金は安全に届くか、お手元に残ります。",
         "slideConfirming": "確認中...",
+        "slideToSend": "スライドして送金",
+        "calculatingFee": "手数料を計算中…",
+        "sendProgress": {
+            "reviewing": "内容を確認中",
+            "signing": "署名中",
+            "findingRoute": "ルートを検索中",
+            "broadcasting": "ブロードキャスト中",
+            "checkingDelivery": "着金を確認中",
+            "almostThere": "もう少しです",
+            "anyTimeNow": "まもなく完了",
+            "hangTight": "少々お待ちください",
+            "stillOnItsWay": "まだ送信中です"
+        },
         "copiedDestination": "送信先をクリップボードにコピーしました",
-        "lightningRecommended": "手数料が高額です！Lightningをお勧めします。",
-        "usdRemainderSweep": "残高{remaining: string}（{remainingSats: string}）はビットコインに変換されます。USDの最低額：{minimum: string}。"
+        "lightningRecommended": "手数料が高額です。Lightningをお勧めします。",
+        "sending": "送信中",
+        "sent": "送金済み",
+        "receipt": "領収書",
+        "sentAnnouncement": "送金済み、{amount: string}",
+        "fromBalance": "送金元の残高",
+        "details": "詳細",
+        "changeAmount": "金額を変更",
+        "tryAgain": "もう一度試す",
+        "home": "ホーム",
+        "dustSweepSheetTitle": "送金する前に",
+        "usdRemainderSweep": "残高{remaining: string}（{remainingSats: string}）はビットコインに変換されます。USDの最低額：{minimum: string}。",
+        "sendAnyway": "履歴を確認しました。このまま送金する"
     },
     "SendBitcoinDestinationScreen": {
         "usernameNowAddress": "ユーザー名{bankName: string}がアドレス{bankName: string}になりました。",
@@ -2408,8 +2434,16 @@
     "SendBitcoinScreen": {
         "willBeSentToMempoolBy": "トランザクションはメモリプールに送信されます",
         "amount": "金額",
+        "addAmount": "金額を追加",
+        "slideToSelectAmount": "スライドして金額を選択",
+        "lowFunds": "残高不足",
         "amountExceed": "限度額が{balance: string}を超えています",
         "amountExceedsLimit": "1日の残りの限度額{limit: string}を超えています",
+        "limitsUnavailable": "1日の限度額を確認できませんでした。しばらくしてからもう一度お試しください。",
+        "problemSheetTitle": "ちょっとした問題",
+        "changeDestination": "送金先を変更",
+        "recipientUnreachableTitle": "受取人に接続できませんでした",
+        "recipientWrongAmountTitle": "受取人が誤った金額を指定しました",
         "upgradeAccountToIncreaseLimit": "ウォレットをアップグレードして限度額を増やす",
         "amountIsRequired": "金額の入力は必須です",
         "cost": "コスト",
@@ -2428,10 +2462,11 @@
         "title": "ビットコインを送金する",
         "failedToFetchLnurlInvoice": "lnurlインボイスの取得に失敗しました",
         "lnurlInvoiceIncorrectAmount": "lnurlサーバーが不正な金額のインボイスで応答しました。",
-        "confirmFeesModal": {
+        "highFeeSheet": {
             "title": "手数料が高額です！",
-            "content": "手数料が送金額の50%を超えています。本当に続行しますか？\n\n手数料を削減するには、受取人にLightningでの取引を依頼してください",
-            "confirmButton": "100%間違いありません"
+            "body": "手数料が送金額の50%以上です。続行してもよろしいですか？",
+            "cancelPayment": "支払いをキャンセル",
+            "acceptFee": "手数料を承認"
         },
         "copiedDestination": "送信先をクリップボードにコピーしました",
         "pendingPayment": "支払いは送信されましたが、まだ確認されていません。\n\n支払いが確認されない場合、資金はアカウントに返金されます。",
@@ -2459,7 +2494,8 @@
         "sdkInsufficientFunds": "この取引に十分な残高がありません。",
         "sdkAmountTooLow": "オンチェーン取引には金額が低すぎます。",
         "sdkNetworkError": "ネットワークエラー。接続を確認して再試行してください。",
-        "sdkGenericError": "手数料を見積もれません。別の金額をお試しください。"
+        "sdkGenericError": "手数料を見積もれません。別の金額をお試しください。",
+        "onchainSelfPayment": "これはあなた自身のウォレットのアドレスです。自分自身にオンチェーンで送金することはできません。"
     },
     "SettingsScreen": {
         "createAddress": "Lightningアドレスを作成",
@@ -2975,6 +3011,7 @@
         "note": "メモ",
         "notification": "通知",
         "ok": "OK",
+        "okay": "了解",
         "or": "または",
         "openWallet": "ウォレットを開く",
         "onchain": "オンチェーン",
@@ -3120,6 +3157,14 @@
     },
     "AmountInputButton": {
         "tapToSetAmount": "金額を設定する"
+    },
+    "Accessibility": {
+        "deleteKey": "削除",
+        "swapCurrencyHint": "金額を入力する通貨を切り替えます",
+        "switchToWallet": "{wallet: string} に切り替える",
+        "copy": "コピー",
+        "balanceHidden": "残高は非表示",
+        "revealBalanceHint": "この画面で残高を表示します"
     },
     "AppUpdate": {
         "needToUpdateSupportMessage": "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
@@ -3660,8 +3705,14 @@
                 "paymentTitle": "お支払い",
                 "acceptButton": "承諾",
                 "payButton": "続行して支払う",
-                "cardTitle": "Blink プライベート",
+                "cardTitle": "Blink Orange",
+                "free": "無料",
+                "forNow": "現時点では",
                 "perYear": "年額",
+                "freeBreakdown": {
+                    "card": "Blink カード",
+                    "memberBenefits": "その他のメンバー特典"
+                },
                 "status": {
                     "label": "ステータス",
                     "specialOfferLabel": "特別オファー",
@@ -3682,35 +3733,53 @@
                     "text": "以下を確認し、同意します：",
                     "linkText": "Blink Card 手数料表"
                 },
-                "renew": "サブスクリプションが{months: number}か月後に自動的に更新されることを理解しています"
+                "renew": "サブスクリプションが{months: number}か月後に自動的に更新されることを理解しています",
+                "freeNotice": "Blink Orange は現時点では無料であり、今後事前の通知のうえで会費が導入される可能性があることを理解しています"
+            },
+            "CardVerifyIdentity": {
+                "title": "本人確認",
+                "description": "Blink カードを有効にするには、カード発行会社による本人確認（KYC）が必要です。必要なもの：",
+                "requirements": {
+                    "governmentId": "政府発行の身分証明書",
+                    "selfie": "セルフィー / 生体確認",
+                    "proofOfAddress": "住所証明書類",
+                    "questions": "あなたに関するいくつかの質問"
+                },
+                "buttonText": "続ける"
             },
             "CardIntroducing": {
                 "title": "ご紹介",
                 "cardInfo": {
-                    "bitcoinCard": "Blink Visaカード",
+                    "bitcoinCard": "Blink カード",
                     "for": "",
-                    "maximalist": "ビットコインマキシマリスト向け"
+                    "bitcoiners": "ビットコイナー向け"
                 },
                 "buttonText": "続ける"
             },
             "CardDetails": {
-                "title": "追加特典",
+                "title": "含まれるもの",
                 "features": {
-                    "accountManager": "専任アカウントマネージャー",
-                    "support": "優先サポート",
-                    "onchainDeposits": "取引手数料の50%キャッシュバック",
-                    "circularEconomies": "循環型経済に100ドル"
+                    "card": {
+                        "title": "Blink カード",
+                        "subtitle": "あなたの Visa カード、今日から使えます"
+                    },
+                    "accountManager": {
+                        "title": "専任のアカウントマネージャー",
+                        "subtitle": "優先サポート付き"
+                    },
+                    "onOffRamping": "入金と出金"
                 },
-                "andMore": "... さらに2026年に追加予定",
+                "availableIn": "{months}か月後",
+                "footnote": "一部の機能は{months}か月以内に利用可能になります。カードは今日から使えます。",
                 "buttonText": "続ける"
             },
             "WelcomeOnboard": {
                 "welcomeMessage": {
                     "title": "ようこそ",
-                    "subtitle": "Blink プライベートへ",
+                    "subtitle": "Blink Orange へ",
                     "paragraphs": {
-                        "body1": "あなたのことを考えた方が、Blink プライベートにお招きすることを提案しました。おそらくあなたが素晴らしいビットコイナーだからです。",
-                        "body2": "2026年の私たちの目標は、来年の更新が当然と思えるほど多くの特典でプログラムを充実させることです。"
+                        "body1": "あなたのことを考えた方が、Blink Orange にお招きすることを提案しました。おそらくあなたが素晴らしいビットコイナーだからです。",
+                        "body2": "Blink Orange は、招待制のビットコイナー向け Blink メンバーシップの最初のティアです。Blink カードと専任のアカウントマネージャーは、私たちが提供する最初のサービスのうちの2つです。残りは2027年にかけて構築していきます。"
                     }
                 },
                 "buttonText": "始めましょう"
@@ -3726,11 +3795,11 @@
                 "fields": {
                     "occupation": {
                         "label": "職業",
-                        "placeholder": "職業を選択してください"
+                        "placeholder": "選択してください"
                     },
                     "annualSalaryRange": {
                         "label": "年収",
-                        "placeholder": "年収の範囲を選択してください"
+                        "placeholder": "年収を選択してください"
                     },
                     "accountPurpose": {
                         "label": "アカウントの目的",
@@ -3741,7 +3810,6 @@
                         "placeholder": "支出の範囲を選択してください"
                     }
                 },
-                "buttonText": "申請を提出",
                 "select": "選択"
             },
             "Acknowledgement": {
@@ -3757,17 +3825,21 @@
                     "and": "、および",
                     "cardTermsLinkText": "Blink カードの規約"
                 },
-                "certifyAccuracy": "提供した情報が正確であること、および Blink Visa カードに関するすべての規則と要件を遵守することを証明します",
-                "acknowledgeSolicitation": "Blink Visa カードの申し込みが不正な勧誘に該当しないことを認めます"
+                "certifyAccuracy": "提供した情報が正確であること、および Blink カードに関するすべての規則と要件を遵守することを証明します",
+                "acknowledgeSolicitation": "Blink カードの申し込みが不正な勧誘に該当しないことを認めます"
             },
             "CardPreapproved": {
-                "title": "Blink Visaカードの事前承認が完了しました！",
+                "title": "Blink カードの準備ができました！",
+                "subtitle": "カードを有効化して、すぐにご利用いただけます",
                 "buttonText": "閉じる"
+            },
+            "CardDeclined": {
+                "title": "カードのお申し込みを承認できませんでした",
+                "subtitle": "担当のアカウントマネージャーからご連絡いたします。"
             },
             "CardProcessing": {
                 "title": "申請を処理中",
-                "subtitle": "準備ができ次第、お知らせします",
-                "buttonText": "閉じる"
+                "subtitle": "最大1分ほどかかる場合があります"
             },
             "WelcomeInvest": {
                 "welcomeMessage": {
@@ -3944,17 +4016,22 @@
         "migrateNowModal": {
             "title": "今すぐ非カストディアルアカウントに移行してください",
             "body": "カストディアルアカウントでは資金を受け取れなくなりました。Blinkはお住まいの地域でカストディアルサービスを終了し、このアカウントは{date}の終わりまでに無効化されます。\n\n今すぐ非カストディアルアカウントに移行してください。",
+            "bodyLevelZero": "このトライアルアカウントでは資金を受け取れなくなりました。Blinkはトライアルアカウントを終了しており、このアカウントは{date}の終わりまでに無効化されます。\n\n今すぐ非カストディアルアカウントに移行してください。",
             "migrateCta": "今すぐ移行"
         },
         "reminderBulletin": {
             "title": "重要",
             "body": "{date}までに、ガイド付き移行で非カストディアルアカウントに移行するか、資金を引き出してください。{receiveStopsDate}に受け取りが停止します。",
+            "bodySingleDate": "{date}までに、ガイド付き移行で非カストディアルアカウントに移行するか、資金を引き出してください。数回タップするだけですべて移せます。",
+            "bodyLevelZero": "{date}までに、ガイド付き移行で非カストディアルアカウントに移行するか、資金を引き出してください。",
             "bodyReceiveDisabled": "受け取りは停止しました。{date}までに、ガイド付き移行で非カストディアルアカウントに移行するか、資金を引き出してください。",
             "migrateCta": "移行"
         },
         "offboardBulletin": {
             "title": "重要",
-            "body": "お客様のアカウントは、当社がアカウントを提供できない地域で登録されています。8月31日までに資金を引き出してください。受け取りは8月10日に停止します。"
+            "bodyTwoDates": "Blinkはお住まいの地域でカストディアルアカウントを提供できません。{date}までに資金を引き出してください。Blinkの手数料は一切かかりません。{receiveStopsDate}に受け取りが停止します。誤って対象になったと思われる場合は、アプリで現在の居住地を確認できます。",
+            "bodySingleDate": "Blinkはお住まいの地域でカストディアルアカウントを提供できません。{date}までに資金を引き出してください。Blinkの手数料は一切かかりません。誤って対象になったと思われる場合は、アプリで現在の居住地を確認できます。",
+            "bodyReceiveOff": "Blinkはお住まいの地域でカストディアルアカウントを提供できません。{date}までに資金を引き出してください。Blinkの手数料は一切かかりません。受け取りは停止中です。誤って対象になったと思われる場合は、アプリで現在の居住地を確認できます。"
         },
         "dollarBalanceModal": {
             "title": "ドル残高は移行できません",
@@ -4010,8 +4087,10 @@
         "resumeFailed": "移行の再開中に問題が発生しました。もう一度最初からやり直してください。",
         "migrationRequiredBody": "カストディアルアカウントを非カストディアルアカウントに移行する時です。",
         "migrationRequiredForcedBody": "カストディアルアカウントを非カストディアルアカウントに移行する時です。これは規制上の理由により必須です。\n\nご心配なく。長期的にはノンカストディアルの方があなたにとって良い選択です。",
+        "migrationRequiredForcedBodyLevelZero": "Blinkはトライアルアカウントを終了します。残高を非カストディアルアカウントに移してください。数回タップするだけで完了します。",
         "migrationGateTitle": "アカウントにアクセスできません",
         "migrationGateBody": "規制上の理由により、お住まいの地域ではカストディアルアカウントを提供できません。次の手順に従って資金をBlinkのノンカストディアルアカウントに移すか、<link>{email}</link>までお問い合わせください。",
+        "migrationGateBodyLevelZero": "トライアルアカウントは終了しました。残高は安全です。次の手順に従って、無料・期限なしで非カストディアルアカウントに移すか、<link>{email}</link>までお問い合わせください。",
         "bitcoinBalance": "ビットコイン残高",
         "dollarBalance": "ドル残高",
         "moveToNonCustodial": "ノンカストディアルに移行",
@@ -4085,6 +4164,8 @@
         "pasteFailed": "クリップボードから読み取れませんでした。バックアップフレーズを手動で入力してください。",
         "enterWord": "単語",
         "invalidMnemonic": "無効なバックアップフレーズです。単語の順序が正しいか確認してください。",
+        "invalidPhrase": "無効なバックアップフレーズです。単語の順序が正しいか確認してください。問題が解決しない場合は<link>サポート</link>にお問い合わせください。",
+        "invalidWord": "無効な単語です。つづりを確認してください",
         "restoring": "ウォレットを復元中...",
         "restoreSuccess": "ウォレットが正常に復元されました",
         "restoreFailed": "ウォレットの復元に失敗しました。再試行してください。",
@@ -4278,7 +4359,12 @@
         "belowMinimum": "金額がこの支払いの最低額を下回っています。より大きい金額をお試しください。",
         "networkError": "ネットワーク接続の問題です。接続を確認してもう一度お試しください。",
         "invalidInput": "支払いの詳細が無効のようです。確認してもう一度お試しください。",
-        "generic": "支払いを完了できませんでした。少し経ってからもう一度お試しいただくか、より少ない金額をお使いください。"
+        "generic": "支払いを完了できませんでした。少し経ってからもう一度お試しいただくか、より少ない金額をお使いください。",
+        "outcomeUnknown": "この支払いはすでに完了している可能性があります。再送信する前に取引履歴を確認してください。",
+        "earlierConversionPending": "以前の両替はまだ確認中です。数分後にもう一度お試しください。",
+        "earlierPaymentFound": "この宛先への以前の支払いは、別の金額ですでに完了しています。再送信する前にご確認ください。",
+        "earlierConversionFound": "以前の両替は、別の金額ですでに完了しています。もう一度両替する前に、取引履歴でご確認ください。",
+        "convertedMeanwhile": "ほぼ同じ金額の両替がたった今完了しました。この両替をもう一度確定する前に、残高をご確認ください。"
     },
     "SelfCustodialNetworkMismatch": {
         "toast": "このアカウントは {network} で作成されました。使用するには {network} に切り替えてください。"
