@@ -221,7 +221,7 @@ const WalletOverview: React.FC<Props> = ({
   return (
     <View style={styles.container}>
       <View style={styles.myAccounts}>
-        <Text type="p1" bold {...testProps(LL.HomeScreen.myAccounts())}>
+        <Text type="p1" {...testProps(LL.HomeScreen.myAccounts())}>
           {LL.HomeScreen.myAccounts()}
         </Text>
         <Pressable onPress={toggleHideAmount}>
