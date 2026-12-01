@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "lnurl poslužitelj je odgovorio fakturom s netočnim iznosom.",
     "highFeeSheet": {
       "title": "Upozorenje o visokoj naknadi!",
-      "body": "Vaša naknada iznosi 50 % ili više iznosa koji šaljete. Jeste li sigurni da želite nastaviti?",
+      "body": "Vaša naknada iznosi više od 25% iznosa koji šaljete. Jeste li sigurni da želite nastaviti?",
       "cancelPayment": "Otkaži plaćanje",
       "acceptFee": "Prihvati naknadu"
     },

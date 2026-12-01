@@ -2467,7 +2467,7 @@
         "lnurlInvoiceIncorrectAmount": "Le serveur lnurl a répondu avec une facture contenant un montant incorrect",
         "highFeeSheet": {
             "title": "Alerte frais élevés !",
-            "body": "Vos frais représentent 50 % ou plus du montant envoyé. Voulez-vous vraiment continuer ?",
+            "body": "Vos frais représentent plus de 25 % du montant envoyé. Voulez-vous vraiment continuer ?",
             "cancelPayment": "Annuler le paiement",
             "acceptFee": "Accepter les frais"
         },

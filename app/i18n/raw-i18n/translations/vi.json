@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Máy chủ LNURL phản hồi với một hóa đơn có số tiền không chính xác.",
     "highFeeSheet": {
       "title": "Cảnh báo phí cao!",
-      "body": "Phí của bạn bằng 50% trở lên so với số tiền bạn gửi. Bạn có chắc muốn tiếp tục không?",
+      "body": "Phí của bạn cao hơn 25% số tiền bạn gửi. Bạn có chắc muốn tiếp tục không?",
       "cancelPayment": "Hủy thanh toán",
       "acceptFee": "Chấp nhận phí"
     },

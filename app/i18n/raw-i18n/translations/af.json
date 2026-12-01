@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Die LNURL-bediener het reageer met 'n faktuur vir 'n verkeerde bedrag. ",
     "highFeeSheet": {
       "title": "Hoë fooi-waarskuwing!",
-      "body": "Jou fooi is 50% of meer van die bedrag wat jy stuur. Is jy seker jy wil voortgaan?",
+      "body": "Jou fooi is meer as 25% van die bedrag wat jy stuur. Is jy seker jy wil voortgaan?",
       "cancelPayment": "Kanselleer betaling",
       "acceptFee": "Aanvaar fooi"
     },

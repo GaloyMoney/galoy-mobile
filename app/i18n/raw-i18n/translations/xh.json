@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Iseva ye-lnurl iphendule nge-invoyisi ngexabiso elingachanekanga.",
     "highFeeSheet": {
       "title": "Isilumkiso semirhumo ephezulu!",
-      "body": "Umrhumo wakho ungama-50% okanye ngaphezulu kwesixa osithumelayo. Uqinisekile ukuba ufuna ukuqhubeka?",
+      "body": "Umrhumo wakho ungaphezulu kwe-25% yesixa osithumelayo. Uqinisekile ukuba ufuna ukuqhubeka?",
       "cancelPayment": "Rhoxisa intlawulo",
       "acceptFee": "Yamkela umrhumo"
     },

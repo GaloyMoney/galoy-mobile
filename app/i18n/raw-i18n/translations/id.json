@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Server lnurl merespons dengan faktur dengan jumlah yang salah.",
     "highFeeSheet": {
       "title": "Peringatan biaya tinggi!",
-      "body": "Biaya Anda 50% atau lebih dari jumlah yang Anda kirim. Yakin ingin melanjutkan?",
+      "body": "Biaya Anda lebih dari 25% dari jumlah yang Anda kirim. Yakin ingin melanjutkan?",
       "cancelPayment": "Batalkan pembayaran",
       "acceptFee": "Terima biaya"
     },

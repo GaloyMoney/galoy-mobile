@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "El servidor de lnurl ha enviat una factura amb un import incorrecte.",
     "highFeeSheet": {
       "title": "Alerta d'altes comissions !",
-      "body": "La teva comissió és el 50% o més de l'import que envies. Segur que vols continuar?",
+      "body": "La teva comissió és més del 25% de l'import que envies. Segur que vols continuar?",
       "cancelPayment": "Cancel·la el pagament",
       "acceptFee": "Accepta la comissió"
     },

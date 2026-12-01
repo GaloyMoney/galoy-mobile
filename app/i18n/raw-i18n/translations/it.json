@@ -2467,7 +2467,7 @@
         "lnurlInvoiceIncorrectAmount": "Il server lnurl ha risposto con un'invoice di importo errato.",
         "highFeeSheet": {
             "title": "Attenzione: tariffe elevate!",
-            "body": "La commissione è pari o superiore al 50% dell'importo che invii. Vuoi davvero procedere?",
+            "body": "La commissione è superiore al 25% dell'importo che invii. Vuoi davvero procedere?",
             "cancelPayment": "Annulla pagamento",
             "acceptFee": "Accetta commissione"
         },
