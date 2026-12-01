@@ -11,7 +11,8 @@ import { groupTitleGap, spacing } from "@app/rne-theme/tokens"
  * A title that is not regular 14px stays out, except the Galoy address and fee-rate titles,
  * which were already regular 16px. Send is being replaced and is not judged for size.
  * The Send 3.0 amount entry frame has no field titles, so its details screen and priority
- * row are not listed.
+ * row are not listed. Nor is the redesigned transaction details screen, whose labels sit
+ * beside their values.
  * The artifact under test is the style source, so source-coupling here is intentional.
  */
 
@@ -43,7 +44,6 @@ const TITLE_GAPS: Record<string, number> = {
   "app/screens/settings-screen/group.tsx": 1,
   "app/screens/settings-screen/self-custodial/account-fields.tsx": 1,
   "app/screens/totp-screen/setup-key-backup-screen.tsx": 1,
-  "app/screens/transaction-detail-screen/transaction-detail-screen.tsx": 1,
 }
 
 // The title's style key in each file. The card danger zone title stays `error`.
@@ -91,7 +91,6 @@ const TITLE_STYLES: [string, string][] = [
   ["app/screens/settings-screen/group.tsx", "title"],
   ["app/screens/settings-screen/self-custodial/account-fields.tsx", "label"],
   ["app/screens/totp-screen/setup-key-backup-screen.tsx", "manualCopyLabel"],
-  ["app/screens/transaction-detail-screen/transaction-detail-screen.tsx", "entry"],
 ]
 
 const TOKEN_USE = /^\s*(gap|rowGap|marginTop|marginBottom): groupTitleGap,$/

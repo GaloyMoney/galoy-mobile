@@ -337,13 +337,13 @@ describe("TransactionDetailScreen row actions", () => {
   })
 
   describe("row surface", () => {
-    it("keeps the copy rows surfaceInteractive and paints a row without icons surfaceStatic", () => {
-      const { getAllByTestId, getByText } = renderScreenWithTx(
-        broadcastedOnChainTx(ONCHAIN_TX_HASH),
-      )
+    /** The rows sit on the static details and Advanced cards; a copy row shows it can be
+     *  tapped by its icon, not by its fill. */
+    it("paints copy rows and plain rows on the static card", () => {
+      const { getByText } = renderExpanded(broadcastedOnChainTx(ONCHAIN_TX_HASH))
 
-      expect(surfaceColor(getByText("some description"))).toBe("#f5f5f5")
-      expect(surfaceColor(getAllByTestId("copy-paste")[0])).toBe("#f5f5f5")
+      expect(surfaceColor(getByText("some description"))).toBe("#f9f9f9")
+      expect(surfaceColor(getByText(ONCHAIN_TX_HASH))).toBe("#f9f9f9")
       expect(surfaceColor(getByText("OnChain"))).toBe("#f9f9f9")
     })
   })

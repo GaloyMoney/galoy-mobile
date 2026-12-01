@@ -5,6 +5,7 @@ import { makeStyles, Text } from "@rn-vui/themed"
 import { CurrencyPill } from "@app/components/atomic/currency-pill"
 import { WalletCurrency } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { fonts } from "@app/rne-theme/fonts"
 import { radius } from "@app/rne-theme/radius"
 import { staticSurface } from "@app/rne-theme/surfaces"
 import { testProps } from "@app/utils/testProps"
@@ -99,7 +100,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: "center",
   },
   balancePrimary: {
-    fontFamily: "SourceSansPro-Bold",
+    fontFamily: fonts.bold,
     fontSize: 16,
     lineHeight: 22,
     color: colors.textOnBackground,

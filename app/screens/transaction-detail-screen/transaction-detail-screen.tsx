@@ -561,7 +561,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             </View>
 
             {onChainTxNotBroadcasted && (
-              <GaloyInfo backgroundColor={colors.surfaceStatic}>
+              <GaloyInfo backgroundColor={staticSurface(colors).backgroundColor}>
                 {LL.TransactionDetailScreen.txNotBroadcast({ countdown })}
               </GaloyInfo>
             )}
