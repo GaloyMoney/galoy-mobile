@@ -35,17 +35,17 @@ describe("isHighFee", () => {
       convertMoneyAmount,
     })
 
-  it("warns once the fee is over half of what is being sent", () => {
-    expect(judge(60)).toBe(true)
+  it("warns once the fee is over a quarter of what is being sent", () => {
+    expect(judge(26)).toBe(true)
   })
 
-  it("warns exactly at half of what is being sent", () => {
-    // 100 sats sent against a 50 sat fee: "equal or more" includes the boundary.
-    expect(judge(50)).toBe(true)
+  it("stays quiet exactly at a quarter of what is being sent", () => {
+    // 100 sats sent against a 25 sat fee: "more than 25%" leaves the boundary out.
+    expect(judge(25)).toBe(false)
   })
 
-  it("stays quiet just under half", () => {
-    expect(judge(49)).toBe(false)
+  it("warns well under half, which no longer has to be reached", () => {
+    expect(judge(40)).toBe(true)
   })
 
   it("stays quiet while the fee is a small share of the amount", () => {
@@ -57,7 +57,7 @@ describe("isHighFee", () => {
   })
 
   it("warns from 100 sats up", () => {
-    expect(judge(50, 100)).toBe(true)
+    expect(judge(26, 100)).toBe(true)
   })
 
   it("never warns about a free send", () => {
@@ -65,10 +65,10 @@ describe("isHighFee", () => {
   })
 
   it("converts a cents fee before weighing it against a sats amount", () => {
-    // 6 cents is 60 sats here; read as 6 sats it would look harmless.
+    // 3 cents is 30 sats here; read as 3 sats it would look harmless.
     expect(
       isHighFee({
-        fee: toUsdMoneyAmount(6),
+        fee: toUsdMoneyAmount(3),
         amount: toBtcMoneyAmount(100),
         convertMoneyAmount,
       }),
@@ -85,7 +85,7 @@ describe("shouldWarnAboutHighFee", () => {
       ...params,
     })
 
-  it("warns on an on-chain send whose picked tier costs half or more", () => {
+  it("warns on an on-chain send whose picked tier costs more than a quarter", () => {
     expect(judge()).toBe(true)
   })
 

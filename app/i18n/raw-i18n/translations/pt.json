@@ -2467,7 +2467,7 @@
         "lnurlInvoiceIncorrectAmount": "O server lnurl respondeu com uma invoice de valor incorreto",
         "highFeeSheet": {
             "title": "Alerta de taxa alta!",
-            "body": "Sua taxa é 50% ou mais do valor que você está enviando. Tem certeza de que deseja continuar?",
+            "body": "Sua taxa é mais de 25% do valor que você está enviando. Tem certeza de que deseja continuar?",
             "cancelPayment": "Cancelar pagamento",
             "acceptFee": "Aceitar taxa"
         },

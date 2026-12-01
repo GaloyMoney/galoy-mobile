@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Serverul lnurl a răspuns cu o factură cu o sumă incorectă.",
     "highFeeSheet": {
       "title": "Alertă de taxă mare!",
-      "body": "Taxa ta este de 50% sau mai mult din suma pe care o trimiți. Sigur vrei să continui?",
+      "body": "Taxa ta este mai mare de 25% din suma pe care o trimiți. Sigur vrei să continui?",
       "cancelPayment": "Anulează plata",
       "acceptFee": "Acceptă taxa"
     },

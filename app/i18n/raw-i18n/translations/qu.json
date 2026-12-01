@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Lnurl serverpi kawsayniyta qillqata sutichqinmi, ñuqaqa ch'usaqiy kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi, chaynamanta k'anchaypi mana kaniyta rikuchiy.",
     "highFeeSheet": {
       "title": "¡Hatun comisión willakuy!",
-      "body": "Comisiónniyki kachanqa 50% utaq aswan kachasqayki qullqimanta. ¿Chiqachu purichiyta munanki?",
+      "body": "Comisiónniyki 25% nisqamanta aswanmi kachasqayki qullqimanta. ¿Chiqachu purichiyta munanki?",
       "cancelPayment": "Pagota t'akuy",
       "acceptFee": "Comisiónta chaskiy"
     },

@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Az LNURL szerver helytelen összegű fizetési kérelemmel válaszolt.",
     "highFeeSheet": {
       "title": "Magas díj figyelmeztetés!",
-      "body": "A díj a küldött összeg 50%-a vagy több. Biztosan folytatod?",
+      "body": "A díj több mint a küldött összeg 25%-a. Biztosan folytatod?",
       "cancelPayment": "Fizetés megszakítása",
       "acceptFee": "Díj elfogadása"
     },

@@ -2467,7 +2467,7 @@
         "lnurlInvoiceIncorrectAmount": "El servidor lnurl ha enviado una factura con un importe incorrecto.",
         "highFeeSheet": {
             "title": "Alerta de tarifa alta!",
-            "body": "Tu tarifa es el 50% o más del monto que envías. ¿Seguro que quieres continuar?",
+            "body": "Tu tarifa es más del 25% del monto que envías. ¿Seguro que quieres continuar?",
             "cancelPayment": "Cancelar pago",
             "acceptFee": "Aceptar tarifa"
         },

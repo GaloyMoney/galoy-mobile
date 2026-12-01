@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "lnurl sunucusu yanlış tutarlı bir fatura ile yanıt verdi.",
     "highFeeSheet": {
       "title": "Yüksek ücret uyarısı!",
-      "body": "Ücretiniz gönderdiğiniz tutarın %50'si veya daha fazlası. Devam etmek istediğinizden emin misiniz?",
+      "body": "Ücretiniz gönderdiğiniz tutarın %25'inden fazla. Devam etmek istediğinizden emin misiniz?",
       "cancelPayment": "Ödemeyi iptal et",
       "acceptFee": "Ücreti kabul et"
     },

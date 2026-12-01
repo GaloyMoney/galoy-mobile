@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Seva ya lnurl ilijibu na ankara ya malipo yenye kiasi batili",
     "highFeeSheet": {
       "title": "Onyo la ada kubwa!",
-      "body": "Ada yako ni 50% au zaidi ya kiasi unachotuma. Una uhakika unataka kuendelea?",
+      "body": "Ada yako ni zaidi ya 25% ya kiasi unachotuma. Una uhakika unataka kuendelea?",
       "cancelPayment": "Ghairi malipo",
       "acceptFee": "Kubali ada"
     },

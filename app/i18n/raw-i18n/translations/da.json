@@ -2467,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "LNURL-serveren svarede med en faktura med en forkert beløbsangivelse.",
     "highFeeSheet": {
       "title": "Advarsel om højt gebyr!",
-      "body": "Dit gebyr er 50 % eller mere af det beløb, du sender. Er du sikker på, at du vil fortsætte?",
+      "body": "Dit gebyr er mere end 25% af det beløb, du sender. Er du sikker på, at du vil fortsætte?",
       "cancelPayment": "Annuller betaling",
       "acceptFee": "Accepter gebyr"
     },

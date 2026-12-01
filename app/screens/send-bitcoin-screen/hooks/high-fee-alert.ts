@@ -5,8 +5,8 @@ import { type WalletAmount } from "@app/types/amounts"
 
 import type { ConvertMoneyAmount, PaymentDetail } from "../payment-details/index.types"
 
-/** Warn once the fee reaches half of what is being sent. */
-const RATIO_FEES_TO_AMOUNT = 2
+/** Warn once the fee is more than a quarter of what is being sent. */
+const RATIO_FEES_TO_AMOUNT = 4
 
 /** Below this a send is small enough that any fee is a large share of it: no warning. */
 const MIN_WARNED_AMOUNT_SATS = 100
@@ -19,7 +19,7 @@ type HighFeeParams = {
 }
 
 /**
- * Whether the fee is 50% or more of the amount sent (blink-wip#1323), on any rail. Both
+ * Whether the fee is more than 25% of the amount sent (blink-wip#2355), on any rail. Both
  * are weighed in sats, so a cents fee is not rounded against a cents amount. A free send
  * is never high, and neither is one under 100 sats, whatever its fee.
  */
@@ -30,7 +30,7 @@ export const isHighFee = ({ fee, amount, convertMoneyAmount }: HighFeeParams) =>
   const sendingInSats = convertMoneyAmount(amount, WalletCurrency.Btc)
   if (sendingInSats.amount < MIN_WARNED_AMOUNT_SATS) return false
 
-  return feeInSats.amount * RATIO_FEES_TO_AMOUNT >= sendingInSats.amount
+  return feeInSats.amount * RATIO_FEES_TO_AMOUNT > sendingInSats.amount
 }
 
 type OnchainFeeAlertParams = {
