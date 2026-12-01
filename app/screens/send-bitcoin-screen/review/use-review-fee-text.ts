@@ -1,3 +1,5 @@
+import { PaymentType } from "@blinkbitcoin/blink-client"
+
 import { WalletCurrency } from "@app/graphql/generated"
 import { useDisplayCurrency } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -6,12 +8,18 @@ import { isSelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 import { DisplayCurrency, ZeroUsdMoneyAmount } from "@app/types/amounts"
 import { SATS_DISPLAY_CURRENCY } from "@app/types/price"
 
-import { PaymentDetail } from "../payment-details/index.types"
+import { PaymentDetail, PaymentDetailType } from "../payment-details/index.types"
 import { FeeType } from "../use-fee"
+
+/** A Lightning fee is the route's estimate, so even a zero can end up costing something. */
+const ESTIMATED_FEE_PAYMENT_TYPES: ReadonlySet<PaymentDetailType> = new Set([
+  PaymentType.Lightning,
+  PaymentType.Lnurl,
+])
 
 type ReviewFeeText = {
   /** The Fee row: display and wallet amounts, led like the hero. A fiat fee converted from
-   *  sats reads "~"; one paid from the Dollar wallet is exact. */
+   *  sats reads "~"; a fee paid in dollars, or an exact zero, does not. */
   feeDisplayText: string
   /** The receipt's fee in the display currency, and in sats when that differs. */
   currencyFeeAmount: string
@@ -63,19 +71,37 @@ export const useReviewFeeText = ({
   const { convertMoneyAmount, sendingWalletDescriptor } = paymentDetail
   const feeDisplayAmount = convertMoneyAmount(fee.amount, DisplayCurrency)
   const feeWalletAmount = convertMoneyAmount(fee.amount, sendingWalletDescriptor.currency)
+  const feeSatsAmount = convertMoneyAmount(fee.amount, WalletCurrency.Btc)
   const secondaryFeeAmount = getSecondaryAmountIfCurrencyIsDifferent({
     primaryAmount: feeDisplayAmount,
-    walletAmount: convertMoneyAmount(fee.amount, WalletCurrency.Btc),
+    walletAmount: feeSatsAmount,
     displayAmount: feeDisplayAmount,
   })
 
-  const isFeeApproximate =
-    sendingWalletDescriptor.currency === WalletCurrency.Btc &&
-    feeDisplayAmount.currencyCode !== SATS_DISPLAY_CURRENCY
+  /** A fee charged in sats and shown in fiat is a conversion, from either wallet, so it
+   *  reads "~". A zero is exact, unless it is a Lightning estimate. */
+  const isFeeInSats = fee.amount.currency === WalletCurrency.Btc
+  const isFeeShownInFiat = feeDisplayAmount.currencyCode !== SATS_DISPLAY_CURRENCY
+  const isFeeEstimate = ESTIMATED_FEE_PAYMENT_TYPES.has(paymentDetail.paymentType)
+  const isFeeExactZero = fee.amount.amount === 0 && !isFeeEstimate
+  const isFeeApproximate = isFeeInSats && isFeeShownInFiat && !isFeeExactZero
+  /** Led like the hero, with the sats it is charged in alongside: the Bitcoin wallet typed
+   *  in sats leads with them, a Dollar wallet typed in dollars with its dollars. */
+  const isSendingFromBtcWallet = sendingWalletDescriptor.currency === WalletCurrency.Btc
+  const leadsWithSats = leadsWithWalletCurrency && isSendingFromBtcWallet
   const approximateFeeText = () => {
-    const fiat = formatMoneyAmount({ moneyAmount: feeDisplayAmount, isApproximate: true })
-    const sats = formatMoneyAmount({ moneyAmount: feeWalletAmount })
-    return leadsWithWalletCurrency ? `${sats} (${fiat})` : `${fiat} (${sats})`
+    const sats = formatMoneyAmount({ moneyAmount: feeSatsAmount })
+    const display = formatMoneyAmount({
+      moneyAmount: feeDisplayAmount,
+      isApproximate: true,
+    })
+    if (leadsWithSats) return `${sats} (${display})`
+    const fiatLeadAmount = leadsWithWalletCurrency ? feeWalletAmount : feeDisplayAmount
+    const fiatLead = formatMoneyAmount({
+      moneyAmount: fiatLeadAmount,
+      isApproximate: true,
+    })
+    return `${fiatLead} (${sats})`
   }
 
   return {
