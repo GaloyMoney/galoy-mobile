@@ -1,6 +1,7 @@
 import React from "react"
 import { it } from "@jest/globals"
 import { renderHook } from "@testing-library/react-hooks"
+import { TextInput } from "react-native"
 import {
   EdgeInsets,
   Rect,
@@ -117,6 +118,106 @@ describe("useIsSmallDevice", () => {
     rerender()
 
     expect(result.current).toBe(true)
+  })
+
+  /**
+   * Android 14 and lower resize the window under the keyboard, so typing a note shrinks
+   * the frame by the keyboard's height: a regular phone must stay regular (blink-wip#2421).
+   */
+  describe("with the keyboard open", () => {
+    type FocusedInput = ReturnType<typeof TextInput.State.currentlyFocusedInput>
+    const focusTextInput = () =>
+      jest
+        .spyOn(TextInput.State, "currentlyFocusedInput")
+        .mockReturnValue({} as FocusedInput)
+    /** The real State answers null in a test: nothing has focus. */
+    const blurTextInput = () => jest.restoreAllMocks()
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it("keeps the regular layout while a focused input's keyboard shrinks the frame", () => {
+      withHeight(900, { top: 24, bottom: 48 })
+      const { result, rerender } = renderFlag()
+      expect(result.current).toBe(false)
+
+      focusTextInput()
+      withHeight(500, { top: 24 })
+      rerender()
+
+      expect(result.current).toBe(false)
+    })
+
+    it("takes the shrink once nothing has focus", () => {
+      withHeight(900, { top: 24, bottom: 48 })
+      const { result, rerender } = renderFlag()
+      focusTextInput()
+      withHeight(500, { top: 24 })
+      rerender()
+      expect(result.current).toBe(false)
+
+      blurTextInput()
+      rerender()
+
+      expect(result.current).toBe(true)
+    })
+
+    /** A frame that grows is never the keyboard, even with an input still focused. */
+    it("takes the frame as it grows while an input is focused", () => {
+      withHeight(600, { top: 24 })
+      const { result, rerender } = renderFlag()
+      expect(result.current).toBe(true)
+
+      focusTextInput()
+      withHeight(900, { top: 24, bottom: 48 })
+      rerender()
+
+      expect(result.current).toBe(false)
+    })
+
+    /** The keyboard is measured from the height just before it, not the first one seen. */
+    it("ignores the keyboard against the latest height", () => {
+      withHeight(600, { top: 24 })
+      const { result, rerender } = renderFlag()
+      withHeight(900, { top: 24, bottom: 48 })
+      rerender()
+      expect(result.current).toBe(false)
+
+      focusTextInput()
+      withHeight(500, { top: 24 })
+      rerender()
+
+      expect(result.current).toBe(false)
+    })
+
+    /** A new width is a rotation or a resize, not the keyboard. */
+    it("follows a rotation even with an input focused", () => {
+      withHeight(812, { top: 24, bottom: 48 })
+      const { result, rerender } = renderFlag()
+      expect(result.current).toBe(false)
+
+      focusTextInput()
+      frame = { x: 0, y: 0, width: 812, height: 375 }
+      rerender()
+
+      expect(result.current).toBe(true)
+    })
+
+    /** The width the keyboard is told apart by moves with the window. */
+    it("keeps ignoring the keyboard after the width changes at the same height", () => {
+      withHeight(900, { top: 24, bottom: 48 })
+      const { result, rerender } = renderFlag()
+      frame = { x: 0, y: 0, width: 400, height: 900 }
+      rerender()
+
+      focusTextInput()
+      frame = { x: 0, y: 0, width: 400, height: 500 }
+      insets = { ...NO_INSETS, top: 24 }
+      rerender()
+
+      expect(result.current).toBe(false)
+    })
   })
 
   /** Without a provider (a component rendered on its own) the whole window counts. */
