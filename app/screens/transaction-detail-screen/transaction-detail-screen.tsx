@@ -472,7 +472,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         : counterParty
   const receiptPaymentType =
     selfCustodialPaymentType === PaymentType.Spark
-      ? typeText
+      ? PaymentType.Spark
       : settlementVia?.__typename === "SettlementViaOnChain"
         ? ReceiptPaymentType.Onchain
         : settlementVia?.__typename === "SettlementViaIntraLedger"

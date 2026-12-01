@@ -6,6 +6,7 @@ import LogoDarkMode from "@app/assets/logo/app-logo-dark.svg"
 import LogoLightMode from "@app/assets/logo/blink-logo-light.svg"
 import { useSettingsScreenQuery } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { PaymentDetailType } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import {
   NoteSection,
   PaymentDetailsSection,
@@ -21,7 +22,7 @@ type TransactionReceiptProps = {
   /** The other side of the payment: a username, an address or an invoice */
   counterParty?: string
   createdAt: number
-  paymentType: string
+  paymentType: PaymentDetailType
   note?: string
 }
 
