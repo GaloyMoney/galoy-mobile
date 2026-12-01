@@ -468,6 +468,34 @@ describe("SendHero", () => {
       expect(fold().height).toBeCloseTo(24 * MAX_FONT_SIZE_MULTIPLIER, 5)
     })
 
+    it("folds an emptied line as it does a missing one", () => {
+      const { rerender } = render(activeHero("$0.57"))
+
+      rerender(activeHero(""))
+
+      expect(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID).props.children).toBe("$0.57")
+      advance(160)
+      expect(screen.queryByTestId(SEND_HERO_SECONDARY_TEST_ID)).toBeNull()
+    })
+
+    /** Before an amount is typed the line is muted, and it folds all the same. */
+    it("folds the muted line of an empty amount too", () => {
+      const emptyHero = (secondaryAmount?: string) =>
+        hero({ active: true, isEmpty: true, primaryCurrency: "BTC", secondaryAmount })
+      const { rerender } = render(emptyHero("0 SAT"))
+
+      rerender(emptyHero(undefined))
+
+      expect(style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID)).color).toBe(
+        light.grey3,
+      )
+      expect(fold().opacity).toBe(1)
+      advance(60)
+      expect(fold().opacity).toBeLessThan(1)
+      advance(100)
+      expect(screen.queryByTestId(SEND_HERO_SECONDARY_TEST_ID)).toBeNull()
+    })
+
     it("drops review's line at once, where nothing folds", () => {
       const { rerender } = render(hero({ secondaryAmount: "$0.57" }))
 
