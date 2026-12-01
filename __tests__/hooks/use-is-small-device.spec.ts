@@ -1,7 +1,14 @@
+import React from "react"
 import { it } from "@jest/globals"
 import { renderHook } from "@testing-library/react-hooks"
+import {
+  EdgeInsets,
+  Rect,
+  SafeAreaFrameContext,
+  SafeAreaInsetsContext,
+} from "react-native-safe-area-context"
 
-import { SMALL_DEVICE_MAX_HEIGHT, useIsSmallDevice } from "@app/hooks/use-is-small-device"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 
 const mockWindow = { width: 375, height: 667, scale: 2, fontScale: 1 }
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -9,44 +16,115 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => mockWindow,
 }))
 
+const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 }
+
+let frame: Rect = { x: 0, y: 0, width: 375, height: 667 }
+let insets: EdgeInsets = NO_INSETS
+
+/** What the app root's SafeAreaProvider hands down, read afresh on every render. */
+const SafeArea = ({ children }: { children: React.ReactNode }) =>
+  React.createElement(
+    SafeAreaFrameContext.Provider,
+    { value: frame },
+    React.createElement(SafeAreaInsetsContext.Provider, { value: insets }, children),
+  )
+
+const renderFlag = () => renderHook(() => useIsSmallDevice(), { wrapper: SafeArea })
+
+const withHeight = (height: number, edges: Partial<EdgeInsets> = {}) => {
+  frame = { x: 0, y: 0, width: 375, height }
+  insets = { ...NO_INSETS, ...edges }
+}
+
 describe("useIsSmallDevice", () => {
-  it("draws the line at 700 tall", () => {
-    expect(SMALL_DEVICE_MAX_HEIGHT).toBe(700)
+  beforeEach(() => {
+    withHeight(667)
+    mockWindow.height = 667
+    mockWindow.width = 375
   })
 
   it.each([
-    [667, true], // iPhone SE 2/3
-    [700, true],
-    [701, false],
-    [780, false],
-    [914, false],
-  ])("treats a window %d tall as small: %s", (height, expected) => {
-    mockWindow.height = height
+    [680, true],
+    [681, false],
+  ])("treats a usable height of %d as small: %s", (height, expected) => {
+    withHeight(height)
 
-    const { result } = renderHook(() => useIsSmallDevice())
-
-    expect(result.current).toBe(expected)
+    expect(renderFlag().result.current).toBe(expected)
   })
 
-  /** Width plays no part: the 360-wide design frame and a 375-wide SE are both short. */
-  it("ignores the width", () => {
-    mockWindow.height = 667
-    mockWindow.width = 1024
+  /** The insets come off the frame: only the room between the bars counts. */
+  it.each([
+    {
+      device: "iPhone SE 2/3: 667 less a 20 status bar",
+      height: 667,
+      edges: { top: 20 },
+      small: true,
+    },
+    {
+      device: "iPhone 12 mini: 812 less 50 and 34",
+      height: 812,
+      edges: { top: 50, bottom: 34 },
+      small: false,
+    },
+    {
+      device: "iPhone 8 Plus: 736 less a 20 status bar",
+      height: 736,
+      edges: { top: 20 },
+      small: false,
+    },
+    {
+      device: "Android 740, 3-button navigation: less 24 and 48",
+      height: 740,
+      edges: { top: 24, bottom: 48 },
+      small: true,
+    },
+    {
+      device: "Android 740, gesture navigation: less 24 and 16",
+      height: 740,
+      edges: { top: 24, bottom: 16 },
+      small: false,
+    },
+  ])("$device", ({ height, edges, small }) => {
+    withHeight(height, edges)
 
-    const { result } = renderHook(() => useIsSmallDevice())
-
-    expect(result.current).toBe(true)
+    expect(renderFlag().result.current).toBe(small)
   })
 
-  /** Read from the window on every render, so rotation and split screen flip it. */
-  it("follows the window as it changes", () => {
-    mockWindow.height = 900
-    const { result, rerender } = renderHook(() => useIsSmallDevice())
+  /** A tall frame whose bars eat into it is small; the frame alone would say it isn't. */
+  it("subtracts the top and bottom insets from the frame", () => {
+    withHeight(700)
+    expect(renderFlag().result.current).toBe(false)
+
+    withHeight(700, { top: 24 })
+    expect(renderFlag().result.current).toBe(true)
+  })
+
+  /** The side insets of a landscape notch take no height away. */
+  it("ignores the side insets and the width", () => {
+    frame = { x: 0, y: 0, width: 1024, height: 681 }
+    insets = { top: 0, bottom: 0, left: 47, right: 47 }
+
+    expect(renderFlag().result.current).toBe(false)
+  })
+
+  /** Read on every render, so rotation and split screen flip it. */
+  it("follows the safe area as it changes", () => {
+    withHeight(900, { top: 24, bottom: 48 })
+    const { result, rerender } = renderFlag()
     expect(result.current).toBe(false)
 
-    mockWindow.height = 640
+    withHeight(411, { top: 24 })
     rerender()
 
     expect(result.current).toBe(true)
+  })
+
+  /** Without a provider (a component rendered on its own) the whole window counts. */
+  it("falls back to the window height outside a SafeAreaProvider", () => {
+    mockWindow.height = 681
+    expect(renderHook(() => useIsSmallDevice()).result.current).toBe(false)
+
+    mockWindow.height = 680
+    expect(renderHook(() => useIsSmallDevice()).result.current).toBe(true)
   })
 })
