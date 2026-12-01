@@ -2461,7 +2461,7 @@
     "lnurlInvoiceIncorrectAmount": "Server ya lnurl yazzeemu ne yinivoyisi n'omuwendo ogutali mutuufu.",
     "highFeeSheet": {
       "title": "Okulabula ku bisale ebingi!",
-      "body": "Ssente z'osasula ziri 50% oba okusingawo ku ssente z'oweereza. Okakasa nti oyagala okugenda mu maaso?",
+      "body": "Ssente z'osasula zisukka 25% ku ssente z'oweereza. Okakasa nti oyagala okugenda mu maaso?",
       "cancelPayment": "Sazaamu okusasula",
       "acceptFee": "Kkiriza sente"
     },

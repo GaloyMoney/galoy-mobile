@@ -2461,7 +2461,7 @@
     "lnurlInvoiceIncorrectAmount": "Server lnurl telah beri respon invois tersebut salah amaunnya",
     "highFeeSheet": {
       "title": "Amaran yuran tinggi!",
-      "body": "Cas anda ialah 50% atau lebih daripada jumlah yang anda hantar. Adakah anda pasti mahu meneruskan?",
+      "body": "Cas anda melebihi 25% daripada jumlah yang anda hantar. Adakah anda pasti mahu meneruskan?",
       "cancelPayment": "Batalkan pembayaran",
       "acceptFee": "Terima cas"
     },

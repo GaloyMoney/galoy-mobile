@@ -3805,8 +3805,16 @@ describe("SendBitcoinConfirmationScreen — high-fee sheet (blink-wip#1323)", ()
     expect(highFeeSheet()).toBeTruthy()
   })
 
-  it("stays closed while the fee is under half the amount", async () => {
-    quoteFee(4999)
+  it("opens once the fee is just over a quarter of the amount", async () => {
+    quoteFee(2501)
+    await renderReview()
+
+    expect(highFeeSheet()).toBeTruthy()
+  })
+
+  it("stays closed while the fee is a quarter of the amount", async () => {
+    // $25.00 of $100.00 is not "more than 25%".
+    quoteFee(2500)
     await renderReview()
 
     expect(highFeeSheet()).toBeNull()

@@ -1376,10 +1376,24 @@ describe("high-fee sheet (blink-wip#1323)", () => {
     )
   })
 
-  it("goes straight to review while the fee is under half the amount", async () => {
-    // 2,081 sats is just under half of 4,164.
+  it("opens once the fee is just over a quarter of the amount", async () => {
+    // 1,042 sats is just over a quarter of 4,164.
     mockQuoteFees.mockResolvedValue({
-      data: { fast: { amount: 2081 }, medium: { amount: 2081 }, slow: { amount: 2081 } },
+      data: { fast: { amount: 1042 }, medium: { amount: 1042 }, slow: { amount: 1042 } },
+    })
+    await pressNextOnHighFeeSend()
+
+    expect(screen.getByTestId(HIGH_FEE_SHEET_TEST_ID)).toBeTruthy()
+    expect(mockNavigate).not.toHaveBeenCalledWith(
+      "sendBitcoinConfirmation",
+      expect.anything(),
+    )
+  })
+
+  it("goes straight to review while the fee is a quarter of the amount", async () => {
+    // 1,041 sats is exactly a quarter of 4,164, which is not "more than 25%".
+    mockQuoteFees.mockResolvedValue({
+      data: { fast: { amount: 1041 }, medium: { amount: 1041 }, slow: { amount: 1041 } },
     })
     await pressNextOnHighFeeSend()
 

@@ -2461,7 +2461,7 @@
     "lnurlInvoiceIncorrectAmount": "Server lnurl odpověděl fakturou s nesprávnou částkou.",
     "highFeeSheet": {
       "title": "Upozornění na vysoký poplatek!",
-      "body": "Váš poplatek je 50 % nebo více z odesílané částky. Opravdu chcete pokračovat?",
+      "body": "Váš poplatek je více než 25% z odesílané částky. Opravdu chcete pokračovat?",
       "cancelPayment": "Zrušit platbu",
       "acceptFee": "Přijmout poplatek"
     },
