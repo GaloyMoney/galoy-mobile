@@ -2437,6 +2437,7 @@
     "amountExceed": "Inazidi salio inayopatikana",
     "amountExceedsLimit": "Kiasi kinazidi kikomo chako cha kila siku kilichobaki cha {limit: string}",
     "amountExceedsLimitUpgrade": "Kiasi kinazidi kikomo chako cha kila siku kilichobaki cha {limit: string}. Ili kuongeza kikomo chako, <link>Pandisha daraja</link>",
+    "amountExceedsLimitSupport": "Kiasi kinazidi kikomo chako cha kila siku kilichobaki cha {limit: string}. Ili kuongeza kikomo chako, <link>Wasiliana na usaidizi</link>",
     "exceedsDailyLimit": "Inazidi kikomo chako cha kila siku",
     "amountMaximum": "Kiwango cha juu {maxAmount: string}",
     "amountMinimum": "Kiwango cha chini {minAmount: string}",

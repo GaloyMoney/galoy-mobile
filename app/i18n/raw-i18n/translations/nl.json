@@ -2437,6 +2437,7 @@
     "amountExceed": "Overschrijdt beschikbaar saldo",
     "amountExceedsLimit": "Bedrag overschrijdt uw resterende dagelijkse limiet van {limit: string}",
     "amountExceedsLimitUpgrade": "Bedrag overschrijdt uw resterende dagelijkse limiet van {limit: string}. Wilt u uw limiet verhogen? <link>Upgrade</link>",
+    "amountExceedsLimitSupport": "Bedrag overschrijdt uw resterende dagelijkse limiet van {limit: string}. Wilt u uw limiet verhogen? <link>Contact opnemen met support</link>",
     "exceedsDailyLimit": "Overschrijdt uw daglimiet",
     "amountMaximum": "Maximaal {maxAmount: string}",
     "amountMinimum": "Minimaal {minAmount: string}",

@@ -2437,6 +2437,7 @@
     "amountExceed": "Գերազանցում է հասանելի մնացորդը",
     "amountExceedsLimit": "Գումարի չափը գերազանցում է {limit: string}ի Ձեր օրական սահմանաչափը",
     "amountExceedsLimitUpgrade": "Գումարի չափը գերազանցում է {limit: string}ի Ձեր օրական սահմանաչափը։ Սահմանաչափը բարձրացնելու համար՝ <link>Թարմացրեք</link>",
+    "amountExceedsLimitSupport": "Գումարի չափը գերազանցում է {limit: string}ի Ձեր օրական սահմանաչափը։ Սահմանաչափը բարձրացնելու համար՝ <link>Կապվել աջակցության հետ</link>",
     "exceedsDailyLimit": "Գերազանցում է օրական սահմանաչափը",
     "amountMaximum": "Առավելագույնը՝ {maxAmount: string}",
     "amountMinimum": "Նվազագույնը՝ {minAmount: string}",

@@ -2437,6 +2437,7 @@
     "amountExceed": "Prekračuje dostupný zostatok",
     "amountExceedsLimit": "Suma prekračuje váš zostávajúci denný limit {limit: string}",
     "amountExceedsLimitUpgrade": "Suma prekračuje váš zostávajúci denný limit {limit: string}. Na zvýšenie limitu <link>vylepšite účet</link>",
+    "amountExceedsLimitSupport": "Suma prekračuje váš zostávajúci denný limit {limit: string}. Na zvýšenie limitu <link>kontaktujte podporu</link>",
     "exceedsDailyLimit": "Prekračuje váš denný limit",
     "amountMaximum": "Maximálne {maxAmount: string}",
     "amountMinimum": "Minimálne {minAmount: string}",

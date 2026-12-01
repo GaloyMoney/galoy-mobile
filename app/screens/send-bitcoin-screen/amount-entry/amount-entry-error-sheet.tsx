@@ -1,9 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react"
+import { getReadableVersion } from "react-native-device-info"
 
+import ContactModal, {
+  SupportChannels,
+} from "@app/components/contact-modal/contact-modal"
 import { ErrorMsgBottomSheet } from "@app/components/error-msg-bottom-sheet"
 import { RichText } from "@app/components/rich-text"
+import { useAppConfig } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { isIos } from "@app/utils/helper"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles } from "@rn-vui/themed"
@@ -11,7 +17,7 @@ import { makeStyles } from "@rn-vui/themed"
 import { useDismissibleErrorMsg } from "../hooks/use-dismissible-error-msg"
 import { useReviewExits } from "../hooks/use-review-exits"
 
-import type { SheetFeeError } from "./amount-entry-error-line"
+import type { LimitLink, SheetFeeError } from "./amount-entry-error-line"
 
 /** An invoice request on Next that failed: `canRetry` is false when retrying is unsafe. */
 export type LnurlInvoiceError = { title: string; message: string; canRetry: boolean }
@@ -21,6 +27,8 @@ type Props = {
   /** The daily-limit message while the amount is over the limit (A3), its <link> the way
    *  to raise the limit. */
   limitMessage: string | undefined
+  /** Where that <link> goes: Account settings, or support at the top levels. */
+  limitLink: LimitLink | undefined
   /** The on-chain address is the sending wallet's own (blink-mobile#4261). */
   selfPaymentMessage: string | undefined
   /** A self-custodial fee quote that failed for a reason the amount can't fix. */
@@ -44,7 +52,9 @@ type Props = {
  *   the same service again could only bring another wrong invoice (blink-wip#2357)
  * - A3, over the daily limit: Change amount empties the amount here. It opens by itself on
  *   crossing the limit, stays closed while the amount stays over, and opens again on the
- *   next crossing. Upgrade, in the message, opens Account settings (blink-wip#2357)
+ *   next crossing. Upgrade, in the message, opens Account settings; at Level Two and
+ *   Three, which have no upgrade there, Contact support opens the contact options
+ *   instead (blink-wip#2357)
  * - the daily limit could not be read: Try again reads it again. The screen holds Next
  *   until a read answers
  * - an on-chain address of the sending wallet (blink-mobile#4261): Change destination
@@ -57,6 +67,7 @@ type Props = {
 export const AmountEntryErrorSheet: React.FC<Props> = ({
   lnurlError,
   limitMessage,
+  limitLink,
   selfPaymentMessage,
   feeError,
   canSetAmount,
@@ -69,6 +80,9 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
   const styles = useStyles()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { startOver } = useReviewExits()
+  const { appConfig } = useAppConfig()
+  const bankName = appConfig.galoyInstance.name
+  const [isContactOpen, setIsContactOpen] = useState(false)
 
   // Same text for as long as the amount stays over, so the same error by identity.
   const limitError = useMemo(
@@ -186,16 +200,17 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
     }
   })()
 
-  const openAccount = () => {
+  const openLimitLink = () => {
     sheet.dismiss()
-    navigation.navigate("accountScreen")
+    if (limitLink === "support") setIsContactOpen(true)
+    else navigation.navigate("accountScreen")
   }
   const message = shown?.message ?? ""
   const body = shown?.isLimit ? (
     <RichText
       text={message}
       style={styles.body}
-      tags={{ link: { style: styles.link, onPress: openAccount } }}
+      tags={{ link: { style: styles.link, onPress: openLimitLink } }}
     />
   ) : (
     message
@@ -203,14 +218,31 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
 
   // Mounted all along and only toggled, as `BottomSheet` expects; with no error it is hidden.
   return (
-    <ErrorMsgBottomSheet
-      isVisible={sheet.isVisible}
-      onClose={sheet.dismiss}
-      title={shown?.title ?? LL.SendBitcoinScreen.problemSheetTitle()}
-      body={body}
-      {...button}
-      testID="amount-entry-error-msg-bottom-sheet"
-    />
+    <>
+      <ErrorMsgBottomSheet
+        isVisible={sheet.isVisible}
+        onClose={sheet.dismiss}
+        title={shown?.title ?? LL.SendBitcoinScreen.problemSheetTitle()}
+        body={body}
+        {...button}
+        testID="amount-entry-error-msg-bottom-sheet"
+      />
+      <ContactModal
+        isVisible={isContactOpen}
+        toggleModal={() => setIsContactOpen((open) => !open)}
+        messageBody={LL.support.defaultSupportMessage({
+          os: isIos ? "iOS" : "Android",
+          version: getReadableVersion(),
+          bankName,
+        })}
+        messageSubject={LL.support.defaultEmailSubject({ bankName })}
+        supportChannels={[
+          SupportChannels.Faq,
+          SupportChannels.StatusPage,
+          SupportChannels.Email,
+        ]}
+      />
+    </>
   )
 }
 

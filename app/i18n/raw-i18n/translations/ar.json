@@ -2437,6 +2437,7 @@
     "amountExceed": "يتجاوز الرصيد المتاح",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
     "amountExceedsLimitUpgrade": "المبلغ يتجاوز حدك اليومي المتبقي البالغ {limit: string}. لزيادة حدك، <link>قم بالترقية</link>",
+    "amountExceedsLimitSupport": "المبلغ يتجاوز حدك اليومي المتبقي البالغ {limit: string}. لزيادة حدك، <link>تواصل مع الدعم</link>",
     "exceedsDailyLimit": "يتجاوز حدك اليومي",
     "amountMaximum": "الحد الأقصى {maxAmount: string}",
     "amountMinimum": "الحد الأدنى {minAmount: string}",

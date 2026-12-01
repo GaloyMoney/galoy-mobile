@@ -2437,6 +2437,7 @@
         "amountExceed": "Dépasse le solde disponible",
         "amountExceedsLimit": "Le montant excède le restant de votre limite journalière qui est de {limit: string}",
         "amountExceedsLimitUpgrade": "Le montant excède le restant de votre limite journalière qui est de {limit: string}. Pour augmenter votre limite, <link>Mettez à niveau</link>",
+        "amountExceedsLimitSupport": "Le montant excède le restant de votre limite journalière qui est de {limit: string}. Pour augmenter votre limite, <link>Contacter le support</link>",
         "exceedsDailyLimit": "Dépasse votre limite journalière",
         "amountMaximum": "{maxAmount: string} maximum",
         "amountMinimum": "{minAmount: string} minimum",

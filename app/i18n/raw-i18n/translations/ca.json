@@ -2437,6 +2437,7 @@
     "amountExceed": "Supera el saldo disponible",
     "amountExceedsLimit": "La quantitat supera el teu límit diari restant de {limit: string}",
     "amountExceedsLimitUpgrade": "La quantitat supera el teu límit diari restant de {limit: string}. Per augmentar el teu límit, <link>Actualitza</link>",
+    "amountExceedsLimitSupport": "La quantitat supera el teu límit diari restant de {limit: string}. Per augmentar el teu límit, <link>Contacta amb el suport</link>",
     "exceedsDailyLimit": "Supera el teu límit diari",
     "amountMaximum": "Màxim {maxAmount: string}",
     "amountMinimum": "Mínim {minAmount: string}",

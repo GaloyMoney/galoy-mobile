@@ -2485,6 +2485,8 @@ const en: BaseTranslation = {
     amountExceedsLimit: "Amount exceeds your remaining daily limit of {limit: string}",
     amountExceedsLimitUpgrade:
       "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Upgrade</link>",
+    amountExceedsLimitSupport:
+      "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Contact support</link>",
     exceedsDailyLimit: "Exceeds your daily limit",
     amountMaximum: "{maxAmount: string} maximum",
     amountMinimum: "{minAmount: string} minimum",

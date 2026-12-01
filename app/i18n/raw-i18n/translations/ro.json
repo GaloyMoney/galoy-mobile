@@ -2437,6 +2437,7 @@
     "amountExceed": "Depășește soldul disponibil",
     "amountExceedsLimit": "Suma depășește limita zilnică rămasă de {limit: string}",
     "amountExceedsLimitUpgrade": "Suma depășește limita zilnică rămasă de {limit: string}. Pentru a-ți mări limita, <link>Fă upgrade</link>",
+    "amountExceedsLimitSupport": "Suma depășește limita zilnică rămasă de {limit: string}. Pentru a-ți mări limita, <link>Contactează asistența</link>",
     "exceedsDailyLimit": "Depășește limita ta zilnică",
     "amountMaximum": "Maximum {maxAmount: string}",
     "amountMinimum": "Minimum {minAmount: string}",

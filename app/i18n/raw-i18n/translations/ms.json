@@ -2437,6 +2437,7 @@
     "amountExceed": "Melebihi baki yang tersedia",
     "amountExceedsLimit": "Amaun ini telah melebihi baki transaksi harian {limit: string}",
     "amountExceedsLimitUpgrade": "Amaun ini telah melebihi baki transaksi harian {limit: string}. Untuk menaikkan had anda, <link>Naik taraf</link>",
+    "amountExceedsLimitSupport": "Amaun ini telah melebihi baki transaksi harian {limit: string}. Untuk menaikkan had anda, <link>Hubungi sokongan</link>",
     "exceedsDailyLimit": "Melebihi had harian anda",
     "amountMaximum": "Maksimum {maxAmount: string}",
     "amountMinimum": "Minimum {minAmount: string}",

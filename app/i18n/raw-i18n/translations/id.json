@@ -2437,6 +2437,7 @@
     "amountExceed": "Melebihi saldo yang tersedia",
     "amountExceedsLimit": "Jumlah melebihi batas harian Anda yang tersisa sebesar {limit: string}",
     "amountExceedsLimitUpgrade": "Jumlah melebihi batas harian Anda yang tersisa sebesar {limit: string}. Untuk menaikkan batas Anda, <link>Tingkatkan akun</link>",
+    "amountExceedsLimitSupport": "Jumlah melebihi batas harian Anda yang tersisa sebesar {limit: string}. Untuk menaikkan batas Anda, <link>Hubungi dukungan</link>",
     "exceedsDailyLimit": "Melebihi batas harian Anda",
     "amountMaximum": "Maksimal {maxAmount: string}",
     "amountMinimum": "Minimal {minAmount: string}",

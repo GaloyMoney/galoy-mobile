@@ -2437,6 +2437,7 @@
     "amountExceed": "Vượt quá số dư khả dụng",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
     "amountExceedsLimitUpgrade": "Số tiền vượt quá hạn mức hằng ngày còn lại của bạn là {limit: string}. Để tăng hạn mức, hãy <link>Nâng cấp</link>",
+    "amountExceedsLimitSupport": "Số tiền vượt quá hạn mức hằng ngày còn lại của bạn là {limit: string}. Để tăng hạn mức, hãy <link>Liên hệ hỗ trợ</link>",
     "exceedsDailyLimit": "Vượt quá hạn mức hằng ngày của bạn",
     "amountMaximum": "Tối đa {maxAmount: string}",
     "amountMinimum": "Tối thiểu {minAmount: string}",

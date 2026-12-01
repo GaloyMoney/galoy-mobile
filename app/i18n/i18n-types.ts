@@ -7813,6 +7813,11 @@ type RootTranslation = {
 		 */
 		amountExceedsLimitUpgrade: RequiredParams<'limit'>
 		/**
+		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​.​ ​T​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t​,​ ​<​l​i​n​k​>​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​<​/​l​i​n​k​>
+		 * @param {string} limit
+		 */
+		amountExceedsLimitSupport: RequiredParams<'limit'>
+		/**
 		 * E​x​c​e​e​d​s​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t
 		 */
 		exceedsDailyLimit: string
@@ -22497,6 +22502,10 @@ export type TranslationFunctions = {
 		 * Amount exceeds your remaining daily limit of {limit}. To increase your limit, <link>Upgrade</link>
 		 */
 		amountExceedsLimitUpgrade: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Amount exceeds your remaining daily limit of {limit}. To increase your limit, <link>Contact support</link>
+		 */
+		amountExceedsLimitSupport: (arg: { limit: string }) => LocalizedString
 		/**
 		 * Exceeds your daily limit
 		 */

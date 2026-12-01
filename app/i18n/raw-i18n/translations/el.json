@@ -2437,6 +2437,7 @@
     "amountExceed": "Υπερβαίνει το διαθέσιμο υπόλοιπο",
     "amountExceedsLimit": "Το ποσό υπερβαίνει το εναπομένον όριο των {limit: string}",
     "amountExceedsLimitUpgrade": "Το ποσό υπερβαίνει το εναπομένον όριο των {limit: string}. Για να αυξήσετε το όριό σας, <link>Αναβάθμιση</link>",
+    "amountExceedsLimitSupport": "Το ποσό υπερβαίνει το εναπομένον όριο των {limit: string}. Για να αυξήσετε το όριό σας, <link>Επικοινωνία με την υποστήριξη</link>",
     "exceedsDailyLimit": "Υπερβαίνει το ημερήσιο όριό σας",
     "amountMaximum": "Μέγιστο {maxAmount: string}",
     "amountMinimum": "Ελάχιστο {minAmount: string}",

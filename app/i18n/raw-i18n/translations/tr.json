@@ -2437,6 +2437,7 @@
     "amountExceed": "Mevcut bakiyeyi aşıyor",
     "amountExceedsLimit": "Tutar, kalan günlük {limit: string} limitinizi aşıyor",
     "amountExceedsLimitUpgrade": "Tutar, kalan günlük {limit: string} limitinizi aşıyor. Limitinizi artırmak için <link>Yükseltin</link>",
+    "amountExceedsLimitSupport": "Tutar, kalan günlük {limit: string} limitinizi aşıyor. Limitinizi artırmak için <link>Destekle iletişime geçin</link>",
     "exceedsDailyLimit": "Günlük limitinizi aşıyor",
     "amountMaximum": "En fazla {maxAmount: string}",
     "amountMinimum": "En az {minAmount: string}",

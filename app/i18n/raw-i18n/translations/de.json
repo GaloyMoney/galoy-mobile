@@ -2437,6 +2437,7 @@
         "amountExceed": "Übersteigt verfügbares Guthaben",
         "amountExceedsLimit": "Der Betrag übersteigt dein verbleibendes tägliches Limit von {limit: string}",
         "amountExceedsLimitUpgrade": "Der Betrag übersteigt dein verbleibendes tägliches Limit von {limit: string}. Um dein Limit zu erhöhen: <link>Upgraden</link>",
+        "amountExceedsLimitSupport": "Der Betrag übersteigt dein verbleibendes tägliches Limit von {limit: string}. Um dein Limit zu erhöhen: <link>Support kontaktieren</link>",
         "exceedsDailyLimit": "Übersteigt dein Tageslimit",
         "amountMaximum": "Höchstens {maxAmount: string}",
         "amountMinimum": "Mindestens {minAmount: string}",

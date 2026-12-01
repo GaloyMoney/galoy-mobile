@@ -2437,6 +2437,7 @@
     "amountExceed": "Kaqlla qullqi atipan",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
     "amountExceedsLimitUpgrade": "Qullqiqa sapa p'unchaw puchuq limitykita {limit: string} llallin. Limitykita yapanaykipaq, <link>Wiñachiy</link>",
+    "amountExceedsLimitSupport": "Qullqiqa sapa p'unchaw puchuq limitykita {limit: string} llallin. Limitykita yapanaykipaq, <link>Yanapaqwan rimanakuy</link>",
     "exceedsDailyLimit": "Sapa p'unchaw limitykita llallin",
     "amountMaximum": "Aswan hatun: {maxAmount: string}",
     "amountMinimum": "Aswan aslla: {minAmount: string}",

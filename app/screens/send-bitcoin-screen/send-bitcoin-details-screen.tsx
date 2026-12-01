@@ -18,6 +18,7 @@ import {
   WalletCurrency,
 } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
+import { useLevel } from "@app/graphql/level-context"
 
 import {
   decodeInvoiceString,
@@ -232,6 +233,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     if (rebuilt) setPaymentDetail(rebuilt)
   }
 
+  const { currentLevel } = useLevel()
   /** Blink's daily limits govern the custodial account only. A self-custodial send settles
    *  in the device's own wallet, so a signed-in user on that rail is not asked for them. */
   const skipLimits = !useIsAuthed() || isSelfCustodial || !paymentDetail?.paymentType
@@ -650,6 +652,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     isRequotingFee: isQuotingFeesForNext,
     isSelfPayment,
     hasLimitsError: Boolean(retryLimits),
+    accountLevel: currentLevel,
     formatMoneyAmount,
     LL,
   })
@@ -740,6 +743,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       <AmountEntryErrorSheet
         lnurlError={lnurlError}
         limitMessage={errorLine.limitMessage}
+        limitLink={errorLine.limitLink}
         selfPaymentMessage={isSelfPayment ? feeTierErrorMessage : undefined}
         feeError={errorLine.sheetFeeError}
         canSetAmount={paymentDetail.canSetAmount}

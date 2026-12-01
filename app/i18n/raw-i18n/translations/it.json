@@ -2437,6 +2437,7 @@
         "amountExceed": "Supera il saldo disponibile",
         "amountExceedsLimit": "L'importo supera il limite giornaliero rimanente di {limit: string}",
         "amountExceedsLimitUpgrade": "L'importo supera il limite giornaliero rimanente di {limit: string}. Per aumentare il limite, <link>Esegui l'upgrade</link>",
+        "amountExceedsLimitSupport": "L'importo supera il limite giornaliero rimanente di {limit: string}. Per aumentare il limite, <link>Contatta l'assistenza</link>",
         "exceedsDailyLimit": "Supera il tuo limite giornaliero",
         "amountMaximum": "Massimo {maxAmount: string}",
         "amountMinimum": "Minimo {minAmount: string}",

@@ -2437,6 +2437,7 @@
     "amountExceed": "เกินยอดเงินคงเหลือที่มีอยู่",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
     "amountExceedsLimitUpgrade": "จำนวนเงินเกินวงเงินรายวันคงเหลือของคุณ {limit: string} หากต้องการเพิ่มวงเงิน <link>อัปเกรด</link>",
+    "amountExceedsLimitSupport": "จำนวนเงินเกินวงเงินรายวันคงเหลือของคุณ {limit: string} หากต้องการเพิ่มวงเงิน <link>ติดต่อฝ่ายสนับสนุน</link>",
     "exceedsDailyLimit": "เกินวงเงินรายวันของคุณ",
     "amountMaximum": "สูงสุด {maxAmount: string}",
     "amountMinimum": "ต่ำสุด {minAmount: string}",

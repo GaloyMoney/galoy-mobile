@@ -2437,6 +2437,7 @@
     "amountExceed": "Overstiger tilgængelig saldo",
     "amountExceedsLimit": "Beløbet overstiger din resterende daglige grænse på {limit: string}",
     "amountExceedsLimitUpgrade": "Beløbet overstiger din resterende daglige grænse på {limit: string}. For at hæve din grænse, <link>Opgrader</link>",
+    "amountExceedsLimitSupport": "Beløbet overstiger din resterende daglige grænse på {limit: string}. For at hæve din grænse, <link>Kontakt support</link>",
     "exceedsDailyLimit": "Overstiger din daglige grænse",
     "amountMaximum": "Maksimum {maxAmount: string}",
     "amountMinimum": "Minimum {minAmount: string}",

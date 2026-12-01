@@ -2437,6 +2437,7 @@
     "amountExceed": "Premašuje dostupni saldo",
     "amountExceedsLimit": "Iznos premašuje vaše preostalo dnevno ograničenje od {limit: string}",
     "amountExceedsLimitUpgrade": "Iznos premašuje vaše preostalo dnevno ograničenje od {limit: string}. Za povećanje ograničenja <link>Nadogradite</link>",
+    "amountExceedsLimitSupport": "Iznos premašuje vaše preostalo dnevno ograničenje od {limit: string}. Za povećanje ograničenja <link>Kontaktirajte podršku</link>",
     "exceedsDailyLimit": "Premašuje vaše dnevno ograničenje",
     "amountMaximum": "Najviše {maxAmount: string}",
     "amountMinimum": "Najmanje {minAmount: string}",

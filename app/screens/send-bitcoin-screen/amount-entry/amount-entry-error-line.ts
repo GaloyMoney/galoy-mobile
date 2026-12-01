@@ -1,4 +1,5 @@
 import { WalletCurrency } from "@app/graphql/generated"
+import { AccountLevel } from "@app/graphql/level-context"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { MoneyAmount } from "@app/types/amounts"
 
@@ -19,12 +20,17 @@ type Params = {
   isRequotingFee: boolean
   isSelfPayment: boolean
   hasLimitsError: boolean
+  accountLevel: AccountLevel
   formatMoneyAmount: (args: { moneyAmount: MoneyAmount<WalletCurrency> }) => string
   LL: TranslationFunctions
 }
 
 /** A fee error the sender can't fix by typing, told in full in the error sheet. */
 export type SheetFeeError = { message: string; canRetry: boolean; attempt: number }
+
+/** Where the daily limit's link goes: Account settings while a higher level is there to
+ *  reach, support once the account is at Level Two or Three. */
+export type LimitLink = "upgrade" | "support"
 
 /**
  * The one line under the amount (blink-wip#2357). It has room for one line, so a message
@@ -43,20 +49,30 @@ export const amountEntryErrorLine = ({
   isRequotingFee,
   isSelfPayment,
   hasLimitsError,
+  accountLevel,
   formatMoneyAmount,
   LL,
 }: Params) => {
   const isAmountBlocked =
     !amountStatus.validAmount &&
     amountStatus.invalidReason !== AmountInvalidReason.NoAmount
-  // The daily limit's sheet, which tells what is left and links to the upgrade.
-  const limitMessage =
+  // The daily limit's sheet, which tells what is left and links to the way to raise it.
+  // Account settings only offers an upgrade at Level Zero and One (blink-wip#2357).
+  const isOverLimit =
     !amountStatus.validAmount &&
     amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
-      ? LL.SendBitcoinScreen.amountExceedsLimitUpgrade({
-          limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
-        })
-      : undefined
+  const limitLink: LimitLink | undefined = isOverLimit
+    ? accountLevel === AccountLevel.Zero || accountLevel === AccountLevel.One
+      ? "upgrade"
+      : "support"
+    : undefined
+  const limitMessage = isOverLimit
+    ? (limitLink === "upgrade"
+        ? LL.SendBitcoinScreen.amountExceedsLimitUpgrade
+        : LL.SendBitcoinScreen.amountExceedsLimitSupport)({
+        limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
+      })
+    : undefined
 
   // Set aside while a quote is out again, so one that fails again is a new error that
   // opens the sheet again, rather than the one the sender already closed.
@@ -92,5 +108,5 @@ export const amountEntryErrorLine = ({
     return { message: undefined, isInSheet: Boolean(limitMessage) }
   })()
 
-  return { ...line, sheetFeeError, limitMessage }
+  return { ...line, sheetFeeError, limitMessage, limitLink }
 }

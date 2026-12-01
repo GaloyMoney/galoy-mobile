@@ -2437,6 +2437,7 @@
     "amountExceed": "Eyitawo omuwendo ogusigadde",
     "amountExceedsLimit": "Omuwendo gusukka ekkomo lyo erisigaddewo buli lunaku erya {limit: string}",
     "amountExceedsLimitUpgrade": "Omuwendo gusukka ekkomo lyo erisigaddewo buli lunaku erya {limit: string}. Okwongera ku kkomo lyo, <link>Kyusa omutendera</link>",
+    "amountExceedsLimitSupport": "Omuwendo gusukka ekkomo lyo erisigaddewo buli lunaku erya {limit: string}. Okwongera ku kkomo lyo, <link>Tuukirira abayambi</link>",
     "exceedsDailyLimit": "Gusukka ekkomo lyo erya buli lunaku",
     "amountMaximum": "Ennyo: {maxAmount: string}",
     "amountMinimum": "Ekitono: {minAmount: string}",

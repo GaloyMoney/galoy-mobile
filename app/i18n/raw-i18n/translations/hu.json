@@ -2437,6 +2437,7 @@
     "amountExceed": "Meghaladja az elérhető egyenleget",
     "amountExceedsLimit": "Az összeg meghaladja a napi limitet: {limit: string}",
     "amountExceedsLimitUpgrade": "Az összeg meghaladja a napi limitet: {limit: string}. A limited növeléséhez <link>válts magasabb szintre</link>",
+    "amountExceedsLimitSupport": "Az összeg meghaladja a napi limitet: {limit: string}. A limited növeléséhez <link>vedd fel a kapcsolatot az ügyfélszolgálattal</link>",
     "exceedsDailyLimit": "Meghaladja a napi limitet",
     "amountMaximum": "Legfeljebb {maxAmount: string}",
     "amountMinimum": "Legalább {minAmount: string}",
