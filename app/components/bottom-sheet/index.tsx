@@ -2,6 +2,7 @@ import React from "react"
 import {
   BackHandler,
   Modal,
+  Platform,
   Pressable,
   StyleProp,
   View,
@@ -107,6 +108,12 @@ type ModalProps = SharedProps & {
    * so it can only be dragged down.
    */
   expandable?: boolean
+  /**
+   * Called once the sheet's window has gone after a close. React Native can't
+   * present a modal while another is still leaving, so a modal that follows
+   * this sheet is opened from here rather than alongside the close.
+   */
+  onHidden?: () => void
 }
 
 /**
@@ -127,6 +134,7 @@ type InlineProps = SharedProps & {
   heightRatio?: never
   restsOnHeader?: never
   expandable?: never
+  onHidden?: never
 }
 
 type Props = ModalProps | InlineProps
@@ -163,6 +171,7 @@ export const BottomSheet: React.FC<Props> = ({
   header,
   restsOnHeader = false,
   expandable = true,
+  onHidden,
   headerStyle,
   headerTestID,
   footer,
@@ -237,6 +246,19 @@ export const BottomSheet: React.FC<Props> = ({
   const onCloseRef = React.useRef(onClose)
   onCloseRef.current = onClose
   const reportClose = React.useCallback(() => onCloseRef.current(), [])
+
+  // Read through a ref for the same reason as `onClose`.
+  const onHiddenRef = React.useRef(onHidden)
+  onHiddenRef.current = onHidden
+  const reportHidden = React.useCallback(() => onHiddenRef.current?.(), [])
+  // iOS reports through the Modal's `onDismiss` once its window has gone. Android's
+  // window goes with the commit that takes `visible` away, so it is reported after it.
+  const wasShown = React.useRef(isVisible)
+  React.useEffect(() => {
+    const hadBeenShown = wasShown.current
+    wasShown.current = isVisible
+    if (hadBeenShown && !isVisible && !isInline && Platform.OS !== "ios") reportHidden()
+  }, [isVisible, isInline, reportHidden])
 
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
   // Read straight off the scroll view, so the pan can tell a drag on a list
@@ -530,6 +552,7 @@ export const BottomSheet: React.FC<Props> = ({
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onClose}
+      onDismiss={reportHidden}
     >
       {/* Gestures inside a Modal need their own root on Android — the one in
           app.tsx does not reach into a separate window. */}
