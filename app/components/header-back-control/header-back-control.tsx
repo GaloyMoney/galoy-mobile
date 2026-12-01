@@ -130,9 +130,11 @@ const nativeHeaderRowHeight = (): number => (Platform.OS === "android" ? 56 : 44
 const nativeHeaderLeadingInset = (): number => (Platform.OS === "android" ? 16 : 8)
 
 /**
- * How far in from the screen's edge the back control reaches, for content that shares
- * the header's band and has to keep clear of it. Measured, since iOS draws the back
- * label beside the arrow and its length follows the language. 0 outside an overlay.
+ * How far in from the safe area's leading edge the back control reaches, for content that
+ * shares the header's band and has to keep clear of it. Counted from the same edge as the
+ * screen's content, which sits inside the side insets too (a display cutout or the
+ * navigation bar on a phone turned on its side). Measured, since iOS draws the back label
+ * beside the arrow and its length follows the language. 0 outside an overlay.
  */
 export const HeaderBackExtentContext = React.createContext(0)
 
@@ -144,7 +146,8 @@ export const HeaderBackExtentContext = React.createContext(0)
  *
  * The arrow is the default header's own control, given the props native-stack gives it,
  * on a row of the native header's height and leading inset, so it sits exactly where the
- * native one does. It is drawn over whatever the route shows (the screen, its loading
+ * native one does. The row keeps inside the side insets as the screen's content does, so
+ * on a phone turned on its side the arrow stays clear of a cutout. It is drawn over whatever the route shows (the screen, its loading
  * states, the offline notice), first in screen-reader order as the native header is, and
  * it hands its height on through HeaderHeightContext as the native header does, and how
  * far the control reaches through HeaderBackExtentContext.
@@ -159,13 +162,19 @@ export const HeaderBackOverlay = ({
     theme: { colors },
   } = useTheme()
   const { LL } = useI18nContext()
-  const { top } = useSafeAreaInsets()
+  const { top, left, right } = useSafeAreaInsets()
   const [backExtent, setBackExtent] = useState(0)
   return (
     <HeaderHeightContext.Provider value={top + nativeHeaderRowHeight()}>
       <HeaderBackExtentContext.Provider value={backExtent}>
         <View style={styles.overlayContainer}>
-          <View style={[styles.overlay, { paddingTop: top }]} pointerEvents="box-none">
+          <View
+            style={[
+              styles.overlay,
+              { paddingTop: top, paddingLeft: left, paddingRight: right },
+            ]}
+            pointerEvents="box-none"
+          >
             <View style={styles.overlayRow} pointerEvents="box-none">
               {/* Its width takes in the control's own margins, so the inset before it
                   is all that is added to reach the far edge of its touch box. */}

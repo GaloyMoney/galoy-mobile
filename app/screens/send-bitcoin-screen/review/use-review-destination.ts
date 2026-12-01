@@ -2,7 +2,7 @@ import { WalletCurrency } from "@app/graphql/generated"
 import { useAppConfig } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 
-import { formatDestination } from "../format-destination"
+import { copyableDestination, formatDestination } from "../format-destination"
 import { PaymentDetail } from "../payment-details/index.types"
 
 /**
@@ -27,10 +27,10 @@ export const useReviewDestination = ({
     },
   } = useAppConfig()
 
-  const caption = formatDestination({ destination, paymentType, lnAddressHostname })
+  const parts = { destination, paymentType, lnAddressHostname }
 
   return {
-    caption,
+    caption: formatDestination(parts),
     typeLabel: {
       intraledger: LL.common.intraledger(),
       onchain: LL.common.onchain(),
@@ -38,6 +38,6 @@ export const useReviewDestination = ({
       lnurl: LL.common.lightning(),
       spark: LL.common.spark(),
     }[paymentType],
-    copyText: paymentType === "intraledger" ? caption : destination,
+    copyText: copyableDestination(parts),
   }
 }

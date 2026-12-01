@@ -37,9 +37,11 @@ jest.mock("@react-navigation/native", () => ({
 
 /** The status bar's height, which the overlay pads its row below. */
 const TOP_INSET = 24
+const PORTRAIT_INSETS = { top: TOP_INSET, bottom: 0, left: 0, right: 0 }
+let mockInsets = PORTRAIT_INSETS
 jest.mock("react-native-safe-area-context", () => ({
   ...jest.requireActual("react-native-safe-area-context"),
-  useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
+  useSafeAreaInsets: () => mockInsets,
 }))
 
 loadLocale("en")
@@ -354,6 +356,29 @@ describe("HeaderBackOverlay", () => {
     )
   })
 
+  /** Turned on its side, a phone can put a cutout or its navigation bar at either side.
+   *  The screen's content keeps inside both, so the row does as well. */
+  it("keeps the row inside the side insets of a phone turned on its side", () => {
+    mockInsets = { top: 0, bottom: 21, left: 32, right: 48 }
+    try {
+      const { getByLabelText } = renderOverlay()
+
+      const ancestors = []
+      for (let at = getByLabelText(BACK_BUTTON_LABEL).parent; at; at = at.parent) {
+        ancestors.push(StyleSheet.flatten(at.props.style) ?? {})
+      }
+      expect(ancestors).toContainEqual(
+        expect.objectContaining({
+          position: "absolute",
+          paddingLeft: 32,
+          paddingRight: 48,
+        }),
+      )
+    } finally {
+      mockInsets = PORTRAIT_INSETS
+    }
+  })
+
   /** A native header takes every touch in its band; here only the arrow does. */
   it("lets every touch but the arrow's through to the screen", () => {
     const { getByLabelText } = renderOverlay()
@@ -460,6 +485,22 @@ describe("HeaderBackExtentContext", () => {
     layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 70)
 
     expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(78)
+  })
+
+  /** The reach counts from the safe area's edge, as the screen's side padding does, so a
+   *  side inset moves the control and the content in step and leaves the reach as it is. */
+  it("reaches as far past a side inset as it does without one", () => {
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" })
+    mockInsets = { top: 0, bottom: 21, left: 32, right: 0 }
+    try {
+      const { getByLabelText, getByTestId } = renderOverlay()
+
+      layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 48 - 10)
+
+      expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(54)
+    } finally {
+      mockInsets = PORTRAIT_INSETS
+    }
   })
 
   it("lets touches past the measured box through as well", () => {

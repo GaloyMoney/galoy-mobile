@@ -669,7 +669,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     hasAttemptedSend,
   })
 
-  // A failed quote leaves the row blank; its reason goes under the card with the other errors.
+  // A failed quote leaves the row blank; its reason goes in the slot under the amount.
   const feeValue = isFeeFailed ? "—" : `${feeDisplayText}${isMaxFee ? " *" : ""}`
 
   const detailItems = [
