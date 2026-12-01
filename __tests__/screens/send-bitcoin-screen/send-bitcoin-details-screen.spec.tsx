@@ -1,7 +1,7 @@
 import React from "react"
 
 import { ScrollView, StyleSheet } from "react-native"
-import { act, render, screen } from "@testing-library/react-native"
+import { act, render, screen, within } from "@testing-library/react-native"
 import type { ReactTestInstance } from "react-test-renderer"
 import { ThemeProvider } from "@rn-vui/themed"
 import { SafeAreaProvider } from "react-native-safe-area-context"
@@ -12,9 +12,11 @@ import { Screen } from "@app/components/screen"
 import theme from "@app/rne-theme/theme"
 import { AMOUNT_SLIDER_TEST_ID } from "@app/screens/send-bitcoin-screen/amount-entry/amount-slider"
 import {
+  createAmountLightningPaymentDetails,
   createIntraledgerPaymentDetails,
   createNoAmountLightningPaymentDetails,
 } from "@app/screens/send-bitcoin-screen/payment-details"
+import { FeeTierSelector } from "@app/screens/send-bitcoin-screen/fee-tier-selector"
 import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
 import {
   toBtcMoneyAmount,
@@ -457,28 +459,21 @@ describe("SendBitcoinDetailsScreen when a rate arrives after an amount was typed
 
 /** A short phone spaces the fields, the keypad and the CTA an even 10 apart. */
 describe("SendBitcoinDetailsScreen spacing", () => {
-  /** The nearest view above a node that sets the given style property. */
-  const setting = (testID: string, property: "rowGap" | "paddingTop") => {
-    for (let at = screen.getByTestId(testID).parent; at; at = at.parent) {
-      const value = StyleSheet.flatten(at.props.style)?.[property]
-      if (value !== undefined) return value
-    }
-    return undefined
-  }
+  const styleOf = (testID: string) =>
+    StyleSheet.flatten(screen.getByTestId(testID).props.style) ?? {}
+  const aboveCta = () =>
+    StyleSheet.flatten(screen.UNSAFE_getByType(GaloyPrimaryButton).props.containerStyle)
+      ?.marginTop
   const gaps = () => ({
     blocks: StyleSheet.flatten(
       screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle,
     )?.rowGap,
-    fields: setting("note-input", "rowGap"),
-    abovePad: setting("currency-keyboard", "paddingTop"),
-    aboveCta: StyleSheet.flatten(
-      screen.UNSAFE_getByType(GaloyPrimaryButton).props.containerStyle,
-    )?.marginTop,
+    fields: styleOf("send-amount-fields").rowGap,
+    abovePad: styleOf("send-amount-keypad").paddingTop,
+    aboveCta: aboveCta(),
   })
 
-  beforeEach(() => {
-    jest.clearAllMocks()
-    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS)
+  const noAmountInvoice = () =>
     mockCreatePaymentDetail.mockImplementation(
       ({ convertMoneyAmount, sendingWalletDescriptor }) =>
         createNoAmountLightningPaymentDetails({
@@ -488,10 +483,16 @@ describe("SendBitcoinDetailsScreen spacing", () => {
           sendingWalletDescriptor,
         }),
     )
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS)
+    noAmountInvoice()
   })
 
   afterEach(() => {
     mockIsSmallDevice = false
+    FEE_TIER_OPTIONS.isOnchain = false
   })
 
   it("keeps 14 between blocks and fields, 14 above the keypad and 20 above the CTA", () => {
@@ -505,6 +506,37 @@ describe("SendBitcoinDetailsScreen spacing", () => {
     renderScreen()
 
     expect(gaps()).toEqual({ blocks: 10, fields: 10, abovePad: 10, aboveCta: 10 })
+  })
+
+  /** On-chain adds the fee tiers above the note: the tallest amount step. */
+  it("spaces the on-chain fee tiers 10 apart with the other fields on a small device", () => {
+    mockIsSmallDevice = true
+    FEE_TIER_OPTIONS.isOnchain = true
+    renderScreen()
+
+    expect(
+      within(screen.getByTestId("send-amount-fields")).UNSAFE_getByType(FeeTierSelector),
+    ).toBeTruthy()
+    expect(gaps()).toEqual({ blocks: 10, fields: 10, abovePad: 10, aboveCta: 10 })
+  })
+
+  /** A fixed-amount invoice has no keypad; the CTA still sits 10 under the fields. */
+  it("keeps the CTA 10 under the fields when a fixed amount leaves no keypad", () => {
+    mockIsSmallDevice = true
+    mockCreatePaymentDetail.mockImplementation(
+      ({ convertMoneyAmount, sendingWalletDescriptor }) =>
+        createAmountLightningPaymentDetails({
+          paymentRequest: "lnbc1fixed",
+          paymentRequestAmount: toBtcMoneyAmount(1000),
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+    )
+    renderScreen()
+
+    expect(screen.queryByTestId("send-amount-keypad")).toBeNull()
+    expect(styleOf("send-amount-fields").rowGap).toBe(10)
+    expect(aboveCta()).toBe(10)
   })
 })
 

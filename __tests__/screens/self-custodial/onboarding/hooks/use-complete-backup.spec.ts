@@ -1,10 +1,10 @@
 import { renderHook } from "@testing-library/react-native"
 
-import { MigrationCheckpoint } from "@app/screens/account-migration/hooks"
 import { useCompleteBackup } from "@app/screens/self-custodial/onboarding/hooks/use-complete-backup"
+import { ScEvent } from "@app/self-custodial/measurement"
+import { AccountMode } from "@app/types/account"
 import { AccountType } from "@app/types/wallet"
 import { reportError } from "@app/utils/error-logging"
-import { StorageFailure } from "@app/utils/storage/storage-failure"
 
 const mockNavigate = jest.fn()
 const mockReplace = jest.fn()
@@ -48,6 +48,17 @@ jest.mock("@app/screens/account-migration/hooks", () => ({
   }),
 }))
 
+const mockSetAccountMode = jest.fn()
+jest.mock("@app/self-custodial/hooks/use-self-custodial-account-mode", () => ({
+  useSelfCustodialAccountMode: () => ({ setAccountMode: mockSetAccountMode }),
+}))
+
+const mockMeasureFor = jest.fn()
+jest.mock("@app/self-custodial/measurement", () => ({
+  ...jest.requireActual("@app/self-custodial/measurement"),
+  measureFor: (...args: readonly unknown[]) => mockMeasureFor(...args),
+}))
+
 jest.mock("@app/utils/error-logging", () => ({
   reportError: jest.fn(),
 }))
@@ -85,13 +96,7 @@ describe("useCompleteBackup", () => {
 
     expect(mockMarkBackupCompletedFor).toHaveBeenCalledWith("migration-uuid", "manual")
     expect(mockSetBackupCompleted).not.toHaveBeenCalled()
-    expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.ChooseExperience)
-    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialChooseExperience", {
-      onContinue: {
-        route: "accountMigrationBalancesOverview",
-        accountId: "migration-uuid",
-      },
-    })
+    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationBalancesOverview")
     // The provisioned account has no funds and so no bundle yet: the export step,
     // which reads the active account, is never reached from a migration.
     expect(mockNavigate).not.toHaveBeenCalledWith(
@@ -101,59 +106,40 @@ describe("useCompleteBackup", () => {
     expect(reportError).not.toHaveBeenCalled()
   })
 
-  /** The mode screen is not a commit point, so a resume routes to the explainer with or
-   *  without this checkpoint. Blocking on the write would buy no resume behaviour and would
-   *  strand a user who just finished their backup on a screen with nothing left to do. */
-  it("continues to the mode screen when the checkpoint write fails", async () => {
-    mockSaveCheckpoint.mockResolvedValueOnce({
-      isSaved: false,
-      failure: StorageFailure.Unknown,
-    })
-
+  /** A migrating user was custodial, so their region is already known: the new account is
+   *  always Enhanced and the user is never asked to pick a mode. */
+  it("records Enhanced for the provisioned account instead of asking for a mode", async () => {
     const { result } = renderHook(() => useCompleteBackup())
 
     await result.current({ method: "manual" })
 
-    expect(mockToastShow).not.toHaveBeenCalled()
-    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialChooseExperience", {
-      onContinue: {
-        route: "accountMigrationBalancesOverview",
-        accountId: "migration-uuid",
-      },
-    })
-    /** Not gated on, but reported: it is the same store the commit point depends on. */
-    expect(reportError).toHaveBeenCalledWith(
-      "Migration choose-experience checkpoint save",
-      expect.any(Error),
+    expect(mockSetAccountMode).toHaveBeenCalledWith(
+      "migration-uuid",
+      AccountMode.Enhanced,
     )
+    expect(mockMeasureFor).toHaveBeenCalledWith(
+      { accountId: "migration-uuid", mode: AccountMode.Enhanced },
+      ScEvent.AccountModeSelected,
+      { mode: AccountMode.Enhanced },
+    )
+    expect(mockNavigate).not.toHaveBeenCalledWith(
+      "selfCustodialChooseExperience",
+      expect.anything(),
+    )
+    /** The mode step is gone, so no checkpoint is recorded for it. */
+    expect(mockSaveCheckpoint).not.toHaveBeenCalled()
   })
 
-  /** Not gated on, but not silent either: a store refusing this write is the same store
-   *  the commit point is about to depend on. */
-  it("reports a choose-experience checkpoint write the store refused", async () => {
-    mockSaveCheckpoint.mockResolvedValueOnce({
-      isSaved: false,
-      failure: StorageFailure.Unknown,
-    })
+  it("leaves the mode alone on a standalone backup", () => {
+    mockAccountType = AccountType.SelfCustodial
+    mockIsSelfCustodial = true
 
     const { result } = renderHook(() => useCompleteBackup())
 
-    await result.current({ method: "manual" })
+    result.current({ method: "manual" })
 
-    expect(reportError).toHaveBeenCalledTimes(1)
-    expect(reportError).toHaveBeenCalledWith(
-      "Migration choose-experience checkpoint save",
-      expect.objectContaining({ message: "Choose-experience step was not persisted" }),
-    )
-  })
-
-  it("reports nothing when the choose-experience checkpoint write lands", async () => {
-    const { result } = renderHook(() => useCompleteBackup())
-
-    await result.current({ method: "manual" })
-
-    expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.ChooseExperience)
-    expect(reportError).not.toHaveBeenCalled()
+    expect(mockSetAccountMode).not.toHaveBeenCalled()
+    expect(mockMeasureFor).not.toHaveBeenCalled()
   })
 
   it("marks the active self-custodial account on a standalone backup (no migration)", () => {
@@ -201,6 +187,7 @@ describe("useCompleteBackup", () => {
 
     expect(mockMarkBackupCompletedFor).not.toHaveBeenCalled()
     expect(mockSetBackupCompleted).not.toHaveBeenCalled()
+    expect(mockSetAccountMode).not.toHaveBeenCalled()
     expect(reportError).toHaveBeenCalled()
     expect(mockToastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "resume failed" }),
@@ -226,10 +213,8 @@ describe("useCompleteBackup", () => {
     expect(mockToastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "generic error" }),
     )
-    expect(mockNavigate).not.toHaveBeenCalledWith(
-      "selfCustodialChooseExperience",
-      expect.anything(),
-    )
+    expect(mockSetAccountMode).not.toHaveBeenCalled()
+    expect(mockNavigate).not.toHaveBeenCalledWith("accountMigrationBalancesOverview")
   })
 
   /** The emergency bundle is not part of the backup flow: a manual backup keeps
