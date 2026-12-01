@@ -14,6 +14,7 @@ import { BulletinCarouselItemContext } from "./bulletin-carousel-context"
 const MAX_BODY_LINES = 4
 
 import { radius } from "@app/rne-theme/radius"
+import { fonts } from "@app/rne-theme/fonts"
 
 export type NotificationCardUIProps = {
   title: string
@@ -225,7 +226,7 @@ const useStyles = makeStyles(({ colors }) => ({
   bulletinButtonTitle: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.textOnAccent,
   },
 }))

@@ -2356,15 +2356,41 @@
         "title": "Confirmer le paiement",
         "totalLabel": "Solde :",
         "totalExceed": "Le total excède votre solde de {balance: string}",
+        "feeExceedsAmount": "Les frais de réseau dépassent le montant que vous envoyez",
         "maxFeeSelected": "Il s’agit des frais maximums qui vous seront facturés pour cette transaction. Il peut s’avérer inférieur une fois le paiement effectué.",
         "invoiceAlreadyPaid": "Cette facture a déjà été payée",
         "somethingWentWrong": "Une erreur est survenue",
+        "priceUpdated": "Le prix a changé, les montants ont donc été mis à jour. Vérifiez-les avant d'envoyer.",
         "paymentAlreadyAttempted": "Paiement déjà tenté.\n\nSi vous souhaitez renvoyer ce paiement, recommencez depuis le début.",
-        "slideToConfirm": "Glissez pour confirmer",
+        "paymentMayStillLand": "Patientez un instant, le paiement devrait aboutir bientôt. Votre argent arrivera en toute sécurité ou restera chez vous.",
         "slideConfirming": "Confirmation en cours…",
+        "slideToSend": "Glissez pour envoyer",
+        "calculatingFee": "Calcul des frais…",
+        "sendProgress": {
+            "reviewing": "Vérification",
+            "signing": "Signature",
+            "findingRoute": "Recherche d'un itinéraire",
+            "broadcasting": "Diffusion",
+            "checkingDelivery": "Vérification de la livraison",
+            "almostThere": "Presque fini",
+            "anyTimeNow": "D'un instant à l'autre",
+            "hangTight": "Encore un instant",
+            "stillOnItsWay": "Toujours en route"
+        },
         "copiedDestination": "Destination copiée dans le presse-papiers",
-        "lightningRecommended": "Frais élevés ! Nous recommandons Lightning.",
-        "usdRemainderSweep": "Solde restant {remaining: string} ({remainingSats: string}) sera converti en Bitcoin. Minimum en USD : {minimum: string}."
+        "lightningRecommended": "Frais élevés. Nous recommandons Lightning.",
+        "sending": "Envoi en cours",
+        "sent": "Envoyé",
+        "receipt": "Reçu",
+        "sentAnnouncement": "Envoyé, {amount: string}",
+        "fromBalance": "Depuis le solde",
+        "details": "Détails",
+        "changeAmount": "Modifier le montant",
+        "tryAgain": "Réessayer",
+        "home": "Accueil",
+        "dustSweepSheetTitle": "Avant d'envoyer",
+        "usdRemainderSweep": "Solde restant {remaining: string} ({remainingSats: string}) sera converti en Bitcoin. Minimum en USD : {minimum: string}.",
+        "sendAnyway": "J'ai vérifié mon historique, envoyer quand même"
     },
     "SendBitcoinDestinationScreen": {
         "usernameNowAddress": "Les identifiants {bankName: string} sont maintenant les adresses {bankName: string}.",
@@ -2407,8 +2433,16 @@
     "SendBitcoinScreen": {
         "willBeSentToMempoolBy": "La transaction devrait être soumise au mempool",
         "amount": "Montant",
+        "addAmount": "Ajouter un montant",
+        "slideToSelectAmount": "Glissez pour choisir le montant",
+        "lowFunds": "Fonds insuffisants",
         "amountExceed": "Le montant excède votre solde de {balance: string}",
         "amountExceedsLimit": "Le montant excède le restant de votre limite journalière qui est de {limit: string}",
+        "limitsUnavailable": "Nous n'avons pas pu vérifier votre limite journalière. Réessayez dans un instant.",
+        "problemSheetTitle": "Un petit problème",
+        "changeDestination": "Modifier la destination",
+        "recipientUnreachableTitle": "Impossible de joindre le destinataire",
+        "recipientWrongAmountTitle": "Le destinataire a indiqué un montant incorrect",
         "upgradeAccountToIncreaseLimit": "Mettre à jour votre compte pour augmenter votre limite",
         "amountIsRequired": "Un montant est requis",
         "cost": "Coût",
@@ -2427,10 +2461,11 @@
         "title": "Envoyer des bitcoins",
         "failedToFetchLnurlInvoice": "Échec de la récupération de la facture lnurl",
         "lnurlInvoiceIncorrectAmount": "Le serveur lnurl a répondu avec une facture contenant un montant incorrect",
-        "confirmFeesModal": {
+        "highFeeSheet": {
             "title": "Alerte frais élevés !",
-            "content": "Vos frais représentent plus de 50 % du montant envoyé. Êtes-vous sûr de vouloir continuer ?\n\nPour réduire les frais, demandez au destinataire d'accepter la transaction via Lightning",
-            "confirmButton": "J'en suis sûr à 100 %"
+            "body": "Vos frais représentent 50 % ou plus du montant envoyé. Voulez-vous vraiment continuer ?",
+            "cancelPayment": "Annuler le paiement",
+            "acceptFee": "Accepter les frais"
         },
         "copiedDestination": "Destination copiée dans le presse-papiers",
         "pendingPayment": "Le paiement a été envoyé, mais n'a pas encore été confirmé.\n\nIl est possible que le paiement ne soit pas confirmé, auquel cas les fonds seront restitués à votre compte.",
@@ -2458,7 +2493,8 @@
         "sdkInsufficientFunds": "Fonds insuffisants pour cette transaction.",
         "sdkAmountTooLow": "Le montant est trop faible pour une transaction on-chain.",
         "sdkNetworkError": "Erreur réseau. Vérifiez votre connexion et réessayez.",
-        "sdkGenericError": "Impossible d'estimer les frais. Essayez un montant différent."
+        "sdkGenericError": "Impossible d'estimer les frais. Essayez un montant différent.",
+        "onchainSelfPayment": "C'est l'adresse de votre propre portefeuille. Vous ne pouvez pas vous envoyer un paiement on-chain."
     },
     "SettingsScreen": {
         "createAddress": "Créer une adresse Lightning",
@@ -2974,6 +3010,7 @@
         "note": "Note",
         "notification": "Notification",
         "ok": "OK",
+        "okay": "D'accord",
         "or": "ou",
         "openWallet": "Ouvrir Portefeuille",
         "onchain": "Onchain",
@@ -3119,6 +3156,14 @@
     },
     "AmountInputButton": {
         "tapToSetAmount": "Fixer le montant"
+    },
+    "Accessibility": {
+        "deleteKey": "Effacer",
+        "swapCurrencyHint": "Change la devise dans laquelle vous saisissez le montant",
+        "switchToWallet": "Passer à {wallet: string}",
+        "copy": "Copier",
+        "balanceHidden": "Solde masqué",
+        "revealBalanceHint": "Affiche votre solde sur cet écran"
     },
     "AppUpdate": {
         "needToUpdateSupportMessage": "J’ai besoin de mettre à jour la dernière version sur mon app. J’utilise l’app {os: string} avec la version {version: string}.",
@@ -3659,8 +3704,14 @@
                 "paymentTitle": "Paiement",
                 "acceptButton": "Accepter",
                 "payButton": "Continuer et Payer",
-                "cardTitle": "Blink Privé",
+                "cardTitle": "Blink Orange",
+                "free": "Gratuit",
+                "forNow": "pour l'instant",
                 "perYear": "par an",
+                "freeBreakdown": {
+                    "card": "Blink Card",
+                    "memberBenefits": "Autres avantages membres"
+                },
                 "status": {
                     "label": "Statut",
                     "specialOfferLabel": "Offre spéciale",
@@ -3681,35 +3732,53 @@
                     "text": "J'ai examiné et j'accepte le",
                     "linkText": "Barème des Frais de Blink Card"
                 },
-                "renew": "Je comprends que mon abonnement se renouvellera automatiquement dans {months: number} mois"
+                "renew": "Je comprends que mon abonnement se renouvellera automatiquement dans {months: number} mois",
+                "freeNotice": "Je comprends que Blink Orange est gratuit pour l'instant et que des frais d'adhésion pourront être introduits plus tard, avec préavis"
+            },
+            "CardVerifyIdentity": {
+                "title": "Vérifiez votre identité",
+                "description": "Pour activer votre Blink Card, l'émetteur de la carte doit vérifier votre identité (KYC). Vous aurez besoin de :",
+                "requirements": {
+                    "governmentId": "Une pièce d'identité officielle",
+                    "selfie": "Un selfie / test de vivacité",
+                    "proofOfAddress": "Un justificatif de domicile",
+                    "questions": "Quelques questions vous concernant"
+                },
+                "buttonText": "Continuer"
             },
             "CardIntroducing": {
                 "title": "Présentation",
                 "cardInfo": {
-                    "bitcoinCard": "La carte Visa Blink",
+                    "bitcoinCard": "La Blink Card",
                     "for": "pour",
-                    "maximalist": "Maximalistes Bitcoin"
+                    "bitcoiners": "Bitcoiners"
                 },
                 "buttonText": "Continuer"
             },
             "CardDetails": {
-                "title": "Avantages supplémentaires",
+                "title": "Ce qui est inclus",
                 "features": {
-                    "accountManager": "Gestionnaire de compte dédié",
-                    "support": "Support prioritaire",
-                    "onchainDeposits": "50% de remboursement sur les frais de transaction",
-                    "circularEconomies": "100 $ pour les économies circulaires"
+                    "card": {
+                        "title": "Blink Card",
+                        "subtitle": "votre carte Visa, prête dès aujourd'hui"
+                    },
+                    "accountManager": {
+                        "title": "Gestionnaire de compte personnel",
+                        "subtitle": "et support prioritaire"
+                    },
+                    "onOffRamping": "Entrées et sorties d'argent"
                 },
-                "andMore": "... et plus à venir en 2026",
+                "availableIn": "dans {months} mois",
+                "footnote": "Certaines fonctionnalités seront disponibles d'ici {months} mois. La carte est prête dès aujourd'hui.",
                 "buttonText": "Continuer"
             },
             "WelcomeOnboard": {
                 "welcomeMessage": {
                     "title": "Bienvenue à bord",
-                    "subtitle": "Chez Blink Privé",
+                    "subtitle": "Chez Blink Orange",
                     "paragraphs": {
-                        "body1": "Quelqu'un a pensé à vous et a suggéré que nous devrions vous inviter à Blink Privé. Probablement parce que vous êtes un Bitcoiner formidable.",
-                        "body2": "Notre objectif pour 2026 est de remplir le programme avec tellement d'avantages qu'il sera évident de renouveler l'année prochaine."
+                        "body1": "Quelqu'un a pensé à vous et a suggéré que nous devrions vous inviter à Blink Orange. Probablement parce que vous êtes un Bitcoiner formidable.",
+                        "body2": "Blink Orange est le premier niveau de l'adhésion Blink pour les Bitcoiners, sur invitation. La Blink Card et votre gestionnaire de compte personnel sont deux des premiers services que nous proposons — le reste, nous le construisons d'ici 2027."
                     }
                 },
                 "buttonText": "Allons-y"
@@ -3725,11 +3794,11 @@
                 "fields": {
                     "occupation": {
                         "label": "Profession",
-                        "placeholder": "Sélectionnez votre profession"
+                        "placeholder": "Sélectionnez"
                     },
                     "annualSalaryRange": {
                         "label": "Salaire annuel",
-                        "placeholder": "Sélectionnez votre fourchette salariale"
+                        "placeholder": "Sélectionnez le salaire"
                     },
                     "accountPurpose": {
                         "label": "Objectif du compte",
@@ -3740,7 +3809,6 @@
                         "placeholder": "Sélectionnez votre fourchette de dépenses"
                     }
                 },
-                "buttonText": "Soumettre la demande",
                 "select": "sélectionner"
             },
             "Acknowledgement": {
@@ -3756,17 +3824,21 @@
                     "and": ", et les",
                     "cardTermsLinkText": "Conditions de la carte Blink"
                 },
-                "certifyAccuracy": "Je certifie que les informations que j'ai fournies sont exactes et que je respecterai toutes les règles et exigences liées à ma carte Blink Visa",
-                "acknowledgeSolicitation": "Je reconnais que demander la carte Blink Visa ne constitue pas une sollicitation non autorisée"
+                "certifyAccuracy": "Je certifie que les informations que j'ai fournies sont exactes et que je respecterai toutes les règles et exigences liées à ma carte Blink",
+                "acknowledgeSolicitation": "Je reconnais que demander la carte Blink ne constitue pas une sollicitation non autorisée"
             },
             "CardPreapproved": {
-                "title": "Vous avez été pré-approuvé pour la carte Blink Visa !",
+                "title": "Votre Blink Card est prête !",
+                "subtitle": "Vous pouvez maintenant activer votre carte et commencer à l'utiliser",
                 "buttonText": "Fermer"
+            },
+            "CardDeclined": {
+                "title": "Nous n'avons pas pu approuver votre demande de carte",
+                "subtitle": "Votre gestionnaire de compte vous contactera."
             },
             "CardProcessing": {
                 "title": "Traitement de votre demande",
-                "subtitle": "Nous vous préviendrons dès que nous serons prêts",
-                "buttonText": "Fermer"
+                "subtitle": "Cela peut prendre jusqu'à une minute"
             },
             "WelcomeInvest": {
                 "welcomeMessage": {
@@ -3943,17 +4015,22 @@
         "migrateNowModal": {
             "title": "Migrez maintenant vers un compte non-custodial",
             "body": "Vous ne pouvez plus recevoir de fonds sur votre compte custodial. Blink a mis fin au service custodial dans votre région et ce compte sera inactivé à la fin du {date}.\n\nMigrez maintenant vers un compte non-custodial.",
+            "bodyLevelZero": "Vous ne pouvez plus recevoir de fonds sur ce compte d'essai. Blink ferme les comptes d'essai et ce compte sera inactivé à la fin du {date}.\n\nMigrez maintenant vers un compte non-custodial.",
             "migrateCta": "Migrer maintenant"
         },
         "reminderBulletin": {
             "title": "Important",
             "body": "Passez à un compte non-custodial via la migration guidée, ou retirez vos fonds, avant le {date}. La réception s'arrête le {receiveStopsDate}.",
+            "bodySingleDate": "Passez à un compte non-custodial via la migration guidée, ou retirez vos fonds, avant le {date} — tout se fait en quelques gestes.",
+            "bodyLevelZero": "Passez à un compte non-custodial via la migration guidée, ou retirez vos fonds, avant le {date}.",
             "bodyReceiveDisabled": "La réception s'est arrêtée. Passez à un compte non-custodial via la migration guidée, ou retirez vos fonds, avant le {date}.",
             "migrateCta": "Migrer"
         },
         "offboardBulletin": {
             "title": "Important",
-            "body": "Votre compte est enregistré dans une région où nous ne pouvons pas proposer de comptes. Retirez vos fonds avant le 31 août. La réception s'arrête le 10 août."
+            "bodyTwoDates": "Blink ne peut pas proposer de comptes custodial dans votre région. Retirez vos fonds avant le {date} — sans aucuns frais de la part de Blink. La réception s'arrête le {receiveStopsDate}. Si vous pensez que votre compte a été concerné par erreur, vous pouvez vérifier votre lieu de résidence actuel dans l'app.",
+            "bodySingleDate": "Blink ne peut pas proposer de comptes custodial dans votre région. Retirez vos fonds avant le {date} — sans aucuns frais de la part de Blink. Si vous pensez que votre compte a été concerné par erreur, vous pouvez vérifier votre lieu de résidence actuel dans l'app.",
+            "bodyReceiveOff": "Blink ne peut pas proposer de comptes custodial dans votre région. Retirez vos fonds avant le {date} — sans aucuns frais de la part de Blink. La réception est désactivée. Si vous pensez que votre compte a été concerné par erreur, vous pouvez vérifier votre lieu de résidence actuel dans l'app."
         },
         "dollarBalanceModal": {
             "title": "Nous ne pouvons pas migrer votre solde en dollars",
@@ -4009,8 +4086,10 @@
         "resumeFailed": "Une erreur s'est produite lors de la reprise de votre migration. Veuillez la recommencer.",
         "migrationRequiredBody": "Il est temps de migrer votre compte custodial vers un compte non-custodial.",
         "migrationRequiredForcedBody": "Il est temps de migrer votre compte custodial vers un compte non-custodial. C'est requis pour des raisons réglementaires.\n\nPas d'inquiétude, le non-custodial sera meilleur pour vous à long terme.",
+        "migrationRequiredForcedBodyLevelZero": "Blink ferme les comptes d'essai. Transférez votre solde vers un compte non-custodial. Cela ne prend que quelques gestes.",
         "migrationGateTitle": "Compte non accessible",
         "migrationGateBody": "Pour des raisons réglementaires, nous ne pouvons pas fournir de comptes custodial dans votre région. Transférez vos fonds vers un compte non-custodial avec Blink en suivant les étapes suivantes ou contactez-nous à <link>{email}</link>",
+        "migrationGateBodyLevelZero": "Les comptes d'essai sont désormais fermés. Votre solde est en sécurité. Transférez-le vers un compte non-custodial en suivant les étapes suivantes, gratuitement et sans limite de temps, ou contactez-nous à <link>{email}</link>",
         "bitcoinBalance": "Solde Bitcoin",
         "dollarBalance": "Solde en dollars",
         "moveToNonCustodial": "Passer au non-custodial",
@@ -4084,6 +4163,8 @@
         "pasteFailed": "Impossible de lire le presse-papier. Veuillez saisir votre phrase de sauvegarde manuellement.",
         "enterWord": "Mot",
         "invalidMnemonic": "Phrase de sauvegarde invalide. Veuillez vérifier si l'ordre des mots est correct.",
+        "invalidPhrase": "Phrase de sauvegarde invalide. Veuillez vérifier si l'ordre des mots est correct. Contactez l'<link>Assistance</link> si le problème persiste.",
+        "invalidWord": "Mot invalide, veuillez vérifier l'orthographe",
         "restoring": "Restauration de votre portefeuille...",
         "restoreSuccess": "Portefeuille restauré avec succès",
         "restoreFailed": "Échec de la restauration. Veuillez réessayer.",
@@ -4277,7 +4358,12 @@
         "belowMinimum": "Le montant est inférieur au minimum requis pour ce paiement. Essayez un montant plus grand.",
         "networkError": "Problème de connexion réseau. Vérifiez votre connexion et réessayez.",
         "invalidInput": "Les détails du paiement semblent invalides. Veuillez les vérifier et réessayer.",
-        "generic": "Le paiement n'a pas pu être finalisé. Réessayez dans un instant, ou utilisez un montant plus petit."
+        "generic": "Le paiement n'a pas pu être finalisé. Réessayez dans un instant, ou utilisez un montant plus petit.",
+        "outcomeUnknown": "Ce paiement a peut-être déjà été effectué. Vérifiez votre historique de transactions avant de le renvoyer.",
+        "earlierConversionPending": "Votre conversion précédente est encore en cours de confirmation. Réessayez dans quelques minutes.",
+        "earlierPaymentFound": "Votre paiement précédent vers cette destination a déjà été effectué, pour un montant différent. Vérifiez-le avant de renvoyer.",
+        "earlierConversionFound": "Votre conversion précédente a déjà été effectuée, pour un montant différent. Vérifiez-la dans votre historique de transactions avant de convertir à nouveau.",
+        "convertedMeanwhile": "Une conversion d'un montant proche vient d'être effectuée. Vérifiez votre solde avant de confirmer à nouveau celle-ci."
     },
     "SelfCustodialNetworkMismatch": {
         "toast": "Ce compte a été créé sur {network}. Passez à {network} pour l'utiliser."

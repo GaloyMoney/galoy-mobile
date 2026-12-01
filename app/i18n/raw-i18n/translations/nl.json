@@ -2356,15 +2356,41 @@
     "title": "Bevestig Betaling",
     "totalLabel": "Totaal:",
     "totalExceed": "Totaal overschrijdt uw saldo van {balance: string}",
+    "feeExceedsAmount": "De netwerkkosten zijn hoger dan het bedrag dat u verstuurt",
     "maxFeeSelected": "Dit zijn de maximale kosten die voor deze transactie in rekening worden gebracht. Het kan uiteindelijk minder zijn zodra de betaling is gedaan.",
     "invoiceAlreadyPaid": "Deze factuur is al betaald",
     "somethingWentWrong": "Er is iets misgegaan",
+    "priceUpdated": "De prijs is veranderd, dus de bedragen zijn bijgewerkt. Controleer ze voordat je verzendt.",
     "paymentAlreadyAttempted": "Betaling al geprobeerd.\n\nAls je deze betaling opnieuw wilt doen, begin dan opnieuw.",
-    "slideToConfirm": "Veeg om te bevestigen",
+    "paymentMayStillLand": "Wacht even, de betaling gaat waarschijnlijk snel door. Uw geld komt veilig aan of blijft bij u.",
     "slideConfirming": "Bevestigen...",
+    "slideToSend": "Veeg om te verzenden",
+    "calculatingFee": "Kosten berekenen…",
+    "sendProgress": {
+      "reviewing": "Controleren",
+      "signing": "Ondertekenen",
+      "findingRoute": "Route zoeken",
+      "broadcasting": "Uitzenden",
+      "checkingDelivery": "Aflevering controleren",
+      "almostThere": "Bijna klaar",
+      "anyTimeNow": "Elk moment nu",
+      "hangTight": "Even volhouden",
+      "stillOnItsWay": "Nog onderweg"
+    },
     "copiedDestination": "Bestemming naar het klembord gekopieerd",
-    "lightningRecommended": "Hoge kosten! We raden Lightning aan.",
-    "usdRemainderSweep": "Resterend saldo {remaining: string} ({remainingSats: string}) wordt omgezet naar Bitcoin. USD-minimum: {minimum: string}."
+    "lightningRecommended": "Hoge kosten. We raden Lightning aan.",
+    "sending": "Verzenden",
+    "sent": "Verzonden",
+    "receipt": "Bon",
+    "sentAnnouncement": "Verzonden, {amount: string}",
+    "fromBalance": "Van saldo",
+    "details": "Details",
+    "changeAmount": "Bedrag wijzigen",
+    "tryAgain": "Opnieuw proberen",
+    "home": "Thuisscherm",
+    "dustSweepSheetTitle": "Voordat u verstuurt",
+    "usdRemainderSweep": "Resterend saldo {remaining: string} ({remainingSats: string}) wordt omgezet naar Bitcoin. USD-minimum: {minimum: string}.",
+    "sendAnyway": "Ik heb mijn geschiedenis gecontroleerd, toch versturen"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "{bankName: string} gebruikersnamen zijn nu {bankName: string} adressen.",
@@ -2407,8 +2433,16 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Transactie wordt naar de mempool verzonden",
     "amount": "Bedrag",
+    "addAmount": "Bedrag toevoegen",
+    "slideToSelectAmount": "Veeg om het bedrag te kiezen",
+    "lowFunds": "Onvoldoende saldo",
     "amountExceed": "Bedrag overschrijdt uw saldo van {balance: string}",
     "amountExceedsLimit": "Bedrag overschrijdt uw resterende dagelijkse limiet van {limit: string}",
+    "limitsUnavailable": "We konden uw dagelijkse limiet niet controleren. Probeer het zo opnieuw.",
+    "problemSheetTitle": "Een klein probleem",
+    "changeDestination": "Bestemming wijzigen",
+    "recipientUnreachableTitle": "Kon de ontvanger niet bereiken",
+    "recipientWrongAmountTitle": "De ontvanger gaf een verkeerd bedrag op",
     "upgradeAccountToIncreaseLimit": "Upgrade uw account om uw limiet te verhogen",
     "amountIsRequired": "Bedrag is vereist",
     "cost": "Kosten",
@@ -2427,10 +2461,11 @@
     "title": "Verzend Bitcoin",
     "failedToFetchLnurlInvoice": "Kan ln-url factuur niet ophalen",
     "lnurlInvoiceIncorrectAmount": "De ln-url server reageerde met een factuur met een onjuist bedrag.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Waarschuwing: hoge kosten!",
-      "content": "Je kosten zijn meer dan 50% hoger dan het verzonden bedrag. Weet je zeker dat je wilt doorgaan?\n\nOm de kosten te verlagen, vraag de ontvanger om de transactie via Lightning te accepteren",
-      "confirmButton": "Ik weet het 100% zeker"
+      "body": "Je kosten zijn 50% of meer van het bedrag dat je verstuurt. Weet je zeker dat je wilt doorgaan?",
+      "cancelPayment": "Betaling annuleren",
+      "acceptFee": "Accepteer kosten"
     },
     "copiedDestination": "Bestemming naar het klembord gekopieerd",
     "pendingPayment": "De betaling is verzonden, maar nog niet bevestigd.\n\nHet is mogelijk dat de betaling niet wordt bevestigd, in dat geval worden de fondsen teruggestort naar je account.",
@@ -2458,7 +2493,8 @@
     "sdkInsufficientFunds": "Onvoldoende saldo voor deze transactie.",
     "sdkAmountTooLow": "Het bedrag is te laag voor een on-chain transactie.",
     "sdkNetworkError": "Netwerkfout. Controleer uw verbinding en probeer het opnieuw.",
-    "sdkGenericError": "Kan kosten niet schatten. Probeer een ander bedrag."
+    "sdkGenericError": "Kan kosten niet schatten. Probeer een ander bedrag.",
+    "onchainSelfPayment": "Dit is het adres van uw eigen wallet. U kunt geen on-chain betaling naar uzelf sturen."
   },
   "SettingsScreen": {
     "createAddress": "Lightning-adres aanmaken",
@@ -2974,6 +3010,7 @@
     "note": "Noot",
     "notification": "Melding",
     "ok": "OK",
+    "okay": "Oké",
     "or": "of",
     "openWallet": "Open Wallet",
     "onchain": "Onchain",
@@ -3119,6 +3156,14 @@
   },
   "AmountInputButton": {
     "tapToSetAmount": "Stel bedrag in"
+  },
+  "Accessibility": {
+    "deleteKey": "Wissen",
+    "swapCurrencyHint": "Wisselt de valuta waarin je het bedrag invoert",
+    "switchToWallet": "Overschakelen naar {wallet: string}",
+    "copy": "Kopiëren",
+    "balanceHidden": "Saldo verborgen",
+    "revealBalanceHint": "Toont je saldo op dit scherm"
   },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Ik moet mijn app bijwerken naar de nieuwste versie. Ik gebruik de app {os: string} met versie {version: string}.",
@@ -3659,8 +3704,14 @@
         "paymentTitle": "Betaling",
         "acceptButton": "Accepteren",
         "payButton": "Doorgaan en Betalen",
-        "cardTitle": "Blink Privé",
+        "cardTitle": "Blink Orange",
+        "free": "Gratis",
+        "forNow": "voorlopig",
         "perYear": "per jaar",
+        "freeBreakdown": {
+          "card": "Blink Card",
+          "memberBenefits": "Andere ledenvoordelen"
+        },
         "status": {
           "label": "Status",
           "specialOfferLabel": "Speciale aanbieding",
@@ -3681,35 +3732,53 @@
           "text": "Ik heb beoordeeld en ga akkoord met het",
           "linkText": "Blink Card-tarievenoverzicht"
         },
-        "renew": "Ik begrijp dat mijn abonnement automatisch over {months: number} maanden wordt verlengd"
+        "renew": "Ik begrijp dat mijn abonnement automatisch over {months: number} maanden wordt verlengd",
+        "freeNotice": "Ik begrijp dat Blink Orange voorlopig gratis is en dat er later, met aankondiging, een lidmaatschapsbijdrage kan worden ingevoerd"
+      },
+      "CardVerifyIdentity": {
+        "title": "Verifieer uw identiteit",
+        "description": "Om uw Blink Card te activeren, moet de kaartuitgever verifiëren wie u bent (KYC). U hebt nodig:",
+        "requirements": {
+          "governmentId": "Een officieel identiteitsbewijs",
+          "selfie": "Een selfie / levendheidscontrole",
+          "proofOfAddress": "Bewijs van adres",
+          "questions": "Een paar vragen over u"
+        },
+        "buttonText": "Doorgaan"
       },
       "CardIntroducing": {
         "title": "Introductie",
         "cardInfo": {
-          "bitcoinCard": "De Blink Visa-kaart",
+          "bitcoinCard": "De Blink Card",
           "for": "voor",
-          "maximalist": "Bitcoin Maximalisten"
+          "bitcoiners": "Bitcoiners"
         },
         "buttonText": "Doorgaan"
       },
       "CardDetails": {
-        "title": "Extra voordelen",
+        "title": "Wat is inbegrepen",
         "features": {
-          "accountManager": "Toegewezen accountmanager",
-          "support": "Prioriteitsondersteuning",
-          "onchainDeposits": "50% terug op transactiekosten",
-          "circularEconomies": "$100 voor circulaire economieën"
+          "card": {
+            "title": "Blink Card",
+            "subtitle": "je Visa-kaart, vandaag klaar"
+          },
+          "accountManager": {
+            "title": "Persoonlijke accountmanager",
+            "subtitle": "en voorrang bij support"
+          },
+          "onOffRamping": "Geld storten en opnemen"
         },
-        "andMore": "... en meer komt in 2026",
+        "availableIn": "over {months} maanden",
+        "footnote": "Sommige functies komen binnen {months} maanden beschikbaar. De kaart is vandaag klaar.",
         "buttonText": "Doorgaan"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Welkom aan boord",
-          "subtitle": "Bij Blink Privé",
+          "subtitle": "Bij Blink Orange",
           "paragraphs": {
-            "body1": "Iemand dacht aan jou en stelde voor dat we je moesten uitnodigen voor Blink Privé. Waarschijnlijk omdat je een geweldige Bitcoiner bent.",
-            "body2": "Ons doel voor 2026 is het programma te vullen met zoveel voordelen dat het vanzelfsprekend is om volgend jaar te verlengen."
+            "body1": "Iemand dacht aan jou en stelde voor dat we je moesten uitnodigen voor Blink Orange. Waarschijnlijk omdat je een geweldige Bitcoiner bent.",
+            "body2": "Blink Orange is het eerste niveau van het Blink-lidmaatschap voor Bitcoiners, alleen op uitnodiging. De Blink Card en je persoonlijke accountmanager zijn twee van de eerste diensten die we aanbieden — de rest bouwen we tot en met 2027."
           }
         },
         "buttonText": "Laten we gaan"
@@ -3786,11 +3855,11 @@
         "fields": {
           "occupation": {
             "label": "Beroep",
-            "placeholder": "Selecteer je beroep"
+            "placeholder": "Selecteer"
           },
           "annualSalaryRange": {
             "label": "Jaarsalaris",
-            "placeholder": "Selecteer je salarisniveau"
+            "placeholder": "Selecteer salaris"
           },
           "accountPurpose": {
             "label": "Accountdoel",
@@ -3801,7 +3870,6 @@
             "placeholder": "Selecteer je uitgavenniveau"
           }
         },
-        "buttonText": "Aanvraag indienen",
         "select": "selecteer"
       },
       "Acknowledgement": {
@@ -3817,17 +3885,21 @@
           "and": ", en de",
           "cardTermsLinkText": "Blink Card-voorwaarden"
         },
-        "certifyAccuracy": "Ik verklaar dat de door mij verstrekte informatie juist is en dat ik alle regels en vereisten met betrekking tot mijn Blink Visa-kaart zal naleven",
-        "acknowledgeSolicitation": "Ik erken dat het aanvragen van de Blink Visa-kaart geen ongeoorloofde werving vormt"
+        "certifyAccuracy": "Ik verklaar dat de door mij verstrekte informatie juist is en dat ik alle regels en vereisten met betrekking tot mijn Blink-kaart zal naleven",
+        "acknowledgeSolicitation": "Ik erken dat het aanvragen van de Blink-kaart geen ongeoorloofde werving vormt"
       },
       "CardPreapproved": {
-        "title": "U bent vooraf goedgekeurd voor de Blink Visa-kaart!",
+        "title": "Je Blink Card is klaar!",
+        "subtitle": "Je kunt je kaart nu activeren en in gebruik nemen",
         "buttonText": "Sluiten"
+      },
+      "CardDeclined": {
+        "title": "We konden je kaartaanvraag niet goedkeuren",
+        "subtitle": "Je accountmanager neemt contact met je op."
       },
       "CardProcessing": {
         "title": "Je aanvraag wordt verwerkt",
-        "subtitle": "We laten het je weten zodra we klaar zijn",
-        "buttonText": "Sluiten"
+        "subtitle": "Dit kan tot een minuut duren"
       }
     }
   },
@@ -3943,17 +4015,22 @@
     "migrateNowModal": {
       "title": "Migreer nu naar een niet-bewaarde rekening",
       "body": "Je kunt geen geld meer ontvangen op je bewaarde rekening. Blink heeft de bewaardienst in jouw regio stopgezet en deze rekening wordt tegen het einde van {date} gedeactiveerd.\n\nMigreer nu naar een niet-bewaarde rekening.",
+      "bodyLevelZero": "Je kunt geen geld meer ontvangen op dit proefaccount. Blink sluit proefaccounts en dit account wordt tegen het einde van {date} gedeactiveerd.\n\nMigreer nu naar een niet-bewaarde rekening.",
       "migrateCta": "Migreer nu"
     },
     "reminderBulletin": {
       "title": "Belangrijk",
       "body": "Stap vóór {date} over naar een niet-bewaarde rekening via begeleide migratie, of neem je tegoed op. Ontvangen stopt op {receiveStopsDate}.",
+      "bodySingleDate": "Stap vóór {date} over naar een niet-bewaarde rekening via begeleide migratie, of neem je tegoed op — alles verhuist in een paar tikken.",
+      "bodyLevelZero": "Stap vóór {date} over naar een niet-bewaarde rekening via begeleide migratie, of neem je tegoed op.",
       "bodyReceiveDisabled": "Ontvangen is gestopt. Stap vóór {date} over naar een niet-bewaarde rekening via begeleide migratie, of neem je tegoed op.",
       "migrateCta": "Migreer"
     },
     "offboardBulletin": {
       "title": "Belangrijk",
-      "body": "Je account is geregistreerd in een regio waar we geen accounts kunnen aanbieden. Neem je geld op vóór 31 augustus. Ontvangen stopt op 10 augustus."
+      "bodyTwoDates": "Blink kan in jouw regio geen bewaarde rekeningen aanbieden. Neem je geld op vóór {date} — zonder kosten van Blink. Ontvangen stopt op {receiveStopsDate}. Denk je dat je account hier onterecht onder valt, dan kun je je huidige woonplaats in de app verifiëren.",
+      "bodySingleDate": "Blink kan in jouw regio geen bewaarde rekeningen aanbieden. Neem je geld op vóór {date} — zonder kosten van Blink. Denk je dat je account hier onterecht onder valt, dan kun je je huidige woonplaats in de app verifiëren.",
+      "bodyReceiveOff": "Blink kan in jouw regio geen bewaarde rekeningen aanbieden. Neem je geld op vóór {date} — zonder kosten van Blink. Ontvangen staat uit. Denk je dat je account hier onterecht onder valt, dan kun je je huidige woonplaats in de app verifiëren."
     },
     "dollarBalanceModal": {
       "title": "We kunnen je dollarsaldo niet migreren",
@@ -4009,8 +4086,10 @@
     "resumeFailed": "Er is iets misgegaan bij het hervatten van je migratie. Begin deze opnieuw.",
     "migrationRequiredBody": "Het is tijd om je bewaarde rekening te migreren naar een niet-bewaarde rekening.",
     "migrationRequiredForcedBody": "Het is tijd om je bewaarde rekening te migreren naar een niet-bewaarde rekening. Dit is vereist om regelgevende redenen.\n\nGeen zorgen, non-custodial is op de lange termijn beter voor je.",
+    "migrationRequiredForcedBodyLevelZero": "Blink sluit proefaccounts. Zet je saldo over naar een niet-bewaarde rekening. Het kost maar een paar tikken.",
     "migrationGateTitle": "Account niet toegankelijk",
     "migrationGateBody": "Om regelgevende redenen kunnen we geen custodial accounts aanbieden in jouw regio. Zet je geld over naar een non-custodial account bij Blink door de volgende stappen te volgen of neem contact met ons op via <link>{email}</link>",
+    "migrationGateBodyLevelZero": "Proefaccounts zijn nu gesloten. Je saldo is veilig. Zet het over naar een niet-bewaarde rekening door de volgende stappen te volgen, gratis en zonder tijdslimiet, of neem contact met ons op via <link>{email}</link>",
     "bitcoinBalance": "Bitcoin-saldo",
     "dollarBalance": "Dollarsaldo",
     "moveToNonCustodial": "Overstappen naar non-custodial",
@@ -4084,6 +4163,8 @@
     "pasteFailed": "Kan niet lezen van het klembord. Voer je back-upfrase handmatig in.",
     "enterWord": "Woord",
     "invalidMnemonic": "Ongeldige back-upzin. Controleer of de woordvolgorde correct is.",
+    "invalidPhrase": "Ongeldige back-upzin. Controleer of de woordvolgorde correct is. Neem contact op met <link>Support</link> als het probleem aanhoudt.",
+    "invalidWord": "Ongeldig woord, controleer de spelling",
     "restoring": "Je portemonnee wordt hersteld...",
     "restoreSuccess": "Portemonnee succesvol hersteld",
     "restoreFailed": "Herstel mislukt. Probeer opnieuw.",
@@ -4277,7 +4358,12 @@
     "belowMinimum": "Het bedrag is lager dan het vereiste minimum voor deze betaling. Probeer een groter bedrag.",
     "networkError": "Probleem met netwerkverbinding. Controleer je verbinding en probeer opnieuw.",
     "invalidInput": "De betalingsgegevens lijken ongeldig. Controleer ze en probeer opnieuw.",
-    "generic": "De betaling kon niet worden voltooid. Probeer het zo opnieuw, of gebruik een kleiner bedrag."
+    "generic": "De betaling kon niet worden voltooid. Probeer het zo opnieuw, of gebruik een kleiner bedrag.",
+    "outcomeUnknown": "Deze betaling is mogelijk al uitgevoerd. Controleer je transactiegeschiedenis voordat je hem opnieuw verstuurt.",
+    "earlierConversionPending": "Je eerdere wissel wordt nog bevestigd. Probeer het over een paar minuten opnieuw.",
+    "earlierPaymentFound": "Je eerdere betaling naar deze bestemming is al uitgevoerd, voor een ander bedrag. Controleer hem voordat je opnieuw verstuurt.",
+    "earlierConversionFound": "Je eerdere wissel is al uitgevoerd, voor een ander bedrag. Controleer hem in je transactiegeschiedenis voordat je opnieuw wisselt.",
+    "convertedMeanwhile": "Er is net een wissel van ongeveer dit bedrag uitgevoerd. Controleer je saldo voordat je deze opnieuw bevestigt."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Dit account is aangemaakt op {network}. Schakel over naar {network} om het te gebruiken."
