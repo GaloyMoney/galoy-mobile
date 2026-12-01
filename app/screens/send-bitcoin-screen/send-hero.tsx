@@ -226,7 +226,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
     setPreviousSecondary(secondaryAmount)
     setFoldingSecondary(active && !secondaryAmount ? previousSecondary : undefined)
   }
-  const secondaryText = secondaryAmount ?? foldingSecondary
+  const secondaryText = secondaryAmount || foldingSecondary
   const hasSecondary = Boolean(secondaryAmount)
 
   const secondaryShown = useSharedValue(hasSecondary ? 1 : 0)
