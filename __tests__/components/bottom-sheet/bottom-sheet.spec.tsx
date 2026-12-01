@@ -1,5 +1,13 @@
 import React from "react"
-import { BackHandler, Dimensions, Modal, StyleSheet, Text, View } from "react-native"
+import {
+  BackHandler,
+  Dimensions,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
 import { getAnimatedStyle } from "react-native-reanimated"
 import {
   fireGestureHandler,
@@ -230,6 +238,42 @@ describe("BottomSheet", () => {
     const modal = await waitFor(() => view.UNSAFE_getByType(Modal))
     expect(modal.props.statusBarTranslucent).toBe(true)
     expect(modal.props.navigationBarTranslucent).toBe(true)
+  })
+
+  /** React Native can't present a modal while another is still leaving (blink-wip#2357). */
+  describe("once its window has gone", () => {
+    it("reports it on iOS when the Modal's window is dismissed, not before", async () => {
+      const onHidden = jest.fn()
+      const view = renderSheet({ onHidden })
+      view.rerender(sheetElement({ onHidden, isVisible: false }))
+      expect(onHidden).not.toHaveBeenCalled()
+
+      const modal = await waitFor(() => view.UNSAFE_getByType(Modal))
+      act(() => modal.props.onDismiss())
+
+      expect(onHidden).toHaveBeenCalledTimes(1)
+    })
+
+    it("reports it on Android once the close is committed, its window going with it", () => {
+      jest.replaceProperty(Platform, "OS", "android")
+      const onHidden = jest.fn()
+      const view = renderSheet({ onHidden })
+      expect(onHidden).not.toHaveBeenCalled()
+
+      view.rerender(sheetElement({ onHidden, isVisible: false }))
+
+      expect(onHidden).toHaveBeenCalledTimes(1)
+      jest.restoreAllMocks()
+    })
+
+    it("reports nothing for a sheet that mounts hidden", () => {
+      jest.replaceProperty(Platform, "OS", "android")
+      const onHidden = jest.fn()
+      renderSheet({ onHidden, isVisible: false })
+
+      expect(onHidden).not.toHaveBeenCalled()
+      jest.restoreAllMocks()
+    })
   })
 
   it("closes when it is dragged down past the dismiss distance", async () => {
