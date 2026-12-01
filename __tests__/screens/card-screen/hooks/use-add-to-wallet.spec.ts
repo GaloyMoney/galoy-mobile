@@ -206,6 +206,62 @@ describe("useAddToWallet", () => {
 
       expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2)
     })
+
+    it("says so when the record fails, and the button retries only the record", async () => {
+      mockConfirmCardInWallet.mockResolvedValueOnce(WalletAddResult.Unconfirmed)
+      const { result } = await renderWithCard(newHeldCardId())
+      await act(async () => {})
+
+      expect(result.current.canAddToWallet).toBe(true)
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+
+      let answer: WalletAddResult | undefined
+      await act(async () => {
+        answer = await result.current.addToWallet()
+      })
+
+      expect(answer).toBe(WalletAddResult.Added)
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2)
+      expect(mockAddCardToWallet).not.toHaveBeenCalled()
+      expect(result.current.canAddToWallet).toBe(false)
+    })
+
+    it("keeps the button quietly while the wallet is busy with another card", async () => {
+      mockConfirmCardInWallet.mockResolvedValueOnce(WalletAddResult.Busy)
+
+      const { result } = await renderWithCard(newHeldCardId())
+      await act(async () => {})
+
+      expect(result.current.canAddToWallet).toBe(true)
+      expect(mockToastShow).not.toHaveBeenCalled()
+    })
+
+    it("keeps a failed record's error off a screen the user moved on from", async () => {
+      mockIsFocused = false
+      mockConfirmCardInWallet.mockResolvedValueOnce(WalletAddResult.Unconfirmed)
+
+      const { result } = await renderWithCard(newHeldCardId())
+      await act(async () => {})
+
+      expect(result.current.canAddToWallet).toBe(true)
+      expect(mockToastShow).not.toHaveBeenCalled()
+    })
+
+    it("never records a card switched in after one the wallet holds", async () => {
+      const heldCardId = newHeldCardId()
+      const { rerender } = await renderWithCard(heldCardId)
+      const nextCardCheck = deferred<WalletEligibility>()
+      mockCheckWalletEligibility.mockReturnValueOnce(nextCardCheck.promise)
+
+      rerender({ id: "card-next", digits: "5555" })
+      await act(async () => {})
+
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1)
+      expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
+        { cardId: heldCardId, lastFour: "4242" },
+        expect.any(Function),
+      )
+    })
   })
 
   describe("addToWallet", () => {
@@ -431,6 +487,26 @@ describe("useAddToWallet", () => {
 
       expect(mockAddCardToWallet).not.toHaveBeenCalled()
       expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(result.current.canAddToWallet).toBe(true)
+    })
+
+    it("keeps a late second check off a card switched in meanwhile", async () => {
+      const secondCheck = deferred<WalletEligibility>()
+      mockCheckWalletEligibility.mockReturnValueOnce(secondCheck.promise)
+      const { result, rerender } = await renderWithCard("card-1")
+
+      let press: Promise<WalletAddResult | undefined> | undefined
+      await act(async () => {
+        press = result.current.addToWallet()
+      })
+      rerender({ id: "card-2", digits: "4242" })
+      await act(async () => {})
+      await act(async () => {
+        secondCheck.resolve(WalletEligibility.Unavailable)
+        await press
+      })
+
+      expect(result.current.isWalletUnavailable).toBe(false)
       expect(result.current.canAddToWallet).toBe(true)
     })
   })
