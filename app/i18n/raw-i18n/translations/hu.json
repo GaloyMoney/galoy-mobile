@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Kérjük, várj {seconds} másodpercet, és próbáld újra.",
       "tooManyPending": "Túl sok feltöltésed vár. Próbáld újra később.",
       "insufficient": "A kártyaegyenleged nem fedezi ezt az összeget.",
-      "inReview": "Ellenőrizzük ezt az átutalást. Ha hamarosan nem érkezik meg, fordulj az ügyfélszolgálathoz."
+      "inReview": "Ellenőrizzük ezt az átutalást. Ha hamarosan nem érkezik meg, fordulj az ügyfélszolgálathoz.",
+      "earlierTransferArrived": "Az utolsó átutalásod már megtörtént. Nézd meg az egyenlegeidet, mielőtt többet mozgatsz.",
+      "earlierTransferPending": "Az utolsó átutalásod megerősítése még folyamatban van. Próbáld újra néhány perc múlva."
     },
     "ShippingAddress": {
       "title": "Szállítási cím",

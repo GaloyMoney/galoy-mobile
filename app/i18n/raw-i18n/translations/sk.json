@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Počkajte {seconds} sekúnd a skúste to znova.",
       "tooManyPending": "Máte príliš veľa čakajúcich dobití. Skúste to neskôr.",
       "insufficient": "Zostatok karty nepokryje túto sumu.",
-      "inReview": "Tento prevod kontrolujeme. Ak čoskoro nepríde, kontaktujte podporu."
+      "inReview": "Tento prevod kontrolujeme. Ak čoskoro nepríde, kontaktujte podporu.",
+      "earlierTransferArrived": "Váš posledný prevod už prebehol. Skôr než prevediete ďalšie, skontrolujte svoje zostatky.",
+      "earlierTransferPending": "Váš posledný prevod sa ešte potvrdzuje. Skúste to znova o pár minút."
     },
     "ShippingAddress": {
       "title": "Doručovacia adresa",

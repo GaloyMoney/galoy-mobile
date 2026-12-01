@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Nceda ulinde imizuzwana eyi-{seconds} uze uzame kwakhona.",
       "tooManyPending": "Uneentlawulo ezininzi kakhulu zokongeza ezilindileyo. Zama kwakhona kamva.",
       "insufficient": "Ibhalansi yekhadi lakho ayiyigqumi le mali.",
-      "inReview": "Siyayihlola le ntlawulo. Qhagamshelana nenkxaso ukuba ayifiki kungekudala."
+      "inReview": "Siyayihlola le ntlawulo. Qhagamshelana nenkxaso ukuba ayifiki kungekudala.",
+      "earlierTransferArrived": "Ukuthumela kwakho kokugqibela sele kuphumelele. Jonga iibhalansi zakho phambi kokuba uthumele ngakumbi.",
+      "earlierTransferPending": "Ukuthumela kwakho kokugqibela kusaqinisekiswa. Zama kwakhona emva kwemizuzu embalwa."
     },
     "ShippingAddress": {
       "title": "Idilesi yokuthumela",

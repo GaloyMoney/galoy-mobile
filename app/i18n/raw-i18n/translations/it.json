@@ -3575,7 +3575,9 @@
             "waitAndRetry": "Attendi {seconds} secondi e riprova.",
             "tooManyPending": "Hai troppe ricariche in attesa. Riprova più tardi.",
             "insufficient": "Il saldo della carta non copre questo importo.",
-            "inReview": "Stiamo controllando questo trasferimento. Contatta l’assistenza se non arriva presto."
+            "inReview": "Stiamo controllando questo trasferimento. Contatta l’assistenza se non arriva presto.",
+            "earlierTransferArrived": "Il tuo ultimo trasferimento è già andato a buon fine. Controlla i tuoi saldi prima di spostarne altri.",
+            "earlierTransferPending": "Il tuo ultimo trasferimento è ancora in fase di conferma. Riprova tra qualche minuto."
         },
         "ShippingAddress": {
             "title": "Indirizzo di spedizione",

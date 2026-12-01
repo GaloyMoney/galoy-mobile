@@ -3575,7 +3575,9 @@
             "waitAndRetry": "Veuillez patienter {seconds} secondes et réessayer.",
             "tooManyPending": "Vous avez trop de recharges en attente. Réessayez plus tard.",
             "insufficient": "Le solde de votre carte ne couvre pas ce montant.",
-            "inReview": "Nous vérifions ce transfert. Contactez le support s’il n’arrive pas bientôt."
+            "inReview": "Nous vérifions ce transfert. Contactez le support s’il n’arrive pas bientôt.",
+            "earlierTransferArrived": "Votre dernier transfert a déjà été effectué. Vérifiez vos soldes avant d’en déplacer davantage.",
+            "earlierTransferPending": "Votre dernier transfert est encore en cours de confirmation. Réessayez dans quelques minutes."
         },
         "ShippingAddress": {
             "title": "Adresse de livraison",

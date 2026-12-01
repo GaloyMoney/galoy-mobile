@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Pričekajte {seconds} sekundi i pokušajte ponovno.",
       "tooManyPending": "Imate previše nadoplata na čekanju. Pokušajte ponovno kasnije.",
       "insufficient": "Saldo kartice ne pokriva ovaj iznos.",
-      "inReview": "Provjeravamo ovaj prijenos. Obratite se podršci ako uskoro ne stigne."
+      "inReview": "Provjeravamo ovaj prijenos. Obratite se podršci ako uskoro ne stigne.",
+      "earlierTransferArrived": "Vaš posljednji prijenos već je izvršen. Provjerite svoja stanja prije nego što prebacite još.",
+      "earlierTransferPending": "Vaš posljednji prijenos još se potvrđuje. Pokušajte ponovno za nekoliko minuta."
     },
     "ShippingAddress": {
       "title": "Adresa za dostavu",

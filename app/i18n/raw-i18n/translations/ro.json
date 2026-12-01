@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Așteptați {seconds} secunde și încercați din nou.",
       "tooManyPending": "Aveți prea multe reîncărcări în așteptare. Încercați din nou mai târziu.",
       "insufficient": "Soldul cardului nu acoperă această sumă.",
-      "inReview": "Verificăm acest transfer. Contactați asistența dacă nu ajunge în curând."
+      "inReview": "Verificăm acest transfer. Contactați asistența dacă nu ajunge în curând.",
+      "earlierTransferArrived": "Ultimul transfer a fost deja efectuat. Verificați soldurile înainte de a muta mai mult.",
+      "earlierTransferPending": "Ultimul transfer este încă în curs de confirmare. Încercați din nou în câteva minute."
     },
     "ShippingAddress": {
       "title": "Adresa de livrare",

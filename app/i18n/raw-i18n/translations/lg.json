@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Tusaba olinde sekonda {seconds} oddemu ogezeeko.",
       "tooManyPending": "Olina okujjuzaamu kungi nnyo okulindiridde. Ddamu ogezeeko oluvannyuma.",
       "insufficient": "Bbalansi ya kaadi yo tetuuka ku ssente zino.",
-      "inReview": "Tukyeekenneenya okuweereza kuno. Tuukirira obuyambi bwe kutatuuka mangu."
+      "inReview": "Tukyeekenneenya okuweereza kuno. Tuukirira obuyambi bwe kutatuuka mangu.",
+      "earlierTransferArrived": "Okuweereza kwo okwasembyeyo kwamaze okutuuka. Kebera bbalansi zo nga tonnaweereza ssente endala.",
+      "earlierTransferPending": "Okuweereza kwo okwasembyeyo kukyakakasibwa. Gezaako nate oluvannyuma lw'eddakiika ntono."
     },
     "ShippingAddress": {
       "title": "Endagiriro y'okutumira",

@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Wag asseblief {seconds} sekondes en probeer weer.",
       "tooManyPending": "Jy het te veel aanvullings wat wag. Probeer later weer.",
       "insufficient": "Jou kaartsaldo dek nie hierdie bedrag nie.",
-      "inReview": "Ons kontroleer hierdie oordrag. Kontak ondersteuning as dit nie gou aankom nie."
+      "inReview": "Ons kontroleer hierdie oordrag. Kontak ondersteuning as dit nie gou aankom nie.",
+      "earlierTransferArrived": "Jou vorige oordrag het reeds deurgegaan. Kyk na jou saldo's voordat jy meer skuif.",
+      "earlierTransferPending": "Jou vorige oordrag word nog bevestig. Probeer weer oor 'n paar minute."
     },
     "ShippingAddress": {
       "title": "Afleweringsadres",

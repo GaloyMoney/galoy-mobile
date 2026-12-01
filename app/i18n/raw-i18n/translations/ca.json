@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Espera {seconds} segons i torna-ho a provar.",
       "tooManyPending": "Tens massa recàrregues pendents. Torna-ho a provar més tard.",
       "insufficient": "El saldo de la teva targeta no cobreix aquest import.",
-      "inReview": "Estem revisant aquesta transferència. Contacta amb el suport si no arriba aviat."
+      "inReview": "Estem revisant aquesta transferència. Contacta amb el suport si no arriba aviat.",
+      "earlierTransferArrived": "La teva última transferència ja s'ha fet. Revisa els teus saldos abans de moure'n més.",
+      "earlierTransferPending": "La teva última transferència encara s'està confirmant. Torna-ho a provar d'aquí a uns minuts."
     },
     "ShippingAddress": {
       "title": "Adreça d'enviament",

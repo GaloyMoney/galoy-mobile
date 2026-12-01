@@ -3729,6 +3729,10 @@ const en: BaseTranslation = {
       tooManyPending: "You have too many top-ups waiting. Try again later.",
       insufficient: "Your Card Balance doesn't cover this amount.",
       inReview: "We're checking this transfer. Contact support if it doesn't arrive soon.",
+      earlierTransferArrived:
+        "Your last transfer already went through. Check your balances before you move more.",
+      earlierTransferPending:
+        "Your last transfer is still being confirmed. Try again in a few minutes.",
     },
     ShippingAddress: {
       title: "Shipping address",

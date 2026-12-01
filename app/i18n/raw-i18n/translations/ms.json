@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Sila tunggu {seconds} saat dan cuba lagi.",
       "tooManyPending": "Anda mempunyai terlalu banyak tambah nilai yang menunggu. Cuba lagi kemudian.",
       "insufficient": "Baki kad anda tidak mencukupi untuk jumlah ini.",
-      "inReview": "Kami sedang menyemak pemindahan ini. Hubungi sokongan jika ia tidak tiba tidak lama lagi."
+      "inReview": "Kami sedang menyemak pemindahan ini. Hubungi sokongan jika ia tidak tiba tidak lama lagi.",
+      "earlierTransferArrived": "Pemindahan terakhir anda sudah berjaya. Semak baki anda sebelum memindahkan lagi.",
+      "earlierTransferPending": "Pemindahan terakhir anda masih disahkan. Cuba lagi dalam beberapa minit."
     },
     "ShippingAddress": {
       "title": "Alamat penghantaran",

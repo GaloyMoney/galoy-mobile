@@ -3575,7 +3575,9 @@
             "waitAndRetry": "Aguarde {seconds} segundos e tente novamente.",
             "tooManyPending": "Você tem recargas pendentes demais. Tente novamente mais tarde.",
             "insufficient": "O saldo do seu cartão não cobre este valor.",
-            "inReview": "Estamos verificando esta transferência. Fale com o suporte se ela não chegar em breve."
+            "inReview": "Estamos verificando esta transferência. Fale com o suporte se ela não chegar em breve.",
+            "earlierTransferArrived": "Sua última transferência já foi concluída. Confira seus saldos antes de mover mais.",
+            "earlierTransferPending": "Sua última transferência ainda está sendo confirmada. Tente novamente em alguns minutos."
         },
         "ShippingAddress": {
             "title": "Endereço de envio",

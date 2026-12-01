@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Harap tunggu {seconds} detik lalu coba lagi.",
       "tooManyPending": "Terlalu banyak isi ulang yang menunggu. Coba lagi nanti.",
       "insufficient": "Saldo kartu Anda tidak mencukupi jumlah ini.",
-      "inReview": "Kami sedang memeriksa transfer ini. Hubungi dukungan jika belum tiba dalam waktu dekat."
+      "inReview": "Kami sedang memeriksa transfer ini. Hubungi dukungan jika belum tiba dalam waktu dekat.",
+      "earlierTransferArrived": "Transfer terakhir Anda sudah berhasil. Periksa saldo Anda sebelum memindahkan lagi.",
+      "earlierTransferPending": "Transfer terakhir Anda masih dikonfirmasi. Coba lagi dalam beberapa menit."
     },
     "ShippingAddress": {
       "title": "Alamat pengiriman",

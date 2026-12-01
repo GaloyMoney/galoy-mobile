@@ -11892,6 +11892,14 @@ type RootTranslation = {
 			 * W​e​'​r​e​ ​c​h​e​c​k​i​n​g​ ​t​h​i​s​ ​t​r​a​n​s​f​e​r​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​d​o​e​s​n​'​t​ ​a​r​r​i​v​e​ ​s​o​o​n​.
 			 */
 			inReview: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​a​l​r​e​a​d​y​ ​w​e​n​t​ ​t​h​r​o​u​g​h​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​b​a​l​a​n​c​e​s​ ​b​e​f​o​r​e​ ​y​o​u​ ​m​o​v​e​ ​m​o​r​e​.
+			 */
+			earlierTransferArrived: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​i​s​ ​s​t​i​l​l​ ​b​e​i​n​g​ ​c​o​n​f​i​r​m​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+			 */
+			earlierTransferPending: string
 		}
 		ShippingAddress: {
 			/**
@@ -26544,6 +26552,14 @@ export type TranslationFunctions = {
 			 * We're checking this transfer. Contact support if it doesn't arrive soon.
 			 */
 			inReview: () => LocalizedString
+			/**
+			 * Your last transfer already went through. Check your balances before you move more.
+			 */
+			earlierTransferArrived: () => LocalizedString
+			/**
+			 * Your last transfer is still being confirmed. Try again in a few minutes.
+			 */
+			earlierTransferPending: () => LocalizedString
 		}
 		ShippingAddress: {
 			/**

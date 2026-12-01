@@ -3575,7 +3575,9 @@
       "waitAndRetry": "Wacht {seconds} seconden en probeer het opnieuw.",
       "tooManyPending": "Je hebt te veel opwaarderingen in afwachting. Probeer het later opnieuw.",
       "insufficient": "Je kaarttegoed dekt dit bedrag niet.",
-      "inReview": "We controleren deze overboeking. Neem contact op met support als die niet snel aankomt."
+      "inReview": "We controleren deze overboeking. Neem contact op met support als die niet snel aankomt.",
+      "earlierTransferArrived": "Je laatste overboeking is al gelukt. Controleer je saldo's voordat je meer verplaatst.",
+      "earlierTransferPending": "Je laatste overboeking wordt nog bevestigd. Probeer het over een paar minuten opnieuw."
     },
     "ShippingAddress": {
       "title": "Verzendadres",
