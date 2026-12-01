@@ -1,9 +1,10 @@
-import React, { useContext, useEffect } from "react"
+import React, { useContext, useEffect, useState } from "react"
 import { Pressable, View } from "react-native"
 import Animated, {
   Easing,
   interpolate,
   interpolateColor,
+  runOnJS,
   SharedValue,
   useAnimatedStyle,
   useSharedValue,
@@ -25,6 +26,7 @@ import { cappedFontScale, MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-s
 export const SEND_HERO_CAPTION_TEST_ID = "send-hero-caption"
 export const SEND_HERO_PRIMARY_TEST_ID = "send-hero-amount-primary"
 export const SEND_HERO_SECONDARY_TEST_ID = "send-hero-amount-secondary"
+export const SEND_HERO_SECONDARY_FOLD_TEST_ID = "send-hero-amount-secondary-fold"
 
 const ICON_SIZE = 32
 /** How far in from each side both send screens lay the hero out (Figma's body padding). */
@@ -63,6 +65,11 @@ export const entryAmountFontSize = (amount: string, isEmpty: boolean): number =>
 }
 
 const SWAP_ANIMATION_MS = 220
+
+/** A wallet in the display currency has no second line. On amount entry the line folds
+ *  away, and back, over this long rather than going at once, so the slider and the
+ *  error line under it glide instead of jumping. */
+const SECONDARY_FOLD_MS = 120
 
 /** The transaction list's bounce, which a highlighted row plays on arrival, played once
  *  at twice its pace. The delay also lets review's push settle before the amount moves. */
@@ -212,6 +219,37 @@ export const SendHero: React.FC<SendHeroProps> = ({
     [swap, swapDistance, sizeRatio],
   )
 
+  /** The line that last showed, kept on screen while it folds away. */
+  const [foldingSecondary, setFoldingSecondary] = useState<string>()
+  const [previousSecondary, setPreviousSecondary] = useState(secondaryAmount)
+  if (secondaryAmount !== previousSecondary) {
+    setPreviousSecondary(secondaryAmount)
+    setFoldingSecondary(active && !secondaryAmount ? previousSecondary : undefined)
+  }
+  const secondaryText = secondaryAmount ?? foldingSecondary
+  const hasSecondary = Boolean(secondaryAmount)
+
+  const secondaryShown = useSharedValue(hasSecondary ? 1 : 0)
+  useEffect(() => {
+    secondaryShown.value = withTiming(
+      hasSecondary ? 1 : 0,
+      { duration: SECONDARY_FOLD_MS, easing: Easing.inOut(Easing.quad) },
+      (finished) => {
+        if (finished && !hasSecondary) runOnJS(setFoldingSecondary)(undefined)
+      },
+    )
+  }, [hasSecondary, secondaryShown])
+
+  /** The line holds to one, so its full height is its line box at the capped text size. */
+  const secondaryHeight = SECONDARY_AMOUNT.lineHeight * cappedFontScale()
+  const secondaryFoldStyle = useAnimatedStyle(
+    () => ({
+      height: secondaryHeight * secondaryShown.value,
+      opacity: secondaryShown.value,
+    }),
+    [secondaryShown, secondaryHeight],
+  )
+
   const secondaryStyle = useAnimatedStyle(
     () => ({
       transform: [
@@ -314,6 +352,27 @@ export const SendHero: React.FC<SendHeroProps> = ({
     </Pressable>
   )
 
+  const secondaryLine = secondaryText ? (
+    <Animated.Text
+      style={[
+        styles.amount,
+        {
+          ...SECONDARY_AMOUNT,
+          color: isEmpty ? colors.textDisabled : colors.textMuted,
+        },
+        isSent && styles.sentSecondary,
+        bounceStyle,
+        active && secondaryStyle,
+        isMorphing && sentSecondaryStyle,
+      ]}
+      maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+      numberOfLines={1}
+      testID={SEND_HERO_SECONDARY_TEST_ID}
+    >
+      {secondaryText}
+    </Animated.Text>
+  ) : null
+
   const amounts = (
     <Pressable
       onPress={onSwapCurrency}
@@ -343,26 +402,16 @@ export const SendHero: React.FC<SendHeroProps> = ({
       >
         {primaryAmount}
       </Animated.Text>
-      {secondaryAmount ? (
-        <Animated.Text
-          style={[
-            styles.amount,
-            {
-              ...SECONDARY_AMOUNT,
-              color: isEmpty ? colors.textDisabled : colors.textMuted,
-            },
-            isSent && styles.sentSecondary,
-            bounceStyle,
-            active && secondaryStyle,
-            isMorphing && sentSecondaryStyle,
-          ]}
-          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-          numberOfLines={1}
-          testID={SEND_HERO_SECONDARY_TEST_ID}
+      {active ? (
+        <Animated.View
+          style={secondaryFoldStyle}
+          testID={SEND_HERO_SECONDARY_FOLD_TEST_ID}
         >
-          {secondaryAmount}
-        </Animated.Text>
-      ) : null}
+          {secondaryLine}
+        </Animated.View>
+      ) : (
+        secondaryLine
+      )}
     </Pressable>
   )
 
