@@ -35,6 +35,21 @@ jest.mock("@app/screens/send-bitcoin-screen/hooks/use-review-exits", () => ({
   useReviewExits: () => ({ startOver: mockStartOver }),
 }))
 
+/** The contact options as last asked for; the modal has a spec of its own. */
+let mockContact: { isVisible: boolean; toggleModal: () => void }
+jest.mock("@app/components/contact-modal/contact-modal", () => ({
+  __esModule: true,
+  SupportChannels: { Faq: "faq", StatusPage: "statusPage", Email: "email" },
+  default: (props: { isVisible: boolean; toggleModal: () => void }) => {
+    mockContact = props
+    return null
+  },
+}))
+
+jest.mock("@app/hooks", () => ({
+  useAppConfig: () => ({ appConfig: { galoyInstance: { name: "Blink" } } }),
+}))
+
 const mockNavigate = jest.fn()
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
@@ -49,6 +64,7 @@ type Props = React.ComponentProps<typeof AmountEntryErrorSheet>
 const noErrors: Props = {
   lnurlError: undefined,
   limitMessage: undefined,
+  limitLink: undefined,
   selfPaymentMessage: undefined,
   feeError: undefined,
   canSetAmount: true,
@@ -107,16 +123,39 @@ describe("AmountEntryErrorSheet", () => {
       expect(renderBody().getByText("Upgrade")).toBeTruthy()
     })
 
-    /** blink-wip#2357, Figma 17226:68092: every level gets the way to raise the limit. */
+    /** blink-wip#2357, Figma 17226:68092: Level Zero and One raise the limit by upgrading. */
     it("closes and opens Account settings on Upgrade", () => {
       const onChangeAmount = jest.fn()
-      renderSheet({ limitMessage, onChangeAmount })
+      renderSheet({ limitMessage, limitLink: "upgrade", onChangeAmount })
 
       fireEvent.press(renderBody().getByText("Upgrade"))
 
       expect(mockNavigate).toHaveBeenCalledWith("accountScreen")
+      expect(mockContact.isVisible).toBe(false)
       expect(mockSheet.isVisible).toBe(false)
       expect(onChangeAmount).not.toHaveBeenCalled()
+    })
+
+    /** blink-wip#2357: Level Two and Three have no upgrade left, so support raises it. */
+    it("closes and opens the contact options on Contact support", () => {
+      const onChangeAmount = jest.fn()
+      renderSheet({
+        limitMessage:
+          "Over by $100.00. To increase your limit, <link>Contact support</link>",
+        limitLink: "support",
+        onChangeAmount,
+      })
+      expect(mockContact.isVisible).toBe(false)
+
+      fireEvent.press(renderBody().getByText("Contact support"))
+
+      expect(mockContact.isVisible).toBe(true)
+      expect(mockNavigate).not.toHaveBeenCalled()
+      expect(mockSheet.isVisible).toBe(false)
+      expect(onChangeAmount).not.toHaveBeenCalled()
+
+      act(() => mockContact.toggleModal())
+      expect(mockContact.isVisible).toBe(false)
     })
 
     it("offers Cancel, which starts the send over, when the payment carries its amount", () => {

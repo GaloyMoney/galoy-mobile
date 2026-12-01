@@ -1,6 +1,7 @@
 import { it } from "@jest/globals"
 
 import { WalletCurrency } from "@app/graphql/generated"
+import { AccountLevel } from "@app/graphql/level-context"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { amountEntryErrorLine } from "@app/screens/send-bitcoin-screen/amount-entry/amount-entry-error-line"
@@ -43,6 +44,7 @@ const line = (overrides: Partial<Parameters<typeof amountEntryErrorLine>[0]> = {
     isRequotingFee: false,
     isSelfPayment: false,
     hasLimitsError: false,
+    accountLevel: AccountLevel.One,
     formatMoneyAmount: ({ moneyAmount }) => `$${moneyAmount.amount / 100}`,
     LL,
     ...overrides,
@@ -79,9 +81,36 @@ describe("amountEntryErrorLine", () => {
     expect(line({ amountStatus: overLimit }).limitMessage).toBe(
       LL.SendBitcoinScreen.amountExceedsLimitUpgrade({ limit: "$5" }),
     )
-    expect(line({ amountStatus: overBalance }).limitMessage).toBeUndefined()
-    expect(line({ amountStatus: noAmount }).limitMessage).toBeUndefined()
+    expect(line({ amountStatus: overBalance })).toMatchObject({
+      limitMessage: undefined,
+      limitLink: undefined,
+    })
+    expect(line({ amountStatus: noAmount })).toMatchObject({
+      limitMessage: undefined,
+      limitLink: undefined,
+    })
   })
+
+  /** Account settings only offers an upgrade at Level Zero and One (blink-wip#2357). */
+  it.each([AccountLevel.Zero, AccountLevel.One])(
+    "links the limit to the upgrade at level %s",
+    (accountLevel) => {
+      expect(line({ amountStatus: overLimit, accountLevel })).toMatchObject({
+        limitMessage: LL.SendBitcoinScreen.amountExceedsLimitUpgrade({ limit: "$5" }),
+        limitLink: "upgrade",
+      })
+    },
+  )
+
+  it.each([AccountLevel.Two, AccountLevel.Three])(
+    "links the limit to support at level %s, which has no upgrade left",
+    (accountLevel) => {
+      expect(line({ amountStatus: overLimit, accountLevel })).toMatchObject({
+        limitMessage: LL.SendBitcoinScreen.amountExceedsLimitSupport({ limit: "$5" }),
+        limitLink: "support",
+      })
+    },
+  )
 
   it("tells a failed invoice request in the sheet", () => {
     const lnurlError = {
@@ -182,4 +211,5 @@ describe("amountEntryErrorLine", () => {
     expect(
       line({ hasLimitsError: true, feeErrorMessage: LL.common.feeError() }),
     ).toMatchObject({ message: wentWrong, isInSheet: true })
-  })})
+  })
+})
