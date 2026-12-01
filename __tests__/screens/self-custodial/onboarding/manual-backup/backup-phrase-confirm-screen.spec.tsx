@@ -442,12 +442,7 @@ describe("BackupPhraseConfirmScreen", () => {
     await act(async () => {})
 
     expect(mockMarkBackupCompletedFor).toHaveBeenCalledWith("migration-uuid", "manual")
-    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialChooseExperience", {
-      onContinue: {
-        route: "accountMigrationBalancesOverview",
-        accountId: "migration-uuid",
-      },
-    })
+    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationBalancesOverview")
     /** A checkpoint write that landed reports nothing; a mock out of step with the
      *  write's answer would report here on every happy path. */
     expect(mockReportError).not.toHaveBeenCalled()
@@ -533,12 +528,7 @@ describe("BackupPhraseConfirmScreen", () => {
     // The migration persists the backup asynchronously before navigating.
     await act(async () => {})
 
-    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialChooseExperience", {
-      onContinue: {
-        route: "accountMigrationBalancesOverview",
-        accountId: "migration-uuid",
-      },
-    })
+    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationBalancesOverview")
   })
 
   it("forwards the route's successMessage to the success screen", async () => {
@@ -604,12 +594,7 @@ describe("BackupPhraseConfirmScreen", () => {
     })
     await act(async () => {})
 
-    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialChooseExperience", {
-      onContinue: {
-        route: "accountMigrationBalancesOverview",
-        accountId: "migration-uuid",
-      },
-    })
+    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationBalancesOverview")
   })
 
   /** The screen shows individual mnemonic words with their positions, so it must carry

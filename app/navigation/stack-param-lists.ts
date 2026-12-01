@@ -40,7 +40,6 @@ export const isPhraseStep = (value: unknown): value is PhraseStep =>
 export const ChooseExperienceContinueRoute = {
   AcceptTerms: "acceptTermsAndConditions",
   BackupSuccess: "selfCustodialBackupSuccess",
-  BalancesOverview: "accountMigrationBalancesOverview",
 } as const
 export type ChooseExperienceContinueRoute =
   (typeof ChooseExperienceContinueRoute)[keyof typeof ChooseExperienceContinueRoute]
@@ -60,7 +59,7 @@ export type ChooseExperienceContinue = Extract<
 
 /** Whether the mode screen can offer a way back. Creation arrives from the account type
  *  screen with nothing provisioned yet, and settings opens it over a live session, so both
- *  have somewhere coherent to return to. Restore and migration arrive after the account is
+ *  have somewhere coherent to return to. Restore arrives after the account is
  *  already activated, and only the screen ahead resets to Primary: going back there strands
  *  a live account on an onboarding screen. */
 export const canGoBackFromChooseExperience = (
@@ -355,7 +354,7 @@ export type RootStackParamList = {
   selfCustodialBackupBundleExport: undefined
   selfCustodialBackupSuccess: { reBackup?: boolean; message?: string } | undefined
   /** The settings entry applies the choice to the active account and returns. The
-   *  onboarding entries declare their onward step: restore and migration pass the
+   *  onboarding entries declare their onward step: restore passes the
    *  account id (mode stored now); creation has none yet, so the mode rides to wallet
    *  creation instead. */
   selfCustodialChooseExperience:
@@ -369,10 +368,6 @@ export type RootStackParamList = {
           | { route: typeof ChooseExperienceContinueRoute.AcceptTerms }
           | {
               route: typeof ChooseExperienceContinueRoute.BackupSuccess
-              accountId: string
-            }
-          | {
-              route: typeof ChooseExperienceContinueRoute.BalancesOverview
               accountId: string
             }
       }
