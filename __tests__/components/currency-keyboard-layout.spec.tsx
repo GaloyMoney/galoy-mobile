@@ -1,4 +1,5 @@
 import React from "react"
+import { it } from "@jest/globals"
 import { PressableStateCallbackType, StyleSheet, ViewStyle } from "react-native"
 import { ReactTestInstance } from "react-test-renderer"
 import { render, screen } from "@testing-library/react-native"
@@ -154,6 +155,37 @@ describe("CurrencyKeyboard layout", () => {
 
     for (const key of [Key[1], Key[4], Key[7], Key.Decimal, Key[0], Key.Backspace]) {
       expect(style(visibleKey(key)).minHeight).toBe(38)
+    }
+  })
+
+  /**
+   * A row grows with its tallest key, and at a large font size the text keys outgrow their
+   * minimum height. Every key fills its cell's height, so the icon-only backspace grows
+   * with them instead of sitting short at the top of its cell (blink-wip#2421).
+   */
+  it.each([
+    { size: "regular", isSmall: false },
+    { size: "small", isSmall: true },
+  ])("draws every key to its cell's full height on a $size device", ({ isSmall }) => {
+    mockIsSmallDevice = isSmall
+    renderKeyboard()
+
+    const keys = [
+      Key[1],
+      Key[2],
+      Key[3],
+      Key[4],
+      Key[5],
+      Key[6],
+      Key[7],
+      Key[8],
+      Key[9],
+      Key.Decimal,
+      Key[0],
+      Key.Backspace,
+    ]
+    for (const key of keys) {
+      expect(style(visibleKey(key)).flexGrow).toBe(1)
     }
   })
 

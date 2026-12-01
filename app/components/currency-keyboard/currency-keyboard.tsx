@@ -248,7 +248,11 @@ const useStyles = makeStyles(({ colors }) => ({
   cellLastColumn: {
     paddingRight: 0,
   },
+  /** `flexGrow` fills the cell's height: a key whose text grows at a large font size makes
+   *  its row taller, and the icon-only backspace must grow with it rather than sit short at
+   *  the top of its cell. */
   key: {
+    flexGrow: 1,
     minHeight: 45,
     alignItems: "center",
     justifyContent: "center",
