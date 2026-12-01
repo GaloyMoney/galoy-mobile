@@ -5,12 +5,22 @@ import { join } from "path"
 const REPO_ROOT = join(__dirname, "..", "..")
 const read = (path: string) => readFileSync(join(REPO_ROOT, path), "utf8")
 
-const XML_COMMENT = /<!--[\s\S]*?-->/g
+/** The XML with its comments cut out, so a commented-out tag never matches. */
+const withoutComments = (xml: string) => {
+  let kept = ""
+  let from = 0
+  for (let start = xml.indexOf("<!--"); start !== -1; start = xml.indexOf("<!--", from)) {
+    kept += xml.slice(from, start)
+    const end = xml.indexOf("-->", start + 4)
+    if (end === -1) return kept
+    from = end + 3
+  }
+  return kept + xml.slice(from)
+}
 
 /** The opening tag of the activity with the given name, attributes and all. */
 const activityTag = (manifest: string, name: string) =>
-  manifest
-    .replace(XML_COMMENT, "")
+  withoutComments(manifest)
     .match(/<activity\b[^>]*>/g)
     ?.find((tag) => tag.includes(`android:name="${name}"`))
 
