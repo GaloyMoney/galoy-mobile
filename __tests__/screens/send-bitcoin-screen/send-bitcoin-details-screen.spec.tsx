@@ -11,7 +11,10 @@ import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { Screen } from "@app/components/screen"
 import theme from "@app/rne-theme/theme"
 import { AMOUNT_SLIDER_TEST_ID } from "@app/screens/send-bitcoin-screen/amount-entry/amount-slider"
-import { createNoAmountLightningPaymentDetails } from "@app/screens/send-bitcoin-screen/payment-details"
+import {
+  createIntraledgerPaymentDetails,
+  createNoAmountLightningPaymentDetails,
+} from "@app/screens/send-bitcoin-screen/payment-details"
 import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
 import {
   toBtcMoneyAmount,
@@ -676,5 +679,60 @@ describe("SendBitcoinDetailsScreen error slot", () => {
 
     expect(StyleSheet.flatten(slot?.props.style)).toMatchObject({ minHeight: 24 })
     expect(StyleSheet.flatten(amount?.props.style).rowGap).toBe(0)
+  })
+})
+
+/** A tap on the destination copies what the caption reads, as review's tap does: a
+ *  username goes with its host, so it pastes as an address (blink-wip#2354). */
+describe("SendBitcoinDetailsScreen destination copy", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS)
+  })
+
+  /** The hero stands in as a bare view; the tap is the one the screen hands it. */
+  const tapCaption = () => {
+    let hero: ReactTestInstance | null = screen.getByTestId("send-hero")
+    while (hero && !hero.props.onCaptionPress) hero = hero.parent
+    act(() => hero?.props.onCaptionPress())
+  }
+
+  it("copies a username with the instance's host", () => {
+    mockCreatePaymentDetail.mockImplementation(
+      ({ convertMoneyAmount, sendingWalletDescriptor }) =>
+        createIntraledgerPaymentDetails({
+          handle: "alice",
+          recipientWalletId: "recipient-wallet",
+          unitOfAccountAmount: toBtcMoneyAmount(0),
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+    )
+    renderScreen()
+
+    tapCaption()
+
+    expect(CLIPBOARD.copyToClipboard).toHaveBeenCalledWith(
+      expect.objectContaining({ content: "alice@blink.sv" }),
+    )
+  })
+
+  it("copies an invoice whole", () => {
+    mockCreatePaymentDetail.mockImplementation(
+      ({ convertMoneyAmount, sendingWalletDescriptor }) =>
+        createNoAmountLightningPaymentDetails({
+          paymentRequest: "lnbc1noamount",
+          unitOfAccountAmount: toBtcMoneyAmount(0),
+          convertMoneyAmount,
+          sendingWalletDescriptor,
+        }),
+    )
+    renderScreen()
+
+    tapCaption()
+
+    expect(CLIPBOARD.copyToClipboard).toHaveBeenCalledWith(
+      expect.objectContaining({ content: "lnbc1noamount" }),
+    )
   })
 })
