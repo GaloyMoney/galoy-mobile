@@ -3192,6 +3192,13 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       expect(feeRow()).toBe("~ ₦1 (50 SAT)")
     })
 
+    it("writes a free Blink-to-Blink send's fee as exact, with no ~", async () => {
+      btcFee(0)
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      expect(feeRow()).toBe("₦0 (0 SAT)")
+    })
+
     it("leads the hero and Fee row with sats when the sender typed in sats", async () => {
       mockPreferredAmountCurrency.current = PreferredAmountCurrency.Default
       btcFee(50)
@@ -3201,7 +3208,7 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       expect(feeRow()).toBe("50 SAT (~ ₦1)")
     })
 
-    it("pairs the display currency with dollars, not sats, for a dollar wallet", async () => {
+    it("leads a dollar wallet's fee charged in sats with its dollars, marked ~, and the sats", async () => {
       mockUseSendBalances.mockReturnValue({
         btcWallet: {
           id: "btc-wallet-id",
@@ -3219,7 +3226,7 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       await renderReview(buildUsdSettlementRoute(999))
 
       expect(heroLines()).toEqual(["$9.99", "₦10"])
-      expect(feeRow()).toBe("$0.01 (₦1)")
+      expect(feeRow()).toBe("~ $0.01 (50 SAT)")
     })
 
     it("leads a fixed amount with the display currency whatever the sender last typed in", async () => {
