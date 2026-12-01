@@ -650,6 +650,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     isRequotingFee: isQuotingFeesForNext,
     isSelfPayment,
     hasLimitsError: Boolean(retryLimits),
+    formatMoneyAmount,
     LL,
   })
 
@@ -738,14 +739,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     >
       <AmountEntryErrorSheet
         lnurlError={lnurlError}
-        limitMessage={
-          !amountStatus.validAmount &&
-          amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
-            ? LL.SendBitcoinScreen.amountExceedsLimitUpgrade({
-                limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
-              })
-            : undefined
-        }
+        limitMessage={errorLine.limitMessage}
         selfPaymentMessage={isSelfPayment ? feeTierErrorMessage : undefined}
         feeError={errorLine.sheetFeeError}
         canSetAmount={paymentDetail.canSetAmount}

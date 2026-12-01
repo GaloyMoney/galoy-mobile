@@ -1,4 +1,6 @@
+import { WalletCurrency } from "@app/graphql/generated"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
+import { MoneyAmount } from "@app/types/amounts"
 
 import { SdkFeeError } from "../hooks/use-onchain-fee-tiers"
 import { AmountInvalidReason, AmountStatus } from "../payment-details"
@@ -17,6 +19,7 @@ type Params = {
   isRequotingFee: boolean
   isSelfPayment: boolean
   hasLimitsError: boolean
+  formatMoneyAmount: (args: { moneyAmount: MoneyAmount<WalletCurrency> }) => string
   LL: TranslationFunctions
 }
 
@@ -40,14 +43,20 @@ export const amountEntryErrorLine = ({
   isRequotingFee,
   isSelfPayment,
   hasLimitsError,
+  formatMoneyAmount,
   LL,
 }: Params) => {
   const isAmountBlocked =
     !amountStatus.validAmount &&
     amountStatus.invalidReason !== AmountInvalidReason.NoAmount
-  const isOverLimit =
+  // The daily limit's sheet, which tells what is left and links to the upgrade.
+  const limitMessage =
     !amountStatus.validAmount &&
     amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
+      ? LL.SendBitcoinScreen.amountExceedsLimitUpgrade({
+          limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
+        })
+      : undefined
 
   // Set aside while a quote is out again, so one that fails again is a new error that
   // opens the sheet again, rather than the one the sender already closed.
@@ -78,8 +87,8 @@ export const amountEntryErrorLine = ({
     if (hasLimitsError && !isAmountBlocked) return { message: wentWrong, isInSheet: true }
     // The amount's own problem, which the extra info tells; over the daily limit the sheet
     // has the rest.
-    return { message: undefined, isInSheet: isOverLimit }
+    return { message: undefined, isInSheet: Boolean(limitMessage) }
   })()
 
-  return { ...line, sheetFeeError }
+  return { ...line, sheetFeeError, limitMessage }
 }
