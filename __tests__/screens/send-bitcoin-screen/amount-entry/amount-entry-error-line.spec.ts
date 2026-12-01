@@ -91,8 +91,9 @@ describe("amountEntryErrorLine", () => {
     })
   })
 
-  /** Account settings only offers an upgrade at Level Zero and One (blink-wip#2357). */
-  it.each([AccountLevel.Zero, AccountLevel.One])(
+  /** Account settings only offers an upgrade at Level Zero and One (blink-wip#2357). A level
+   *  not read yet, as on a cold cache, offers it too rather than support. */
+  it.each([AccountLevel.Zero, AccountLevel.One, AccountLevel.NonAuth])(
     "links the limit to the upgrade at level %s",
     (accountLevel) => {
       expect(line({ amountStatus: overLimit, accountLevel })).toMatchObject({

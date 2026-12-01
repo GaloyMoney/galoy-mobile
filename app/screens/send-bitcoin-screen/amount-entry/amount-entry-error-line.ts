@@ -61,11 +61,12 @@ export const amountEntryErrorLine = ({
   const isOverLimit =
     !amountStatus.validAmount &&
     amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
-  const limitLink: LimitLink | undefined = isOverLimit
-    ? accountLevel === AccountLevel.Zero || accountLevel === AccountLevel.One
-      ? "upgrade"
-      : "support"
-    : undefined
+  // Only a level known to be Two or Three has no upgrade left. One not read yet, as on a
+  // cold cache before the home query lands, still offers the upgrade, as Zero and One do.
+  const hasNoUpgradeLeft =
+    accountLevel === AccountLevel.Two || accountLevel === AccountLevel.Three
+  const levelLimitLink: LimitLink = hasNoUpgradeLeft ? "support" : "upgrade"
+  const limitLink = isOverLimit ? levelLimitLink : undefined
   const limitMessage = isOverLimit
     ? (limitLink === "upgrade"
         ? LL.SendBitcoinScreen.amountExceedsLimitUpgrade
