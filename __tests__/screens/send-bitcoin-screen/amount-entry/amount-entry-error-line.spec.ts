@@ -175,4 +175,11 @@ describe("amountEntryErrorLine", () => {
       isInSheet: false,
     })
   })
-})
+
+  it("keeps an unread limit's sheet within reach while a custodial fee error stands", () => {
+    // The sheet shows the limit's Try again first, and the unread limit holds Next, so a
+    // fee line with no sheet behind it would leave no way back to that Try again.
+    expect(
+      line({ hasLimitsError: true, feeErrorMessage: LL.common.feeError() }),
+    ).toMatchObject({ message: wentWrong, isInSheet: true })
+  })})
