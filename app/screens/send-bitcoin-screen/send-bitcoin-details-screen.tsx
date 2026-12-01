@@ -62,7 +62,7 @@ import {
 } from "./amount-entry/amount-entry-error-sheet"
 import { AmountSlider } from "./amount-entry/amount-slider"
 import { SendWalletSummary } from "./amount-entry/send-wallet-summary"
-import { formatDestination } from "./format-destination"
+import { copyableDestination, formatDestination } from "./format-destination"
 import { HighFeeSheet } from "./high-fee-sheet"
 import { SendHero } from "./send-hero"
 import {
@@ -437,9 +437,14 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   })()
   const lnurlBoundsErrorMessage = lnurlBoundsError?.message
 
+  const destinationParts = {
+    destination: paymentDetail.destination,
+    paymentType: paymentDetail.paymentType,
+    lnAddressHostname,
+  }
   const handleCopyToClipboard = () => {
     copyToClipboard({
-      content: paymentDetail.destination,
+      content: copyableDestination(destinationParts),
       message: LL.SendBitcoinScreen.copiedDestination(),
     })
   }
@@ -783,11 +788,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         <View style={styles.amount}>
           <SendHero
             active
-            caption={formatDestination({
-              destination: paymentDetail.destination,
-              paymentType: paymentDetail.paymentType,
-              lnAddressHostname,
-            })}
+            caption={formatDestination(destinationParts)}
             primaryAmount={primaryAmountText}
             secondaryAmount={
               secondaryAmount && formatMoneyAmount({ moneyAmount: secondaryAmount })
