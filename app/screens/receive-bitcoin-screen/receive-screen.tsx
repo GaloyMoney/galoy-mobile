@@ -274,6 +274,16 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
   )
 
   const { completed, converting } = usePaidDismiss(requestState.state)
+  /** The on-chain page follows its own deposit when the request keeps one apart, as the
+   *  Card Balance's does. */
+  const { onchainState } = requestState
+  const isOnchainStateApart = onchainState !== undefined
+  const isOnchainPaid = isOnchainStateApart
+    ? onchainState === PaymentRequestState.Paid
+    : completed
+  const isOnchainConverting = isOnchainStateApart
+    ? onchainState === PaymentRequestState.Converting
+    : converting
 
   const onchainAmountRowCurrency = isSelfCustodial
     ? WalletCurrency.Btc
@@ -338,8 +348,8 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             getFullUri={onchain.getFullUriFn}
             // The address on screen keeps working while New makes another, so it stays.
             loading={onchain.loading || (isGeneratingAddress && !onchain.address)}
-            completed={completed}
-            converting={converting}
+            completed={isOnchainPaid}
+            converting={isOnchainConverting}
             convertingMessage={requestState.convertingMessage}
             prompt={requestState.amountPrompt}
             err={onchainError}

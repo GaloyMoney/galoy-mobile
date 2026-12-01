@@ -91,6 +91,10 @@ export type ReceivePaymentRequestState = {
   errorMessage?: string
   /** Card deposits only: why the address failed, since the card has no New to retry. */
   onchainErrorMessage?: string
+  /** Card deposits only: where the address's own deposit stands, since a payment to it
+   *  is credited, or fails, apart from the invoice. Without it the on-chain page
+   *  follows `state`. */
+  onchainState?: PaymentRequestStateType
   /** Card deposits only: the on-chain page was opened, so its address is minted. */
   requestOnchainAddress?: () => void
 }

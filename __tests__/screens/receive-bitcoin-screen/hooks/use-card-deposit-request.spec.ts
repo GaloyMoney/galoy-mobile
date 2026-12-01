@@ -210,6 +210,47 @@ describe("useCardDepositRequest", () => {
     expect(result.current?.getOnchainFullUriFn).toBeUndefined()
   })
 
+  describe("the address's own deposit", () => {
+    it("is followed apart from the invoice, as blink-card credits each apart", () => {
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        destination: "lnbc100",
+        state: PaymentRequestState.Created,
+      })
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        destination: "tb1qcard",
+        state: PaymentRequestState.Converting,
+      })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.state).toBe(PaymentRequestState.Created)
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Converting)
+    })
+
+    it("is failed once blink-card could not credit it, even with an address minted", () => {
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        destination: "tb1qcard",
+        state: PaymentRequestState.Error,
+        status: CardCollateralDepositIntentStatus.Failed,
+      })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
+      expect(result.current?.onchainErrorMessage).toBe("Contact support")
+    })
+
+    it("is paid with the invoice, since one payment fills the request", () => {
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        state: PaymentRequestState.Paid,
+      })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Paid)
+    })
+  })
+
   it("reads a refused address as failed", () => {
     setDeposit(CardCollateralDepositMethod.Onchain, { state: PaymentRequestState.Error })
 

@@ -1,4 +1,6 @@
 import { WalletCurrency } from "@app/graphql/generated"
+
+import { PaymentRequestState } from "../payment/index.types"
 import {
   NewOnchainAddressResult,
   type ReceivePaymentRequestState,
@@ -30,12 +32,15 @@ export const useOnchainResolver = (
 
   // `failed` is a request that settled without an address: nothing more is coming,
   // so the screen offers New as the way to retry instead of waiting on a spinner.
+  // An address whose own deposit failed is failed too, and no longer one to pay.
   if (isOnchainFromRequest) {
-    const failed =
-      !requestState.onchainAddress && Boolean(requestState.onchainAddressFailed)
+    const isDepositFailed = requestState.onchainState === PaymentRequestState.Error
+    const address = isDepositFailed ? null : requestState.onchainAddress ?? null
+    const isSettledWithoutAddress = !address && Boolean(requestState.onchainAddressFailed)
+    const failed = isDepositFailed || isSettledWithoutAddress
     return {
-      address: requestState.onchainAddress ?? null,
-      loading: !requestState.onchainAddress && !failed,
+      address,
+      loading: !address && !failed,
       failed,
       getFullUriFn: requestState.getOnchainFullUriFn,
       generateNewAddress:

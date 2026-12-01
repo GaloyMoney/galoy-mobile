@@ -129,6 +129,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
   if (!convertMoneyAmount) return null
 
   const state = isPaid ? PaymentRequestState.Paid : lightning.state
+  const onchainState = isPaid ? PaymentRequestState.Paid : onchain.state
   const hasAmount = amountSats > 0
   const amountPrompt = hasAmount ? undefined : LL.CardFlow.Deposit.setAmount()
   const isOnchainFailed = onchain.state === PaymentRequestState.Error
@@ -158,6 +159,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     info,
     onchainAddress: address,
     onchainAddressFailed: isOnchainFailed,
+    onchainState,
     getOnchainFullUriFn,
     pr: { state, info },
     destination: CARD,
