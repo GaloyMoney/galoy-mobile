@@ -285,7 +285,8 @@
     "shell-quote": "^1.11.0",
     "@react-native/codegen": "0.85.3",
     "handlebars": ">=4.7.9",
-    "protobufjs": ">=7.5.5"
+    "protobufjs": ">=7.5.5",
+    "cross-spawn": "^7.1.2"
   },
   "engines": {
     "node": ">=24"
