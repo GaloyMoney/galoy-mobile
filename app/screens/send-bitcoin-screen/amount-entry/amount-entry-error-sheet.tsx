@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { getReadableVersion } from "react-native-device-info"
 
 import ContactModal, {
@@ -83,6 +83,14 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
   const { appConfig } = useAppConfig()
   const bankName = appConfig.galoyInstance.name
   const [isContactOpen, setIsContactOpen] = useState(false)
+  // Asked for from the limit's link, and opened only once this sheet's window has gone:
+  // React Native can't present one modal while another is still leaving.
+  const isContactAsked = useRef(false)
+  const openAskedContact = () => {
+    if (!isContactAsked.current) return
+    isContactAsked.current = false
+    setIsContactOpen(true)
+  }
 
   // Same text for as long as the amount stays over, so the same error by identity.
   const limitError = useMemo(
@@ -201,16 +209,18 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
   })()
 
   const openLimitLink = () => {
+    if (limitLink === "support") isContactAsked.current = true
     sheet.dismiss()
-    if (limitLink === "support") setIsContactOpen(true)
-    else navigation.navigate("accountScreen")
+    if (limitLink !== "support") navigation.navigate("accountScreen")
   }
   const message = shown?.message ?? ""
   const body = shown?.isLimit ? (
     <RichText
       text={message}
       style={styles.body}
-      tags={{ link: { style: styles.link, onPress: openLimitLink } }}
+      tags={{
+        link: { style: styles.link, onPress: openLimitLink, accessibilityRole: "link" },
+      }}
     />
   ) : (
     message
@@ -222,6 +232,7 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
       <ErrorMsgBottomSheet
         isVisible={sheet.isVisible}
         onClose={sheet.dismiss}
+        onHidden={openAskedContact}
         title={shown?.title ?? LL.SendBitcoinScreen.problemSheetTitle()}
         body={body}
         {...button}
