@@ -52,8 +52,9 @@ const useStyles = makeStyles(
       },
       titleStyle: {
         color:
+          // White would sit on the pale light-mode errorBackground at 1.2:1
           variant === "critical"
-            ? "white"
+            ? colors.textOnBackground
             : variant === "warning"
               ? colors.accent
               : colors.error,

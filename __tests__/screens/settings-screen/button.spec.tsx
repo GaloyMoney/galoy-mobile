@@ -1,14 +1,15 @@
 import React from "react"
-import { StyleSheet, View } from "react-native"
+import { it } from "@jest/globals"
+import { StyleSheet, TouchableOpacity, View } from "react-native"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
-import { light as colors } from "@app/rne-theme/colors"
+import { dark, light } from "@app/rne-theme/colors"
 import theme from "@app/rne-theme/theme"
 import { SettingsButton } from "@app/screens/settings-screen/button"
 
-const wrap = (children: React.ReactNode) => (
-  <ThemeProvider theme={theme}>{children}</ThemeProvider>
+const wrap = (children: React.ReactNode, mode: "light" | "dark" = "light") => (
+  <ThemeProvider theme={{ ...theme, mode }}>{children}</ThemeProvider>
 )
 
 /** The fill sits on RNE's inner View, not on the touchable that carries the testID. */
@@ -18,27 +19,55 @@ const fillOf = (title: string) => {
   return StyleSheet.flatten(inner.props.style).backgroundColor
 }
 
+const labelColorOf = (title: string) =>
+  StyleSheet.flatten(screen.getByText(title).props.style).color
+
+const activeOpacityOf = () =>
+  screen.UNSAFE_getByType(TouchableOpacity as never).props.activeOpacity
+
 describe("SettingsButton", () => {
-  it("rests the critical button on errorBackground and turns it error while pressed", () => {
+  it.each([
+    ["light", light],
+    ["dark", dark],
+  ] as const)(
+    "rests the critical button on errorBackground and turns it error while pressed, with a readable label (%s)",
+    (mode, colors) => {
+      render(
+        wrap(
+          <SettingsButton title="Close account" variant="critical" onPress={jest.fn()} />,
+          mode,
+        ),
+      )
+
+      expect(fillOf("Close account")).toBe(colors.errorBackground)
+      expect(labelColorOf("Close account")).toBe(colors.textOnBackground)
+
+      fireEvent(screen.getByTestId("Close account"), "pressIn")
+      expect(fillOf("Close account")).toBe(colors.error)
+      expect(labelColorOf("Close account")).toBe(colors.textOnBackground)
+
+      fireEvent(screen.getByTestId("Close account"), "pressOut")
+      expect(fillOf("Close account")).toBe(colors.errorBackground)
+    },
+  )
+
+  it("doesn't fade the critical button on press", () => {
     render(
       wrap(
         <SettingsButton title="Close account" variant="critical" onPress={jest.fn()} />,
       ),
     )
 
-    expect(fillOf("Close account")).toBe(colors.errorBackground)
-
-    fireEvent(screen.getByTestId("Close account"), "pressIn")
-    expect(fillOf("Close account")).toBe(colors.error)
-
-    fireEvent(screen.getByTestId("Close account"), "pressOut")
-    expect(fillOf("Close account")).toBe(colors.errorBackground)
+    expect(activeOpacityOf()).toBe(1)
   })
 
-  it("keeps the warning button on surfaceInteractive when pressed", () => {
+  it("keeps the warning button on surfaceInteractive with RNE's default fade when pressed", () => {
     render(wrap(<SettingsButton title="Log out" variant="warning" onPress={jest.fn()} />))
 
+    expect(activeOpacityOf()).toBe(0.3)
+
     fireEvent(screen.getByTestId("Log out"), "pressIn")
-    expect(fillOf("Log out")).toBe(colors.surfaceInteractive)
+    expect(fillOf("Log out")).toBe(light.surfaceInteractive)
+    expect(labelColorOf("Log out")).toBe(light.accent)
   })
 })
