@@ -1,0 +1,310 @@
+import React from "react"
+import { act, render } from "@testing-library/react-native"
+import { ThemeProvider } from "@rn-vui/themed"
+
+import theme from "@app/rne-theme/theme"
+import {
+  CardCollateralDepositIntentStatus,
+  CardCollateralDepositMethod,
+} from "@app/graphql/generated"
+import { Invoice } from "@app/screens/receive-bitcoin-screen/payment/index.types"
+import { DisplayCurrency, MoneyAmount } from "@app/types/amounts"
+
+/** The Receive screen with the Card Balance's own deposit hooks behind it: only
+ *  blink-card's mint and its deposit status are stood in for. */
+
+const mockQRViewProps = jest.fn()
+const mockAmountRowProps = jest.fn()
+const mockActionButtonProps = jest.fn()
+
+jest.mock("react-native-bootsplash", () => ({
+  __esModule: true,
+  default: { hide: jest.fn() },
+}))
+
+jest.mock("react-native-nfc-manager", () => ({
+  __esModule: true,
+  default: {
+    start: jest.fn(),
+    stop: jest.fn(),
+    isSupported: () => Promise.resolve(false),
+  },
+  Ndef: {},
+  NdefRecord: {},
+  NfcTech: {},
+}))
+
+jest.mock("@app/components/modal-nfc", () => ({ ModalNfc: () => null }))
+jest.mock("@app/components/upgrade-account-modal", () => ({
+  TrialAccountLimitsModal: () => null,
+}))
+jest.mock("@app/components/set-lightning-address-modal", () => ({
+  SetLightningAddressModal: () => null,
+}))
+
+jest.mock("@react-native-firebase/app-check", () => ({
+  __esModule: true,
+  default: () => ({
+    newReactNativeFirebaseAppCheckProvider: () => ({ configure: jest.fn() }),
+    initializeAppCheck: jest.fn(),
+  }),
+}))
+
+jest.mock("@react-native-firebase/analytics", () => () => ({
+  logScreenView: jest.fn(),
+}))
+
+jest.mock("@react-navigation/native", () => ({
+  useNavigation: () => ({
+    navigate: jest.fn(),
+    setOptions: jest.fn(),
+    goBack: jest.fn(),
+  }),
+  useFocusEffect: (cb: () => void) => cb(),
+  useRoute: () => ({ params: { destination: "CARD" } }),
+}))
+
+jest.mock("@app/hooks/use-active-wallet", () => ({
+  useActiveWallet: () => ({ isSelfCustodial: false, status: "ready" }),
+}))
+
+jest.mock("@app/screens/receive-bitcoin-screen/hooks", () => ({
+  ...jest.requireActual("@app/screens/receive-bitcoin-screen/hooks"),
+  useDisplayPaymentRequest: () => ({ displayPaymentRequest: "", showActions: true }),
+  useNfcReceive: () => ({}),
+  usePaymentRequest: () => ({ state: "ready" }),
+  useReceiveCarousel: () => ({
+    isOnChainPage: true,
+    onchainWalletCurrency: "BTC",
+    syncOnchainWallet: jest.fn(),
+    handleSnap: jest.fn(),
+  }),
+  useReceiveFlow: (requestState: { setAmount: unknown }) => ({
+    handleSetAmount: requestState.setAmount,
+  }),
+}))
+
+jest.mock("@app/screens/receive-bitcoin-screen/hooks/use-onchain-address", () => ({
+  useOnChainAddress: () => ({}),
+}))
+
+/** blink-card's mint and status, by intent: the deposit hooks above them are real. */
+const mockCreate = jest.fn()
+let mockStatusByIntent: Record<string, CardCollateralDepositIntentStatus> = {}
+jest.mock("@app/hooks/use-card-deposit-intent", () => ({
+  useCardDepositIntentCreate: () => ({ create: mockCreate }),
+  useCardDepositIntentStatus: (intentId: string | undefined) => ({
+    status: intentId ? mockStatusByIntent[intentId] : undefined,
+    creditedSats: undefined,
+  }),
+}))
+
+let mockSatsPerCent = 10
+const mockConvertMoneyAmount = (moneyAmount: { amount: number }, toCurrency: string) => ({
+  amount: moneyAmount.amount * mockSatsPerCent,
+  currency: toCurrency,
+  currencyCode: toCurrency,
+})
+jest.mock("@app/hooks/use-price-conversion", () => ({
+  usePriceConversion: () => ({ convertMoneyAmount: mockConvertMoneyAmount }),
+}))
+jest.mock("@app/hooks", () => ({
+  useNotificationPermission: jest.fn(),
+  usePriceConversion: () => ({ convertMoneyAmount: mockConvertMoneyAmount }),
+}))
+
+jest.mock("@app/hooks/use-display-currency", () => ({
+  useDisplayCurrency: () => ({
+    formatMoneyAmount: ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
+      `${moneyAmount.amount} SAT`,
+  }),
+}))
+
+jest.mock("@app/hooks/use-dollar-balance-restricted", () => ({
+  useDollarBalanceGated: () => false,
+}))
+
+jest.mock("@app/self-custodial/hooks", () => ({
+  usePaymentRequest: jest.fn(),
+}))
+
+jest.mock("@app/components/qr-carousel", () => ({
+  QRCarousel: ({ page0, page1 }: { page0: React.ReactNode; page1: React.ReactNode }) => (
+    <>
+      {page0}
+      {page1}
+    </>
+  ),
+}))
+
+jest.mock("@app/components/receive-amount-row", () => ({
+  ReceiveAmountRow: (props: Record<string, unknown>) => {
+    mockAmountRowProps(props)
+    return null
+  },
+}))
+
+jest.mock("@app/components/note-input", () => ({ NoteInput: () => null }))
+
+jest.mock("@app/components/action-button", () => ({
+  ActionButton: (props: Record<string, unknown>) => {
+    mockActionButtonProps(props)
+    return null
+  },
+}))
+
+jest.mock("@app/components/contextual-info", () => ({ ContextualInfo: () => null }))
+jest.mock("@app/components/amount-input/amount-input-modal", () => ({
+  AmountInputModal: () => null,
+}))
+
+jest.mock("@app/screens/receive-bitcoin-screen/my-ln-updates-sub", () => ({
+  withMyLnUpdateSub: (Comp: unknown) => Comp,
+}))
+
+jest.mock("@app/screens/receive-bitcoin-screen/qr-view", () => ({
+  QRView: (props: Record<string, unknown>) => {
+    mockQRViewProps(props)
+    return null
+  },
+}))
+
+jest.mock("@app/screens/receive-bitcoin-screen/nfc-header-button", () => ({
+  NfcHeaderButton: () => null,
+}))
+
+jest.mock("@app/utils/toast", () => ({ toastShow: jest.fn() }))
+
+/** Every text is the path of its key, so the screen's words can be told apart. */
+jest.mock("@app/i18n/i18n-react", () => {
+  const keyPath = (path: string[]): unknown =>
+    new Proxy(() => path.join("."), {
+      get: (_target, key) => keyPath([...path, String(key)]),
+    })
+  return { useI18nContext: () => ({ LL: keyPath([]), locale: "en" }) }
+})
+
+import ReceiveScreen from "@app/screens/receive-bitcoin-screen/receive-screen"
+
+const TEN_CENTS: MoneyAmount<typeof DisplayCurrency> = {
+  amount: 10,
+  currency: DisplayCurrency,
+  currencyCode: "USD",
+}
+const IN_AN_HOUR = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+
+const intentIdFor = (method: CardCollateralDepositMethod) => `intent-${method}`
+const ADDRESS = "tb1qcard"
+
+const screen = () => (
+  <ThemeProvider theme={theme}>
+    <ReceiveScreen />
+  </ThemeProvider>
+)
+
+const lastPropsFor = (mockProps: jest.Mock, key: string, value: string) =>
+  mockProps.mock.calls
+    .map(([props]) => props)
+    .filter((props) => props[key] === value)
+    .pop()
+
+/** The member sets ten cents on the on-chain page, and blink-card mints both. */
+const renderWithDeposits = async () => {
+  const view = render(screen())
+  const { setAmount } = mockAmountRowProps.mock.calls.at(-1)?.[0] ?? {}
+  await act(async () => {
+    setAmount(TEN_CENTS)
+  })
+  return view
+}
+
+describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSatsPerCent = 10
+    mockStatusByIntent = {}
+    mockCreate.mockImplementation(
+      async (amountSats: number, method: CardCollateralDepositMethod) => ({
+        intent: {
+          intentId: intentIdFor(method),
+          method,
+          amountSats,
+          destination: method === CardCollateralDepositMethod.Onchain ? ADDRESS : "lnbc",
+          expiresAt: IN_AN_HOUR,
+        },
+      }),
+    )
+  })
+
+  it("shows the address while blink-card waits for a payment to it", async () => {
+    await renderWithDeposits()
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)).toMatchObject({
+      converting: false,
+      err: "",
+    })
+    expect(lastPropsFor(mockActionButtonProps, "icon", "copy-paste")?.disabled).toBe(
+      false,
+    )
+  })
+
+  it("shows the crediting wait once a payment to the address is being credited", async () => {
+    const view = await renderWithDeposits()
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+      CardCollateralDepositIntentStatus.Processing
+    view.rerender(screen())
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)).toMatchObject({
+      converting: true,
+      convertingMessage: "CardFlow.Deposit.crediting",
+    })
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.converting).toBe(
+      false,
+    )
+  })
+
+  it("fails the address once blink-card could not credit it, and stops offering it", async () => {
+    const view = await renderWithDeposits()
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+      CardCollateralDepositIntentStatus.Failed
+    view.rerender(screen())
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)).toMatchObject({
+      err: "CardFlow.Deposit.failed",
+      converting: false,
+    })
+    expect(lastPropsFor(mockActionButtonProps, "icon", "copy-paste")?.disabled).toBe(true)
+  })
+
+  it("keeps both deposits when the price moves under the same amount", async () => {
+    const view = await renderWithDeposits()
+    expect(mockCreate).toHaveBeenCalledTimes(2)
+
+    mockSatsPerCent = 11
+    await act(async () => {
+      view.rerender(screen())
+    })
+
+    expect(mockCreate).toHaveBeenCalledTimes(2)
+    expect(mockCreate).toHaveBeenCalledWith(100, CardCollateralDepositMethod.Lightning)
+    expect(mockCreate).toHaveBeenCalledWith(100, CardCollateralDepositMethod.Onchain)
+  })
+
+  it("holds the amount while a payment is being credited", async () => {
+    const view = await renderWithDeposits()
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+      CardCollateralDepositIntentStatus.Processing
+    view.rerender(screen())
+    const { setAmount, canSetAmount } = mockAmountRowProps.mock.calls.at(-1)?.[0] ?? {}
+    await act(async () => {
+      setAmount({ ...TEN_CENTS, amount: 20 })
+    })
+
+    expect(canSetAmount).toBe(false)
+    expect(mockCreate).toHaveBeenCalledTimes(2)
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.converting).toBe(true)
+  })
+})

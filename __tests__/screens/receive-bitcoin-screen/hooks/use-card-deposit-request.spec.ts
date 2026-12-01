@@ -44,13 +44,13 @@ jest.mock("@app/screens/receive-bitcoin-screen/hooks/use-card-deposit", () => ({
   },
 }))
 
-const mockConvertMoneyAmount = jest.fn(
-  (moneyAmount: { amount: number }, toCurrency: string) => ({
-    amount: moneyAmount.amount * 10,
-    currency: toCurrency,
-    currencyCode: toCurrency,
-  }),
-)
+/** Ten sats a cent, at the price the tests start from. */
+const tenSatsPerCent = (moneyAmount: { amount: number }, toCurrency: string) => ({
+  amount: moneyAmount.amount * 10,
+  currency: toCurrency,
+  currencyCode: toCurrency,
+})
+const mockConvertMoneyAmount = jest.fn(tenSatsPerCent)
 let mockHasPrice = true
 jest.mock("@app/hooks/use-price-conversion", () => ({
   usePriceConversion: () => ({
@@ -104,6 +104,7 @@ const renderRequest = () => renderHook(() => useCardDepositRequest())
 describe("useCardDepositRequest", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockConvertMoneyAmount.mockImplementation(tenSatsPerCent)
     mockHasPrice = true
     mockDeposits[CardCollateralDepositMethod.Lightning] = idleDeposit(
       mockRegenerateLightning,
@@ -249,6 +250,60 @@ describe("useCardDepositRequest", () => {
 
       expect(result.current?.onchainState).toBe(PaymentRequestState.Paid)
     })
+  })
+
+  describe("the amount's sats", () => {
+    it("stay as counted when the amount was set, so a moving price mints nothing again", () => {
+      const { result, rerender } = renderRequest()
+      act(() => result.current?.setAmount(TEN_CENTS))
+      act(() => result.current?.requestOnchainAddress?.())
+
+      mockConvertMoneyAmount.mockImplementation((moneyAmount, toCurrency) => ({
+        amount: moneyAmount.amount * 11,
+        currency: toCurrency,
+        currencyCode: toCurrency,
+      }))
+      rerender({})
+
+      expect(lastParamsFor(CardCollateralDepositMethod.Lightning)?.amountSats).toBe(100)
+      expect(lastParamsFor(CardCollateralDepositMethod.Onchain)?.amountSats).toBe(100)
+      expect(result.current?.settlementAmount?.amount).toBe(100)
+      expect(result.current?.unitOfAccountAmount).toEqual(TEN_CENTS)
+    })
+
+    it("are counted again at the price of the moment when the amount is edited", () => {
+      const { result } = renderRequest()
+      act(() => result.current?.setAmount(TEN_CENTS))
+
+      mockConvertMoneyAmount.mockImplementation((moneyAmount, toCurrency) => ({
+        amount: moneyAmount.amount * 11,
+        currency: toCurrency,
+        currencyCode: toCurrency,
+      }))
+      act(() => result.current?.setAmount({ ...TEN_CENTS, amount: 20 }))
+
+      expect(lastParamsFor(CardCollateralDepositMethod.Lightning)?.amountSats).toBe(220)
+    })
+
+    it.each([
+      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Converting],
+      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Paid],
+      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Converting],
+      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Paid],
+    ])(
+      "cannot be edited while the %s deposit is %s, so it is still followed",
+      (method, state) => {
+        const { result, rerender } = renderRequest()
+        act(() => result.current?.setAmount(TEN_CENTS))
+
+        setDeposit(method, { state })
+        rerender({})
+        act(() => result.current?.setAmount({ ...TEN_CENTS, amount: 20 }))
+
+        expect(result.current?.canSetAmount).toBe(false)
+        expect(lastParamsFor(CardCollateralDepositMethod.Lightning)?.amountSats).toBe(100)
+      },
+    )
   })
 
   it("reads a refused address as failed", () => {

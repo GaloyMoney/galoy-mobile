@@ -18,7 +18,11 @@ import {
 import { toastShow } from "@app/utils/toast"
 
 import { getPaymentRequestFullUri } from "../payment/helpers"
-import { Invoice, PaymentRequestState } from "../payment/index.types"
+import {
+  Invoice,
+  PaymentRequestState,
+  PaymentRequestStateType,
+} from "../payment/index.types"
 import type {
   ReceiveInvoiceInfo,
   ReceivePaymentRequestState,
@@ -30,6 +34,10 @@ const TOO_MANY_PENDING_DEPOSIT_INTENTS = "TOO_MANY_PENDING_DEPOSIT_INTENTS"
 const noop = (): void => undefined
 
 type UriParams = { uppercase?: boolean; prefix?: boolean }
+
+/** A deposit a payment has reached: blink-card is crediting it, or has. */
+const hasPaymentArrived = ({ state }: { state: PaymentRequestStateType }): boolean =>
+  state === PaymentRequestState.Converting || state === PaymentRequestState.Paid
 
 /** Why a deposit failed, when blink-card says more than that it failed. */
 const depositErrorMessage = (
@@ -57,14 +65,16 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
   const { LL } = useI18nContext()
   const { convertMoneyAmount } = usePriceConversion()
   const { formatMoneyAmount } = useDisplayCurrency()
-  const [unitOfAccountAmount, setUnitOfAccountAmount] =
-    useState<MoneyAmount<WalletOrDisplayCurrency>>()
+  /** The amount the member set, with its sats counted when they set it: a price that
+   *  moves afterwards must not mint the deposits again under a payer using them. */
+  const [requestedAmount, setRequestedAmount] = useState<{
+    unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
+    settlementAmount: MoneyAmount<WalletCurrency>
+  }>()
   const [isOnchainRequested, setIsOnchainRequested] = useState(false)
 
-  const settlementAmount =
-    unitOfAccountAmount && convertMoneyAmount
-      ? convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
-      : undefined
+  const unitOfAccountAmount = requestedAmount?.unitOfAccountAmount
+  const settlementAmount = requestedAmount?.settlementAmount
   const amountSats = settlementAmount?.amount ?? 0
 
   const lightning = useCardDeposit({
@@ -83,6 +93,21 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
   )
   const isPaid = paidDeposit !== undefined
   const creditedSats = paidDeposit?.creditedSats ?? amountSats
+
+  /** A new amount mints new deposits and stops following the old ones, so it waits while
+   *  a payment is being credited or has been. */
+  const canSetAmount = ![lightning, onchain].some(hasPaymentArrived)
+  const setAmount = useCallback(
+    (amount: MoneyAmount<WalletOrDisplayCurrency>) => {
+      if (!convertMoneyAmount) return
+      if (!canSetAmount) return
+      setRequestedAmount({
+        unitOfAccountAmount: amount,
+        settlementAmount: convertMoneyAmount(amount, WalletCurrency.Btc),
+      })
+    },
+    [convertMoneyAmount, canSetAmount],
+  )
 
   const hasAnnouncedCreditRef = useRef(false)
   useEffect(() => {
@@ -139,7 +164,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     state,
     setType: noop,
     setMemo: noop,
-    setAmount: setUnitOfAccountAmount,
+    setAmount,
     switchReceivingWallet: noop,
     setExpirationTime: noop,
     regenerateInvoice: lightning.regenerate,
@@ -151,7 +176,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     settlementAmount,
     unitOfAccountAmount,
     receivingWalletDescriptor: { id: CARD, currency: WalletCurrency.Btc },
-    canSetAmount: true,
+    canSetAmount,
     canSetMemo: false,
     canUsePaycode: false,
     lnAddressHostname: "",
