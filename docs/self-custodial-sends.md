@@ -45,10 +45,15 @@ recipient gets that amount less the conversion's cost and the routing fee.
   sats that reach the recipient (`PrepareLnurlPayResponse.amountSats`, or
   `PrepareSendPaymentResponse.amount`): the conversion's cost, the routing fee and any gap
   between the display price and the pool's. Never below 0.
-- **≤ 1¢** (ruled 2026-12-02): each send is prepared again at the slide. When what arrives
-  moved by a cent and a sat or more since review, nothing goes out, review quotes again,
-  and the "The price changed" sheet says so instead of the toast. The SDK's own slippage
-  guard (0.1% by default) covers the moment between that check and the send.
+- **≤ 1¢** (ruled 2026-12-02): each send is prepared again at the slide and held to the
+  quote review stood on (`dollar-quote.ts`): the USDB it spends and the sats that reach
+  the recipient, as the SDK quoted them. When the USDB differs (the balance moved under a
+  send-all, Spark included) or what arrives moved by a cent and a sat or more, nothing
+  goes out, review quotes again, and the "The price changed" sheet says so instead of the
+  toast. The SDK's own slippage guard (0.1% by default) covers the moment between that
+  check and the send.
+- **No display price** (sats-only mode): a figure the quote stands on is not finite, so
+  the quote fails, review has no fee to slide on, and a send fails closed.
 - **The receipt** shows what the payment delivered and, as its fee, everything that was
   spent and did not arrive (`dollarSettledOf`), on the rails that take the fee out.
 - **Converted, then not paid.** The SDK converts first and pays second. When the payment
@@ -60,4 +65,5 @@ recipient gets that amount less the conversion's cost and the routing fee.
   (`hasConversionLeftUnpaid`). If so, review says the payment didn't go through: with
   stable balance on, the SDK turns the sats back into dollars; off, they stay in the
   Bitcoin wallet and the sheet offers Transfer. A send whose outcome is unknown is left to
-  say so.
+  say so, and so is one while the wallet holds a send it has not described yet: it may be
+  this one, still spending the sats.

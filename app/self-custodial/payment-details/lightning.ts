@@ -32,12 +32,13 @@ import {
 import { SparkToken } from "../config"
 import { ScRail } from "../measurement"
 
+import { centMovedSats } from "./dollar-quote"
 import {
-  centMovedSats,
   createGetFee,
   createSendMutation,
   requestedAsOf,
   sendAllFeePolicy,
+  type DollarQuotePolicy,
 } from "./send-helpers"
 
 type CreateLightningParams<T extends WalletCurrency> = {
@@ -92,18 +93,17 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
    */
   const isDollarAmountless = isUsdSend && !hasAmount
   const isFeeIncluded = isSendingMax || isDollarAmountless
+  const isBitcoinSendAll = isSendingMax && !isUsdSend
   const sendAllPolicy = hasAmount
     ? undefined
     : sendAllFeePolicy(params.sendMax, sendingWalletDescriptor.currency)
   const feePolicy = isDollarAmountless ? FeePolicy.FeesIncluded : sendAllPolicy
-  const sdkAmount = isDollarAmountless
-    ? toSdkSendAmount(settlementAmount.amount, WalletCurrency.Usd)
-    : BigInt(btcAmount.amount)
+  /** Only an invoice with no amount takes one: read then, never for one that fixes it. */
+  const sdkAmount = (): bigint =>
+    isDollarAmountless
+      ? toSdkSendAmount(settlementAmount.amount, WalletCurrency.Usd)
+      : BigInt(btcAmount.amount)
   const isDollarSendAll = isDollarAmountless && isSendingMax
-  const movedSats = isUsdSend ? centMovedSats(convertMoneyAmount) : undefined
-  /** An invoice that fixes the amount in sats, paid from dollars: the conversion takes
-   *  what it needs, and review's fee is all of it that does not arrive (SA5-IA). */
-  const isDollarFixedAmount = isUsdSend && hasAmount
   const usdbToSats = (baseUnits: bigint) =>
     convertMoneyAmount(
       toUsdMoneyAmount(
@@ -111,17 +111,29 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
       ),
       WalletCurrency.Btc,
     ).amount
+  /**
+   * With no amount, the fee comes out of the USDB amount and the quote is held to a cent
+   * at the slide. An invoice that fixes the amount in sats lets the conversion take what
+   * it needs, and review's fee is all of that which does not arrive (SA5-IA).
+   */
+  const dollarAmountlessPolicy: DollarQuotePolicy = {
+    spentSats: btcAmount.amount,
+    quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
+  }
+  const dollarFixedAmountPolicy: DollarQuotePolicy = { usdbToSats }
+  const dollarPolicy = isDollarAmountless
+    ? dollarAmountlessPolicy
+    : dollarFixedAmountPolicy
 
   const prepareParams = {
     sdk,
     paymentRequest,
-    amount: hasAmount ? undefined : sdkAmount,
+    amount: hasAmount ? undefined : sdkAmount(),
     tokenIdentifier: isDollarAmountless
       ? resolveSendTokenIdentifier(WalletCurrency.Usd)
       : undefined,
     readAmount: isDollarSendAll ? () => fetchUsdbBalance(sdk) : undefined,
-    dollarSpentSats: isDollarAmountless ? btcAmount.amount : undefined,
-    usdbToSats: isDollarFixedAmount ? usdbToSats : undefined,
+    dollar: isUsdSend ? dollarPolicy : undefined,
     conversionOptions: isUsdSend
       ? {
           conversionType: buildConversionType(ConvertDirection.UsdToBtc),
@@ -130,7 +142,7 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
         }
       : undefined,
     feePolicy,
-    quoteRef: isFeeIncluded ? { movedSats } : undefined,
+    quoteRef: isBitcoinSendAll ? {} : undefined,
   }
 
   /** An invoice with an amount fixes it: there is no other amount to tell a send by. */

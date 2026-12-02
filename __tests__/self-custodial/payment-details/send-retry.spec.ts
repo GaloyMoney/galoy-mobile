@@ -30,9 +30,8 @@ const mockFindPaymentUnderKey = jest.fn()
 
 /** Whether a dollar send converted without paying is read from the wallet's history too,
  *  with its own spec; here it found nothing, so the history reads stay this file's own. */
-jest.mock("@app/self-custodial/bridge/unpaid-conversion", () => ({
+jest.mock("@app/self-custodial/payment-details/unpaid-conversion", () => ({
   hasConversionLeftUnpaid: async () => false,
-  isStableBalanceActive: async () => false,
 }))
 
 jest.mock("@app/self-custodial/payment-details/lost-send", () => ({

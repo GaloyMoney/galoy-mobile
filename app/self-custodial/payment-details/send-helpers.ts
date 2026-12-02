@@ -11,7 +11,6 @@ import {
 
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 import {
-  ConvertMoneyAmount,
   GetFee,
   IdempotencyKeyRef,
   PaymentSendExtraInfo,
@@ -19,7 +18,6 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import {
   toBtcMoneyAmount,
-  toUsdMoneyAmount,
   type MoneyAmount,
   type WalletAmount,
   type WalletOrDisplayCurrency,
@@ -39,7 +37,6 @@ import {
   assertFeePolicyApplied,
   executeSend,
   extractLightningFee,
-  hasConversionLeftUnpaid,
   isStableBalanceActive,
   extractOnchainFees,
   onchainQuoteExpiresAt,
@@ -75,6 +72,16 @@ import {
   type UnresolvedSend,
 } from "./lost-attempts"
 
+import { hasConversionLeftUnpaid } from "./unpaid-conversion"
+import {
+  assertDollarQuoteHolds,
+  dollarQuote,
+  dollarSettledOf,
+  recordDollarQuote,
+  type DollarQuote,
+  type DollarQuoteRef,
+} from "./dollar-quote"
+
 import {
   CODES_RAISED_BEFORE_DISPATCH,
   findLostSend,
@@ -100,18 +107,26 @@ type PrepareParams = {
   /** Read when the send is prepared, in place of `amount`: a dollar send-all sends the
    *  USDB the wallet holds at that moment. */
   readAmount?: () => Promise<bigint>
-  /** A dollar send's amount in sats at the display price. Its fee is all of that which
-   *  does not reach the recipient, the conversion's cost included (blink-wip#2426 R4). */
-  dollarSpentSats?: number
-  /** For a dollar send whose amount the destination fixes in sats: the USDB the
-   *  conversion takes, in sats at the display price, so its fee is all of that which
-   *  does not arrive too (blink-wip#2426 SA5-IA). */
-  usdbToSats?: (baseUnits: bigint) => number
+  /** How a dollar send is quoted (blink-wip#2426), see `dollar-quote.ts`. */
+  dollar?: DollarQuotePolicy
 }
 
-/** The fee review quoted a send on, in sats, and how far what arrives may move before
- *  the send is stopped (the ruled 100 sats when unset). */
-export type SendAllQuoteRef = { feeSats?: number; movedSats?: number }
+/**
+ * How a dollar send is quoted: as its fee, everything spent that does not reach the
+ * recipient, in sats at the display price.
+ * - `spentSats`: the amount in sats, for a send that takes its fee out of it (R4)
+ * - `usdbToSats`: for an amount the destination fixes in sats, what the conversion takes
+ *   read in sats (SA5-IA)
+ * - `quoteRef`: review's quote, which the send checks at the slide (R5)
+ */
+export type DollarQuotePolicy = {
+  spentSats?: number
+  usdbToSats?: (baseUnits: bigint) => number
+  quoteRef?: DollarQuoteRef
+}
+
+/** The fee review quoted a send-all on, in sats. */
+export type SendAllQuoteRef = { feeSats?: number }
 
 /** Ruled 2026-11-07 (blink-wip#2048 E4): a send-all is prepared again at the slide, and
  *  when what arrives moved this much since review, nothing is sent and review quotes it
@@ -135,20 +150,8 @@ export const assertSendAllQuoteHolds = (
   const quoted = quoteRef?.feeSats
   if (quoted === undefined) return
   if (freshFeeSats === undefined) return
-  const movedSats = quoteRef?.movedSats ?? SEND_ALL_MOVED_SATS
-  if (Math.abs(freshFeeSats - quoted) >= movedSats) throw new QuoteMovedError()
+  if (Math.abs(freshFeeSats - quoted) >= SEND_ALL_MOVED_SATS) throw new QuoteMovedError()
 }
-
-/** Ruled 2026-12-02 (blink-wip#2426 R3, R5): a dollar send may arrive up to a cent off
- *  what review showed, so one that moved by a cent and a sat is stopped. */
-export const centMovedSats = (convertMoneyAmount: ConvertMoneyAmount): number =>
-  convertMoneyAmount(toUsdMoneyAmount(1), WalletCurrency.Btc).amount + 1
-
-/** Of what a dollar send spends, in sats at the display price, what does not arrive: the
- *  conversion's cost and the routing fee together. Never below 0, as when the pool pays
- *  a little better than the display price. */
-export const undeliveredSats = (spentSats: number, deliveredSats: bigint): number =>
-  Math.max(spentSats - Number(deliveredSats), 0)
 
 /** The SDK takes a new on-chain quote at send when its own has this little left, and may
  *  then lower the speed to keep to the fee review showed (spark-sdk 0.27.1). */
@@ -224,18 +227,6 @@ export const settledOf = (
   return { settled: { amountSats, feeSats: totalSats - amountSats } }
 }
 
-/** What went out, for a dollar send: what the payment delivered in sats, and as its fee
- *  all of what was spent that did not arrive, as review quoted it (blink-wip#2426 D3).
- *  `settledOf` can't read it: the amount a dollar send was asked for is USDB, not sats. */
-export const dollarSettledOf = (
-  spentSats: number,
-  payment: Payment | undefined,
-): PaymentSendExtraInfo | undefined => {
-  if (!payment) return undefined
-  const feeSats = undeliveredSats(spentSats, payment.amount)
-  return { settled: { amountSats: Number(payment.amount), feeSats } }
-}
-
 /** What a send reports about itself: the rail category and the wallet spent from, never
  *  the destination, amount, or counterparty. */
 export type SendTelemetry = {
@@ -279,41 +270,43 @@ const toPrepareOptions = (params: PrepareParams) => ({
 })
 
 /** Prepares the send with the amount read now when the send asks for one, as a dollar
- *  send-all does, so the quote and the send both spend what the wallet holds. */
-const prepareFrom = async (params: PrepareParams) =>
-  prepareSend(params.sdk, {
-    ...toPrepareOptions(params),
-    amount: params.readAmount ? await params.readAmount() : params.amount,
+ *  send-all does, so the quote and the send both spend what the wallet holds. Hands back
+ *  the amount it was prepared with, which a dollar send's quote is held to. */
+const prepareFrom = async (params: PrepareParams) => {
+  const amount = params.readAmount ? await params.readAmount() : params.amount
+  const prepared = await prepareSend(params.sdk, { ...toPrepareOptions(params), amount })
+  return { prepared, amount }
+}
+
+/**
+ * A prepared dollar send's quote. A USDB transfer converts nothing, so its fee is the
+ * transfer's own and nothing arrives in sats to hold it to. One that converts is held
+ * to the USDB it spends and the sats that reach the recipient.
+ */
+const quoteOfDollarSend = (
+  dollar: DollarQuotePolicy,
+  amount: bigint | undefined,
+  prepared: PrepareSendPaymentResponse,
+): DollarQuote => {
+  const estimate = prepared.conversionEstimate
+  if (!estimate) {
+    return { usdbIn: amount ?? BigInt(0), feeSats: extractLightningFee(prepared) ?? 0 }
+  }
+  const spentSats = dollar.spentSats ?? dollar.usdbToSats?.(estimate.amountIn)
+  return dollarQuote({
+    usdbIn: amount ?? estimate.amountIn,
+    deliveredSats: Number(prepared.amount),
+    spentSats,
   })
-
-/** What a dollar send spends, in sats at the display price; undefined for a bitcoin send. */
-const dollarSpentSatsOf = (
-  params: PrepareParams,
-  prepared: PrepareSendPaymentResponse,
-): number | undefined => {
-  if (params.dollarSpentSats !== undefined) return params.dollarSpentSats
-  if (!params.usdbToSats) return undefined
-  const amountIn = prepared.conversionEstimate?.amountIn
-  if (amountIn === undefined) return undefined
-  return params.usdbToSats(amountIn)
 }
 
-/** What review quotes a Lightning or Spark send's fee as, in sats: for a dollar send,
- *  everything that does not reach the recipient. */
-const lightningQuoteSats = (
-  params: PrepareParams,
-  prepared: PrepareSendPaymentResponse,
-): number => {
-  const spentSats = dollarSpentSatsOf(params, prepared)
-  if (spentSats === undefined) return extractLightningFee(prepared) ?? 0
-  return undeliveredSats(spentSats, prepared.amount)
+/** What went out, read the way the send was asked for: a dollar send that takes its fee
+ *  out by what arrived, since what it was asked for is USDB, not sats. */
+const settledFor = (params: PrepareParams, payment: Payment | undefined) => {
+  const spentSats = params.dollar?.spentSats
+  if (spentSats === undefined) return settledOf(params.feePolicy, params.amount, payment)
+  return dollarSettledOf(spentSats, payment)
 }
-
-/** What went out, read the way the send was asked for: a dollar send by what arrived. */
-const settledFor = (params: PrepareParams, payment: Payment | undefined) =>
-  params.dollarSpentSats === undefined
-    ? settledOf(params.feePolicy, params.amount, payment)
-    : dollarSettledOf(params.dollarSpentSats, payment)
 
 const asGetFeeAmount = <T extends WalletCurrency>(feeSats: number) =>
   toBtcMoneyAmount(feeSats) as unknown as WalletAmount<T>
@@ -351,13 +344,18 @@ export const createGetFee = <T extends WalletCurrency>(
 ): GetFee<T> => {
   return async (): Promise<SelfCustodialFeeResult<T>> => {
     try {
-      const prepared = await prepareFrom(params)
+      const { prepared, amount } = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
-      const feeSats = lightningQuoteSats(params, prepared)
-      recordSendAllQuote(params.quoteRef, feeSats)
       const amountAdjustment = mapAmountAdjustment(
         prepared.conversionEstimate?.amountAdjustment,
       )
+      if (params.dollar) {
+        const quote = quoteOfDollarSend(params.dollar, amount, prepared)
+        recordDollarQuote(params.dollar.quoteRef, quote)
+        return { amount: asGetFeeAmount<T>(quote.feeSats), amountAdjustment }
+      }
+      const feeSats = extractLightningFee(prepared) ?? 0
+      recordSendAllQuote(params.quoteRef, feeSats)
       return { amount: asGetFeeAmount<T>(feeSats), amountAdjustment }
     } catch (err) {
       return feeFailure<T>("Self-custodial Lightning fee", err)
@@ -495,8 +493,12 @@ const runSendMutation = async (
       settlement: sendSettlement(telemetryParams(telemetry)),
     },
     prepare: async () => {
-      const prepared = await prepareFrom(params)
+      const { prepared, amount } = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
+      if (params.dollar) {
+        const fresh = quoteOfDollarSend(params.dollar, amount, prepared)
+        assertDollarQuoteHolds(params.dollar.quoteRef, fresh)
+      }
       if (params.quoteRef) assertSendAllQuoteHolds(params.quoteRef, feeOf(prepared))
       if (params.quoteClockRef) assertQuoteOutlastsSend(params.quoteClockRef, prepared)
       return prepared
@@ -534,7 +536,7 @@ export const createSendMutation = (
   return () =>
     runSendMutation(params, options, {
       scope: "Self-custodial Lightning send",
-      feeOf: (prepared) => lightningQuoteSats(params, prepared),
+      feeOf: (prepared) => extractLightningFee(prepared) ?? 0,
     })
 }
 

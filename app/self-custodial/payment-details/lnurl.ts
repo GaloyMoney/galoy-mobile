@@ -49,9 +49,15 @@ import { classifySdkError } from "../sdk-error"
 
 import { htlcDetailsOf } from "./lost-send"
 import {
-  assertSendAllQuoteHolds,
+  assertDollarQuoteHolds,
   centMovedSats,
+  dollarQuote,
   dollarSettledOf,
+  recordDollarQuote,
+  type DollarQuoteRef,
+} from "./dollar-quote"
+import {
+  assertSendAllQuoteHolds,
   feeFailure,
   recordSendAllQuote,
   requestedAsOf,
@@ -59,7 +65,6 @@ import {
   sendSettlement,
   type SendAllQuoteRef,
   settledOf,
-  undeliveredSats,
   withUnpaidConversion,
 } from "./send-helpers"
 
@@ -226,10 +231,9 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
    */
   const isFeeIncluded = isSendingMax || isUsdSend
   const sendAllPolicy = isFeeIncluded ? FeePolicy.FeesIncluded : undefined
-  const movedSats = isUsdSend ? centMovedSats(convertMoneyAmount) : undefined
-  const sendAllQuoteRef: SendAllQuoteRef | undefined = isFeeIncluded
-    ? { movedSats }
-    : undefined
+  const isBitcoinSendAll = isSendingMax && !isUsdSend
+  const sendAllQuoteRef: SendAllQuoteRef | undefined = isBitcoinSendAll ? {} : undefined
+  const dollarQuoteRef: DollarQuoteRef = { movedSats: centMovedSats(convertMoneyAmount) }
   /** In sats at the display price: a dollar send's fee is all of it that does not arrive. */
   const dollarSpentSats = convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount
   const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl)
@@ -268,13 +272,17 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
       ? { ...prepareOptions, amount: await fetchUsdbBalance(sdk) }
       : prepareOptions
 
-  /** What review calls the fee: for a dollar send, all of the amount that does not reach
-   *  the recipient, the conversion included, so what review shows arriving is what
-   *  arrives (blink-wip#2426 R4). */
-  const quotedFeeSats = (prepared: Awaited<ReturnType<typeof prepareLnurl>>) =>
-    isUsdSend
-      ? undeliveredSats(dollarSpentSats, prepared.amountSats)
-      : extractLnurlFee(prepared)
+  /** A dollar send's quote: the USDB it spends, the sats that reach the recipient, and
+   *  as its fee all of the amount that does not arrive (blink-wip#2426 R4). */
+  const quoteOfDollarSend = (
+    options: Awaited<ReturnType<typeof resolvePrepareOptions>>,
+    prepared: Awaited<ReturnType<typeof prepareLnurl>>,
+  ) =>
+    dollarQuote({
+      usdbIn: options.amount,
+      deliveredSats: Number(prepared.amountSats),
+      spentSats: dollarSpentSats,
+    })
 
   /** What went out: a dollar send by what arrived, since its amount is USDB, not sats. */
   const settledFor = (payment: Payment | undefined) =>
@@ -345,9 +353,15 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         canGetFee: true,
         getFee: async () => {
           try {
-            const prepared = await prepareLnurl(sdk, await resolvePrepareOptions())
+            const options = await resolvePrepareOptions()
+            const prepared = await prepareLnurl(sdk, options)
             assertFeePolicyApplied(sendAllPolicy, prepared)
-            const feeSats = quotedFeeSats(prepared)
+            if (isUsdSend) {
+              const quote = quoteOfDollarSend(options, prepared)
+              recordDollarQuote(dollarQuoteRef, quote)
+              return { amount: asBtcSettlementAmount<T>(quote.feeSats) }
+            }
+            const feeSats = extractLnurlFee(prepared)
             recordSendAllQuote(sendAllQuoteRef, feeSats)
             return { amount: asBtcSettlementAmount<T>(feeSats) }
           } catch (err) {
@@ -373,9 +387,17 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
             destination: lostAttemptsKey,
             telemetry: { params: sendTelemetry, settlement: sendSettlementTelemetry },
             prepare: async () => {
-              const prepared = await prepareLnurl(sdk, await resolvePrepareOptions())
+              const options = await resolvePrepareOptions()
+              const prepared = await prepareLnurl(sdk, options)
               assertFeePolicyApplied(sendAllPolicy, prepared)
-              assertSendAllQuoteHolds(sendAllQuoteRef, quotedFeeSats(prepared))
+              if (isUsdSend) {
+                assertDollarQuoteHolds(
+                  dollarQuoteRef,
+                  quoteOfDollarSend(options, prepared),
+                )
+              } else {
+                assertSendAllQuoteHolds(sendAllQuoteRef, extractLnurlFee(prepared))
+              }
               attemptInvoice = prepared.invoiceDetails.invoice.bolt11
               return prepared
             },

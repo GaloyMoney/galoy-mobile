@@ -8,7 +8,9 @@ import {
   type Payment,
 } from "@breeztech/breez-sdk-spark-react-native"
 
-import { getUserSettings, listPayments } from "./wallet"
+import { listPayments } from "../bridge"
+
+import { isUndescribedSend } from "./lost-send"
 
 /** The conversion a send just made is among the wallet's newest payments. */
 const RECENT_PAYMENTS = 10
@@ -39,12 +41,18 @@ const isConversionFor = (payment: Payment, paymentRequest: string): boolean => {
  * So the newest of what the wallet holds for that request decides: the sats of a
  * conversion with no Lightning payment of it after them. A failed payment of it is not
  * one, and an older payment of the same request does not count either. Newest first.
+ *
+ * Only a history that shows nothing in flight can say so. A send the wallet has not
+ * described yet may be this one, still on its way (the lost-send lookup reads it the same
+ * way), and the sats are not to be offered back while it may spend them.
  */
 export const hasConversionLeftUnpaid = async (
   sdk: BreezSdkInterface,
   paymentRequest: string,
 ): Promise<boolean> => {
   const { payments } = await listPayments(sdk, 0, RECENT_PAYMENTS)
+  const isAnySendInFlightUnread = payments.some(isUndescribedSend)
+  if (isAnySendInFlightUnread) return false
   for (const payment of payments) {
     const isPaymentOfIt =
       isLightningSendOf(payment, paymentRequest) &&
@@ -54,7 +62,3 @@ export const hasConversionLeftUnpaid = async (
   }
   return false
 }
-
-/** With stable balance on, the SDK turns the sats back into dollars by itself. */
-export const isStableBalanceActive = async (sdk: BreezSdkInterface): Promise<boolean> =>
-  (await getUserSettings(sdk)).stableBalanceActiveLabel !== undefined

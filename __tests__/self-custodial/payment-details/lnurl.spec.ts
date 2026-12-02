@@ -17,6 +17,10 @@ import { type PaymentDetail } from "@app/screens/send-bitcoin-screen/payment-det
 import { createSelfCustodialLnurlPaymentDetails } from "@app/self-custodial/payment-details/lnurl"
 import { scopeLostAttemptsTo } from "@app/self-custodial/payment-details/lost-attempts"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
+import {
+  createPriceConverters,
+  satsOnlyPriceOfCurrencyInCurrency,
+} from "@app/utils/price-conversion"
 
 const mockPrepareLnurl = jest.fn()
 const mockExecuteLnurl = jest.fn()
@@ -44,8 +48,9 @@ jest.mock("@app/self-custodial/bridge/wallet", () => ({
 const QUOTED_CONVERSION = { amountIn: BigInt(1), amountOut: BigInt(1) }
 
 /** An LNURL send with a token and a conversion is always `FeesIncluded` (the SDK rejects
- *  `FeesExcluded`), and its quote says so. */
+ *  `FeesExcluded`), and its quote says so, with the sats that reach the recipient. */
 const CONVERSION_FEE_POLICY = 1
+const QUOTED_ARRIVING_SATS = BigInt(1)
 
 jest.mock("@app/self-custodial/bridge", () => ({
   prepareLnurl: async (...args: unknown[]) => {
@@ -55,6 +60,7 @@ jest.mock("@app/self-custodial/bridge", () => ({
       ? {
           conversionEstimate: QUOTED_CONVERSION,
           feePolicy: CONVERSION_FEE_POLICY,
+          amountSats: QUOTED_ARRIVING_SATS,
           ...quoted,
         }
       : quoted
@@ -65,13 +71,18 @@ jest.mock("@app/self-custodial/bridge", () => ({
   executeLnurl: (...args: unknown[]) => mockExecuteLnurl(...args),
   extractLnurlFee: (...args: unknown[]) => mockExtractLnurlFee(...args),
   fetchUsdbBalance: (...args: unknown[]) => mockFetchUsdbBalance(...args),
-  hasConversionLeftUnpaid: (...args: unknown[]) => mockHasConversionLeftUnpaid(...args),
   isStableBalanceActive: () => Promise.resolve(false),
   buildConversionType: jest.fn().mockReturnValue({ tag: "ToBitcoin" }),
   resolveSendTokenIdentifier: (currency: WalletCurrency) =>
     currency === WalletCurrency.Usd ? "usdb-token-id" : undefined,
   toSdkSendAmount: (amount: number, currency: WalletCurrency) =>
     currency === WalletCurrency.Usd ? BigInt(amount * 10000) : BigInt(amount),
+}))
+
+/** Whether a dollar send converted without paying has its own spec; here only what is
+ *  done with its answer. */
+jest.mock("@app/self-custodial/payment-details/unpaid-conversion", () => ({
+  hasConversionLeftUnpaid: (...args: unknown[]) => mockHasConversionLeftUnpaid(...args),
 }))
 
 /** The lookup for a send whose outcome the SDK lost lives in the shared helpers, which
@@ -2459,6 +2470,41 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
       amountSats: 1_990,
       feeSats: 118 * SATS_PER_CENT - 1_990,
     })
+  })
+
+  /** blink-wip#2426: the balance moved between review and the slide (money arrived), so
+   *  the send-all would spend other USDB than review showed. */
+  it("sends nothing when the USDB a send-all would spend moved since review", async () => {
+    const sendAll = dollarDetail().setAmount!(usdBalance, true)
+    if (!sendAll.canGetFee || !sendAll.canSendPayment) throw new Error("expected a send")
+    await sendAll.getFee({} as never)
+    mockFetchUsdbBalance.mockResolvedValue(BALANCE_BASE_UNITS + BigInt(500_000))
+
+    const result = await sendAll.sendPaymentMutation({} as never)
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockExecuteLnurl).not.toHaveBeenCalled()
+  })
+
+  /** blink-wip#2426: with no display price (sats-only mode) the send can't be held to a
+   *  cent, with the converter the app uses then: nothing is quoted or sent. */
+  it("quotes nothing and sends nothing without a display price", async () => {
+    const satsOnly = createPriceConverters(satsOnlyPriceOfCurrencyInCurrency, "SAT")
+    const detail = createSelfCustodialLnurlPaymentDetails(
+      createParams({
+        sendingWalletDescriptor: usdWallet,
+        unitOfAccountAmount: usdBalance,
+        convertMoneyAmount: satsOnly.convertMoneyAmount,
+      }),
+    )
+    if (!detail.canGetFee || !detail.canSendPayment) throw new Error("expected a send")
+
+    const fee = await detail.getFee({} as never)
+    const result = await detail.sendPaymentMutation({} as never)
+
+    expect(fee.amount).toBeUndefined()
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockExecuteLnurl).not.toHaveBeenCalled()
   })
 
   it("drops the send-all once switched back from dollars", async () => {

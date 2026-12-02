@@ -1,0 +1,188 @@
+import { it } from "@jest/globals"
+
+import { WalletCurrency } from "@app/graphql/generated"
+import {
+  assertDollarQuoteHolds,
+  centMovedSats,
+  dollarQuote,
+  dollarSettledOf,
+  DollarQuoteUnavailableError,
+  recordDollarQuote,
+  type DollarQuoteRef,
+} from "@app/self-custodial/payment-details/dollar-quote"
+import { QuoteMovedError } from "@app/self-custodial/sdk-error"
+
+const USDB_IN = BigInt(1_180_000)
+
+describe("dollarQuote", () => {
+  it("takes as its fee everything spent that does not arrive", () => {
+    expect(
+      dollarQuote({ usdbIn: USDB_IN, deliveredSats: 1_972, spentSats: 1_980 }),
+    ).toEqual({ usdbIn: USDB_IN, deliveredSats: 1_972, feeSats: 8 })
+  })
+
+  it("never quotes a fee below 0, as when the pool pays above the display price", () => {
+    expect(
+      dollarQuote({ usdbIn: USDB_IN, deliveredSats: 1_990, spentSats: 1_980 }).feeSats,
+    ).toBe(0)
+  })
+
+  /** blink-wip#2426: with no display price (sats-only), nothing can be held to a cent. */
+  it.each([
+    ["the amount in sats", { deliveredSats: 1_972, spentSats: Number.NaN }],
+    ["no amount in sats at all", { deliveredSats: 1_972, spentSats: undefined }],
+    ["what arrives", { deliveredSats: Number.NaN, spentSats: 1_980 }],
+  ])("can't be quoted without %s", (_, values) => {
+    expect(() => dollarQuote({ usdbIn: USDB_IN, ...values })).toThrow(
+      DollarQuoteUnavailableError,
+    )
+  })
+})
+
+describe("centMovedSats", () => {
+  it("allows a cent at the display price, and stops at a cent and a sat", () => {
+    const convertMoneyAmount = jest.fn((amount, currency) => ({
+      amount: amount.amount * 17,
+      currency,
+      currencyCode: "BTC",
+    }))
+
+    expect(centMovedSats(convertMoneyAmount as never)).toBe(18)
+    expect(convertMoneyAmount).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 1, currency: WalletCurrency.Usd }),
+      WalletCurrency.Btc,
+    )
+  })
+})
+
+describe("recordDollarQuote", () => {
+  const quote = { usdbIn: USDB_IN, deliveredSats: 1_972, feeSats: 8 }
+
+  it("keeps the quote review stood on", () => {
+    const ref: DollarQuoteRef = { movedSats: 18 }
+
+    recordDollarQuote(ref, quote)
+
+    expect(ref.reviewed).toBe(quote)
+  })
+
+  it("does nothing for a send that is not held to a quote", () => {
+    expect(() => recordDollarQuote(undefined, quote)).not.toThrow()
+  })
+
+  it("fails a quote whose margin can't be read, which would never stop the send", () => {
+    const ref: DollarQuoteRef = { movedSats: Number.NaN }
+
+    expect(() => recordDollarQuote(ref, quote)).toThrow(DollarQuoteUnavailableError)
+    expect(ref.reviewed).toBeUndefined()
+  })
+
+  it("needs no margin for a USDB transfer, where nothing arrives in sats", () => {
+    const ref: DollarQuoteRef = {}
+    const transfer = { usdbIn: USDB_IN, feeSats: 0 }
+
+    recordDollarQuote(ref, transfer)
+
+    expect(ref.reviewed).toBe(transfer)
+  })
+})
+
+describe("assertDollarQuoteHolds", () => {
+  const reviewedRef = (): DollarQuoteRef => ({
+    movedSats: 18,
+    reviewed: { usdbIn: USDB_IN, deliveredSats: 1_972, feeSats: 8 },
+  })
+  const fresh = (overrides = {}) => ({
+    usdbIn: USDB_IN,
+    deliveredSats: 1_972,
+    feeSats: 8,
+    ...overrides,
+  })
+
+  it("lets a send with no quote on record through, since review quotes first", () => {
+    expect(() => assertDollarQuoteHolds({ movedSats: 18 }, fresh())).not.toThrow()
+    expect(() => assertDollarQuoteHolds(undefined, fresh())).not.toThrow()
+  })
+
+  it("stops a send that would spend other USDB than review's, as when the balance moved", () => {
+    expect(() =>
+      assertDollarQuoteHolds(reviewedRef(), fresh({ usdbIn: BigInt(1_190_000) })),
+    ).toThrow(QuoteMovedError)
+  })
+
+  it.each([
+    ["sends", 1_972 - 17, false],
+    ["sends nothing", 1_972 - 18, true],
+    ["sends nothing", 1_972 + 18, true],
+  ])("%s when what arrives moved to %i sats", (_, deliveredSats, isStopped) => {
+    const check = () => assertDollarQuoteHolds(reviewedRef(), fresh({ deliveredSats }))
+
+    if (isStopped) expect(check).toThrow(QuoteMovedError)
+    else expect(check).not.toThrow()
+  })
+
+  /** The fee is clamped at 0, so two quotes can show the same fee while what arrives
+   *  moved: the check reads what arrives, not the fee. */
+  it("stops a send whose fee stayed at 0 while what arrives moved", () => {
+    const ref: DollarQuoteRef = {
+      movedSats: 18,
+      reviewed: { usdbIn: USDB_IN, deliveredSats: 2_000, feeSats: 0 },
+    }
+
+    expect(() =>
+      assertDollarQuoteHolds(ref, fresh({ deliveredSats: 2_030, feeSats: 0 })),
+    ).toThrow(QuoteMovedError)
+  })
+
+  it("holds a USDB transfer to the USDB alone", () => {
+    const ref: DollarQuoteRef = { reviewed: { usdbIn: USDB_IN, feeSats: 0 } }
+
+    expect(() =>
+      assertDollarQuoteHolds(ref, { usdbIn: USDB_IN, feeSats: 0 }),
+    ).not.toThrow()
+    expect(() =>
+      assertDollarQuoteHolds(ref, { usdbIn: BigInt(1_000_000), feeSats: 0 }),
+    ).toThrow(QuoteMovedError)
+  })
+
+  it("lets a fresh quote of a transfer through against a review that converted", () => {
+    expect(() =>
+      assertDollarQuoteHolds(reviewedRef(), { usdbIn: USDB_IN, feeSats: 0 }),
+    ).not.toThrow()
+  })
+
+  it("lets a fresh quote that converts through against a review of a transfer", () => {
+    const ref: DollarQuoteRef = { reviewed: { usdbIn: USDB_IN, feeSats: 0 } }
+
+    expect(() => assertDollarQuoteHolds(ref, fresh())).not.toThrow()
+  })
+
+  it("fails closed when the margin can't be read", () => {
+    const ref = { ...reviewedRef(), movedSats: Number.NaN }
+
+    expect(() => assertDollarQuoteHolds(ref, fresh())).toThrow(
+      DollarQuoteUnavailableError,
+    )
+  })
+})
+
+describe("dollarSettledOf", () => {
+  it("is what arrived, and as its fee all that was spent and did not arrive", () => {
+    expect(dollarSettledOf(1_980, { amount: BigInt(1_972) } as never)).toEqual({
+      settled: { amountSats: 1_972, feeSats: 8 },
+    })
+  })
+
+  it("never reports a fee below 0", () => {
+    expect(
+      dollarSettledOf(1_980, { amount: BigInt(1_990) } as never)?.settled?.feeSats,
+    ).toBe(0)
+  })
+
+  it("leaves the receipt to review's when there is no payment or no amount in sats", () => {
+    expect(dollarSettledOf(1_980, undefined)).toBeUndefined()
+    expect(
+      dollarSettledOf(Number.NaN, { amount: BigInt(1_972) } as never),
+    ).toBeUndefined()
+  })
+})

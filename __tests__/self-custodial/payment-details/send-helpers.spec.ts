@@ -7,12 +7,10 @@ import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 
 import {
   assertSendAllQuoteHolds,
-  centMovedSats,
   createGetFee,
   createGetFeeOnchain,
   createSendMutation,
   createSendMutationOnchain,
-  undeliveredSats,
   withUnpaidConversion,
 } from "@app/self-custodial/payment-details/send-helpers"
 import {
@@ -37,8 +35,10 @@ const mockIsStableBalanceActive = jest.fn()
 
 /** Whether a dollar send converted without paying is the bridge's to read, with its own
  *  spec; here only what is done with its answer. */
-jest.mock("@app/self-custodial/bridge/unpaid-conversion", () => ({
+jest.mock("@app/self-custodial/payment-details/unpaid-conversion", () => ({
   hasConversionLeftUnpaid: (...args: unknown[]) => mockHasConversionLeftUnpaid(...args),
+}))
+jest.mock("@app/self-custodial/bridge/stable-balance", () => ({
   isStableBalanceActive: (...args: unknown[]) => mockIsStableBalanceActive(...args),
 }))
 
@@ -2127,8 +2127,8 @@ describe("a dollar send", () => {
   const FEES_INCLUDED = 1
   const BALANCE_BASE_UNITS = BigInt(1_179_711)
 
-  /** A quote for a dollar send: `amount` is what arrives, in sats. */
-  const dollarQuote = (arrivingSats: number, amountIn?: number) => ({
+  /** A quote for a dollar send: `amount` is what arrives, in sats, out of `amountIn` USDB. */
+  const dollarQuote = (arrivingSats: number, amountIn = 1_180_000) => ({
     paymentMethod: {
       tag: "Bolt11Invoice",
       inner: {
@@ -2137,10 +2137,11 @@ describe("a dollar send", () => {
       },
     },
     amount: BigInt(arrivingSats),
-    conversionEstimate:
-      amountIn === undefined
-        ? undefined
-        : { amountIn: BigInt(amountIn), amountOut: BigInt(0), fee: BigInt(0) },
+    conversionEstimate: {
+      amountIn: BigInt(amountIn),
+      amountOut: BigInt(0),
+      fee: BigInt(0),
+    },
     feePolicy: FEES_INCLUDED,
   })
 
@@ -2152,8 +2153,7 @@ describe("a dollar send", () => {
     amount: BigInt(1_180_000),
     tokenIdentifier: "usdb-token",
     feePolicy: FEES_INCLUDED,
-    dollarSpentSats: 1_980,
-    quoteRef: { movedSats: 18 },
+    dollar: { spentSats: 1_980, quoteRef: { movedSats: 18 } },
     ...overrides,
   })
 
@@ -2193,8 +2193,7 @@ describe("a dollar send", () => {
     mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_980, 1_200_000))
     const params = dollarSend({
       amount: undefined,
-      dollarSpentSats: undefined,
-      usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600,
+      dollar: { usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600 },
     })
 
     const result = await createGetFee(params as never)()
@@ -2202,17 +2201,38 @@ describe("a dollar send", () => {
     expect(result.amount?.amount).toBe(20)
   })
 
-  it("quotes the routing fee when the SDK names no conversion for it", async () => {
-    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_980))
-    const params = dollarSend({
-      amount: undefined,
-      dollarSpentSats: undefined,
-      usdbToSats: () => 99_999,
+  /** blink-wip#2426: a USDB transfer converts nothing; its fee is the transfer's own. */
+  it("quotes a USDB transfer by the transfer's own fee", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "SparkAddress",
+        inner: { address: "sp1...", fee: BigInt(0), tokenIdentifier: "usdb-token" },
+      },
+      amount: BigInt(1_179_711),
+      conversionEstimate: undefined,
     })
 
-    const result = await createGetFee(params as never)()
+    const result = await createGetFee(
+      dollarSend({ feePolicy: undefined, dollar: { quoteRef: {} } }) as never,
+    )()
 
-    expect(result.amount?.amount).toBe(3)
+    expect(result.amount?.amount).toBe(0)
+  })
+
+  /** blink-wip#2426: with no display price (sats-only) the amount in sats is NaN, and a
+   *  quote built on it would never stop a moved send. Nothing is quoted or sent. */
+  it("quotes nothing and sends nothing without a display price", async () => {
+    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
+    const params = dollarSend({
+      dollar: { spentSats: Number.NaN, quoteRef: { movedSats: Number.NaN } },
+    })
+
+    const fee = await createGetFee(params as never)()
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(fee.amount).toBeUndefined()
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockSendPayment).not.toHaveBeenCalled()
   })
 
   it("prepares a send-all, quote and send, with the USDB the wallet holds then", async () => {
@@ -2251,6 +2271,48 @@ describe("a dollar send", () => {
     expect(result.extraInfo).toEqual({ settled: { amountSats: 1_972, feeSats: 8 } })
   })
 
+  it("sends nothing when the USDB a send-all would spend moved since review", async () => {
+    const readAmount = jest
+      .fn()
+      .mockResolvedValueOnce(BALANCE_BASE_UNITS)
+      .mockResolvedValueOnce(BALANCE_BASE_UNITS + BigInt(500_000))
+    const params = dollarSend({ readAmount })
+    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
+
+    await createGetFee(params as never)()
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("holds a USDB transfer send-all to the balance review quoted", async () => {
+    const transferQuote = {
+      paymentMethod: {
+        tag: "SparkAddress",
+        inner: { address: "sp1...", fee: BigInt(0), tokenIdentifier: "usdb-token" },
+      },
+      conversionEstimate: undefined,
+    }
+    const readAmount = jest
+      .fn()
+      .mockResolvedValueOnce(BALANCE_BASE_UNITS)
+      .mockResolvedValueOnce(BigInt(900_000))
+    const params = dollarSend({
+      paymentRequest: "sp1...",
+      readAmount,
+      feePolicy: undefined,
+      dollar: { quoteRef: {} },
+    })
+    mockPrepareSendPayment.mockResolvedValue(transferQuote)
+
+    await createGetFee(params as never)()
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
   it("reports nothing it cannot read when the SDK returns no payment", async () => {
     mockSendPayment.mockResolvedValue({ payment: undefined })
 
@@ -2261,41 +2323,10 @@ describe("a dollar send", () => {
   })
 })
 
-describe("centMovedSats", () => {
-  it("allows a cent at the display price, and stops at a cent and a sat", () => {
-    const convertMoneyAmount = jest.fn((amount, currency) => ({
-      amount: amount.amount * 17,
-      currency,
-      currencyCode: "BTC",
-    }))
-
-    expect(centMovedSats(convertMoneyAmount as never)).toBe(18)
-    expect(convertMoneyAmount).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 1, currency: WalletCurrency.Usd }),
-      WalletCurrency.Btc,
-    )
-  })
-})
-
-describe("undeliveredSats", () => {
-  it("is what was spent and did not arrive", () => {
-    expect(undeliveredSats(1_980, BigInt(1_972))).toBe(8)
-  })
-
-  it("never goes below 0", () => {
-    expect(undeliveredSats(1_980, BigInt(1_990))).toBe(0)
-  })
-})
-
 describe("assertSendAllQuoteHolds", () => {
-  it("keeps the ruled 100 sats when the send names no margin of its own", () => {
+  it("stops a send-all whose fee moved by the ruled 100 sats", () => {
     expect(() => assertSendAllQuoteHolds({ feeSats: 200 }, 299)).not.toThrow()
     expect(() => assertSendAllQuoteHolds({ feeSats: 200 }, 300)).toThrow()
-  })
-
-  it("holds a send to its own margin when it names one", () => {
-    expect(() => assertSendAllQuoteHolds({ feeSats: 8, movedSats: 18 }, 25)).not.toThrow()
-    expect(() => assertSendAllQuoteHolds({ feeSats: 8, movedSats: 18 }, 26)).toThrow()
   })
 })
 

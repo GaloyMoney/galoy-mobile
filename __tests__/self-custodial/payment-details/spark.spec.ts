@@ -20,6 +20,7 @@ jest.mock("@app/self-custodial/payment-details/send-helpers", () => {
 jest.mock("@app/self-custodial/config", () => ({
   SparkConfig: {},
   requireSparkTokenIdentifier: () => "usdb-token-id",
+  sparkTokenIdentifier: () => "usdb-token-id",
   SparkToken: { Label: "USDB", Ticker: "USDB", DefaultDecimals: 6 },
 }))
 
@@ -248,19 +249,53 @@ describe("createSelfCustodialSparkPaymentDetails send-all", () => {
 
   /** blink-wip#2426 SA5-S: a plain token transfer of the USDB the wallet holds, read when
    *  it is prepared. No conversion, so no fee to take out and no quote to hold. */
-  it("sends all from the Dollar wallet with the USDB it holds, as a token transfer", () => {
+  it("sends all from the Dollar wallet with the USDB it holds, as a token transfer", async () => {
+    const sdk = {
+      getInfo: jest.fn().mockResolvedValue({
+        tokenBalances: {
+          "usdb-token-id": {
+            balance: BigInt(1_165_148),
+            tokenMetadata: { identifier: "usdb-token-id", decimals: 6 },
+          },
+        },
+      }),
+    }
     const sendAll = createSelfCustodialSparkPaymentDetails(
       createParams({
+        sdk,
         sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
       }),
     ).setAmount!(balance, true)
 
     expect(sendAll.isSendingMax).toBe(true)
     expect(sendAll.isFeeIncluded).toBe(true)
-    expect(lastFeeParams().readAmount).toEqual(expect.any(Function))
-    expect(lastSendParams().readAmount).toEqual(expect.any(Function))
+    expect(lastSendParams().readAmount).toBe(lastFeeParams().readAmount)
+    await expect(lastFeeParams().readAmount()).resolves.toBe(BigInt(1_165_148))
     expect(lastFeeParams().feePolicy).toBeUndefined()
     expect(lastFeeParams().quoteRef).toBeUndefined()
+  })
+
+  /** Held at the slide to the USDB review quoted, as a balance that moved since is quoted
+   *  again rather than sent. */
+  it("holds the Dollar send-all to the balance review quoted", () => {
+    createSelfCustodialSparkPaymentDetails(
+      createParams({
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+      }),
+    ).setAmount!(balance, true)
+
+    expect(lastFeeParams().dollar).toEqual({ quoteRef: {} })
+    expect(lastSendParams().dollar).toBe(lastFeeParams().dollar)
+  })
+
+  it("holds a typed Dollar amount to nothing more than the SDK's own quote", () => {
+    createSelfCustodialSparkPaymentDetails(
+      createParams({
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+      }),
+    ).setAmount!(balance)
+
+    expect(lastFeeParams().dollar).toBeUndefined()
   })
 
   it("reads no balance for a bitcoin send-all, which the SDK sizes itself", () => {

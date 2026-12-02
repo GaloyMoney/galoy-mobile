@@ -1,9 +1,6 @@
 import { it } from "@jest/globals"
 
-import {
-  hasConversionLeftUnpaid,
-  isStableBalanceActive,
-} from "@app/self-custodial/bridge/unpaid-conversion"
+import { hasConversionLeftUnpaid } from "@app/self-custodial/payment-details/unpaid-conversion"
 
 /* eslint-disable camelcase */
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
@@ -19,15 +16,16 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
   },
   PaymentStatus: { Completed: 0, Pending: 1, Failed: 2 },
   PaymentType: { Send: 0, Receive: 1 },
+  /** The lost-send module this reads its in-flight rule from maps every SDK error tag. */
+  SdkError: { instanceOf: () => false },
+  SdkError_Tags: new Proxy({}, { get: (_target, tag) => tag }),
 }))
 /* eslint-enable camelcase */
 
 const mockListPayments = jest.fn()
-const mockGetUserSettings = jest.fn()
 
-jest.mock("@app/self-custodial/bridge/wallet", () => ({
+jest.mock("@app/self-custodial/bridge", () => ({
   listPayments: (...args: unknown[]) => mockListPayments(...args),
-  getUserSettings: (...args: unknown[]) => mockGetUserSettings(...args),
 }))
 
 const SEND = 0
@@ -124,24 +122,30 @@ describe("hasConversionLeftUnpaid", () => {
     await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
   })
 
+  /** SDK 0.27 can hold a send that committed funds, Pending with no invoice or hash, and
+   *  finish it on a later sync: it may be this attempt, still spending the sats. */
+  it("says nothing while a send the wallet has not described is in flight", async () => {
+    walletHolds(
+      { paymentType: SEND, status: PENDING, details: undefined },
+      conversionReceipt(),
+    )
+
+    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
+  })
+
+  it("does not count an undescribed send that already failed", async () => {
+    walletHolds(
+      { paymentType: SEND, status: FAILED, details: undefined },
+      conversionReceipt(),
+    )
+
+    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(true)
+  })
+
   it("reads only the wallet's newest payments", async () => {
     walletHolds()
 
     await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
     expect(mockListPayments).toHaveBeenCalledWith(sdk, 0, 10)
-  })
-})
-
-describe("isStableBalanceActive", () => {
-  it("is true when stable balance has a label set", async () => {
-    mockGetUserSettings.mockResolvedValue({ stableBalanceActiveLabel: { label: "USDB" } })
-
-    await expect(isStableBalanceActive(sdk)).resolves.toBe(true)
-  })
-
-  it("is false when it has none", async () => {
-    mockGetUserSettings.mockResolvedValue({ stableBalanceActiveLabel: undefined })
-
-    await expect(isStableBalanceActive(sdk)).resolves.toBe(false)
   })
 })

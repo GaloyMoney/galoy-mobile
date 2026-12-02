@@ -79,6 +79,9 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     feePolicy,
     quoteRef: isBitcoinSendAll ? {} : undefined,
     readAmount: isDollarSendAll ? () => fetchUsdbBalance(sdk) : undefined,
+    /** Held at the slide to the USDB review quoted: a balance that moved since is
+     *  quoted again rather than sent. */
+    dollar: isDollarSendAll ? { quoteRef: {} } : undefined,
     amount: settlementAmount.amount
       ? toSdkSendAmount(settlementAmount.amount, sendingWalletDescriptor.currency)
       : undefined,
