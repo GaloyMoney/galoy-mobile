@@ -7,8 +7,8 @@ const BACKWARD_ACTIONS = ["GO_BACK", "POP"]
 /**
  * Home once a send has gone out: the Home tab, selected explicitly. `popToTop` alone would
  * keep `Primary`'s nested state, so a send started from a contact on People would land back
- * on that contact. Back after an attempt, Sent's Close and the error sheet's Home all
- * leave this way.
+ * on that contact. Back while a send is in flight, Sent's Close and the error sheet's Home
+ * all leave this way.
  */
 export const homeAfterSendAction = () => StackActions.popTo("Primary", { screen: "Home" })
 
@@ -19,22 +19,20 @@ export const useGoHomeAfterSend = () => {
 }
 
 /**
- * Once a send has reached the network it may land, and every screen behind review can
- * build a new payment: a new amount or wallet mints a new key, and some rails carry no
- * key at all. So from the first attempt on, back goes Home instead: the header arrow, the
- * Android hardware back and the iOS swipe. It reads `hasAttemptedSend` as the send hook
- * returns it, and stays on for the life of the mount, unless the send hook forgets an
- * attempt that went nowhere: back and the swipe are then given back.
+ * While a send is in flight its outcome is not known yet, so back goes Home instead of
+ * leaving review for a screen that could build the payment again: the header arrow, the
+ * Android hardware back and the iOS swipe. Once the send has an outcome, back is given
+ * back: a new amount or wallet to the same destination looks for this attempt before it
+ * goes out, so it can't pay twice.
  *
  * Only backward actions are redirected: the reset to the completed screen goes through as
- * it is. A `goBack` from the screen itself lands Home too, so review offers no Change
- * amount once a send was attempted.
+ * it is.
  */
-export const useHomeOnBackAfterSend = (hasAttemptedSend: boolean) => {
+export const useHomeOnBackWhileSending = (isSendInFlight: boolean) => {
   const navigation = useNavigation()
 
   useEffect(() => {
-    if (!hasAttemptedSend) return
+    if (!isSendInFlight) return
     navigation.setOptions({ gestureEnabled: false })
 
     const unsubscribe = navigation.addListener("beforeRemove", (event) => {
@@ -48,5 +46,5 @@ export const useHomeOnBackAfterSend = (hasAttemptedSend: boolean) => {
       unsubscribe()
       navigation.setOptions({ gestureEnabled: true })
     }
-  }, [navigation, hasAttemptedSend])
+  }, [navigation, isSendInFlight])
 }

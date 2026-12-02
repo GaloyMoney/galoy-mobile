@@ -2173,7 +2173,8 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     expect(navigationDispatchMock).not.toHaveBeenCalled()
   })
 
-  it("still sends back Home after a failure that may have gone out", async () => {
+  /** The next send to the destination looks for this attempt before it goes out. */
+  it("leaves back to amount entry after a failure that may have gone out too", async () => {
     sendPaymentMock.mockImplementationOnce(() => {
       hasAttemptedSend = true
       return Promise.resolve({ status: "FAILURE", errorsMessage: "route not found" })
@@ -2181,7 +2182,7 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     await renderAndSlide()
 
     expect(forgetAttemptMock).not.toHaveBeenCalled()
-    expect(pressBack("GO_BACK")).toHaveBeenCalled()
+    expect(pressBack("GO_BACK")).not.toHaveBeenCalled()
   })
 
   it("warns of a high fee on the new quote", async () => {
@@ -2326,7 +2327,7 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
   })
 })
 
-describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
+describe("SendBitcoinConfirmationScreen — back around a send attempt", () => {
   const buildLnurlRoute = () => {
     const { createLnurlPaymentDetails } = PaymentDetailsLightning
     return {
@@ -2360,16 +2361,19 @@ describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
       )
     })
 
-  /** The real hook's contract: once the mutation fires, hasAttemptedSend stays true. */
+  /** The real hook's contract: once the mutation fires, hasAttemptedSend stays true,
+   *  and loading holds for as long as the send runs. */
   let hasAttemptedSend = false
+  let isSending = false
 
   beforeEach(() => {
     jest.clearAllMocks()
     mockBeforeRemoveListeners.length = 0
     loadLocale("en")
     hasAttemptedSend = false
+    isSending = false
     mockUseSendPayment.mockImplementation(() => ({
-      loading: false,
+      loading: isSending,
       hasAttemptedSend,
       sendPayment: sendPaymentMock,
     }))
@@ -2415,9 +2419,11 @@ describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
     ],
   ] as const
 
+  /** A new amount or wallet to the same destination looks for this attempt before it
+   *  goes out, so back may lead to amount entry again once the send has an outcome. */
   attempts.forEach(([name, outcome]) => {
     ;["GO_BACK", "POP"].forEach((type) => {
-      it(`sends ${type} Home after ${name}, so no new payment can be built`, async () => {
+      it(`lets ${type} return to amount entry after ${name}`, async () => {
         sendPaymentMock.mockImplementationOnce(() => {
           hasAttemptedSend = true
           return outcome()
@@ -2432,10 +2438,28 @@ describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
           fireEvent.press(screen.getByTestId("slider"))
         })
 
-        expect(pressBack(type)).toHaveBeenCalled()
-        expect(wentHome()).toBe(true)
-        expect(navigationSetOptionsMock).toHaveBeenCalledWith({ gestureEnabled: false })
+        expect(pressBack(type)).not.toHaveBeenCalled()
+        expect(wentHome()).toBe(false)
+        expect(navigationSetOptionsMock).not.toHaveBeenCalledWith({
+          gestureEnabled: false,
+        })
       })
+    })
+  })
+  ;["GO_BACK", "POP"].forEach((type) => {
+    it(`sends ${type} Home while the send is in flight, whose outcome isn't known yet`, () => {
+      hasAttemptedSend = true
+      isSending = true
+
+      render(
+        <ContextForScreen>
+          <LightningLnURL route={buildLnurlRoute()} />
+        </ContextForScreen>,
+      )
+
+      expect(pressBack(type)).toHaveBeenCalled()
+      expect(wentHome()).toBe(true)
+      expect(navigationSetOptionsMock).toHaveBeenCalledWith({ gestureEnabled: false })
     })
   })
 
@@ -3148,10 +3172,8 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       ).toBeNull()
     })
 
-    /** Once a send was attempted, back goes Home (useHomeOnBackAfterSend), so Change
-     *  amount could only lead there. And an amount code on a send is the SDK's word that
-     *  nothing went out, read partly from its error text: not certain enough to offer a
-     *  way to build a new payment. */
+    /** An amount code on a send is the SDK's word that nothing went out, read partly
+     *  from its error text: not certain enough to offer a way to build a new payment. */
     it.each([
       [
         "answers FAILURE",
@@ -4031,7 +4053,9 @@ describe("SendBitcoinConfirmationScreen — error message sheet", () => {
     ] as const
 
     outcomes.forEach(([name, outcome]) => {
-      it(`goes Home, as the sheet says, after ${name}`, async () => {
+      /** The sheet still offers Home; back, a new amount to the destination, can no
+       *  longer pay twice, since that send looks for this attempt first. */
+      it(`offers Home on the sheet, and back to amount entry once closed, after ${name}`, async () => {
         sendPaymentMock.mockImplementationOnce(() => {
           hasAttemptedSend = true
           return outcome()
@@ -4052,16 +4076,10 @@ describe("SendBitcoinConfirmationScreen — error message sheet", () => {
           mockBeforeRemoveListeners.forEach((listener) =>
             listener({ data: { action: { type } }, preventDefault }),
           )
-          expect(preventDefault).toHaveBeenCalled()
+          expect(preventDefault).not.toHaveBeenCalled()
         }
-        expect(navigationDispatchMock).toHaveBeenCalledWith(
-          expect.objectContaining({
-            type: "POP_TO",
-            payload: expect.objectContaining({
-              name: "Primary",
-              params: { screen: "Home" },
-            }),
-          }),
+        expect(navigationDispatchMock).not.toHaveBeenCalledWith(
+          expect.objectContaining({ type: "POP_TO" }),
         )
       })
     })

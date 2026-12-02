@@ -60,7 +60,7 @@ import { feeTierLabels, formatEta } from "./fee-tier-options"
 import { FeeTierOption } from "@app/types/fee-tiers"
 import {
   useGoHomeAfterSend,
-  useHomeOnBackAfterSend,
+  useHomeOnBackWhileSending,
 } from "./hooks/use-home-on-back-after-send"
 import {
   CUSTODIAL_PAYOUT_ETA_MINUTES,
@@ -275,8 +275,12 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     hasAttemptedSend,
     forgetAttempt,
   } = useSendPayment(sendPaymentMutation, paymentDetail.idempotencyKeyRef, draftAttempt)
-  // Once Sent takes over, its own hold owns back.
-  useHomeOnBackAfterSend(hasAttemptedSend && !sentTransition.isSettled)
+  /** Back goes Home only while a send is in flight. Once it has an outcome, back returns
+   *  to amount entry as before the slide: a new amount or wallet to the same destination
+   *  looks for this attempt before it goes out, so it can't pay twice. Once Sent takes
+   *  over, its own hold owns back. */
+  const isSendInFlight = sendPaymentLoading && !sentTransition.isSettled
+  useHomeOnBackWhileSending(isSendInFlight)
 
   // What the recipient gets: the amount less the fee, when the fee comes out of it.
   const displayAmount = paymentDetail.convertMoneyAmount(recipientAmount, DisplayCurrency)
@@ -686,9 +690,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     invalidAmountErrorMessage ||
     (isFeeFailed ? feeErrorText : "")
   // Offered only when the error on show is about the amount; a network or invoice failure
-  // is not fixed by going back to change it. Never after a send attempt: back goes Home
-  // from then on (useHomeOnBackAfterSend), and an amount code on a send is the SDK's word
-  // that nothing went out, not a certainty.
+  // is not fixed by going back to change it. Never after a send attempt: an amount code on
+  // a send is the SDK's word that nothing went out, not a certainty.
   const canChangeAmount =
     !hasAttemptedSend &&
     !paymentFailure &&
