@@ -49,6 +49,7 @@ import {
   WalletOrDisplayCurrency,
 } from "@app/types/amounts"
 import { reportError } from "@app/utils/error-logging"
+import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
 import { isIos } from "@app/utils/helper"
 
 import { feeTierLabels } from "./fee-tier-options"
@@ -581,7 +582,10 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             requestInvoiceParams.comment = paymentDetail.comment
           }
 
-          const result = await requestInvoiceWithServiceParams(requestInvoiceParams)
+          const result = await requestInvoiceWithServiceParams({
+            ...requestInvoiceParams,
+            fetchGet: fetchLnurlPayJson,
+          })
 
           setPaymentDetail(paymentDetail.setSuccessAction(result.successAction))
 

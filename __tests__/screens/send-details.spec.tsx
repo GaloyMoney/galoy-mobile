@@ -36,6 +36,7 @@ import {
   createNoAmountOnchainPaymentDetails,
 } from "@app/screens/send-bitcoin-screen/payment-details"
 import { ZeroBtcMoneyAmount } from "@app/types/amounts"
+import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { ContextForScreen } from "./helper"
@@ -586,6 +587,32 @@ describe("SendBitcoinDetailsScreen — LNURL requestInvoice gate", () => {
     expect(args.params.callback).toBe("https://example.com/cb")
     expect(args).not.toHaveProperty("lnUrlOrAddress")
     expect(mockRequestInvoice).not.toHaveBeenCalled()
+  })
+
+  /** lnurl-pay's own fetch has no timeout: a callback that never answers would leave
+   *  amount entry spinning. */
+  it("asks for the invoice through the shared fetcher, which bounds the wait", async () => {
+    const detail = buildLnurlPaymentDetail({ withSendMutation: false })
+    mockRequestInvoiceWithServiceParams.mockResolvedValue({
+      invoice: "lnbc10n1pjxample",
+      successAction: undefined,
+    })
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDetailsScreen route={buildRoute(detail)} />
+      </ContextForScreen>,
+    )
+
+    await flushAsync()
+    await flushAsync()
+
+    fireEvent.press(screen.getByText(i18nObject("en").common.next()))
+    await flushAsync()
+
+    expect(mockRequestInvoiceWithServiceParams).toHaveBeenCalledWith(
+      expect.objectContaining({ fetchGet: fetchLnurlPayJson }),
+    )
   })
 })
 

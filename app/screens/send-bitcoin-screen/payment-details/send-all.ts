@@ -8,6 +8,7 @@ import {
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 import { toWalletAmount } from "@app/types/amounts"
 import { reportError } from "@app/utils/error-logging"
+import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
 
 import {
   classifySendAllErrors,
@@ -46,6 +47,8 @@ export type SendAllQuoteRef = {
   latest?: object
   /** The invoice the last send paid, to check the ledger by after a 409. */
   sentPaymentRequest?: string
+  /** That invoice's success action, for the completed screen after a 409. */
+  sentSuccessAction?: LNURLPaySuccessAction
 }
 
 /** Starts a quote: clears the one on record and returns the write for this quote, which
@@ -136,6 +139,7 @@ const fetchLnurlInvoice = async ({
       params: lnurlParams,
       tokens: sats as Satoshis,
       ...(comment ? { comment } : {}),
+      fetchGet: fetchLnurlPayJson,
     })
     if (!result.hasValidAmount) return { error: SendAllErrorCode.LnurlWrongAmount }
     return { invoice: result.invoice, successAction: result.successAction }
@@ -232,6 +236,7 @@ export const createSendAllMutation =
     }
 
     quoteRef.sentPaymentRequest = quote.paymentRequest
+    quoteRef.sentSuccessAction = quote.successAction
     const { data } = await lnInvoicePaymentSendAll({
       variables: {
         input: {

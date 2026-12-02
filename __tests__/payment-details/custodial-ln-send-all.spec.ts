@@ -1,5 +1,6 @@
 import { it } from "@jest/globals"
-import { LnUrlPayServiceResponse, Satoshis } from "lnurl-pay"
+import axios from "axios"
+import { FetcGetArgs, LnUrlPayServiceResponse, Satoshis } from "lnurl-pay"
 
 import { PaymentSendResult } from "@app/graphql/generated"
 import {
@@ -8,6 +9,7 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details/lightning"
 import { SendAllErrorCode } from "@app/screens/send-bitcoin-screen/send-all-error"
 import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
+import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
 
 import {
   btcSendingWalletDescriptor,
@@ -725,6 +727,46 @@ describe("custodial LNURL / Lightning address, send-all", () => {
 
     expect(fee?.errors?.[0].message).toBe(SendAllErrorCode.LnurlUnreachable)
     expect(mockReportError).toHaveBeenCalledWith("send-bitcoin-send-all", timeout)
+  })
+
+  it("asks for both invoices through the shared fetcher, which bounds the wait", async () => {
+    mockRequestInvoice
+      .mockResolvedValueOnce(invoiceFor("lnbc-invoice-1"))
+      .mockResolvedValueOnce(invoiceFor("lnbc-invoice-2"))
+    const detail = sendAllDetail()
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock).mockResolvedValue(
+      probeAnswer(9_920, 80),
+    )
+
+    await detail?.getFee?.(getFeeFns)
+
+    expect(mockRequestInvoice).toHaveBeenCalledTimes(2)
+    mockRequestInvoice.mock.calls.forEach(([args]) => {
+      expect(args.fetchGet).toBe(fetchLnurlPayJson)
+    })
+  })
+
+  it("reports an LNURL callback that timed out as unreachable", async () => {
+    const timeout = Object.assign(new Error("timeout of 15000ms exceeded"), {
+      code: "ECONNABORTED",
+      request: {},
+    })
+    const axiosGet = jest.spyOn(axios, "get").mockRejectedValueOnce(timeout)
+    mockRequestInvoice.mockImplementationOnce(
+      async ({ fetchGet }: { fetchGet?: (args: FetcGetArgs) => Promise<unknown> }) => {
+        if (!fetchGet) throw new Error("no fetcher passed: lnurl-pay would wait forever")
+        return fetchGet({ url: "https://example.com/callback", params: { amount: 1 } })
+      },
+    )
+    const detail = sendAllDetail()
+
+    const fee = await detail?.getFee?.(createGetFeeMocks())
+
+    expect(axiosGet).toHaveBeenCalledTimes(1)
+    expect(fee?.errors?.[0].message).toBe(SendAllErrorCode.LnurlUnreachable)
+    expect(mockReportError).toHaveBeenCalledWith("send-bitcoin-send-all", timeout)
+    axiosGet.mockRestore()
   })
 
   it("refuses a quoted amount under the address's minimum", async () => {

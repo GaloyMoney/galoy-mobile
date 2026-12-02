@@ -56,6 +56,10 @@ const ONCHAIN_FEE_QUOTES = [
   "onChainUsdTxFeeAsBtcDenominatedBySpeed",
 ]
 
+/** The custodial Lightning send-all: the quote is shown for the sender to ask again, and
+ *  the send carries an idempotency key a blind resend would only meet as a 409. */
+const LN_SEND_ALL_OPERATIONS = ["lnInvoiceSendAllFeeProbe", "lnInvoicePaymentSendAll"]
+
 describe("shouldRetryOperation", () => {
   it("does not retry when there is no error", () => {
     expect(shouldRetryOperation(null, RETRYABLE_OPERATION)).toBe(false)
@@ -87,6 +91,12 @@ describe("shouldRetryOperation", () => {
 
   it("does not retry an on-chain send-all", () => {
     expect(shouldRetryOperation(networkError, "onChainPaymentSendAll")).toBe(false)
+  })
+
+  LN_SEND_ALL_OPERATIONS.forEach((operationName) => {
+    it(`does not resend a Lightning send-all ${operationName} after a lost response`, () => {
+      expect(shouldRetryOperation(networkError, operationName)).toBe(false)
+    })
   })
 
   describe("on-chain fee quotes", () => {
@@ -133,6 +143,12 @@ describe("shouldRetryUnauthorized", () => {
 
   it("does not retry a 401 on a new on-chain address request", () => {
     expect(shouldRetryUnauthorized(unauthorizedError, "onChainAddressCreate")).toBe(false)
+  })
+
+  LN_SEND_ALL_OPERATIONS.forEach((operationName) => {
+    it(`does not retry a 401 on a Lightning send-all ${operationName}`, () => {
+      expect(shouldRetryUnauthorized(unauthorizedError, operationName)).toBe(false)
+    })
   })
 
   IRREVERSIBLE_OPERATIONS.forEach((operationName) => {

@@ -598,6 +598,7 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
     isBalanceCheckedBySend: isSendingMax,
     // Invoice #2 lives in the quote, not in `paymentRequest`.
     sentPaymentRequest: isSendingMax ? () => quoteRef.sentPaymentRequest : undefined,
+    sentSuccessAction: isSendingMax ? () => quoteRef.sentSuccessAction : undefined,
     destinationSpecifiedAmount,
     sendingWalletDescriptor,
     unitOfAccountAmount,

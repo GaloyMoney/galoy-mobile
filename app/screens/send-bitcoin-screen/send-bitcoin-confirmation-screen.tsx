@@ -521,6 +521,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
               await navigateToCompleted({
                 status: verified.status,
                 transaction: { createdAt: verified.createdAt },
+                // An LNURL send-all's success action is invoice #2's, from its quote.
+                extraInfo: { successAction: paymentDetail.sentSuccessAction?.() },
               })
               return
             }

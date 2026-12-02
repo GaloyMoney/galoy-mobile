@@ -184,6 +184,9 @@ type BasePaymentDetail<T extends WalletCurrency> = {
   /** The invoice the last send paid, when the detail's own `paymentRequest` isn't it: an
    *  LNURL send-all pays invoice #2 from its quote. */
   sentPaymentRequest?: () => string | undefined
+  /** The success action of the invoice the last send paid, read with `sentPaymentRequest`:
+   *  an LNURL send-all's lives in its quote, not on the detail. */
+  sentSuccessAction?: () => LNURLPaySuccessAction | undefined
   setMemo?: SetMemo<T>
   canSetMemo: boolean
   setAmount?: SetAmount<T>

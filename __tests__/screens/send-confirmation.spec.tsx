@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   Text,
 } from "react-native"
-import { Satoshis } from "lnurl-pay"
+import { LNURLPaySuccessAction, Satoshis } from "lnurl-pay"
 import {
   act,
   fireEvent,
@@ -1774,7 +1774,12 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       }
       const routes = action.payload?.routes ?? action.routes ?? []
       const completed = routes.find((r) => r.name === "sendBitcoinCompleted")
-      if (completed) return completed.params as { status?: unknown; createdAt?: unknown }
+      if (completed)
+        return completed.params as {
+          status?: unknown
+          createdAt?: unknown
+          successAction?: unknown
+        }
     }
     throw new Error("sendBitcoinCompleted route was not dispatched")
   }
@@ -1839,9 +1844,21 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
    *  no invoice of its own to check the ledger by. */
   it("checks an LNURL send-all's 409 against the invoice the send paid", async () => {
     const paymentDetail = lnurlSendAllDetail()
+    const secondSuccessAction = {
+      tag: "message",
+      message: "Thanks for invoice #2",
+    } as LNURLPaySuccessAction
     mockRequestInvoice
-      .mockResolvedValueOnce({ invoice: "lnbc-invoice-1", hasValidAmount: true })
-      .mockResolvedValueOnce({ invoice: "lnbc-invoice-2", hasValidAmount: true })
+      .mockResolvedValueOnce({
+        invoice: "lnbc-invoice-1",
+        hasValidAmount: true,
+        successAction: { tag: "message", message: "invoice #1" } as LNURLPaySuccessAction,
+      })
+      .mockResolvedValueOnce({
+        invoice: "lnbc-invoice-2",
+        hasValidAmount: true,
+        successAction: secondSuccessAction,
+      })
     await paymentDetail.getFee?.({
       lnInvoiceSendAllFeeProbe: jest.fn().mockResolvedValue({
         data: { lnInvoiceSendAllFeeProbe: { errors: [], amount: 9_920, fee: 80 } },
@@ -1878,6 +1895,7 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       paymentRequest: "lnbc-invoice-2",
     })
     expect(findCompletedRouteParams().status).toBe("SUCCESS")
+    expect(findCompletedRouteParams().successAction).toEqual(secondSuccessAction)
     expect(
       screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
     ).toBeNull()
