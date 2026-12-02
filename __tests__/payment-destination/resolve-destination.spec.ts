@@ -368,6 +368,17 @@ describe("resolveDestination: own on-chain address (self-custodial)", () => {
     expect(result).toBe(onchain)
   })
 
+  it("does not check a destination that is already invalid", async () => {
+    const invalid = { valid: false, invalidReason: "UnknownDestination" }
+    mockParseDestination.mockResolvedValue(invalid)
+    mockResolveUsername.mockResolvedValue(invalid)
+
+    const result = await resolveDestination(baseParams, session, lnAddressHostname)
+
+    expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled()
+    expect(result).toBe(invalid)
+  })
+
   it("does not check a destination that is not on-chain", async () => {
     const lightning = { valid: true, validDestination: { paymentType: "lightning" } }
     mockParseDestination.mockResolvedValue(lightning)

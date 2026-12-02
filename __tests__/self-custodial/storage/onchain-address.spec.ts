@@ -207,6 +207,16 @@ describe("isIssuedOnchainAddressOf", () => {
 
     expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1pcurrent")).toBe(false)
   })
+
+  it("still knows the current address of a record saved before the history existed", async () => {
+    await saveIssuedOnchainAddress(ACCOUNT_ID, {
+      address: "bc1pcurrent",
+      depositMarker: null,
+    })
+
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1pcurrent")).toBe(true)
+    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1pold")).toBe(false)
+  })
 })
 
 describe("issued onchain address record", () => {
