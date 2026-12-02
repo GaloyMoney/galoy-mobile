@@ -489,8 +489,9 @@ describe("guardSendWith, sends to one destination at once", () => {
     const first = heldSend()
     const second = sendAnswering(SendAnswer.WentOut)
 
+    /** Both asked for at once, before either has stored its attempt: without turns,
+     *  both would read an empty destination and both go out. */
     const firstGuarded = guard({ attempt: attemptTo(), send: first.send, answerOf })
-    await settle()
     const secondGuarded = guard({ attempt: otherSend(), ...second })
     await settle()
 
@@ -510,9 +511,9 @@ describe("guardSendWith, sends to one destination at once", () => {
     const second = sendAnswering(SendAnswer.Unknown)
 
     const firstGuarded = guard({ attempt: attemptTo(), send: first.send, answerOf })
-    await settle()
     const secondGuarded = guard({ attempt: otherSend(), ...second })
     await settle()
+    expect(second.send).not.toHaveBeenCalled()
     first.answer(SendAnswer.WentOut)
     await firstGuarded
 
