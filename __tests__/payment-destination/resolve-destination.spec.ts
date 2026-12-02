@@ -35,7 +35,7 @@ jest.mock(
   }),
 )
 
-jest.mock("@app/self-custodial/storage/onchain-address", () => ({
+jest.mock("@app/self-custodial/storage/onchain-address-history", () => ({
   isIssuedOnchainAddressOf: (...args: unknown[]) => mockIsIssuedOnchainAddressOf(...args),
 }))
 

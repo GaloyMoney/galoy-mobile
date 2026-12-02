@@ -129,6 +129,9 @@ jest.mock("@app/self-custodial/storage/onchain-address", () => ({
     }
   },
   saveIssuedOnchainAddress: (...args: unknown[]) => mockSaveIssuedOnchainAddress(...args),
+}))
+
+jest.mock("@app/self-custodial/storage/onchain-address-history", () => ({
   recordIssuedOnchainAddress: (...args: unknown[]) =>
     mockRecordIssuedOnchainAddress(...args),
 }))

@@ -167,8 +167,8 @@ jest.mock("@app/hooks/use-scan-context", () => ({
 }))
 
 const mockIsIssuedOnchainAddressOf = jest.fn()
-jest.mock("@app/self-custodial/storage/onchain-address", () => ({
-  ...jest.requireActual("@app/self-custodial/storage/onchain-address"),
+jest.mock("@app/self-custodial/storage/onchain-address-history", () => ({
+  ...jest.requireActual("@app/self-custodial/storage/onchain-address-history"),
   isIssuedOnchainAddressOf: (...args: unknown[]) => mockIsIssuedOnchainAddressOf(...args),
 }))
 

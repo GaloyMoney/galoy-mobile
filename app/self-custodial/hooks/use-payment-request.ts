@@ -46,9 +46,9 @@ import {
   latestOnchainReceiptId,
   readIssuedOnchainAddress,
   mergeSeenPendingDepositIds,
-  recordIssuedOnchainAddress,
   saveIssuedOnchainAddress,
 } from "../storage/onchain-address"
+import { recordIssuedOnchainAddress } from "../storage/onchain-address-history"
 
 import { useLightningAddressGated } from "./use-lightning-address-gate"
 import { usePendingDeposits } from "./use-pending-deposits"

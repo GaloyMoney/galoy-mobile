@@ -7,10 +7,8 @@ import { Network } from "@app/graphql/generated"
 import { parseDestination } from "@app/screens/send-bitcoin-screen/payment-destination"
 import { resolveDestination } from "@app/screens/send-bitcoin-screen/payment-destination/resolve-destination"
 import { InvalidDestinationReason } from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
-import {
-  recordIssuedOnchainAddress,
-  saveIssuedOnchainAddress,
-} from "@app/self-custodial/storage/onchain-address"
+import { saveIssuedOnchainAddress } from "@app/self-custodial/storage/onchain-address"
+import { recordIssuedOnchainAddress } from "@app/self-custodial/storage/onchain-address-history"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 // Real parser + LNURL resolution; only the network boundaries are mocked.

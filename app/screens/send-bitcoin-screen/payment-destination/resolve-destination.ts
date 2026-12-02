@@ -7,7 +7,7 @@ import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { parseSparkAddress } from "@app/self-custodial/bridge"
 import { wrapDestination } from "@app/self-custodial/payment-details/wrap-destination"
-import { isIssuedOnchainAddressOf } from "@app/self-custodial/storage/onchain-address"
+import { isIssuedOnchainAddressOf } from "@app/self-custodial/storage/onchain-address-history"
 
 import { parseDestination } from "./index"
 import {

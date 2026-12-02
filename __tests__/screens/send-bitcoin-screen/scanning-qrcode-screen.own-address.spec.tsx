@@ -7,10 +7,8 @@ import { Network } from "@app/graphql/generated"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { ScanningQRCodeScreen } from "@app/screens/send-bitcoin-screen/scanning-qrcode-screen"
-import {
-  recordIssuedOnchainAddress,
-  saveIssuedOnchainAddress,
-} from "@app/self-custodial/storage/onchain-address"
+import { saveIssuedOnchainAddress } from "@app/self-custodial/storage/onchain-address"
+import { recordIssuedOnchainAddress } from "@app/self-custodial/storage/onchain-address-history"
 
 import { ContextForScreen } from "../helper"
 
