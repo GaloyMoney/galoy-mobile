@@ -45,8 +45,8 @@ import { findLatestOnchainReceiptId } from "../providers/wallet-snapshot"
 import {
   latestOnchainReceiptId,
   readIssuedOnchainAddress,
-  mergePreviousAddresses,
   mergeSeenPendingDepositIds,
+  recordIssuedOnchainAddress,
   saveIssuedOnchainAddress,
 } from "../storage/onchain-address"
 
@@ -588,6 +588,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
       if (!superseded) {
         setOnchainState({ accountId, address: result.address, failed: false })
       }
+      // Kept apart from the record, so a failed read above cannot drop the earlier ones.
+      const historyRecorded = recordIssuedOnchainAddress(accountId, result.address)
       const saved = await saveIssuedOnchainAddress(accountId, {
         address: result.address,
         // Never let a snapshot that has not loaded erase a marker we already had:
@@ -601,8 +603,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
           issued?.seenPendingDepositIds,
           pendingIds,
         ),
-        previousAddresses: mergePreviousAddresses(issued, result.address),
       })
+      await historyRecorded
       /**
        * A request is an address handed out, not a visit that shows the one issued before
        * (the first address an account gets counts too, having no record to match). It

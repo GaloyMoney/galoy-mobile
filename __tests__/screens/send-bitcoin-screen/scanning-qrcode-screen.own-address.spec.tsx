@@ -7,7 +7,10 @@ import { Network } from "@app/graphql/generated"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { ScanningQRCodeScreen } from "@app/screens/send-bitcoin-screen/scanning-qrcode-screen"
-import { saveIssuedOnchainAddress } from "@app/self-custodial/storage/onchain-address"
+import {
+  recordIssuedOnchainAddress,
+  saveIssuedOnchainAddress,
+} from "@app/self-custodial/storage/onchain-address"
 
 import { ContextForScreen } from "../helper"
 
@@ -139,10 +142,11 @@ describe("ScanningQRCodeScreen: the wallet's own on-chain address", () => {
       sdk: { parse: jest.fn() },
       connectedAccountId: ACCOUNT_ID,
     })
+    await recordIssuedOnchainAddress(ACCOUNT_ID, PREVIOUS_ADDRESS)
+    await recordIssuedOnchainAddress(ACCOUNT_ID, CURRENT_ADDRESS)
     await saveIssuedOnchainAddress(ACCOUNT_ID, {
       address: CURRENT_ADDRESS,
       depositMarker: null,
-      previousAddresses: [PREVIOUS_ADDRESS],
     })
   })
 

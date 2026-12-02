@@ -39,6 +39,7 @@ const mockAccountRegistry = jest.fn()
 const mockRecordAppError = jest.fn()
 const mockLoadIssuedOnchainAddress = jest.fn()
 const mockSaveIssuedOnchainAddress = jest.fn()
+const mockRecordIssuedOnchainAddress = jest.fn()
 const mockFindLatestOnchainReceiptId = jest.fn()
 
 jest.mock("@app/self-custodial/bridge", () => ({
@@ -128,6 +129,8 @@ jest.mock("@app/self-custodial/storage/onchain-address", () => ({
     }
   },
   saveIssuedOnchainAddress: (...args: unknown[]) => mockSaveIssuedOnchainAddress(...args),
+  recordIssuedOnchainAddress: (...args: unknown[]) =>
+    mockRecordIssuedOnchainAddress(...args),
 }))
 
 beforeEach(() => {
@@ -137,6 +140,7 @@ beforeEach(() => {
   })
   mockLoadIssuedOnchainAddress.mockResolvedValue(null)
   mockSaveIssuedOnchainAddress.mockResolvedValue(true)
+  mockRecordIssuedOnchainAddress.mockResolvedValue(undefined)
   mockFindLatestOnchainReceiptId.mockResolvedValue(null)
   applyPaymentRequestDefaults({
     receiveLightning: mockReceiveLightning,
@@ -200,7 +204,6 @@ describe("onchain address rotation", () => {
       address: "bc1qrotated...",
       depositMarker: "deposit-1",
       seenPendingDepositIds: [],
-      previousAddresses: ["bc1qfirst..."],
     }) /** The address already issued is shown, not counted; the rotated one is new. */
     expect(mockMeasure).toHaveBeenCalledTimes(1)
   })
@@ -225,7 +228,6 @@ describe("onchain address rotation", () => {
       address: "bc1qtest...",
       depositMarker: "deposit-1",
       seenPendingDepositIds: [],
-      previousAddresses: ["bc1qstored..."],
     })
 
     // The snapshot lands and confirms the marker we already held: still nothing new.
@@ -254,12 +256,11 @@ describe("onchain address rotation", () => {
     expect(mockReceiveOnchain).toHaveBeenCalledWith({ newAddress: true })
   })
 
-  it("keeps the replaced address on record as the wallet's own", async () => {
+  it("adds the address it hands out to the wallet's own history", async () => {
     // The send screen reads this history to stop an on-chain send to the wallet itself.
     mockLoadIssuedOnchainAddress.mockResolvedValue({
       address: "bc1qused...",
       depositMarker: null,
-      previousAddresses: ["bc1qolder..."],
     })
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt("deposit-1")]))
     mockReceiveOnchain.mockResolvedValue({ address: "bc1qrotated..." })
@@ -269,15 +270,29 @@ describe("onchain address rotation", () => {
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe("bc1qrotated...")
     })
+    expect(mockRecordIssuedOnchainAddress).toHaveBeenCalledWith(
+      "sc-account-1",
+      "bc1qrotated...",
+    )
+  })
+
+  it("still adds to the history when the last record could not be read", async () => {
+    // The history lives under its own key: a failed read of the record rotates and
+    // rewrites the record, but must not cost the addresses handed out before.
+    mockLoadIssuedOnchainAddress.mockRejectedValue(new Error("disk unavailable"))
+    mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt("deposit-1")]))
+    mockReceiveOnchain.mockResolvedValue({ address: "bc1qrotated..." })
+
+    const { result } = renderHook(() => usePaymentRequest())
+
     await waitFor(() => {
-      expect(mockSaveIssuedOnchainAddress).toHaveBeenCalledWith(
-        "sc-account-1",
-        expect.objectContaining({
-          address: "bc1qrotated...",
-          previousAddresses: ["bc1qolder...", "bc1qused..."],
-        }),
-      )
+      expect(result.current?.onchainAddress).toBe("bc1qrotated...")
     })
+    expect(mockReceiveOnchain).toHaveBeenCalledWith({ newAddress: true })
+    expect(mockRecordIssuedOnchainAddress).toHaveBeenCalledWith(
+      "sc-account-1",
+      "bc1qrotated...",
+    )
   })
 
   it("does not rotate for a lightning receipt", async () => {
@@ -447,7 +462,6 @@ describe("onchain address rotation", () => {
       address: "bc1qsecond...",
       depositMarker: "deposit-2",
       seenPendingDepositIds: [],
-      previousAddresses: ["bc1qfirst..."],
     })
   })
 
@@ -521,7 +535,6 @@ describe("onchain address rotation", () => {
         address: "bc1qrotated...",
         depositMarker: null,
         seenPendingDepositIds: ["txid-1:0"],
-        previousAddresses: ["bc1qfirst..."],
       })
     })
 
@@ -564,7 +577,6 @@ describe("onchain address rotation", () => {
         address: "bc1qtest...",
         depositMarker: null,
         seenPendingDepositIds: ["txid-1:0"],
-        previousAddresses: ["bc1qfirst..."],
       })
     })
   })
@@ -735,7 +747,6 @@ describe("onchain address rotation", () => {
         address: "bc1qrotated...",
         depositMarker: "deposit-1",
         seenPendingDepositIds: [],
-        previousAddresses: ["bc1qused..."],
       })
     })
 
@@ -789,7 +800,6 @@ describe("onchain address rotation", () => {
         address: "bc1qtest...",
         depositMarker: "deposit-1",
         seenPendingDepositIds: [],
-        previousAddresses: ["bc1qstored..."],
       })
     })
 
@@ -812,7 +822,6 @@ describe("onchain address rotation", () => {
         address: "bc1qtest...",
         depositMarker: "deposit-1",
         seenPendingDepositIds: [],
-        previousAddresses: ["bc1qstored..."],
       })
       expect(mockRecordAppError).toHaveBeenCalledWith(
         expect.objectContaining({ message: "sdk offline" }),
@@ -1405,6 +1414,11 @@ describe("a background request overtaken after rotating", () => {
       [{ newAddress: false }],
     ])
     expect(result.current?.onchainAddress).toBe("bc1qrotated...")
+    // The overtaken rotation still lands in the wallet's own history.
+    expect(mockRecordIssuedOnchainAddress).toHaveBeenCalledWith(
+      "sc-account-1",
+      "bc1qrotated...",
+    )
   })
 })
 
