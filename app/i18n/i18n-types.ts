@@ -7506,9 +7506,17 @@ type RootTranslation = {
 		 */
 		balanceUpdated: string
 		/**
+		 * T​h​e​ ​f​e​e​ ​c​h​a​n​g​e​d​,​ ​s​o​ ​t​h​e​ ​a​m​o​u​n​t​s​ ​w​e​r​e​ ​u​p​d​a​t​e​d​.​ ​C​h​e​c​k​ ​t​h​e​m​ ​b​e​f​o​r​e​ ​y​o​u​ ​s​e​n​d​.
+		 */
+		feeUpdated: string
+		/**
 		 * Y​o​u​r​ ​b​a​l​a​n​c​e​ ​k​e​p​t​ ​c​h​a​n​g​i​n​g​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
 		 */
 		sendAllKeepsMoving: string
+		/**
+		 * T​h​e​ ​f​e​e​ ​c​h​a​n​g​e​d​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
+		 */
+		sendAllFeeChanged: string
 		/**
 		 * S​e​n​d​i​n​g​ ​y​o​u​r​ ​w​h​o​l​e​ ​b​a​l​a​n​c​e​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​r​i​g​h​t​ ​n​o​w​.​ ​E​n​t​e​r​ ​a​n​ ​a​m​o​u​n​t​ ​i​n​s​t​e​a​d​.
 		 */
@@ -7518,9 +7526,19 @@ type RootTranslation = {
 		 */
 		sendAllAddressCantReceive: string
 		/**
-		 * A​f​t​e​r​ ​t​h​e​ ​f​e​e​,​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​i​s​ ​b​e​l​o​w​ ​t​h​i​s​ ​a​d​d​r​e​s​s​'​s​ ​m​i​n​i​m​u​m​.
+		 * T​h​i​s​ ​a​d​d​r​e​s​s​ ​c​a​n​'​t​ ​r​e​c​e​i​v​e​ ​y​o​u​r​ ​w​h​o​l​e​ ​b​a​l​a​n​c​e​.​ ​I​t​ ​t​a​k​e​s​ ​u​p​ ​t​o​ ​{​m​a​x​A​m​o​u​n​t​}​.
+		 * @param {string} maxAmount
 		 */
-		sendAllBelowMinimum: string
+		sendAllAddressMaximum: RequiredParams<'maxAmount'>
+		/**
+		 * A​f​t​e​r​ ​t​h​e​ ​f​e​e​,​ ​t​h​e​ ​a​m​o​u​n​t​ ​l​e​f​t​ ​t​o​ ​s​e​n​d​ ​i​s​ ​b​e​l​o​w​ ​t​h​i​s​ ​a​d​d​r​e​s​s​'​s​ ​m​i​n​i​m​u​m​ ​o​f​ ​{​m​i​n​A​m​o​u​n​t​}​.
+		 * @param {string} minAmount
+		 */
+		sendAllBelowMinimum: RequiredParams<'minAmount'>
+		/**
+		 * Y​o​u​r​ ​b​a​l​a​n​c​e​ ​i​s​ ​t​o​o​ ​s​m​a​l​l​ ​t​o​ ​c​o​v​e​r​ ​t​h​e​ ​f​e​e​.
+		 */
+		sendAllBalanceTooLow: string
 		/**
 		 * P​a​y​m​e​n​t​ ​a​l​r​e​a​d​y​ ​a​t​t​e​m​p​t​e​d​.​
 	​
@@ -7846,11 +7864,6 @@ type RootTranslation = {
 		 * @param {string} maxAmount
 		 */
 		amountMaximum: RequiredParams<'maxAmount'>
-		/**
-		 * T​h​i​s​ ​a​d​d​r​e​s​s​ ​c​a​n​'​t​ ​r​e​c​e​i​v​e​ ​y​o​u​r​ ​w​h​o​l​e​ ​b​a​l​a​n​c​e​.​ ​I​t​ ​t​a​k​e​s​ ​u​p​ ​t​o​ ​{​m​a​x​A​m​o​u​n​t​}​.
-		 * @param {string} maxAmount
-		 */
-		sendAllAboveMaximum: RequiredParams<'maxAmount'>
 		/**
 		 * {​m​i​n​A​m​o​u​n​t​}​ ​m​i​n​i​m​u​m
 		 * @param {string} minAmount
@@ -22244,9 +22257,17 @@ export type TranslationFunctions = {
 		 */
 		balanceUpdated: () => LocalizedString
 		/**
+		 * The fee changed, so the amounts were updated. Check them before you send.
+		 */
+		feeUpdated: () => LocalizedString
+		/**
 		 * Your balance kept changing, so nothing was sent. Try again in a moment.
 		 */
 		sendAllKeepsMoving: () => LocalizedString
+		/**
+		 * The fee changed, so nothing was sent. Try again in a moment.
+		 */
+		sendAllFeeChanged: () => LocalizedString
 		/**
 		 * Sending your whole balance isn't available right now. Enter an amount instead.
 		 */
@@ -22256,9 +22277,17 @@ export type TranslationFunctions = {
 		 */
 		sendAllAddressCantReceive: () => LocalizedString
 		/**
-		 * After the fee, your balance is below this address's minimum.
+		 * This address can't receive your whole balance. It takes up to {maxAmount}.
 		 */
-		sendAllBelowMinimum: () => LocalizedString
+		sendAllAddressMaximum: (arg: { maxAmount: string }) => LocalizedString
+		/**
+		 * After the fee, the amount left to send is below this address's minimum of {minAmount}.
+		 */
+		sendAllBelowMinimum: (arg: { minAmount: string }) => LocalizedString
+		/**
+		 * Your balance is too small to cover the fee.
+		 */
+		sendAllBalanceTooLow: () => LocalizedString
 		/**
 		 * Payment already attempted.
 
@@ -22559,10 +22588,6 @@ export type TranslationFunctions = {
 		 * {maxAmount} maximum
 		 */
 		amountMaximum: (arg: { maxAmount: string }) => LocalizedString
-		/**
-		 * This address can't receive your whole balance. It takes up to {maxAmount}.
-		 */
-		sendAllAboveMaximum: (arg: { maxAmount: string }) => LocalizedString
 		/**
 		 * {minAmount} minimum
 		 */

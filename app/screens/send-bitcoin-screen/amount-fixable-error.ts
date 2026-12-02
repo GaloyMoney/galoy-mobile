@@ -12,6 +12,8 @@ const AMOUNT_ERROR_CODES: ReadonlySet<string> = new Set([
   SelfCustodialErrorCode.BelowMinimum,
   SendAllErrorCode.Disabled,
   SendAllErrorCode.InvoiceAmountTooLow,
+  SendAllErrorCode.AboveMaximum,
+  SendAllErrorCode.InsufficientBalance,
 ])
 
 /** True when the failure is a classified code about the amount itself (too little

@@ -73,6 +73,9 @@ export type GetFeeParams = {
   lnInvoiceFeeProbe: ReturnType<typeof useLnInvoiceFeeProbeMutation>["0"]
   lnNoAmountInvoiceFeeProbe: ReturnType<typeof useLnNoAmountInvoiceFeeProbeMutation>["0"]
   lnInvoiceSendAllFeeProbe: ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>["0"]
+  /** A custodial wallet's balance as core has it now (sats for the Bitcoin wallet), or
+   *  undefined when it can't be read. Read for an LNURL send-all's quote. */
+  walletBalanceSats: (walletId: string) => Promise<number | undefined>
   lnNoAmountUsdInvoiceFeeProbe: ReturnType<
     typeof useLnNoAmountUsdInvoiceFeeProbeMutation
   >["0"]
@@ -174,6 +177,13 @@ type BasePaymentDetail<T extends WalletCurrency> = {
   /** The fee comes out of the amount sent, so the recipient gets the amount less the fee:
    *  a send-all, or a dollar send to a Lightning address. */
   isFeeIncluded?: boolean
+  /** The send checks the balance against review's quote, so review doesn't: a custodial
+   *  Lightning send-all, which core refuses unless the balance is the quote's amount plus
+   *  its fee. */
+  isBalanceCheckedBySend?: boolean
+  /** The invoice the last send paid, when the detail's own `paymentRequest` isn't it: an
+   *  LNURL send-all pays invoice #2 from its quote. */
+  sentPaymentRequest?: () => string | undefined
   setMemo?: SetMemo<T>
   canSetMemo: boolean
   setAmount?: SetAmount<T>

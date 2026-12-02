@@ -6,6 +6,7 @@ import { subtractMoneyAmounts } from "@app/types/amounts"
 import { toastShow } from "@app/utils/toast"
 
 import { PaymentDetail } from "../payment-details/index.types"
+import { RequoteReason } from "../send-all-error"
 import useFee from "../use-fee"
 
 /**
@@ -21,7 +22,7 @@ import useFee from "../use-fee"
  * never sent (blink-wip#2048 E4): `requote` fetches a new one, and a toast asks the
  * sender to look at the new amounts. A custodial Lightning send-all (SA8) is quoted by
  * core, which names what the recipient gets, and is refused at the send when the balance
- * moved since its quote; its toast says so.
+ * or the fee moved since its quote; its toast says which.
  */
 export const useReviewQuote = (paymentDetail: PaymentDetail<WalletCurrency>) => {
   const { LL } = useI18nContext()
@@ -29,12 +30,14 @@ export const useReviewQuote = (paymentDetail: PaymentDetail<WalletCurrency>) => 
   const fee = useFee(paymentDetail.getFee, quoteRound)
 
   const requote = useCallback(
-    ({ isBalanceMoved = false }: { isBalanceMoved?: boolean } = {}) => {
+    ({ reason = "price" }: { reason?: RequoteReason } = {}) => {
       toastShow({
-        message: (translations) =>
-          isBalanceMoved
-            ? translations.SendBitcoinConfirmationScreen.balanceUpdated()
-            : translations.SendBitcoinConfirmationScreen.priceUpdated(),
+        message: (translations) => {
+          const copy = translations.SendBitcoinConfirmationScreen
+          if (reason === "balance") return copy.balanceUpdated()
+          if (reason === "fee") return copy.feeUpdated()
+          return copy.priceUpdated()
+        },
         LL,
         type: "warning",
       })

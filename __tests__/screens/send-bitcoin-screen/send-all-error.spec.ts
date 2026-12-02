@@ -13,7 +13,9 @@ import { useSendFailureCopy } from "@app/screens/send-bitcoin-screen/hooks/use-s
 import {
   classifySendAllErrors,
   MAX_SEND_ALL_REQUOTES,
+  requoteReasonFor,
   SendAllErrorCode,
+  useSendAllErrorCopy,
 } from "@app/screens/send-bitcoin-screen/send-all-error"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 
@@ -40,6 +42,29 @@ describe("custodial send-all error codes (blink-wip#2048 SA8)", () => {
     ).toEqual([SendAllErrorCode.RequoteRequired, "Route not found", "No code"])
   })
 
+  /** A balance that can't cover the fee of any amount: core's INSUFFICIENT_BALANCE. */
+  it("reads core's insufficient balance as its own send-all code", () => {
+    expect(
+      classifySendAllErrors([
+        {
+          message: "Balance '5' sats cannot cover any amount plus fees",
+          code: "INSUFFICIENT_BALANCE",
+        },
+      ])?.[0],
+    ).toMatchObject({
+      message: SendAllErrorCode.InsufficientBalance,
+      code: "INSUFFICIENT_BALANCE",
+    })
+  })
+
+  it.each([
+    [SendAllErrorCode.RequoteRequired, "balance"],
+    [SendAllErrorCode.InvalidFee, "fee"],
+    [SelfCustodialErrorCode.QuoteMoved, "price"],
+  ])("%s is quoted again for a %s that moved", (raw, reason) => {
+    expect(requoteReasonFor(raw)).toBe(reason)
+  })
+
   it.each([SendAllErrorCode.RequoteRequired, SendAllErrorCode.InvalidFee])(
     "%s is a quote that moved",
     (code) => {
@@ -48,13 +73,15 @@ describe("custodial send-all error codes (blink-wip#2048 SA8)", () => {
     },
   )
 
-  it.each([SendAllErrorCode.Disabled, SendAllErrorCode.InvoiceAmountTooLow])(
-    "%s is fixed by entering an amount",
-    (code) => {
-      expect(isQuoteMovedError(code)).toBe(false)
-      expect(isAmountFixableError(code)).toBe(true)
-    },
-  )
+  it.each([
+    SendAllErrorCode.Disabled,
+    SendAllErrorCode.InvoiceAmountTooLow,
+    SendAllErrorCode.AboveMaximum,
+    SendAllErrorCode.InsufficientBalance,
+  ])("%s is fixed by entering an amount", (code) => {
+    expect(isQuoteMovedError(code)).toBe(false)
+    expect(isAmountFixableError(code)).toBe(true)
+  })
 
   it.each([
     [SendAllErrorCode.RequoteRequired, "tryAgain"],
@@ -70,15 +97,19 @@ describe("custodial send-all error codes (blink-wip#2048 SA8)", () => {
       SendAllErrorCode.RequoteRequired,
       LL.SendBitcoinConfirmationScreen.sendAllKeepsMoving(),
     ],
-    [SendAllErrorCode.InvalidFee, LL.SendBitcoinConfirmationScreen.sendAllKeepsMoving()],
+    [SendAllErrorCode.InvalidFee, LL.SendBitcoinConfirmationScreen.sendAllFeeChanged()],
     [SendAllErrorCode.Disabled, LL.SendBitcoinConfirmationScreen.sendAllUnavailable()],
     [
       SendAllErrorCode.InvoiceAmountTooLow,
       LL.SendBitcoinConfirmationScreen.sendAllAddressCantReceive(),
     ],
     [
-      SendAllErrorCode.BelowMinimum,
-      LL.SendBitcoinConfirmationScreen.sendAllBelowMinimum(),
+      SendAllErrorCode.InsufficientBalance,
+      LL.SendBitcoinConfirmationScreen.sendAllBalanceTooLow(),
+    ],
+    [
+      SendAllErrorCode.AboveMaximum,
+      LL.SendBitcoinConfirmationScreen.sendAllAddressCantReceive(),
     ],
     [SendAllErrorCode.LnurlUnreachable, LL.SendBitcoinScreen.failedToFetchLnurlInvoice()],
     [
@@ -87,6 +118,30 @@ describe("custodial send-all error codes (blink-wip#2048 SA8)", () => {
     ],
   ])("%s has its own copy", (raw, copy) => {
     expect(copyFor(raw)).toBe(copy)
+  })
+
+  it("names the address's bounds when they are known", () => {
+    const copy = renderHook(() => useSendAllErrorCopy()).result.current
+    const bounds = { minAmount: "1,000 sats", maxAmount: "100,000 sats" }
+
+    expect(copy(SendAllErrorCode.AboveMaximum, bounds)).toBe(
+      LL.SendBitcoinConfirmationScreen.sendAllAddressMaximum({
+        maxAmount: "100,000 sats",
+      }),
+    )
+    expect(copy(SendAllErrorCode.BelowMinimum, bounds)).toBe(
+      LL.SendBitcoinConfirmationScreen.sendAllBelowMinimum({ minAmount: "1,000 sats" }),
+    )
+    // Core's refusal knows no maximum, so it names none.
+    expect(copy(SendAllErrorCode.InvoiceAmountTooLow, bounds)).toBe(
+      LL.SendBitcoinConfirmationScreen.sendAllAddressCantReceive(),
+    )
+  })
+
+  it("never says the balance moved for a fee core refused", () => {
+    expect(copyFor(SendAllErrorCode.InvalidFee)).not.toBe(
+      LL.SendBitcoinConfirmationScreen.sendAllKeepsMoving(),
+    )
   })
 })
 

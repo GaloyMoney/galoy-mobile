@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import { act, renderHook } from "@testing-library/react-native"
 
 import { WalletCurrency } from "@app/graphql/generated"
@@ -145,15 +146,19 @@ describe("useReviewQuote", () => {
     })
   })
 
-  it("says the balance moved when a custodial send-all is quoted again", () => {
+  it.each([
+    ["balance", "balanceUpdated"],
+    ["fee", "feeUpdated"],
+    ["price", "priceUpdated"],
+  ] as const)("says the %s moved when the quote is asked again", (reason, key) => {
     mockUseFee.mockReturnValue({ status: "loading" })
     const { result } = renderHook(() => useReviewQuote(detail(true)))
 
-    act(() => result.current.requote({ isBalanceMoved: true }))
+    act(() => result.current.requote({ reason }))
 
     const { message } = mockToastShow.mock.calls[0][0]
     expect(message(i18nObject("en"))).toBe(
-      i18nObject("en").SendBitcoinConfirmationScreen.balanceUpdated(),
+      i18nObject("en").SendBitcoinConfirmationScreen[key](),
     )
   })
 

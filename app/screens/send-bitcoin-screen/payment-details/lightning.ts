@@ -29,6 +29,7 @@ import {
   createInvoiceSendAllGetFee,
   createLnurlSendAllGetFee,
   createSendAllMutation,
+  SendAllQuoteRef,
 } from "./send-all"
 
 export type CreateNoAmountLightningPaymentDetailsParams<T extends WalletCurrency> = {
@@ -254,6 +255,7 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
     canSendMax,
     isSendingMax,
     isFeeIncluded: isSendingMax,
+    isBalanceCheckedBySend: isSendingMax,
     ...setMemo,
     ...sendPaymentAndGetFee,
     setSendingWalletDescriptor,
@@ -472,6 +474,7 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
     canGetFee: false,
     canSendPayment: false,
   }
+  const quoteRef: SendAllQuoteRef = {}
 
   if (isSendingMax) {
     settlementAmount = convertMoneyAmount(
@@ -479,7 +482,6 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
       sendingWalletDescriptor.currency,
     )
     if (settlementAmount.amount) {
-      const quoteRef = {}
       sendPaymentAndGetFee = {
         canSendPayment: true,
         canGetFee: true,
@@ -593,6 +595,9 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
     canSendMax,
     isSendingMax,
     isFeeIncluded: isSendingMax,
+    isBalanceCheckedBySend: isSendingMax,
+    // Invoice #2 lives in the quote, not in `paymentRequest`.
+    sentPaymentRequest: isSendingMax ? () => quoteRef.sentPaymentRequest : undefined,
     destinationSpecifiedAmount,
     sendingWalletDescriptor,
     unitOfAccountAmount,

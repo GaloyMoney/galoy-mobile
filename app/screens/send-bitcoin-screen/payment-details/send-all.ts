@@ -7,10 +7,11 @@ import {
 
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 import { toWalletAmount } from "@app/types/amounts"
+import { reportError } from "@app/utils/error-logging"
 
 import {
   classifySendAllErrors,
-  SEND_ALL_REQUOTE_CODES,
+  SEND_ALL_REFUSED_CODES,
   sendAllError,
   SendAllErrorCode,
 } from "../send-all-error"
@@ -38,7 +39,26 @@ export type SendAllQuote = {
 }
 
 /** The quote review stands on, for the send to pass back. Cleared at each new quote. */
-export type SendAllQuoteRef = { current?: SendAllQuote }
+export type SendAllQuoteRef = {
+  current?: SendAllQuote
+  /** The newest quote asked for. Only it may write `current`: an older one that answers
+   *  after it was never on screen, and must not be sent. */
+  latest?: object
+  /** The invoice the last send paid, to check the ledger by after a 409. */
+  sentPaymentRequest?: string
+}
+
+/** Starts a quote: clears the one on record and returns the write for this quote, which
+ *  does nothing once a newer quote has started. */
+const startQuote = (quoteRef: SendAllQuoteRef) => {
+  const token = {}
+  quoteRef.latest = token
+  quoteRef.current = undefined
+  return (quote: SendAllQuote): SendAllQuote => {
+    if (quoteRef.latest === token) quoteRef.current = quote
+    return quote
+  }
+}
 
 type ProbeResult =
   | { amount: number; fee: number; errors?: undefined }
@@ -89,12 +109,13 @@ export const createInvoiceSendAllGetFee =
     quoteRef: SendAllQuoteRef
   }): GetFee<T> =>
   async (getFeeFns) => {
-    quoteRef.current = undefined
+    const record = startQuote(quoteRef)
     const probe = await probeSendAll({ getFeeFns, walletId, paymentRequest })
     if (probe.amount === undefined) return { errors: probe.errors }
 
-    quoteRef.current = { amount: probe.amount, fee: probe.fee, paymentRequest }
-    return quoteResult<T>(quoteRef.current)
+    return quoteResult<T>(
+      record({ amount: probe.amount, fee: probe.fee, paymentRequest }),
+    )
   }
 
 type LnurlInvoice =
@@ -118,7 +139,8 @@ const fetchLnurlInvoice = async ({
     })
     if (!result.hasValidAmount) return { error: SendAllErrorCode.LnurlWrongAmount }
     return { invoice: result.invoice, successAction: result.successAction }
-  } catch {
+  } catch (error) {
+    reportError("send-bitcoin-send-all", error)
     return { error: SendAllErrorCode.LnurlUnreachable }
   }
 }
@@ -126,7 +148,8 @@ const fetchLnurlInvoice = async ({
 /**
  * The quote for an LNURL or Lightning address, which answers with invoices that carry an
  * amount: invoice #1 for the whole balance is only probed, never paid, and invoice #2 for
- * the quoted amount is the one the send pays. A new quote fetches both again.
+ * the quoted amount is the one the send pays. A new quote fetches both again, for the
+ * balance as it is now: core refuses invoice #1 below it.
  */
 export const createLnurlSendAllGetFee =
   <T extends WalletCurrency>({
@@ -138,17 +161,22 @@ export const createLnurlSendAllGetFee =
   }: {
     walletId: string
     lnurlParams: LnUrlPayServiceResponse
+    /** The balance the slider read, used only when the live one can't be read. */
     balanceSats: number
     comment?: string
     quoteRef: SendAllQuoteRef
   }): GetFee<T> =>
   async (getFeeFns) => {
-    quoteRef.current = undefined
-    if (lnurlParams.max && balanceSats > lnurlParams.max) {
-      return { errors: [sendAllError(SendAllErrorCode.InvoiceAmountTooLow)] }
+    const record = startQuote(quoteRef)
+    const liveBalanceSats = (await getFeeFns.walletBalanceSats(walletId)) ?? balanceSats
+    if (liveBalanceSats <= 0) {
+      return { errors: [sendAllError(SendAllErrorCode.InsufficientBalance)] }
+    }
+    if (lnurlParams.max && liveBalanceSats > lnurlParams.max) {
+      return { errors: [sendAllError(SendAllErrorCode.AboveMaximum)] }
     }
 
-    const first = await fetchLnurlInvoice({ lnurlParams, sats: balanceSats })
+    const first = await fetchLnurlInvoice({ lnurlParams, sats: liveBalanceSats })
     if (first.error) return { errors: [sendAllError(first.error)] }
 
     const probe = await probeSendAll({
@@ -164,13 +192,14 @@ export const createLnurlSendAllGetFee =
     const second = await fetchLnurlInvoice({ lnurlParams, sats: probe.amount, comment })
     if (second.error) return { errors: [sendAllError(second.error)] }
 
-    quoteRef.current = {
-      amount: probe.amount,
-      fee: probe.fee,
-      paymentRequest: second.invoice,
-      successAction: second.successAction,
-    }
-    return quoteResult<T>(quoteRef.current)
+    return quoteResult<T>(
+      record({
+        amount: probe.amount,
+        fee: probe.fee,
+        paymentRequest: second.invoice,
+        successAction: second.successAction,
+      }),
+    )
   }
 
 /**
@@ -202,6 +231,7 @@ export const createSendAllMutation =
       }
     }
 
+    quoteRef.sentPaymentRequest = quote.paymentRequest
     const { data } = await lnInvoicePaymentSendAll({
       variables: {
         input: {
@@ -215,8 +245,9 @@ export const createSendAllMutation =
     })
     const payload = data?.lnInvoicePaymentSendAll
     const errors = classifySendAllErrors(payload?.errors)
-    // Core refuses a used key for an hour, and the next attempt carries a new quote.
-    if (errors?.some(({ message }) => SEND_ALL_REQUOTE_CODES.has(message))) {
+    // Core refused it by its code, so nothing went out under the key; core answers a used
+    // key with a 409, so the next attempt mints its own.
+    if (errors?.some(({ message }) => SEND_ALL_REFUSED_CODES.has(message))) {
       idempotencyKeyRef.current = undefined
     }
 

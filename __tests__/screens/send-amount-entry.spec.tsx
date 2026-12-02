@@ -789,8 +789,9 @@ describe("LNURL bounds", () => {
     expect(mockHapticReject).toHaveBeenCalledTimes(2)
   })
 
-  /** #2048 SA8: a send-all asks the address for the whole balance, over its maximum here. */
-  it("says the address can't take the whole balance on a send-all over its maximum", async () => {
+  /** #2048 SA8: a send-all asks the address for the whole balance, over its maximum here,
+   *  and says so as a typed amount over it does. */
+  it("names the address's maximum on a send-all over it", async () => {
     renderScreen(lnurlDestination({ min: 1, max: 10000 }))
     await settle()
 
@@ -798,12 +799,7 @@ describe("LNURL bounds", () => {
     await settle()
 
     expect(mockSetAmount.mock.calls.at(-1)?.[1]).toBe(true)
-    expect(
-      screen.getByText(
-        /^This address can't receive your whole balance\. It takes up to /,
-      ),
-    ).toBeTruthy()
-    expect(screen.queryByText(maxExceededText)).toBeNull()
+    expect(screen.getByText(maxExceededText)).toBeTruthy()
     expect(isNextDisabled()).toBe(true)
   })
 })

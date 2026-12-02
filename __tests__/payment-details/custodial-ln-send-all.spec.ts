@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import { LnUrlPayServiceResponse, Satoshis } from "lnurl-pay"
 
 import { PaymentSendResult } from "@app/graphql/generated"
@@ -22,6 +23,11 @@ jest.mock("lnurl-pay", () => ({
   requestInvoiceWithServiceParams: (...args: unknown[]) => mockRequestInvoice(...args),
 }))
 
+const mockReportError = jest.fn()
+jest.mock("@app/utils/error-logging", () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
+}))
+
 const balance = toBtcMoneyAmount(10_000)
 
 const probeAnswer = (amount: number, fee: number) => ({
@@ -38,17 +44,33 @@ const probeError = (code: string) => ({
   },
 })
 
-const sendAnswer = (status: string, code?: string) => ({
+const sendAnswer = (
+  status: string,
+  code?: string,
+  settlementVia?: { __typename: string; preImage?: string | null },
+) => ({
   data: {
     lnInvoicePaymentSendAll: {
       errors: code
         ? [{ __typename: "GraphQLApplicationError", message: "server text", code }]
         : [],
       status,
-      transaction: status === "SUCCESS" ? { createdAt: 1 } : null,
+      transaction: status === "SUCCESS" ? { createdAt: 1, settlementVia } : null,
     },
   },
 })
+
+/** A probe that answers only when `answer` is called, to finish quotes out of order. */
+const heldProbe = () => {
+  let answer: (value: unknown) => void = () => {}
+  const pending = new Promise((resolve) => {
+    answer = resolve
+  })
+  return {
+    pending,
+    answer: (amount: number, fee: number) => answer(probeAnswer(amount, fee)),
+  }
+}
 
 describe("custodial Lightning invoice with no amount, send-all", () => {
   const params = {
@@ -165,7 +187,7 @@ describe("custodial Lightning invoice with no amount, send-all", () => {
     )
     const getFeeFns = createGetFeeMocks()
     ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock).mockResolvedValue(
-      probeError("INSUFFICIENT_BALANCE"),
+      probeError("ROUTE_FINDING_ERROR"),
     )
 
     const fee = await detail?.getFee?.(getFeeFns)
@@ -173,7 +195,27 @@ describe("custodial Lightning invoice with no amount, send-all", () => {
     expect(fee?.errors?.[0].message).toBe("server text")
   })
 
-  it("asks for a new quote, under a new key, when the balance moved", async () => {
+  it("names a balance too small to cover the fee", async () => {
+    const detail = createNoAmountLightningPaymentDetails(params).setAmount?.(
+      balance,
+      true,
+    )
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock).mockResolvedValue(
+      probeError("INSUFFICIENT_BALANCE"),
+    )
+
+    const fee = await detail?.getFee?.(getFeeFns)
+
+    expect(fee?.errors?.[0].message).toBe(SendAllErrorCode.InsufficientBalance)
+  })
+
+  it.each([
+    SendAllErrorCode.RequoteRequired,
+    SendAllErrorCode.InvalidFee,
+    SendAllErrorCode.Disabled,
+    SendAllErrorCode.InvoiceAmountTooLow,
+  ])("drops the key when core refuses the send with %s", async (code) => {
     const detail = createNoAmountLightningPaymentDetails(params).setAmount?.(
       balance,
       true,
@@ -187,12 +229,153 @@ describe("custodial Lightning invoice with no amount, send-all", () => {
 
     const sendMocks = createSendPaymentMocks()
     ;(sendMocks.lnInvoicePaymentSendAll as jest.Mock).mockResolvedValue(
-      sendAnswer("FAILURE", SendAllErrorCode.RequoteRequired),
+      sendAnswer("FAILURE", code),
     )
     const sent = await detail?.sendPaymentMutation?.(sendMocks)
 
-    expect(sent?.errors?.[0].message).toBe(SendAllErrorCode.RequoteRequired)
+    expect(sent?.errors?.[0].message).toBe(code)
+    // Nothing went out under it, and core answers a used key with a 409.
     expect(detail?.idempotencyKeyRef?.current).toBeUndefined()
+  })
+
+  it("keeps the key when the send threw, since it may have gone out", async () => {
+    const detail = createNoAmountLightningPaymentDetails(params).setAmount?.(
+      balance,
+      true,
+    )
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock).mockResolvedValue(
+      probeAnswer(9_920, 80),
+    )
+    await detail?.getFee?.(getFeeFns)
+    if (detail?.idempotencyKeyRef) detail.idempotencyKeyRef.current = "used-key"
+
+    const sendMocks = createSendPaymentMocks()
+    ;(sendMocks.lnInvoicePaymentSendAll as jest.Mock).mockRejectedValue(
+      new Error("Network request failed"),
+    )
+
+    await expect(detail?.sendPaymentMutation?.(sendMocks)).rejects.toThrow()
+    expect(detail?.idempotencyKeyRef?.current).toBe("used-key")
+  })
+
+  it.each(["SettlementViaLn", "SettlementViaIntraLedger"])(
+    "hands on the preimage settled via %s",
+    async (typename) => {
+      const detail = createNoAmountLightningPaymentDetails(params).setAmount?.(
+        balance,
+        true,
+      )
+      const getFeeFns = createGetFeeMocks()
+      ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock).mockResolvedValue(
+        probeAnswer(9_920, 80),
+      )
+      await detail?.getFee?.(getFeeFns)
+
+      const sendMocks = createSendPaymentMocks()
+      ;(sendMocks.lnInvoicePaymentSendAll as jest.Mock).mockResolvedValue(
+        sendAnswer("SUCCESS", undefined, { __typename: typename, preImage: "pre-image" }),
+      )
+      const sent = await detail?.sendPaymentMutation?.(sendMocks)
+
+      expect(sent?.extraInfo?.preimage).toBe("pre-image")
+    },
+  )
+
+  it("hands on no preimage for a settlement that has none", async () => {
+    const detail = createNoAmountLightningPaymentDetails(params).setAmount?.(
+      balance,
+      true,
+    )
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock).mockResolvedValue(
+      probeAnswer(9_920, 80),
+    )
+    await detail?.getFee?.(getFeeFns)
+
+    const sendMocks = createSendPaymentMocks()
+    ;(sendMocks.lnInvoicePaymentSendAll as jest.Mock).mockResolvedValue(
+      sendAnswer("SUCCESS", undefined, { __typename: "SettlementViaOnChain" }),
+    )
+    const sent = await detail?.sendPaymentMutation?.(sendMocks)
+
+    expect(sent?.extraInfo?.preimage).toBeUndefined()
+  })
+
+  /** Back from review while it quotes and Next again: two quotes run, and the first can
+   *  answer last. Review shows the second, so the send must carry the second. */
+  it.each([
+    ["the newer quote answers first", true],
+    ["the newer quote answers last", false],
+  ])("sends the newest quote when %s", async (_case, isNewerFirst) => {
+    const detail = createNoAmountLightningPaymentDetails(params).setAmount?.(
+      balance,
+      true,
+    )
+    const older = heldProbe()
+    const newer = heldProbe()
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock)
+      .mockReturnValueOnce(older.pending)
+      .mockReturnValueOnce(newer.pending)
+
+    const olderQuote = detail?.getFee?.(getFeeFns)
+    const newerQuote = detail?.getFee?.(getFeeFns)
+    if (isNewerFirst) {
+      newer.answer(9_900, 100)
+      await newerQuote
+      older.answer(9_920, 80)
+      await olderQuote
+    } else {
+      older.answer(9_920, 80)
+      await olderQuote
+      newer.answer(9_900, 100)
+      await newerQuote
+    }
+    expect((await newerQuote)?.quotedAmount?.amount).toBe(9_900)
+
+    const sendMocks = createSendPaymentMocks()
+    ;(sendMocks.lnInvoicePaymentSendAll as jest.Mock).mockResolvedValue(
+      sendAnswer("SUCCESS"),
+    )
+    await detail?.sendPaymentMutation?.(sendMocks)
+
+    expect(
+      (sendMocks.lnInvoicePaymentSendAll as jest.Mock).mock.calls[0][0].variables.input,
+    ).toEqual(expect.objectContaining({ amount: 9_900, fee: 100 }))
+  })
+
+  it("sends nothing when the newest quote failed and an older one answers after it", async () => {
+    const detail = createNoAmountLightningPaymentDetails(params).setAmount?.(
+      balance,
+      true,
+    )
+    const older = heldProbe()
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock)
+      .mockReturnValueOnce(older.pending)
+      .mockResolvedValueOnce(probeError(SendAllErrorCode.Disabled))
+
+    const olderQuote = detail?.getFee?.(getFeeFns)
+    await detail?.getFee?.(getFeeFns)
+    older.answer(9_920, 80)
+    await olderQuote
+
+    const sendMocks = createSendPaymentMocks()
+    await detail?.sendPaymentMutation?.(sendMocks)
+
+    expect(sendMocks.lnInvoicePaymentSendAll).not.toHaveBeenCalled()
+  })
+
+  it("leaves the balance check to core", () => {
+    expect(
+      createNoAmountLightningPaymentDetails(params).setAmount?.(balance, true)
+        ?.isBalanceCheckedBySend,
+    ).toBe(true)
+    expect(
+      createNoAmountLightningPaymentDetails(params).setAmount?.(balance)
+        ?.isBalanceCheckedBySend,
+    ).toBe(false)
   })
 
   it("keeps the key after a failure that may have gone out", async () => {
@@ -291,6 +474,7 @@ describe("custodial LNURL / Lightning address, send-all", () => {
 
   beforeEach(() => {
     mockRequestInvoice.mockReset()
+    mockReportError.mockReset()
   })
 
   it("offers send-all on the Bitcoin wallet, not the Dollar wallet or a fixed amount", () => {
@@ -378,6 +562,10 @@ describe("custodial LNURL / Lightning address, send-all", () => {
     expect(input.amount).toBeUndefined()
     expect(sendMocks.lnInvoicePaymentSend).not.toHaveBeenCalled()
     expect(sent?.extraInfo?.successAction).toEqual(successAction)
+    // A 409 on a retry is checked against the invoice this send paid.
+    expect(detail?.sentPaymentRequest?.()).toBe("lnbc-invoice-2")
+    expect(detail?.paymentType === "lnurl" && detail.paymentRequest).toBeFalsy()
+    expect(detail?.isBalanceCheckedBySend).toBe(true)
   })
 
   it("asks for no invoice when the balance is over the address's maximum", async () => {
@@ -388,7 +576,86 @@ describe("custodial LNURL / Lightning address, send-all", () => {
 
     expect(mockRequestInvoice).not.toHaveBeenCalled()
     expect(getFeeFns.lnInvoiceSendAllFeeProbe).not.toHaveBeenCalled()
-    expect(fee?.errors?.[0].message).toBe(SendAllErrorCode.InvoiceAmountTooLow)
+    expect(fee?.errors?.[0].message).toBe(SendAllErrorCode.AboveMaximum)
+  })
+
+  it("quotes for the balance core holds now, not the one the slider read", async () => {
+    mockRequestInvoice
+      .mockResolvedValueOnce(invoiceFor("lnbc-invoice-1"))
+      .mockResolvedValueOnce(invoiceFor("lnbc-invoice-2"))
+    const detail = sendAllDetail()
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.walletBalanceSats as jest.Mock).mockResolvedValue(12_000)
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock).mockResolvedValue(
+      probeAnswer(11_900, 100),
+    )
+
+    await detail?.getFee?.(getFeeFns)
+
+    expect(getFeeFns.walletBalanceSats).toHaveBeenCalledWith("testwallet")
+    expect(mockRequestInvoice.mock.calls[0][0].tokens).toBe(12_000)
+  })
+
+  /** Funds came in after the slide: a requote asks for invoice #1 at the new balance, or
+   *  core refuses it as below the balance every time. */
+  it("asks for invoice #1 at the new balance on a requote after the balance rose", async () => {
+    mockRequestInvoice
+      .mockResolvedValueOnce(invoiceFor("lnbc-first-1"))
+      .mockResolvedValueOnce(invoiceFor("lnbc-first-2"))
+      .mockResolvedValueOnce(invoiceFor("lnbc-second-1"))
+      .mockResolvedValueOnce(invoiceFor("lnbc-second-2"))
+    const detail = sendAllDetail()
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.walletBalanceSats as jest.Mock)
+      .mockResolvedValueOnce(10_000)
+      .mockResolvedValueOnce(15_000)
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock)
+      .mockResolvedValueOnce(probeAnswer(9_920, 80))
+      .mockResolvedValueOnce(probeAnswer(14_900, 100))
+
+    await detail?.getFee?.(getFeeFns)
+    const requoted = await detail?.getFee?.(getFeeFns)
+
+    expect(mockRequestInvoice.mock.calls[2][0].tokens).toBe(15_000)
+    expect(requoted?.quotedAmount?.amount).toBe(14_900)
+  })
+
+  it("checks the address's maximum against the balance core holds now", async () => {
+    const detail = sendAllDetail({ lnurlParams: lnurlParams(1, 12_000) })
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.walletBalanceSats as jest.Mock).mockResolvedValue(15_000)
+
+    const fee = await detail?.getFee?.(getFeeFns)
+
+    expect(mockRequestInvoice).not.toHaveBeenCalled()
+    expect(fee?.errors?.[0].message).toBe(SendAllErrorCode.AboveMaximum)
+  })
+
+  it("sends the newest LNURL quote when an older one answers last", async () => {
+    mockRequestInvoice.mockImplementation(({ tokens }: { tokens: number }) =>
+      Promise.resolve(invoiceFor(`lnbc-for-${tokens}`)),
+    )
+    const detail = sendAllDetail()
+    const older = heldProbe()
+    const getFeeFns = createGetFeeMocks()
+    ;(getFeeFns.lnInvoiceSendAllFeeProbe as jest.Mock)
+      .mockReturnValueOnce(older.pending)
+      .mockResolvedValueOnce(probeAnswer(9_900, 100))
+
+    const olderQuote = detail?.getFee?.(getFeeFns)
+    await detail?.getFee?.(getFeeFns)
+    older.answer(9_920, 80)
+    await olderQuote
+
+    const sendMocks = createSendPaymentMocks()
+    ;(sendMocks.lnInvoicePaymentSendAll as jest.Mock).mockResolvedValue(
+      sendAnswer("SUCCESS"),
+    )
+    await detail?.sendPaymentMutation?.(sendMocks)
+
+    expect(
+      (sendMocks.lnInvoicePaymentSendAll as jest.Mock).mock.calls[0][0].variables.input,
+    ).toEqual(expect.objectContaining({ paymentRequest: "lnbc-for-9900", fee: 100 }))
   })
 
   it("redoes both invoices on a new quote, and pays the latest", async () => {
@@ -450,12 +717,14 @@ describe("custodial LNURL / Lightning address, send-all", () => {
   })
 
   it("reports an LNURL service that did not answer", async () => {
-    mockRequestInvoice.mockRejectedValueOnce(new Error("timeout"))
+    const timeout = new Error("timeout")
+    mockRequestInvoice.mockRejectedValueOnce(timeout)
     const detail = sendAllDetail()
 
     const fee = await detail?.getFee?.(createGetFeeMocks())
 
     expect(fee?.errors?.[0].message).toBe(SendAllErrorCode.LnurlUnreachable)
+    expect(mockReportError).toHaveBeenCalledWith("send-bitcoin-send-all", timeout)
   })
 
   it("refuses a quoted amount under the address's minimum", async () => {

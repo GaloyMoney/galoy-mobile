@@ -2387,13 +2387,20 @@ const en: BaseTranslation = {
     priceUpdated: "The price moved, so the amounts were updated. Check them before you send.",
     balanceUpdated:
       "Your balance changed, so the amounts were updated. Check them before you send.",
+    feeUpdated:
+      "The fee changed, so the amounts were updated. Check them before you send.",
     sendAllKeepsMoving:
       "Your balance kept changing, so nothing was sent. Try again in a moment.",
+    sendAllFeeChanged: "The fee changed, so nothing was sent. Try again in a moment.",
     sendAllUnavailable:
       "Sending your whole balance isn't available right now. Enter an amount instead.",
     sendAllAddressCantReceive:
       "This address can't receive your whole balance. Enter a smaller amount.",
-    sendAllBelowMinimum: "After the fee, your balance is below this address's minimum.",
+    sendAllAddressMaximum:
+      "This address can't receive your whole balance. It takes up to {maxAmount: string}.",
+    sendAllBelowMinimum:
+      "After the fee, the amount left to send is below this address's minimum of {minAmount: string}.",
+    sendAllBalanceTooLow: "Your balance is too small to cover the fee.",
     paymentAlreadyAttempted:
       "Payment already attempted.\n\nIf you want to send this payment again, start from scratch.",
     paymentMayStillLand:
@@ -2498,8 +2505,6 @@ const en: BaseTranslation = {
       "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Contact support</link>",
     exceedsDailyLimit: "Exceeds your daily limit",
     amountMaximum: "{maxAmount: string} maximum",
-    sendAllAboveMaximum:
-      "This address can't receive your whole balance. It takes up to {maxAmount: string}.",
     amountMinimum: "{minAmount: string} minimum",
     errorLineHint: "Shows the details",
     limitsUnavailable: "We couldn't check your daily limit. Try again in a moment.",

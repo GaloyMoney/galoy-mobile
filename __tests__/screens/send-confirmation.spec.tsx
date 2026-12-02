@@ -30,7 +30,12 @@ import { PayoutSpeed, WalletCurrency } from "@app/graphql/generated"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "@app/screens/send-bitcoin-screen/use-send-payment"
 import { HideAmountContextProvider } from "@app/graphql/hide-amount-context"
 import * as PaymentDetails from "@app/screens/send-bitcoin-screen/payment-details/intraledger"
-import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
+import {
+  ConvertMoneyAmount,
+  GetFeeParams,
+  PaymentDetail,
+  SendPaymentMutationParams,
+} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import * as PaymentDetailsLightning from "@app/screens/send-bitcoin-screen/payment-details/lightning"
 import * as PriceConversion from "@app/hooks/use-price-conversion"
 import * as PaymentDetailsOnchain from "@app/screens/send-bitcoin-screen/payment-details/onchain"
@@ -236,6 +241,25 @@ const defaultLightningParams: PaymentDetailsLightning.CreateLnurlPaymentDetailsP
     sendingWalletDescriptor: btcSendingWalletDescriptor,
     isMerchant: false,
   }
+
+/** A custodial LNURL send-all (blink-wip#2048 SA8) of 10,000 sats: no invoice of its own,
+ *  since invoice #2 comes with the quote. */
+const lnurlSendAllDetail = () =>
+  PaymentDetailsLightning.createLnurlPaymentDetails({
+    ...defaultLightningParams,
+    paymentRequest: undefined,
+    paymentRequestAmount: undefined,
+    successAction: undefined,
+    unitOfAccountAmount: toBtcMoneyAmount(10_000),
+    // This file's `btcSendingWalletDescriptor` is a Dollar wallet; send-all is Bitcoin only.
+    sendingWalletDescriptor: { currency: WalletCurrency.Btc, id: "btc-wallet-id" },
+  }).setAmount?.(toBtcMoneyAmount(10_000), true) as PaymentDetail<WalletCurrency>
+
+const mockRequestInvoice = jest.fn()
+jest.mock("lnurl-pay", () => ({
+  ...jest.requireActual("lnurl-pay"),
+  requestInvoiceWithServiceParams: (...args: unknown[]) => mockRequestInvoice(...args),
+}))
 
 const saveLnAddressContactMock = jest.fn(({ isMerchant }) => {
   if (isMerchant) {
@@ -1505,6 +1529,47 @@ describe("SendBitcoinConfirmationScreen — skipBalanceCheck matrix", () => {
     expect(screen.getByTestId("slider").props.accessibilityState.disabled).toBe(true)
   })
 
+  /** blink-wip#2048 SA8: core sends a custodial Lightning send-all only when the balance is
+   *  the quote's amount plus fee, so a balance that dropped since the slide is its call. */
+  it("(custodial Lightning send-all) under the slide's balance — no error, core checks the quote", async () => {
+    mockUseSendBalances.mockReturnValue({
+      btcWallet: {
+        id: "btc-wallet-id",
+        balance: 6_000,
+        walletCurrency: WalletCurrency.Btc,
+      },
+      usdWallet: { id: "usd-wallet-id", balance: 0, walletCurrency: WalletCurrency.Usd },
+    })
+    mockUseFee.mockReturnValue({
+      status: "set",
+      amount: toBtcMoneyAmount(80),
+      quotedAmount: toBtcMoneyAmount(5_920),
+    })
+    mockUseSendPayment.mockReturnValue({
+      loading: false,
+      hasAttemptedSend: false,
+      sendPayment: sendPaymentMock,
+    })
+
+    await renderSettled(
+      <ContextForScreen>
+        <LightningLnURL
+          route={{
+            key: "sendBitcoinConfirmationScreen",
+            name: "sendBitcoinConfirmation",
+            params: { paymentDetail: lnurlSendAllDetail() },
+          }}
+        />
+      </ContextForScreen>,
+    )
+
+    expect(screen.queryByText(/exceeds your balance/i)).toBeNull()
+    expect(screen.getByTestId("slider").props.accessibilityState.disabled).toBe(false)
+    // Review reads what goes out off the quote (5,920 sats, ₦59.20 here), not the balance
+    // the slider read less the fee (9,920 sats).
+    expect(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID).props.children).toBe("₦59")
+  })
+
   it("(isSendingMax=false, hasAttemptedSend=true) over balance — no error, and a retry is still offered", async () => {
     // hasAttemptedSend is sticky: it suppresses the balance check because the backend may
     // already have debited the wallet. It no longer gates the slider — whether another
@@ -1765,6 +1830,54 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
     const params = findCompletedRouteParams()
     expect(params.status).toBe("SUCCESS")
     expect(params.createdAt).toBe(1700000000)
+    expect(
+      screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
+    ).toBeNull()
+  })
+
+  /** blink-wip#2048 SA8: an LNURL send-all pays invoice #2 from its quote; the detail has
+   *  no invoice of its own to check the ledger by. */
+  it("checks an LNURL send-all's 409 against the invoice the send paid", async () => {
+    const paymentDetail = lnurlSendAllDetail()
+    mockRequestInvoice
+      .mockResolvedValueOnce({ invoice: "lnbc-invoice-1", hasValidAmount: true })
+      .mockResolvedValueOnce({ invoice: "lnbc-invoice-2", hasValidAmount: true })
+    await paymentDetail.getFee?.({
+      lnInvoiceSendAllFeeProbe: jest.fn().mockResolvedValue({
+        data: { lnInvoiceSendAllFeeProbe: { errors: [], amount: 9_920, fee: 80 } },
+      }),
+      walletBalanceSats: jest.fn().mockResolvedValue(10_000),
+    } as unknown as GetFeeParams)
+    // The real send, answered with a 409 as a retry under a used key is.
+    sendPaymentMock.mockImplementationOnce(() =>
+      paymentDetail.sendPaymentMutation?.({
+        lnInvoicePaymentSendAll: jest.fn().mockRejectedValue(conflictError),
+      } as unknown as SendPaymentMutationParams),
+    )
+    verifyPaymentSettledMock.mockResolvedValueOnce({
+      status: "SUCCESS",
+      createdAt: 1700000000,
+    })
+
+    render(
+      <ContextForScreen>
+        <LightningLnURL
+          route={{
+            key: "sendBitcoinConfirmationScreen",
+            name: "sendBitcoinConfirmation",
+            params: { paymentDetail },
+          }}
+        />
+      </ContextForScreen>,
+    )
+
+    await slideAndOpenReceipt()
+
+    expect(verifyPaymentSettledMock).toHaveBeenCalledWith({
+      walletId: "btc-wallet-id",
+      paymentRequest: "lnbc-invoice-2",
+    })
+    expect(findCompletedRouteParams().status).toBe("SUCCESS")
     expect(
       screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
     ).toBeNull()
@@ -2184,6 +2297,44 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
       i18nObject("en").SendBitcoinConfirmationScreen.balanceUpdated(),
     )
     expect(errorSheet()).toBeNull()
+  })
+
+  const feeRefused = () => {
+    hasAttemptedSend = true
+    return Promise.resolve({
+      status: "FAILURE",
+      errorsMessage: SendAllErrorCode.InvalidFee,
+    })
+  }
+
+  it("quotes a custodial send-all again when core refused its fee, saying the fee changed", async () => {
+    sendPaymentMock.mockImplementationOnce(feeRefused)
+    await renderAndSlide()
+
+    expect(mockUseFee.mock.calls[mockUseFee.mock.calls.length - 1][1]).toBe(1)
+    const { message } = mockToastShow.mock.calls[0][0]
+    expect(message(i18nObject("en"))).toBe(
+      i18nObject("en").SendBitcoinConfirmationScreen.feeUpdated(),
+    )
+  })
+
+  it("names no balance change once a refused fee stops being quoted again", async () => {
+    sendPaymentMock.mockImplementation(feeRefused)
+    await renderAndSlide()
+    for (let slide = 1; slide <= MAX_SEND_ALL_REQUOTES; slide += 1) {
+      await act(async () => {
+        fireEvent.press(screen.getByTestId("slider"))
+      })
+    }
+
+    expectInlineAndInSheet(
+      i18nObject("en").SendBitcoinConfirmationScreen.sendAllFeeChanged(),
+    )
+    expect(
+      screen.queryByText(
+        i18nObject("en").SendBitcoinConfirmationScreen.sendAllKeepsMoving(),
+      ),
+    ).toBeNull()
   })
 
   it("stops quoting a custodial send-all again after two tries and shows why", async () => {

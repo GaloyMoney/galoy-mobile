@@ -153,12 +153,10 @@ const lnurlBoundsErrorOf = ({
   if (lnurlParams.max) {
     const max = toBtcMoneyAmount(lnurlParams.max)
     if (greaterThan({ value: btcAmount, greaterThan: max })) {
-      const maxAmount = formatMoneyAmount({ moneyAmount: max })
       return {
-        // A send-all asks the address for the whole balance, which it can't take.
-        message: paymentDetail.isSendingMax
-          ? LL.SendBitcoinScreen.sendAllAboveMaximum({ maxAmount })
-          : LL.SendBitcoinScreen.amountMaximum({ maxAmount }),
+        message: LL.SendBitcoinScreen.amountMaximum({
+          maxAmount: formatMoneyAmount({ moneyAmount: max }),
+        }),
         isOverMax: true,
       }
     }

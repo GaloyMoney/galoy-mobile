@@ -5,7 +5,7 @@ import { useDisplayCurrency } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useTranslateSdkError } from "@app/self-custodial/hooks"
 import { isSelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
-import { DisplayCurrency, ZeroUsdMoneyAmount } from "@app/types/amounts"
+import { DisplayCurrency, toBtcMoneyAmount, ZeroUsdMoneyAmount } from "@app/types/amounts"
 import { SATS_DISPLAY_CURRENCY } from "@app/types/price"
 
 import { PaymentDetail, PaymentDetailType } from "../payment-details/index.types"
@@ -56,10 +56,20 @@ export const useReviewFeeText = ({
   } = useDisplayCurrency()
 
   const feeErrorCode = fee.status === "error" ? fee.errors?.[0]?.message : undefined
+  // A send-all to an LNURL service names the bound its balance fell outside.
+  const lnurlParams =
+    paymentDetail.paymentType === PaymentType.Lnurl
+      ? paymentDetail.lnurlParams
+      : undefined
+  const boundText = (sats: number | undefined) =>
+    sats ? formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(sats) }) : undefined
   const feeErrorText =
     (isSelfCustodialErrorCode(feeErrorCode)
       ? translateSdkError(feeErrorCode)
-      : sendAllErrorCopy(feeErrorCode)) ?? String(LL.common.feeError())
+      : sendAllErrorCopy(feeErrorCode, {
+          minAmount: boundText(lnurlParams?.min),
+          maxAmount: boundText(lnurlParams?.max),
+        })) ?? String(LL.common.feeError())
 
   if (!fee.amount) {
     return {
