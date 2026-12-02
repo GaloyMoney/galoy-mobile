@@ -2413,6 +2413,7 @@
     "destinationUnverifiableAdvice": "Die adres is waarskynlik reg. Probeer netnou weer, of vra die ontvanger eerder vir 'n LN-faktuur of BTC-adres.",
     "selfPaymentError": "{lnAddress: string} is jou {bankName: string} adres. ",
     "selfPaymentAdvice": "As jy geld wil stuur na 'n ander rekening wat jy besit kan jy gebruik maak van 'n LN-faktuur of BTC-adres. ",
+    "ownOnchainAddress": "Dit is jou eie beursie se adres. Jy kan nie 'n on-chain betaling aan jouself stuur nie.",
     "lnAddressError": "Ons sukkel om hierdie adres te bereik. As jy seker is dat dit korrek is en bestaan kan jy weer later probeer. ",
     "lnurlServiceError": "Ons kon nie hierdie kode verwerk nie. Dit het dalk verval, of die diens is tydelik onbeskikbaar.",
     "lnAddressAdvice": "Maak seker die spelling is reg of vra die onvanger eerder vir 'n BTC-adres. ",

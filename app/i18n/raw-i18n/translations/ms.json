@@ -2413,6 +2413,7 @@
     "destinationUnverifiableAdvice": "Alamat itu berkemungkinan besar betul. Cuba lagi sebentar, atau minta penerima memberikan invois LN atau alamat BTC.",
     "selfPaymentError": "{lnAddress: string} adalah alamat {bankName: string} anda",
     "selfPaymentAdvice": "Jika anda nak hantar wang kepada akaun lain kepunyaan anda, anda boleh gunakan invois, LN atau alamat BTC ",
+    "ownOnchainAddress": "Ini ialah alamat dompet anda sendiri. Anda tidak boleh menghantar pembayaran on-chain kepada diri sendiri.",
     "lnAddressError": "Kami tak dapat nak capai alamat LN ini. Jika anda pasti alamat ini betul, sila cuba lagi.",
     "lnurlServiceError": "Kami tidak dapat memproses kod ini. Ia mungkin telah tamat tempoh, atau perkhidmatan tidak tersedia buat sementara waktu.",
     "lnAddressAdvice": "Pastikan ejaan anda betul atau minta penerima beri invois atau alamat BTC",

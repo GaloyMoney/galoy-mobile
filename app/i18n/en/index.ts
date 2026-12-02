@@ -2462,6 +2462,8 @@ const en: BaseTranslation = {
     selfPaymentError: "{lnAddress: string} is your {bankName: string} address.",
     selfPaymentAdvice:
       "If you want to send money to another account that you own, you can use an invoice, LN or BTC address instead.",
+    ownOnchainAddress:
+      "This is your own wallet's address. You can't send an on-chain payment to yourself.",
     lnAddressError:
       "We can't reach this Lightning address. If you are sure it exists, you can try again later.",
     lnurlServiceError:

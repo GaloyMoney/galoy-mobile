@@ -2413,6 +2413,7 @@
     "destinationUnverifiableAdvice": "Idilesi mhlawumbi ilungile. Zama kwakhona kungekudala, okanye ucele umamkeli akunike i-invoice ye-LN okanye idilesi ye-BTC.",
     "selfPaymentError": "{lnAddress: string} yeyakho {bankName: string} idilesi.",
     "selfPaymentAdvice": "Ukuba ufuna ukuthumela imali kwenye iakhawunti yakho, ungasebenzisa i-invoyisi, i-LN okanye idilesi ye-BTC endaweni yoko.",
+    "ownOnchainAddress": "Le yidilesi yesipaji sakho. Awungekhe uzithumelele intlawulo ye-on-chain.",
     "lnAddressError": "Asikwazi ukufikelela kule dilesi yoMbane. Ukuba uqinisekile ukuba ikhona, ungazama kwakhona kamva.",
     "lnurlServiceError": "Asikwazanga ukuqhuba le khowudi. Isenokuba iphelelwe lixesha, okanye inkonzo ayifumaneki okwexeshana.",
     "lnAddressAdvice": "Qiniseka ukuba upelo luchanekile okanye cela umamkeli nge-invoyisi okanye idilesi ye-BTC endaweni yoko.",

@@ -2413,6 +2413,7 @@
     "destinationUnverifiableAdvice": "Adres büyük olasılıkla doğrudur. Birazdan tekrar deneyin ya da alıcıdan bir LN faturası veya BTC adresi isteyin.",
     "selfPaymentError": "{lnAddress: string} sizin {bankName: string} adresinizdir.",
     "selfPaymentAdvice": "Sahip olduğunuz başka bir hesaba para göndermek istiyorsanız, bunun yerine bir fatura, LN veya BTC adresi kullanabilirsiniz.",
+    "ownOnchainAddress": "Bu, kendi cüzdanınızın adresi. Kendinize on-chain ödeme gönderemezsiniz.",
     "lnAddressError": "Bu Lightning adresine ulaşamıyoruz. Var olduğundan eminseniz, daha sonra tekrar deneyebilirsiniz.",
     "lnurlServiceError": "Bu kodu işleyemedik. Süresi dolmuş olabilir veya hizmet geçici olarak kullanılamıyor olabilir.",
     "lnAddressAdvice": "Ya yazımın doğru olduğundan emin olun ya da alıcıdan bunun yerine bir fatura veya BTC adresi isteyin.",

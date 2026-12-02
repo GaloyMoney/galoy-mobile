@@ -2413,6 +2413,7 @@
     "destinationUnverifiableAdvice": "Direccionqa allinpunichá. Pisi pachamanta yapamanta ruray, icha chaskiqmanta LN invoice utaq BTC direccion mañakuy.",
     "selfPaymentError": "{lnAddress: string} kaniyta rikuyta munanpi, kawsayniyta qillqata sutichinaqinmi {bankName: string} kaniyta rikuyta munanpi.",
     "selfPaymentAdvice": "Ñuqaqa kaniyta rikuyta munanpi, ñuqaqa kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi kaniyta yachanakuyta sutichinaqinmi, invoice, LN kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi BTC kaniyta rikuyta munanpi yachanakuyta sutichqinmi.",
+    "ownOnchainAddress": "Kayqa kikiykipa billeteraykiq direccionninmi. Manam on-chain qullqita kikiykiman apachiyta atinkichu.",
     "lnAddressError": "Chaynamanta kaniyta rikuyta munanpi, Lightning kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi impuyta. Ñuqaqa kaniyta rikuyta munanpi kayniyta qillqata sutichinaqinmi, chaynamanta kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi kaniyta rikuchiy.",
     "lnurlServiceError": "Kay kodigota mana llamk'apuyta atirqanikuchu. Ichapas pacharqun, otaq servicio pisi pachalla mana kanchu.",
     "lnAddressAdvice": "Kaniyta yachanakuyta sutichinaqinmi k'anchaypi yachanakuyta sutichqinmi, invoice kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi BTC kaniyta rikuyta munanpi yachanakuyta sutichqinmi.",

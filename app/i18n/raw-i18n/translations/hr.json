@@ -2413,6 +2413,7 @@
     "destinationUnverifiableAdvice": "Adresa je vjerojatno ispravna. Pokušajte ponovno za trenutak ili zatražite od primatelja LN račun ili BTC adresu.",
     "selfPaymentError": "{lnAddress: string} je vaša {bankName: string} adresa.",
     "selfPaymentAdvice": "Ako želite poslati novac na drugi račun koji posjedujete, umjesto toga možete koristiti fakturu, LN ili BTC adresu.",
+    "ownOnchainAddress": "Ovo je adresa vašeg vlastitog novčanika. Ne možete poslati on-chain uplatu sami sebi.",
     "lnAddressError": "Ne možemo doći do ove Lightning adrese. Ako ste sigurni da postoji, možete pokušati ponovno kasnije.",
     "lnurlServiceError": "Nismo mogli obraditi ovaj kôd. Možda je istekao ili usluga privremeno nije dostupna.",
     "lnAddressAdvice": "Provjerite je li točno napisano ili umjesto toga tražite od primatelja fakturu ili BTC adresu.",

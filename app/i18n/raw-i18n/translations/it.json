@@ -2413,6 +2413,7 @@
         "destinationUnverifiableAdvice": "L'indirizzo è probabilmente corretto. Riprova tra un momento, oppure chiedi al destinatario una fattura LN o un indirizzo BTC.",
         "selfPaymentError": "{lnAddress: string} è il tuo indirizzo {bankName: string}.",
         "selfPaymentAdvice": "Se vuoi inviare denaro a un altro conto di tua proprietà, puoi utilizzare un'invoice, un indirizzo LN o un indirizzo BTC.",
+        "ownOnchainAddress": "Questo è l'indirizzo del tuo stesso portafoglio. Non puoi inviare un pagamento on-chain a te stesso.",
         "lnAddressError": "Non riusciamo a raggiungere questo indirizzo Lightning. Se sei sicuro che esista, puoi riprovare più tardi.",
         "lnurlServiceError": "Non siamo riusciti a elaborare questo codice. Potrebbe essere scaduto oppure il servizio è temporaneamente non disponibile.",
         "lnAddressAdvice": "Assicuratevi che sia scritto correttamente o chiedete al destinatario un'invoice o un indirizzo BTC.",

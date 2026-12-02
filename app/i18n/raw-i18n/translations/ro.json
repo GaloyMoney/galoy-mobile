@@ -2413,6 +2413,7 @@
     "destinationUnverifiableAdvice": "Adresa este probabil corectă. Încearcă din nou într-o clipă sau cere destinatarului o factură LN ori o adresă BTC.",
     "selfPaymentError": "{lnAddress: string} este adresa {bankName: string}.",
     "selfPaymentAdvice": "Dacă doriți să trimiteți bani către un alt cont pe care îl dețineți, puteți utiliza în schimb o factură, o adresă LN sau BTC.",
+    "ownOnchainAddress": "Aceasta este adresa propriului portofel. Nu vă puteți trimite o plată on-chain dumneavoastră înșivă.",
     "lnAddressError": "Nu putem avea acces la această adresă Lightning. Dacă sunteți sigur că există, puteți încerca din nou mai târziu.",
     "lnurlServiceError": "Nu am putut procesa acest cod. Este posibil să fi expirat sau serviciul să fie temporar indisponibil.",
     "lnAddressAdvice": "Asigurați-vă că ortografia este corectă sau cereți destinatarului o factură sau o adresă BTC.",

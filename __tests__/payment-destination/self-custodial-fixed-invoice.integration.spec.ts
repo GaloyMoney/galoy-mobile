@@ -118,7 +118,7 @@ const resolveInvoice = (invoice: string) =>
       lnurlDomains: [],
       accountDefaultWalletQuery: jest.fn() as never,
     },
-    { sdk, network: SparkNetwork.Mainnet },
+    { sdk, network: SparkNetwork.Mainnet, accountId: null },
     "blink.sv",
   )
 
