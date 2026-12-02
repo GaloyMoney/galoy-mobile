@@ -68,7 +68,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -88,7 +88,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -107,7 +107,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -121,7 +121,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         { ...baseParams, rawInput: "  lnbc1...  " },
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -134,7 +134,7 @@ describe("resolveDestination", () => {
 
       await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -158,7 +158,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         { ...baseParams, rawInput: "sparkrt1qabc" },
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -189,7 +189,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         { ...baseParams, rawInput: "spark1qabc" },
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -211,7 +211,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -235,7 +235,7 @@ describe("resolveDestination", () => {
 
       await resolveDestination(
         baseParams,
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -259,7 +259,7 @@ describe("resolveDestination", () => {
 
       await resolveDestination(
         { ...baseParams, rawInput: "  sparkrt1qabc  " },
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 
@@ -284,7 +284,7 @@ describe("resolveDestination", () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       )
 

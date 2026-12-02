@@ -81,7 +81,7 @@ describe("resolveDestination (integration: real parser)", () => {
         lnurlDomains: [],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     )
 
@@ -109,7 +109,7 @@ describe("resolveDestination (integration: real parser)", () => {
         lnurlDomains: [lnAddressHostname, "pay.blink.sv"],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     )
 
@@ -130,7 +130,7 @@ describe("resolveDestination (integration: real parser)", () => {
         lnurlDomains: [lnAddressHostname, "pay.blink.sv"],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: null, network: mockSparkNetwork.Regtest },
+      { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     )
 
@@ -153,7 +153,7 @@ describe("resolveDestination (integration: real parser)", () => {
         lnurlDomains: [lnAddressHostname],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: null, network: mockSparkNetwork.Regtest },
+      { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     )
 
@@ -174,7 +174,7 @@ describe("resolveDestination (integration: real parser)", () => {
         lnurlDomains: [lnAddressHostname],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: null, network: mockSparkNetwork.Regtest },
+      { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     )
 
@@ -203,7 +203,7 @@ describe("resolveDestination (integration: real parser)", () => {
         lnurlDomains: [],
         accountDefaultWalletQuery: jest.fn() as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     )
 
@@ -226,7 +226,7 @@ describe("resolveDestination (integration: real parser)", () => {
         lnurlDomains: [],
         accountDefaultWalletQuery: jest.fn() as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     )
 

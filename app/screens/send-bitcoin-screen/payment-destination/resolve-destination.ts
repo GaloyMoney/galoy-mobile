@@ -22,8 +22,12 @@ import { resolveUsername } from "./resolve-username"
 export type SparkSession = {
   sdk: BreezSdkInterface | null
   network: Network
-  /** The account the SDK is connected as, whose issued on-chain addresses are its own. */
-  accountId?: string | null
+  /**
+   * The account the SDK is connected as, whose issued on-chain addresses are its own.
+   * Required, null before the SDK is connected, so a caller cannot leave the own-address
+   * check out by omission.
+   */
+  accountId: string | null
 }
 
 /**
@@ -33,7 +37,7 @@ export type SparkSession = {
  */
 const rejectOwnOnchainAddress = async (
   destination: ParseDestinationResult,
-  accountId: string | null | undefined,
+  accountId: string | null,
 ): Promise<ParseDestinationResult> => {
   if (!accountId) return destination
   if (!destination.valid) return destination
