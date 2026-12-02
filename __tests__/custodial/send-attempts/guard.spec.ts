@@ -13,6 +13,7 @@ import {
 import type { LedgerLookup } from "@app/custodial/send-attempts/ledger-lookup"
 import type { CustodialSendAttempt } from "@app/custodial/send-attempts/storage"
 import type { SendAttemptStore } from "@app/custodial/send-attempts/store"
+import { createDestinationTurns } from "@app/custodial/send-attempts/turns"
 import {
   FoundPayment,
   SendAnswer,
@@ -104,6 +105,7 @@ const depsWith = (store: FakeStore, overrides: Partial<GuardDeps> = {}): GuardDe
   nowMs: () => NOW_MS,
   wait: jest.fn(async () => undefined),
   isIdempotencyConflict: (err) => err === CONFLICT,
+  turns: createDestinationTurns(),
   ...overrides,
 })
 
@@ -451,6 +453,107 @@ describe("guardSendWith, a send after an earlier attempt to the destination", ()
 
     expect(deps.lookUp).not.toHaveBeenCalled()
     expect(send).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("guardSendWith, sends to one destination at once", () => {
+  /** A send whose answer comes back only when the test says so. */
+  const heldSend = () => {
+    let answer: (given: SendAnswer) => void = () => undefined
+    const send = jest.fn(
+      () =>
+        new Promise<{ answer: SendAnswer }>((resolve) => {
+          answer = (given) => resolve({ answer: given })
+        }),
+    )
+    return { send, answer: (given: SendAnswer) => answer(given) }
+  }
+  const answerOf = ({ answer }: { answer: SendAnswer }) => answer
+
+  const settle = () =>
+    new Promise<void>((resolve) => {
+      setImmediate(resolve)
+    })
+
+  const otherSend = (overrides: Partial<SendAttempt> = {}) =>
+    attemptTo({
+      idempotencyKey: OTHER_KEY,
+      request: { entered: "SAT:2000", settlement: "BTC:2000" },
+      ...overrides,
+    })
+
+  it("never lets a second send to the destination go out while the first owns it", async () => {
+    const store = fakeStore()
+    const deps = depsWith(store)
+    const guard = guardSendWith(deps)
+    const first = heldSend()
+    const second = sendAnswering(SendAnswer.WentOut)
+
+    const firstGuarded = guard({ attempt: attemptTo(), send: first.send, answerOf })
+    await settle()
+    const secondGuarded = guard({ attempt: otherSend(), ...second })
+    await settle()
+
+    expect(first.send).toHaveBeenCalledTimes(1)
+    expect(second.send).not.toHaveBeenCalled()
+
+    first.answer(SendAnswer.Unknown)
+    await firstGuarded
+    expect(await secondGuarded).toEqual({ kind: "mayStillLand" })
+    expect(second.send).not.toHaveBeenCalled()
+  })
+
+  it("lets the second go only once the first has answered, reading what it left", async () => {
+    const store = fakeStore()
+    const guard = guardSendWith(depsWith(store))
+    const first = heldSend()
+    const second = sendAnswering(SendAnswer.Unknown)
+
+    const firstGuarded = guard({ attempt: attemptTo(), send: first.send, answerOf })
+    await settle()
+    const secondGuarded = guard({ attempt: otherSend(), ...second })
+    await settle()
+    first.answer(SendAnswer.WentOut)
+    await firstGuarded
+
+    expect((await secondGuarded).kind).toBe("sent")
+    expect(second.send).toHaveBeenCalledTimes(1)
+    expect(store.held.get("user:alice")?.idempotencyKey).toBe(OTHER_KEY)
+  })
+
+  it("joins a repeat of a send still running instead of sending it again", async () => {
+    const store = fakeStore()
+    const guard = guardSendWith(depsWith(store))
+    const first = heldSend()
+    const repeat = sendAnswering(SendAnswer.WentOut)
+
+    const firstGuarded = guard({ attempt: attemptTo(), send: first.send, answerOf })
+    const repeated = guard({ attempt: attemptTo(), ...repeat })
+    await settle()
+    first.answer(SendAnswer.WentOut)
+
+    expect(await repeated).toBe(await firstGuarded)
+    expect(repeat.send).not.toHaveBeenCalled()
+  })
+
+  it("never makes a send to another destination wait", async () => {
+    const store = fakeStore()
+    const guard = guardSendWith(depsWith(store))
+    const first = heldSend()
+    const toBob = sendAnswering(SendAnswer.Unknown)
+
+    guard({ attempt: attemptTo(), send: first.send, answerOf })
+    await settle()
+    await guard({
+      attempt: otherSend({
+        destination: "bob",
+        target: { kind: "user", recipientWalletId: "wallet-bob", username: "bob" },
+      }),
+      ...toBob,
+    })
+
+    expect(toBob.send).toHaveBeenCalledTimes(1)
+    first.answer(SendAnswer.Unknown)
   })
 })
 

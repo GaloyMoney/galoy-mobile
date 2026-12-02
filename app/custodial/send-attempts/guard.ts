@@ -18,6 +18,7 @@ import {
 import type { LedgerLookup } from "./ledger-lookup"
 import type { AttemptFinder, CustodialSendAttempt } from "./storage"
 import type { SendAttemptStore } from "./store"
+import type { DestinationTurns } from "./turns"
 
 /**
  * How long after an attempt last went out its payment can still be missing from the
@@ -65,6 +66,7 @@ export type GuardDeps = {
   nowMs: () => number
   wait: (ms: number) => Promise<void>
   isIdempotencyConflict: (err: unknown) => boolean
+  turns: DestinationTurns
 }
 
 const NOT_STARTED = { kind: "notStarted" } as const
@@ -153,38 +155,51 @@ const isSameRequest = (earlier: SendAttemptRequest, now: SendAttemptRequest): bo
  * a duplicate. A new amount or wallet is a new payment under a new key, so the attempt
  * itself is remembered, by destination, from just before it goes out until its answer
  * comes back. The next send to the destination looks for it first, unless it is a retry
- * under its own key, and goes out only once the attempt is known not to have paid.
+ * under its own key, and goes out only once the attempt is known not to have paid. Sends
+ * to one destination take turns, so each reads what the one before it left.
  */
 export const guardSendWith =
   (deps: GuardDeps): SendAttemptGuard =>
-  async ({ attempt, send, answerOf }) => {
+  async (params) => {
     const accountId = await deps.accountId()
     if (!accountId) return NOT_STARTED
-    const store = deps.storeFor(accountId)
-    /** Nothing goes out before what an earlier launch kept is read back: one of its
-     *  attempts may be this send's, paid already. */
-    const isStoredRead = await store.isRead()
-    if (!isStoredRead) return NOT_STARTED
-
-    const destination = destinationOf(attempt)
-    const place: SendPlace = { deps, store, destination }
-    const earlier = store.get(destination)
-    const retried = retriedAttemptOf(earlier, attempt, deps.nowMs())
-    const mustClearEarlier = earlier !== undefined && retried === undefined
-    if (mustClearEarlier) {
-      const refusal = await clearEarlier(place, earlier, attempt.request)
-      if (refusal) return refusal
-    }
-
-    const record = retried
-      ? { ...retried, lastSentAtMs: deps.nowMs() }
-      : await recordOf(deps, attempt)
-    if (!record) return NOT_STARTED
-    const isStored = await store.writeAhead(destination, record)
-    if (!isStored) return NOT_STARTED
-
-    return sendRecorded(place, record, { send, answerOf })
+    const destination = destinationOf(params.attempt)
+    return deps.turns(`${accountId}\n${destination}`, params.attempt.idempotencyKey, () =>
+      guardTurn(deps, { accountId, destination }, params),
+    )
   }
+
+/** One send's turn at its destination: from reading what the send before it left, to
+ *  its own answer. */
+const guardTurn = async <R>(
+  deps: GuardDeps,
+  { accountId, destination }: { accountId: string; destination: string },
+  { attempt, send, answerOf }: GuardSendParams<R>,
+): Promise<GuardedSend<R>> => {
+  const store = deps.storeFor(accountId)
+  /** Nothing goes out before what an earlier launch kept is read back: one of its
+   *  attempts may be this send's, paid already. */
+  const isStoredRead = await store.isRead()
+  if (!isStoredRead) return NOT_STARTED
+
+  const place: SendPlace = { deps, store, destination }
+  const earlier = store.get(destination)
+  const retried = retriedAttemptOf(earlier, attempt, deps.nowMs())
+  const mustClearEarlier = earlier !== undefined && retried === undefined
+  if (mustClearEarlier) {
+    const refusal = await clearEarlier(place, earlier, attempt.request)
+    if (refusal) return refusal
+  }
+
+  const record = retried
+    ? { ...retried, lastSentAtMs: deps.nowMs() }
+    : await recordOf(deps, attempt)
+  if (!record) return NOT_STARTED
+  const isStored = await store.writeAhead(destination, record)
+  if (!isStored) return NOT_STARTED
+
+  return sendRecorded(place, record, { send, answerOf })
+}
 
 /** The earlier attempt this send retries under its own key, while the backend still
  *  refuses a duplicate under it. */

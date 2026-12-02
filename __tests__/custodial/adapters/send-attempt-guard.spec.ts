@@ -28,6 +28,11 @@ jest.mock("@app/custodial/send-attempts/store", () => ({
   sendAttemptStoreFor: (accountId: string) => mockStoreFor(accountId),
 }))
 
+const mockTurns = jest.fn()
+jest.mock("@app/custodial/send-attempts/turns", () => ({
+  destinationTurns: (...args: unknown[]) => mockTurns(...args),
+}))
+
 const mockServerNow = jest.fn()
 jest.mock("@app/graphql/server-time", () => ({
   serverNowMs: () => mockServerNow(),
@@ -96,6 +101,15 @@ describe("createCustodialSendAttemptGuard", () => {
       wired.isIdempotencyConflict(Object.assign(new Error("x"), { statusCode: 409 })),
     ).toBe(true)
     expect(wired.isIdempotencyConflict(new Error("network died"))).toBe(false)
+  })
+
+  it("takes turns at each destination with every other custodial send", () => {
+    const wired = deps()
+    const run = jest.fn()
+
+    wired.turns("account-1\nuser:alice", "key-1", run)
+
+    expect(mockTurns).toHaveBeenCalledWith("account-1\nuser:alice", "key-1", run)
   })
 
   it("is the guard built on them", () => {

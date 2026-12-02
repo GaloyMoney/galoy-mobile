@@ -11,6 +11,7 @@ import {
 import { guardSendWith } from "../send-attempts/guard"
 import { lookUpSendAttempt } from "../send-attempts/ledger-lookup"
 import { sendAttemptStoreFor } from "../send-attempts/store"
+import { destinationTurns } from "../send-attempts/turns"
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => {
@@ -32,4 +33,5 @@ export const createCustodialSendAttemptGuard = (
     nowMs: () => Date.now(),
     wait,
     isIdempotencyConflict,
+    turns: destinationTurns,
   })
