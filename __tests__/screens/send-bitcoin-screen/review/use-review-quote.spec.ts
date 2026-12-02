@@ -146,6 +146,41 @@ describe("useReviewQuote", () => {
     })
   })
 
+  it("keeps the last quoted amount while a requote loads, not the amount slid to", () => {
+    mockUseFee.mockReturnValue({
+      status: "set",
+      amount: toBtcMoneyAmount(80),
+      quotedAmount: toBtcMoneyAmount(900),
+    })
+    const { result, rerender } = renderHook(() => useReviewQuote(detail(true)))
+    expect(result.current.recipientAmount).toMatchObject({ amount: 900 })
+
+    mockUseFee.mockReturnValue({ status: "loading" })
+    act(() => result.current.requote({ reason: "balance" }))
+    rerender({})
+
+    expect(result.current.recipientAmount).toMatchObject({
+      amount: 900,
+      currency: WalletCurrency.Btc,
+    })
+    expect(result.current.isAwaitingIncludedFee).toBe(true)
+
+    mockUseFee.mockReturnValue({
+      status: "set",
+      amount: toBtcMoneyAmount(90),
+      quotedAmount: toBtcMoneyAmount(950),
+    })
+    rerender({})
+
+    expect(result.current.recipientAmount).toMatchObject({ amount: 950 })
+  })
+
+  it("leads with the amount slid to while the first quote loads", () => {
+    mockUseFee.mockReturnValue({ status: "loading" })
+
+    expect(run(true).recipientAmount).toBe(settlementAmount)
+  })
+
   it.each([
     ["balance", "balanceUpdated"],
     ["fee", "feeUpdated"],

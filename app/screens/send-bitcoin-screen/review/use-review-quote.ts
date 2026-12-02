@@ -60,9 +60,25 @@ export const useReviewQuote = (paymentDetail: PaymentDetail<WalletCurrency>) => 
   /** A fee that would take the whole amount leaves the recipient nothing: no send, and
    *  never a negative amount on review. */
   const isFeeOverAmount = lessFee !== undefined && lessFee.amount <= 0
-  const recipientAmount = lessFee
+  const quotedRecipientAmount = lessFee
     ? { ...lessFee, amount: Math.max(lessFee.amount, 0) }
-    : settlementAmount
+    : undefined
+
+  /** While a requote loads, review keeps the last quoted amount rather than falling back
+   *  to the amount the slider picked, which neither quote sends. */
+  const [lastQuotedRecipientAmount, setLastQuotedRecipientAmount] =
+    useState(quotedRecipientAmount)
+  if (
+    quotedRecipientAmount &&
+    (quotedRecipientAmount.amount !== lastQuotedRecipientAmount?.amount ||
+      quotedRecipientAmount.currency !== lastQuotedRecipientAmount?.currency)
+  ) {
+    setLastQuotedRecipientAmount(quotedRecipientAmount)
+  }
+  const recipientAmount =
+    quotedRecipientAmount ??
+    (quoteRound > 0 ? lastQuotedRecipientAmount : undefined) ??
+    settlementAmount
 
   return {
     fee,
