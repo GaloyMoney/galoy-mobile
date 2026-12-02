@@ -1640,6 +1640,13 @@ describe("SendBitcoinDestinationScreen paste buttons", () => {
       expect(
         screen.getByText(LL.SendBitcoinDestinationScreen.ownOnchainAddress()),
       ).toBeTruthy()
+      expect(screen.getByTestId(LL.common.next())).toBeDisabled()
+
+      fireEvent.press(screen.getByLabelText(LL.common.next()))
+      await flushAsync()
+
+      // Unlike the sender's own username, there is nothing to convert: no screen opens.
+      expect(mockNavigate).not.toHaveBeenCalledWith("conversionDetails")
       expect(mockNavigate).not.toHaveBeenCalledWith(
         "sendBitcoinDetails",
         expect.anything(),
