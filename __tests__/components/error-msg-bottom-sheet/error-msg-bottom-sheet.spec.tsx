@@ -1,6 +1,6 @@
 import React from "react"
 import ReactNativeHapticFeedback from "react-native-haptic-feedback"
-import { StyleSheet } from "react-native"
+import { StyleSheet, Text } from "react-native"
 import { act, fireEvent, render, screen } from "@testing-library/react-native"
 
 import { SCRIM_TEST_ID } from "@app/components/bottom-sheet"
@@ -50,6 +50,21 @@ describe("ErrorMsgBottomSheet", () => {
     expect(screen.getByText("A small problem")).toBeTruthy()
     expect(screen.getByText("The payment could not be completed.")).toBeTruthy()
     expect(screen.getByText("Try again")).toBeTruthy()
+  })
+
+  it("draws a body given as a node, for one that carries a link", () => {
+    const onLink = jest.fn()
+    renderSheet({
+      body: (
+        <Text>
+          Over the limit. <Text onPress={onLink}>Upgrade</Text>
+        </Text>
+      ),
+    })
+
+    fireEvent.press(screen.getByText("Upgrade"))
+
+    expect(onLink).toHaveBeenCalledTimes(1)
   })
 
   it("runs the action without closing on its own", () => {

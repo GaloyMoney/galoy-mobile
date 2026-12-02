@@ -2481,8 +2481,16 @@ const en: BaseTranslation = {
     addAmount: "Add amount",
     slideToSelectAmount: "Slide to select amount",
     lowFunds: "Low funds",
-    amountExceed: "Amount exceeds your balance of {balance: string}",
+    amountExceed: "Exceeds available balance",
     amountExceedsLimit: "Amount exceeds your remaining daily limit of {limit: string}",
+    amountExceedsLimitUpgrade:
+      "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Upgrade</link>",
+    amountExceedsLimitSupport:
+      "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Contact support</link>",
+    exceedsDailyLimit: "Exceeds your daily limit",
+    amountMaximum: "{maxAmount: string} maximum",
+    amountMinimum: "{minAmount: string} minimum",
+    errorLineHint: "Shows the details",
     limitsUnavailable: "We couldn't check your daily limit. Try again in a moment.",
     problemSheetTitle: "A small problem",
     changeDestination: "Change destination",
@@ -2546,8 +2554,8 @@ const en: BaseTranslation = {
     slow: "Economy",
     recommended: "Recommended",
     walletOffline: "Your wallet is offline. Please check your connection and try again.",
-    sdkInsufficientFunds: "Not enough funds for this transaction.",
-    sdkAmountTooLow: "Amount is too low for an on-chain transaction.",
+    sdkInsufficientFunds: "Insufficient funds",
+    sdkAmountTooLow: "Too low for on-chain",
     sdkNetworkError: "Network error. Please check your connection and try again.",
     sdkGenericError: "Unable to estimate fees. Please try a different amount.",
     onchainSelfPayment:
