@@ -12,7 +12,7 @@ type Props = {
 }
 
 /**
- * The high-fee warning (blink-wip#1323): the fee is 50% or more of the amount sent. Cancel
+ * The high-fee warning (blink-wip#1323): the fee is more than 25% of the amount sent. Cancel
  * is the primary action, since a fee that size is more likely a mistake than a choice
  * (#2799), and it starts the send over with nothing entered.
  */

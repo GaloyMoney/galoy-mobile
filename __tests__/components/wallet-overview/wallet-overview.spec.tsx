@@ -10,6 +10,7 @@ import { WalletCurrency } from "@app/graphql/generated"
 import { HideAmountContextProvider } from "@app/graphql/hide-amount-context"
 import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
 import { AccountBalance, WalletBalance } from "@app/graphql/wallets-utils"
+import { fonts } from "@app/rne-theme/fonts"
 import { GateReason } from "@app/types/account"
 import { CARD } from "@app/types/amounts"
 import { ContextForScreen } from "../../screens/helper"
@@ -172,6 +173,15 @@ describe("WalletOverview", () => {
     mockIsRestricted.mockReturnValue(false)
     mockDisplayCurrency.mockReturnValue("USD")
     mockFallbackWallets = undefined
+  })
+
+  it("draws the Balances title in the regular face, as the design does", async () => {
+    const { getByText } = renderOverview()
+    await flushEffects()
+
+    expect(StyleSheet.flatten(getByText("Balances").props.style)).toMatchObject({
+      fontFamily: fonts.regular,
+    })
   })
 
   describe("Card row", () => {
