@@ -612,6 +612,7 @@ describe("createSelfCustodialLnurlPaymentDetails", () => {
     })
 
     /** blink-wip#2426 R4: everything that does not reach the recipient, conversion included. */
+    /** $1.00 is 100 sats here; the conversion buys 95, and 2 of routing come off them. */
     it("returns a dollar send's fee in BTC sats, as all of the amount that does not arrive", async () => {
       mockPrepareLnurl.mockResolvedValue({ ...quote(), amountSats: BigInt(95) })
       mockExtractLnurlFee.mockReturnValue(2)
@@ -628,7 +629,7 @@ describe("createSelfCustodialLnurlPaymentDetails", () => {
       if (!detail.canGetFee) throw new Error("expected canGetFee")
       const result = await detail.getFee({} as never)
       expect(result.amount?.currency).toBe(WalletCurrency.Btc)
-      expect(result.amount?.amount).toBe(5)
+      expect(result.amount?.amount).toBe(7)
     })
 
     it("returns undefined amount when prepareLnurl throws", async () => {
@@ -2364,6 +2365,8 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
   const BALANCE_BASE_UNITS = BigInt(1_179_711)
   /** A cent is 17 sats at the display price. */
   const SATS_PER_CENT = 17
+  /** The Lightning fee, which comes off what the conversion buys. */
+  const ROUTING_SATS = 5
 
   const dollarDetail = () =>
     createSelfCustodialLnurlPaymentDetails(
@@ -2373,10 +2376,10 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
       }),
     )
 
-  /** `amountSats` is what arrives. */
-  const dollarQuote = (arrivingSats: number) => ({
+  /** `amountSats` is what the conversion buys; what arrives is that less the routing. */
+  const dollarQuote = (convertedSats: number) => ({
     ...quote(),
-    amountSats: BigInt(arrivingSats),
+    amountSats: BigInt(convertedSats),
     feePolicy: FEES_INCLUDED,
   })
 
@@ -2391,6 +2394,7 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
       currencyCode: target,
     }))
     mockFetchUsdbBalance.mockResolvedValue(BALANCE_BASE_UNITS)
+    mockExtractLnurlFee.mockReturnValue(ROUTING_SATS)
     mockPrepareLnurl.mockResolvedValue(dollarQuote(1_990))
     mockExecuteLnurl.mockResolvedValue({
       payment: { id: "p1", status: 0, amount: BigInt(1_990), fees: BigInt(3) },
@@ -2437,14 +2441,28 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
     )
   })
 
-  it("quotes as its fee all of the amount that does not arrive", async () => {
+  /** Seen on mainnet ($20, 2026-12-03): review quoted 74 sats, the send took 171. The
+   *  Lightning fee comes off what the conversion buys, so it is part of the fee. */
+  it("quotes as its fee all of the amount that does not arrive, the routing included", async () => {
     const detail = dollarDetail()
     if (!detail.canGetFee) throw new Error("expected canGetFee")
     mockPrepareLnurl.mockResolvedValue(dollarQuote(1_990))
 
     const fee = await detail.getFee({} as never)
 
-    expect(fee.amount?.amount).toBe(118 * SATS_PER_CENT - 1_990)
+    expect(fee.amount?.amount).toBe(118 * SATS_PER_CENT - (1_990 - ROUTING_SATS))
+  })
+
+  it("sends nothing when a routing fee that moved takes more than a cent off what arrives", async () => {
+    const detail = dollarDetail()
+    if (!detail.canGetFee || !detail.canSendPayment) throw new Error("expected a send")
+    await detail.getFee({} as never)
+    mockExtractLnurlFee.mockReturnValue(ROUTING_SATS + SATS_PER_CENT + 1)
+
+    const result = await detail.sendPaymentMutation({} as never)
+
+    expect(result.errors?.[0]?.message).toBe("sc_quote_moved")
+    expect(mockExecuteLnurl).not.toHaveBeenCalled()
   })
 
   it.each([

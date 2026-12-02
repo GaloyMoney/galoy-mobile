@@ -275,7 +275,9 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
       : prepareOptions
 
   /** A dollar send's quote: the USDB it spends, the sats that reach the recipient, and
-   *  as its fee all of the amount that does not arrive (blink-wip#2426 R4). */
+   *  as its fee all of the amount that does not arrive (blink-wip#2426 R4). With the fee
+   *  taken out, `amountSats` is what the conversion buys, and the Lightning fee comes off
+   *  it before the payment goes out (spark-sdk 0.27.1, `prepare_fees_included`). */
   const quoteOfDollarSend = (
     options: Awaited<ReturnType<typeof resolvePrepareOptions>>,
     prepared: Awaited<ReturnType<typeof prepareLnurl>>,
@@ -283,7 +285,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
     requireConversionEstimate(prepared.conversionEstimate)
     return dollarQuote({
       usdbIn: options.amount,
-      deliveredSats: Number(prepared.amountSats),
+      deliveredSats: Number(prepared.amountSats) - extractLnurlFee(prepared),
       spentSats: dollarSpentSats,
     })
   }

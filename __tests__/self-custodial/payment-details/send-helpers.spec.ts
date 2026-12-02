@@ -2179,8 +2179,23 @@ describe("a dollar send", () => {
     return createSendMutation(params as never, { telemetry })()
   }
 
-  it("quotes as its fee everything that does not arrive, the conversion included", async () => {
+  /** 1,980 sats spent; the conversion buys 1,972 and 3 of routing come off them. */
+  it("quotes as its fee everything that does not arrive, conversion and routing included", async () => {
     mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
+
+    const result = await createGetFee(dollarSend() as never)()
+
+    expect(result.amount?.amount).toBe(11)
+  })
+
+  it("quotes what the conversion takes alone when a send that takes its fee out quotes no routing", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      ...dollarQuote(1_972),
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+    })
 
     const result = await createGetFee(dollarSend() as never)()
 
@@ -2327,6 +2342,27 @@ describe("a dollar send", () => {
 
     expect(result.status).toBe(PaymentSendResult.Success)
     expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends nothing when a routing fee that moved takes more than a cent off what arrives", async () => {
+    const params = dollarSend()
+    mockPrepareSendPayment.mockResolvedValueOnce(dollarQuote(1_972))
+    await createGetFee(params as never)()
+    mockPrepareSendPayment.mockResolvedValueOnce({
+      ...dollarQuote(1_972),
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: {
+          invoiceDetails: { paymentHash: "hash-1" },
+          lightningFeeSats: BigInt(21),
+        },
+      },
+    })
+
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
   })
 
   it("sends nothing when what arrives moved by more than a cent", async () => {

@@ -290,7 +290,9 @@ const prepareFrom = async (params: PrepareParams) => {
  * A prepared dollar send's quote. A USDB transfer converts nothing: it is held to the
  * USDB the SDK quoted it for (a token payment's `amount`), and its fee is the transfer's
  * own. One that converts is held to the USDB it spends and the sats that reach the
- * recipient, and the SDK must have quoted the conversion it was asked for.
+ * recipient, and the SDK must have quoted the conversion it was asked for. With the fee
+ * taken out, the SDK's `amount` is what the conversion buys, and the Lightning fee comes
+ * off it before the payment goes out (spark-sdk 0.27.1, `prepare_token_denominated`).
  */
 const quoteOfDollarSend = (
   dollar: DollarQuotePolicy,
@@ -301,18 +303,19 @@ const quoteOfDollarSend = (
     return { usdbIn: prepared.amount, feeSats: extractLightningFee(prepared) ?? 0 }
   }
   const { amountIn, amountOut } = requireConversionEstimate(prepared.conversionEstimate)
+  const routingFeeSats = extractLightningFee(prepared) ?? 0
   if (dollar.kind === "fixedAmount") {
     return fixedAmountDollarQuote({
       usdbIn: amountIn,
       spentSats: dollar.usdbToSats(amountIn),
       convertedSats: Number(amountOut),
       deliveredSats: Number(prepared.amount),
-      routingFeeSats: extractLightningFee(prepared) ?? 0,
+      routingFeeSats,
     })
   }
   return dollarQuote({
     usdbIn: amount ?? amountIn,
-    deliveredSats: Number(prepared.amount),
+    deliveredSats: Number(prepared.amount) - routingFeeSats,
     spentSats: dollar.spentSats,
   })
 }
