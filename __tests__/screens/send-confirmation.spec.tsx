@@ -28,6 +28,7 @@ import { ConvertAmountAdjustment } from "@app/types/payment"
 import { PreferredAmountCurrency } from "@app/graphql/client-only-query"
 import { PayoutSpeed, WalletCurrency } from "@app/graphql/generated"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "@app/screens/send-bitcoin-screen/use-send-payment"
+import { SendAttemptRefusal } from "@app/screens/send-bitcoin-screen/send-attempt"
 import { HideAmountContextProvider } from "@app/graphql/hide-amount-context"
 import * as PaymentDetails from "@app/screens/send-bitcoin-screen/payment-details/intraledger"
 import {
@@ -278,7 +279,7 @@ const mockUseSendPayment = jest.fn()
 // comparison the error-mapping test exercises.
 jest.mock("@app/screens/send-bitcoin-screen/use-send-payment", () => ({
   ...jest.requireActual("@app/screens/send-bitcoin-screen/use-send-payment"),
-  useSendPayment: () => mockUseSendPayment(),
+  useSendPayment: (...args: unknown[]) => mockUseSendPayment(...args),
 }))
 
 const mockToastShow = jest.fn()
@@ -290,11 +291,6 @@ const mockUseFee = jest.fn()
 jest.mock("@app/screens/send-bitcoin-screen/use-fee", () => ({
   __esModule: true,
   default: (...args: unknown[]) => mockUseFee(...args),
-}))
-
-const verifyPaymentSettledMock = jest.fn()
-jest.mock("@app/screens/send-bitcoin-screen/hooks/use-verify-payment-settled", () => ({
-  useVerifyPaymentSettled: () => verifyPaymentSettledMock,
 }))
 
 const mockUseSendBalances = jest.fn()
@@ -1813,36 +1809,10 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
     })
   })
 
-  it("navigates to the completed screen when the ledger confirms the payment settled", async () => {
-    sendPaymentMock.mockRejectedValueOnce(conflictError)
-    verifyPaymentSettledMock.mockResolvedValueOnce({
-      status: "SUCCESS",
-      createdAt: 1700000000,
-    })
-
-    render(
-      <ContextForScreen>
-        <LightningLnURL route={buildLnurlRoute()} />
-      </ContextForScreen>,
-    )
-
-    await slideAndOpenReceipt()
-
-    expect(verifyPaymentSettledMock).toHaveBeenCalledWith({
-      walletId: btcSendingWalletDescriptor.id,
-      paymentRequest: defaultLightningParams.paymentRequest,
-    })
-    const params = findCompletedRouteParams()
-    expect(params.status).toBe("SUCCESS")
-    expect(params.createdAt).toBe(1700000000)
-    expect(
-      screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
-    ).toBeNull()
-  })
-
-  /** blink-wip#2048 SA8: an LNURL send-all pays invoice #2 from its quote; the detail has
-   *  no invoice of its own to check the ledger by. */
-  it("checks an LNURL send-all's 409 against the invoice the send paid", async () => {
+  /** blink-wip#2048 SA8: an LNURL send-all pays invoice #2 from its quote. Answered with
+   *  a 409, the send looks for its own payment, and reports it found without the success
+   *  action the mutation's answer would have carried. */
+  it("takes an LNURL send-all's success action from its quote when the send finds its payment", async () => {
     const paymentDetail = lnurlSendAllDetail()
     const secondSuccessAction = {
       tag: "message",
@@ -1865,15 +1835,14 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       }),
       walletBalanceSats: jest.fn().mockResolvedValue(10_000),
     } as unknown as GetFeeParams)
-    // The real send, answered with a 409 as a retry under a used key is.
-    sendPaymentMock.mockImplementationOnce(() =>
-      paymentDetail.sendPaymentMutation?.({
-        lnInvoicePaymentSendAll: jest.fn().mockRejectedValue(conflictError),
-      } as unknown as SendPaymentMutationParams),
-    )
-    verifyPaymentSettledMock.mockResolvedValueOnce({
-      status: "SUCCESS",
-      createdAt: 1700000000,
+    // The real send answers with a 409; the hook's guard then finds its payment.
+    sendPaymentMock.mockImplementationOnce(async () => {
+      await paymentDetail
+        .sendPaymentMutation?.({
+          lnInvoicePaymentSendAll: jest.fn().mockRejectedValue(conflictError),
+        } as unknown as SendPaymentMutationParams)
+        .catch(() => undefined)
+      return { status: "SUCCESS", transaction: { createdAt: 1700000000 } }
     })
 
     render(
@@ -1890,25 +1859,18 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
 
     await slideAndOpenReceipt()
 
-    expect(verifyPaymentSettledMock).toHaveBeenCalledWith({
-      walletId: "btc-wallet-id",
-      paymentRequest: "lnbc-invoice-2",
-    })
-    expect(findCompletedRouteParams().status).toBe("SUCCESS")
-    expect(findCompletedRouteParams().successAction).toEqual(secondSuccessAction)
-    expect(
-      screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
-    ).toBeNull()
+    const params = findCompletedRouteParams()
+    expect(params.status).toBe("SUCCESS")
+    expect(params.createdAt).toBe(1700000000)
+    expect(params.successAction).toEqual(secondSuccessAction)
   })
 
-  it("keeps the slider busy while the 409 is verified, with no sheet or error (S6)", async () => {
-    let settleVerify: (value: undefined) => void = () => {}
-    sendPaymentMock.mockRejectedValueOnce(conflictError)
-    verifyPaymentSettledMock.mockReturnValueOnce(
-      new Promise((resolve) => {
-        settleVerify = resolve
-      }),
-    )
+  it("keeps the slider busy for as long as the send runs, a look for its payment included", async () => {
+    mockUseSendPayment.mockReturnValue({
+      loading: true,
+      hasAttemptedSend: true,
+      sendPayment: sendPaymentMock,
+    })
 
     render(
       <ContextForScreen>
@@ -1916,24 +1878,14 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       </ContextForScreen>,
     )
 
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("slider"))
-    })
-
-    expect(verifyPaymentSettledMock).toHaveBeenCalledTimes(1)
     expect(mockSliderProps.mock.calls.at(-1)?.[0].isLoading).toBe(true)
     expect(
       screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
     ).toBeNull()
-
-    await act(async () => settleVerify(undefined))
-
-    expect(mockSliderProps.mock.calls.at(-1)?.[0].isLoading).toBe(false)
   })
 
-  it("falls back to the already-attempted message when settlement cannot be confirmed", async () => {
+  it("says a payment the backend holds under the key may still land, when the send found none yet", async () => {
     sendPaymentMock.mockRejectedValueOnce(conflictError)
-    verifyPaymentSettledMock.mockResolvedValueOnce(undefined)
 
     render(
       <ContextForScreen>
@@ -1945,12 +1897,11 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       fireEvent.press(screen.getByTestId("slider"))
     })
 
-    expect(verifyPaymentSettledMock).toHaveBeenCalledTimes(1)
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
     expect(navigationDispatchMock).not.toHaveBeenCalled()
   })
 
-  it("does not attempt verification for an intraledger payment", async () => {
+  it("says the same of a 409 to a Blink user", async () => {
     sendPaymentMock.mockRejectedValueOnce(conflictError)
 
     render(
@@ -1963,7 +1914,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       fireEvent.press(screen.getByTestId("slider"))
     })
 
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
     expect(navigationDispatchMock).not.toHaveBeenCalled()
   })
@@ -1981,7 +1931,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       fireEvent.press(screen.getByTestId("slider"))
     })
 
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
     expect(screen.queryByText("insufficient balance")).toBeNull()
   })
@@ -2002,7 +1951,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
     })
 
     expect(screen.queryByText(IDEMPOTENCY_KEY_UNAVAILABLE)).toBeNull()
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
   })
 
   it("keeps the slider armed after an ambiguous throw, so the user can retry", async () => {
@@ -2025,7 +1973,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
     })
 
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
     expect(screen.getByTestId("slider").props.accessibilityState.disabled).toBe(false)
 
     await act(async () => {
@@ -2131,7 +2078,6 @@ describe("SendBitcoinConfirmationScreen — haptics", () => {
     sendPaymentMock.mockRejectedValueOnce(
       Object.assign(new Error("409: Conflict"), { statusCode: 409 }),
     )
-    verifyPaymentSettledMock.mockResolvedValueOnce(undefined)
 
     await slide()
 
@@ -5024,5 +4970,100 @@ describe("SendBitcoinConfirmationScreen — amount slider hint", () => {
     )
 
     expect(markedLearned()).toBe(false)
+  })
+})
+
+describe("SendBitcoinConfirmationScreen, a custodial send the guard held back", () => {
+  let LL: ReturnType<typeof i18nObject>
+
+  const renderAndSlide = async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("slider"))
+    })
+  }
+
+  const sheetButton = (label: string) =>
+    within(screen.getByTestId(ERROR_SHEET_TEST_ID)).queryByText(label)
+
+  beforeEach(() => {
+    loadLocale("en")
+    LL = i18nObject("en")
+  })
+
+  it("hands the send hook the send on review, as the guard remembers it", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    const [, keyRef, draftAttempt] = mockUseSendPayment.mock.calls.at(-1) ?? []
+    expect(keyRef).toBe(paymentDetail.idempotencyKeyRef)
+    expect(draftAttempt()).toEqual({
+      destination: "test",
+      target: { kind: "user", recipientWalletId: "testid", username: "test" },
+      sendingWalletId: btcSendingWalletDescriptor.id,
+      request: {
+        entered: `${testAmount.currencyCode}:${testAmount.amount}`,
+        settlement: `${paymentDetail.settlementAmount.currency}:${paymentDetail.settlementAmount.amount}`,
+      },
+    })
+  })
+
+  it("shows the earlier payment that went through for another amount", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.EarlierPaymentFound,
+      extraInfo: { earlierPaymentId: "tx-earlier" },
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SelfCustodialError.earlierPaymentFound())
+    expect(screen.getByText(LL.common.viewTransaction())).toBeTruthy()
+    expect(sheetButton(LL.SendBitcoinConfirmationScreen.home())).toBeTruthy()
+  })
+
+  it("points at the history, with no way past it, when it can't be read", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.HistoryUnreadable,
+      extraInfo: { checkHistory: true },
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SelfCustodialError.outcomeUnknown())
+    expect(screen.getByText(LL.TransactionScreen.transactionHistoryTitle())).toBeTruthy()
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.sendAnyway())).toBeNull()
+  })
+
+  it("asks to wait while an earlier attempt may still land", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.MayStillLand,
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
+    expect(sheetButton(LL.SendBitcoinConfirmationScreen.home())).toBeTruthy()
+  })
+
+  it("offers to start over when the send could not be made safe, as nothing went out", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.NotStarted,
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.somethingWentWrong())
+    expect(sheetButton(LL.SendBitcoinConfirmationScreen.tryAgain())).toBeTruthy()
   })
 })

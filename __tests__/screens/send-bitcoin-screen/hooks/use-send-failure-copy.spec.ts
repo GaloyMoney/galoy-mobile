@@ -1,8 +1,10 @@
+import { it } from "@jest/globals"
 import { renderHook } from "@testing-library/react-native"
 
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { useSendFailureCopy } from "@app/screens/send-bitcoin-screen/hooks/use-send-failure-copy"
+import { SendAttemptRefusal } from "@app/screens/send-bitcoin-screen/send-attempt"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "@app/screens/send-bitcoin-screen/use-send-payment"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 
@@ -48,6 +50,31 @@ describe("useSendFailureCopy", () => {
     expect(copyFor(SelfCustodialErrorCode.BelowMinimum)).toBe(
       LL.SelfCustodialError.belowMinimum(),
     )
+  })
+
+  it.each([
+    [
+      "an earlier payment to the destination went through",
+      SendAttemptRefusal.EarlierPaymentFound,
+      () => LL.SelfCustodialError.earlierPaymentFound(),
+    ],
+    [
+      "an earlier attempt may still land",
+      SendAttemptRefusal.MayStillLand,
+      () => LL.SendBitcoinConfirmationScreen.paymentMayStillLand(),
+    ],
+    [
+      "an earlier attempt can't be checked, so the history should be",
+      SendAttemptRefusal.HistoryUnreadable,
+      () => LL.SelfCustodialError.outcomeUnknown(),
+    ],
+    [
+      "something went wrong when the send could not be made safe",
+      SendAttemptRefusal.NotStarted,
+      () => LL.SendBitcoinConfirmationScreen.somethingWentWrong(),
+    ],
+  ])("says %s, for a custodial send held back", (_, raw, copy) => {
+    expect(copyFor(raw)).toBe(copy())
   })
 
   it("says something went wrong when no idempotency key could be made", () => {
