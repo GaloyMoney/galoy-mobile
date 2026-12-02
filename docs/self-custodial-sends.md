@@ -42,9 +42,11 @@ recipient gets that amount less the conversion's cost and the routing fee.
   rounded to the cent, so an amount taken from it would leave dust or ask for more than
   the wallet holds. Transfer caps a conversion with the same read.
 - **Everything that does not arrive** is the amount in sats at the display price less the
-  sats that reach the recipient (`PrepareLnurlPayResponse.amountSats`, or
-  `PrepareSendPaymentResponse.amount`): the conversion's cost, the routing fee and any gap
-  between the display price and the pool's. Never below 0.
+  sats that reach the recipient: the conversion's cost, the routing fee and any gap
+  between the display price and the pool's. Never below 0. With the fee taken out,
+  `PrepareLnurlPayResponse.amountSats` and `PrepareSendPaymentResponse.amount` are what
+  the conversion buys, and the Lightning fee comes off them before the payment goes out
+  (spark-sdk 0.27.1), so what arrives is that amount less the Lightning fee.
 - **≤ 1¢ or 0.1%** (ruled 2026-12-02, 0.1% added 2026-12-03): each send is prepared again
   at the slide and held to the quote review stood on (`dollar-quote.ts`): the USDB it
   spends and the sats that reach the recipient, as the SDK quoted them. When the USDB
