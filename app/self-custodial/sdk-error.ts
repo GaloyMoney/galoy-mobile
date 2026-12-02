@@ -19,6 +19,12 @@ export const SelfCustodialErrorCode = {
    *  ruled margin since review, so nothing was sent and review quotes it again
    *  (blink-wip#2048 E4). */
   QuoteMoved: "sc_quote_moved",
+  /** Not from the SDK: a dollar send converted its dollars and then did not pay, and the
+   *  sats stay in the Bitcoin wallet (blink-wip#2426 R6). */
+  ConvertedNotSent: "sc_converted_not_sent",
+  /** As `ConvertedNotSent`, with stable balance on: the SDK turns the sats back into
+   *  dollars, less the conversion's cost. */
+  ConvertedNotSentConvertingBack: "sc_converted_not_sent_converting_back",
 } as const
 
 /** Thrown before a send-all goes out when its fresh quote moved since review. */

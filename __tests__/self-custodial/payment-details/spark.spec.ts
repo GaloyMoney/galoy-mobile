@@ -235,7 +235,7 @@ describe("createSelfCustodialSparkPaymentDetails send-all", () => {
     mockCreateSendMutation.mockClear()
   })
 
-  it("offers a send-all on the Bitcoin wallet only", () => {
+  it("offers a send-all on both wallets", () => {
     expect(createSelfCustodialSparkPaymentDetails(createParams()).canSendMax).toBe(true)
     expect(
       createSelfCustodialSparkPaymentDetails(
@@ -243,7 +243,31 @@ describe("createSelfCustodialSparkPaymentDetails send-all", () => {
           sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
         }),
       ).canSendMax,
-    ).toBe(false)
+    ).toBe(true)
+  })
+
+  /** blink-wip#2426 SA5-S: a plain token transfer of the USDB the wallet holds, read when
+   *  it is prepared. No conversion, so no fee to take out and no quote to hold. */
+  it("sends all from the Dollar wallet with the USDB it holds, as a token transfer", () => {
+    const sendAll = createSelfCustodialSparkPaymentDetails(
+      createParams({
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+      }),
+    ).setAmount!(balance, true)
+
+    expect(sendAll.isSendingMax).toBe(true)
+    expect(sendAll.isFeeIncluded).toBe(true)
+    expect(lastFeeParams().readAmount).toEqual(expect.any(Function))
+    expect(lastSendParams().readAmount).toEqual(expect.any(Function))
+    expect(lastFeeParams().feePolicy).toBeUndefined()
+    expect(lastFeeParams().quoteRef).toBeUndefined()
+  })
+
+  it("reads no balance for a bitcoin send-all, which the SDK sizes itself", () => {
+    createSelfCustodialSparkPaymentDetails(createParams()).setAmount!(balance, true)
+
+    expect(lastFeeParams().readAmount).toBeUndefined()
+    expect(lastFeeParams().quoteRef).toEqual({})
   })
 
   it("quotes and sends a send-all with the fee taken out", () => {

@@ -236,7 +236,7 @@ describe("createSelfCustodialLightningPaymentDetails", () => {
     expect(updated.convertMoneyAmount).toBe(newConvert)
   })
 
-  it("never passes a tokenIdentifier (Lightning is always paid in sats)", () => {
+  it("pays an invoice that fixes its amount from dollars with no token, the SDK sizing the conversion", () => {
     createSelfCustodialLightningPaymentDetails(
       createParams({
         sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
@@ -244,19 +244,50 @@ describe("createSelfCustodialLightningPaymentDetails", () => {
     )
 
     const prepareParams = mockCreateSendMutation.mock.calls[0][0]
-    expect(prepareParams).not.toHaveProperty("tokenIdentifier")
+    expect(prepareParams.tokenIdentifier).toBeUndefined()
+    expect(prepareParams.amount).toBeUndefined()
+    expect(prepareParams.feePolicy).toBeUndefined()
     const feeParams = mockCreateGetFee.mock.calls[0][0]
-    expect(feeParams).not.toHaveProperty("tokenIdentifier")
+    expect(feeParams.tokenIdentifier).toBeUndefined()
   })
 
-  it("converts unitOfAccountAmount to sats for the SDK when sending from a USD wallet", () => {
+  /** blink-wip#2426 SA5-IA: what the conversion takes, in sats, is what review's fee is
+   *  read against, so the conversion's cost shows. */
+  it("reads the USDB the conversion takes in sats at the display price, for review's fee", () => {
+    const convertMoneyAmount = jest.fn((amount, target) => ({
+      amount: target === WalletCurrency.Btc ? amount.amount * 17 : amount.amount,
+      currency: target,
+      currencyCode: target,
+    }))
+    createSelfCustodialLightningPaymentDetails(
+      createParams({
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+        convertMoneyAmount,
+      }),
+    )
+
+    const feeParams = mockCreateGetFee.mock.calls[0][0]
+    expect(feeParams.dollarSpentSats).toBeUndefined()
+    expect(feeParams.usdbToSats(BigInt(1_180_000))).toBe(118 * 17)
+  })
+
+  it("quotes a bitcoin invoice's fee as the SDK names it", () => {
+    createSelfCustodialLightningPaymentDetails(createParams())
+
+    const feeParams = mockCreateGetFee.mock.calls[0][0]
+    expect(feeParams.usdbToSats).toBeUndefined()
+    expect(feeParams.dollarSpentSats).toBeUndefined()
+  })
+
+  /** blink-wip#2426 SA5-I: sent like a Lightning address, the fee taken out of the amount. */
+  it("sends an invoice with no amount from dollars as the USDB amount, the fee taken out", () => {
     const convertMoneyAmount = jest.fn((_amount, target) => ({
       amount: target === WalletCurrency.Btc ? 3065 : 238,
       currency: target,
       currencyCode: target,
     }))
 
-    createSelfCustodialLightningPaymentDetails(
+    const detail = createSelfCustodialLightningPaymentDetails(
       createParams({
         hasAmount: false,
         sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
@@ -265,11 +296,18 @@ describe("createSelfCustodialLightningPaymentDetails", () => {
     )
 
     expect(mockCreateSendMutation).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: BigInt(3065) }),
+      expect.objectContaining({
+        amount: BigInt(2_380_000),
+        tokenIdentifier: "usdb-token-id",
+        feePolicy: 1,
+        dollarSpentSats: 3065,
+        readAmount: undefined,
+      }),
       expect.objectContaining({
         telemetry: { rail: "bolt11", sendingWallet: WalletCurrency.Usd },
       }),
     )
+    expect(detail.isFeeIncluded).toBe(true)
   })
 
   it("passes sats directly when sending wallet is BTC", () => {
@@ -425,16 +463,36 @@ describe("createSelfCustodialLightningPaymentDetails send-all", () => {
     expect(lastFeeParams().feePolicy).toBeUndefined()
   })
 
-  it("offers no send-all from the Dollar wallet", () => {
+  /** blink-wip#2426 SA5-I: all of the USDB the wallet holds, read when it is prepared. */
+  it("sends all from the Dollar wallet with the USDB it holds, held to a cent", () => {
+    const convertMoneyAmount = jest.fn((amount, target) => ({
+      amount: target === WalletCurrency.Btc ? amount.amount * 17 : amount.amount,
+      currency: target,
+      currencyCode: target,
+    }))
     const detail = createSelfCustodialLightningPaymentDetails(
       createParams({
         hasAmount: false,
         sendMax: true,
         sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+        convertMoneyAmount,
       }),
     )
 
-    expect(detail.canSendMax).toBe(false)
-    expect(lastFeeParams().feePolicy).toBeUndefined()
+    expect(detail.canSendMax).toBe(true)
+    expect(detail.isSendingMax).toBe(true)
+    expect(detail.isFeeIncluded).toBe(true)
+    expect(lastFeeParams().feePolicy).toBe(FEES_INCLUDED)
+    expect(lastFeeParams().readAmount).toEqual(expect.any(Function))
+    expect(lastSendParams().readAmount).toEqual(expect.any(Function))
+    expect(lastFeeParams().quoteRef).toEqual({ movedSats: 18 })
+  })
+
+  it("keeps the ruled margin for a bitcoin send-all", () => {
+    createSelfCustodialLightningPaymentDetails(createParams({ hasAmount: false }))
+      .setAmount!(balance, true)
+
+    expect(lastFeeParams().quoteRef).toEqual({ movedSats: undefined })
+    expect(lastFeeParams().readAmount).toBeUndefined()
   })
 })

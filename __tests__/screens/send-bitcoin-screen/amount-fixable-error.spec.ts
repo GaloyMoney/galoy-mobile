@@ -1,4 +1,13 @@
-import { isAmountFixableError } from "@app/screens/send-bitcoin-screen/amount-fixable-error"
+import { it } from "@jest/globals"
+
+import { WalletCurrency } from "@app/graphql/generated"
+import {
+  isAmountFixableError,
+  isDollarPriceMoved,
+  isUnpaidConversion,
+  isUnpaidConversionConvertingBack,
+} from "@app/screens/send-bitcoin-screen/amount-fixable-error"
+import { SendAllErrorCode } from "@app/screens/send-bitcoin-screen/send-all-error"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 
 const amountErrors = [
@@ -37,5 +46,57 @@ describe("isAmountFixableError", () => {
     it(`is false for ${JSON.stringify(raw)}`, () => {
       expect(isAmountFixableError(raw)).toBe(false)
     })
+  })
+})
+
+/** blink-wip#2426 R5: only a self-custodial dollar send stopped by a moved price gets the
+ *  sheet; a bitcoin send-all and a custodial refusal keep their toast. */
+describe("isDollarPriceMoved", () => {
+  it("is a dollar send stopped because its quote moved", () => {
+    expect(
+      isDollarPriceMoved(SelfCustodialErrorCode.QuoteMoved, WalletCurrency.Usd),
+    ).toBe(true)
+  })
+
+  it("is not a bitcoin send stopped the same way", () => {
+    expect(
+      isDollarPriceMoved(SelfCustodialErrorCode.QuoteMoved, WalletCurrency.Btc),
+    ).toBe(false)
+  })
+
+  it.each([
+    SendAllErrorCode.RequoteRequired,
+    SelfCustodialErrorCode.InsufficientFunds,
+    undefined,
+  ])("is not a dollar send stopped for another reason (%s)", (raw) => {
+    expect(isDollarPriceMoved(raw, WalletCurrency.Usd)).toBe(false)
+  })
+})
+
+/** blink-wip#2426 R6: a dollar send converted its dollars and then did not pay. */
+describe("isUnpaidConversion", () => {
+  it.each([
+    SelfCustodialErrorCode.ConvertedNotSent,
+    SelfCustodialErrorCode.ConvertedNotSentConvertingBack,
+  ])("is %s", (raw) => {
+    expect(isUnpaidConversion(raw)).toBe(true)
+  })
+
+  it.each([SelfCustodialErrorCode.Generic, SelfCustodialErrorCode.QuoteMoved, undefined])(
+    "is not %s",
+    (raw) => {
+      expect(isUnpaidConversion(raw)).toBe(false)
+    },
+  )
+
+  it("tells the sats being converted back from the ones left in the Bitcoin wallet", () => {
+    expect(
+      isUnpaidConversionConvertingBack(
+        SelfCustodialErrorCode.ConvertedNotSentConvertingBack,
+      ),
+    ).toBe(true)
+    expect(
+      isUnpaidConversionConvertingBack(SelfCustodialErrorCode.ConvertedNotSent),
+    ).toBe(false)
   })
 })

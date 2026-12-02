@@ -1,0 +1,60 @@
+import {
+  ConversionInfo_Tags as ConversionInfoTag,
+  ConversionPurpose_Tags as ConversionPurposeTag,
+  PaymentDetails,
+  PaymentStatus,
+  PaymentType,
+  type BreezSdkInterface,
+  type Payment,
+} from "@breeztech/breez-sdk-spark-react-native"
+
+import { getUserSettings, listPayments } from "./wallet"
+
+/** The conversion a send just made is among the wallet's newest payments. */
+const RECENT_PAYMENTS = 10
+
+const isLightningSendOf = (payment: Payment, paymentRequest: string): boolean => {
+  const { details } = payment
+  if (payment.paymentType !== PaymentType.Send) return false
+  if (!details || !PaymentDetails.Lightning.instanceOf(details)) return false
+  return details.inner.invoice === paymentRequest
+}
+
+/** The sats a dollar send's conversion put in the wallet to pay `paymentRequest` with. */
+const isConversionFor = (payment: Payment, paymentRequest: string): boolean => {
+  const { details } = payment
+  if (payment.paymentType !== PaymentType.Receive) return false
+  if (!details || !PaymentDetails.Spark.instanceOf(details)) return false
+  const conversion = details.inner.conversionInfo
+  if (conversion?.tag !== ConversionInfoTag.Amm) return false
+  const { purpose } = conversion.inner
+  if (purpose?.tag !== ConversionPurposeTag.OngoingPayment) return false
+  return purpose.inner.paymentRequest === paymentRequest
+}
+
+/**
+ * Whether a dollar send converted its dollars and then did not pay `paymentRequest`
+ * (blink-wip#2426 R6). The SDK keeps no failed Lightning payment for it: what it leaves is
+ * the conversion, a USDB send and the sats it bought, both naming the payment request.
+ * So the newest of what the wallet holds for that request decides: the sats of a
+ * conversion with no Lightning payment of it after them. A failed payment of it is not
+ * one, and an older payment of the same request does not count either. Newest first.
+ */
+export const hasConversionLeftUnpaid = async (
+  sdk: BreezSdkInterface,
+  paymentRequest: string,
+): Promise<boolean> => {
+  const { payments } = await listPayments(sdk, 0, RECENT_PAYMENTS)
+  for (const payment of payments) {
+    const isPaymentOfIt =
+      isLightningSendOf(payment, paymentRequest) &&
+      payment.status !== PaymentStatus.Failed
+    if (isPaymentOfIt) return false
+    if (isConversionFor(payment, paymentRequest)) return true
+  }
+  return false
+}
+
+/** With stable balance on, the SDK turns the sats back into dollars by itself. */
+export const isStableBalanceActive = async (sdk: BreezSdkInterface): Promise<boolean> =>
+  (await getUserSettings(sdk)).stableBalanceActiveLabel !== undefined

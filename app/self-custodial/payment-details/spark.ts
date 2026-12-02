@@ -14,7 +14,7 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
 
-import { resolveSendTokenIdentifier, toSdkSendAmount } from "../bridge"
+import { fetchUsdbBalance, resolveSendTokenIdentifier, toSdkSendAmount } from "../bridge"
 import { ScRail } from "../measurement"
 
 import {
@@ -63,13 +63,22 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
   )
 
   const feePolicy = sendAllFeePolicy(sendMax, sendingWalletDescriptor.currency)
-  const isSendingMax = feePolicy !== undefined
+  const isSendingMax = Boolean(sendMax)
+  /**
+   * A dollar send-all moves the USDB the wallet holds, to the base unit, as a plain
+   * token transfer: there is no conversion and no fee to take out, and the balance on
+   * screen is rounded to the cent (blink-wip#2426 SA5-S).
+   */
+  const isDollarSendAll =
+    isSendingMax && sendingWalletDescriptor.currency === WalletCurrency.Usd
+  const isBitcoinSendAll = feePolicy !== undefined
 
   const prepareParams = {
     sdk,
     paymentRequest: address,
     feePolicy,
-    quoteRef: isSendingMax ? {} : undefined,
+    quoteRef: isBitcoinSendAll ? {} : undefined,
+    readAmount: isDollarSendAll ? () => fetchUsdbBalance(sdk) : undefined,
     amount: settlementAmount.amount
       ? toSdkSendAmount(settlementAmount.amount, sendingWalletDescriptor.currency)
       : undefined,
@@ -136,7 +145,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     idempotencyKeyRef,
     canSetAmount: true,
     setAmount,
-    canSendMax: sendingWalletDescriptor.currency === WalletCurrency.Btc,
+    canSendMax: true,
     isSendingMax,
     isFeeIncluded: isSendingMax,
     ...setMemo,

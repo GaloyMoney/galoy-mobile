@@ -61,7 +61,8 @@ export { createGetConversionQuote, mapAmountAdjustment } from "./convert"
 export { buildConversionType, fetchConversionLimits } from "./limits"
 export { parseSparkAddress } from "./parse"
 export type { ParsedSparkAddress } from "./parse"
-export { findUsdbToken, fetchUsdbDecimals } from "./token-balance"
+export { findUsdbToken, fetchUsdbBalance, fetchUsdbDecimals } from "./token-balance"
+export { hasConversionLeftUnpaid, isStableBalanceActive } from "./unpaid-conversion"
 export {
   listContacts,
   findOrCreateContact,

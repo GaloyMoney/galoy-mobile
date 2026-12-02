@@ -1,3 +1,4 @@
+import { WalletCurrency } from "@app/graphql/generated"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 
 import {
@@ -34,3 +35,19 @@ export const isQuoteMovedError = (raw: string | undefined): boolean =>
 export const shouldRequote = (raw: string | undefined, requotes: number): boolean =>
   isQuoteMovedError(raw) &&
   !(isSendAllErrorCode(raw) && requotes >= MAX_SEND_ALL_REQUOTES)
+
+/** A self-custodial dollar send stopped at the slide because what arrives moved by more
+ *  than a cent since review (blink-wip#2426 R5): review says so in a sheet, not a toast. */
+export const isDollarPriceMoved = (
+  raw: string | undefined,
+  currency: WalletCurrency,
+): boolean => raw === SelfCustodialErrorCode.QuoteMoved && currency === WalletCurrency.Usd
+
+/** A dollar send converted its dollars and then did not pay (blink-wip#2426 R6). */
+export const isUnpaidConversion = (raw: string | undefined): boolean =>
+  raw === SelfCustodialErrorCode.ConvertedNotSent ||
+  raw === SelfCustodialErrorCode.ConvertedNotSentConvertingBack
+
+/** With stable balance on, the SDK turns an unpaid conversion's sats back into dollars. */
+export const isUnpaidConversionConvertingBack = (raw: string | undefined): boolean =>
+  raw === SelfCustodialErrorCode.ConvertedNotSentConvertingBack

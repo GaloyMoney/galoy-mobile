@@ -1,4 +1,7 @@
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
+import {
+  FeePolicy,
+  type BreezSdkInterface,
+} from "@breeztech/breez-sdk-spark-react-native"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { WalletCurrency } from "@app/graphql/generated"
@@ -12,13 +15,25 @@ import {
   BaseCreatePaymentDetailsParams,
   IdempotencyKeyRef,
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+import {
+  MoneyAmount,
+  toUsdMoneyAmount,
+  WalletOrDisplayCurrency,
+} from "@app/types/amounts"
 import { ConvertDirection } from "@app/types/payment"
+import { tokenBaseUnitsToCentsExact } from "@app/utils/amounts"
 
-import { buildConversionType } from "../bridge"
+import {
+  buildConversionType,
+  fetchUsdbBalance,
+  resolveSendTokenIdentifier,
+  toSdkSendAmount,
+} from "../bridge"
+import { SparkToken } from "../config"
 import { ScRail } from "../measurement"
 
 import {
+  centMovedSats,
   createGetFee,
   createSendMutation,
   requestedAsOf,
@@ -63,21 +78,50 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
 
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo
   // An invoice with its own amount can't be a send-all.
-  const feePolicy = hasAmount
-    ? undefined
-    : sendAllFeePolicy(params.sendMax, sendingWalletDescriptor.currency)
-  const isSendingMax = feePolicy !== undefined
+  const isSendingMax = !hasAmount && Boolean(params.sendMax)
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
   )
   const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
   const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
+  /**
+   * An invoice with no amount, paid from dollars, is sent as the USDB amount with the fee
+   * taken out, as a Lightning address is: the Dollar wallet spends exactly that, so it
+   * can send all of it (blink-wip#2426 SA5-I).
+   */
+  const isDollarAmountless = isUsdSend && !hasAmount
+  const isFeeIncluded = isSendingMax || isDollarAmountless
+  const sendAllPolicy = hasAmount
+    ? undefined
+    : sendAllFeePolicy(params.sendMax, sendingWalletDescriptor.currency)
+  const feePolicy = isDollarAmountless ? FeePolicy.FeesIncluded : sendAllPolicy
+  const sdkAmount = isDollarAmountless
+    ? toSdkSendAmount(settlementAmount.amount, WalletCurrency.Usd)
+    : BigInt(btcAmount.amount)
+  const isDollarSendAll = isDollarAmountless && isSendingMax
+  const movedSats = isUsdSend ? centMovedSats(convertMoneyAmount) : undefined
+  /** An invoice that fixes the amount in sats, paid from dollars: the conversion takes
+   *  what it needs, and review's fee is all of it that does not arrive (SA5-IA). */
+  const isDollarFixedAmount = isUsdSend && hasAmount
+  const usdbToSats = (baseUnits: bigint) =>
+    convertMoneyAmount(
+      toUsdMoneyAmount(
+        tokenBaseUnitsToCentsExact(Number(baseUnits), SparkToken.DefaultDecimals),
+      ),
+      WalletCurrency.Btc,
+    ).amount
 
   const prepareParams = {
     sdk,
     paymentRequest,
-    amount: hasAmount ? undefined : BigInt(btcAmount.amount),
+    amount: hasAmount ? undefined : sdkAmount,
+    tokenIdentifier: isDollarAmountless
+      ? resolveSendTokenIdentifier(WalletCurrency.Usd)
+      : undefined,
+    readAmount: isDollarSendAll ? () => fetchUsdbBalance(sdk) : undefined,
+    dollarSpentSats: isDollarAmountless ? btcAmount.amount : undefined,
+    usdbToSats: isDollarFixedAmount ? usdbToSats : undefined,
     conversionOptions: isUsdSend
       ? {
           conversionType: buildConversionType(ConvertDirection.UsdToBtc),
@@ -86,7 +130,7 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
         }
       : undefined,
     feePolicy,
-    quoteRef: isSendingMax ? {} : undefined,
+    quoteRef: isFeeIncluded ? { movedSats } : undefined,
   }
 
   /** An invoice with an amount fixes it: there is no other amount to tell a send by. */
@@ -160,9 +204,9 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
       : {
           canSetAmount: true as const,
           setAmount,
-          canSendMax: !isUsdSend,
+          canSendMax: true,
           isSendingMax,
-          isFeeIncluded: isSendingMax,
+          isFeeIncluded,
         }),
     ...setMemo,
     ...sendPaymentAndGetFee,

@@ -11,6 +11,7 @@ import {
 
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 import {
+  ConvertMoneyAmount,
   GetFee,
   IdempotencyKeyRef,
   PaymentSendExtraInfo,
@@ -18,6 +19,7 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import {
   toBtcMoneyAmount,
+  toUsdMoneyAmount,
   type MoneyAmount,
   type WalletAmount,
   type WalletOrDisplayCurrency,
@@ -37,6 +39,8 @@ import {
   assertFeePolicyApplied,
   executeSend,
   extractLightningFee,
+  hasConversionLeftUnpaid,
+  isStableBalanceActive,
   extractOnchainFees,
   onchainQuoteExpiresAt,
   hasTokenLeg,
@@ -93,10 +97,21 @@ type PrepareParams = {
   quoteRef?: SendAllQuoteRef
   /** How review's on-chain quote read against this device's clock. */
   quoteClockRef?: QuoteClockRef
+  /** Read when the send is prepared, in place of `amount`: a dollar send-all sends the
+   *  USDB the wallet holds at that moment. */
+  readAmount?: () => Promise<bigint>
+  /** A dollar send's amount in sats at the display price. Its fee is all of that which
+   *  does not reach the recipient, the conversion's cost included (blink-wip#2426 R4). */
+  dollarSpentSats?: number
+  /** For a dollar send whose amount the destination fixes in sats: the USDB the
+   *  conversion takes, in sats at the display price, so its fee is all of that which
+   *  does not arrive too (blink-wip#2426 SA5-IA). */
+  usdbToSats?: (baseUnits: bigint) => number
 }
 
-/** The fee review quoted a send-all on, in sats. */
-export type SendAllQuoteRef = { feeSats?: number }
+/** The fee review quoted a send on, in sats, and how far what arrives may move before
+ *  the send is stopped (the ruled 100 sats when unset). */
+export type SendAllQuoteRef = { feeSats?: number; movedSats?: number }
 
 /** Ruled 2026-11-07 (blink-wip#2048 E4): a send-all is prepared again at the slide, and
  *  when what arrives moved this much since review, nothing is sent and review quotes it
@@ -120,8 +135,20 @@ export const assertSendAllQuoteHolds = (
   const quoted = quoteRef?.feeSats
   if (quoted === undefined) return
   if (freshFeeSats === undefined) return
-  if (Math.abs(freshFeeSats - quoted) >= SEND_ALL_MOVED_SATS) throw new QuoteMovedError()
+  const movedSats = quoteRef?.movedSats ?? SEND_ALL_MOVED_SATS
+  if (Math.abs(freshFeeSats - quoted) >= movedSats) throw new QuoteMovedError()
 }
+
+/** Ruled 2026-12-02 (blink-wip#2426 R3, R5): a dollar send may arrive up to a cent off
+ *  what review showed, so one that moved by a cent and a sat is stopped. */
+export const centMovedSats = (convertMoneyAmount: ConvertMoneyAmount): number =>
+  convertMoneyAmount(toUsdMoneyAmount(1), WalletCurrency.Btc).amount + 1
+
+/** Of what a dollar send spends, in sats at the display price, what does not arrive: the
+ *  conversion's cost and the routing fee together. Never below 0, as when the pool pays
+ *  a little better than the display price. */
+export const undeliveredSats = (spentSats: number, deliveredSats: bigint): number =>
+  Math.max(spentSats - Number(deliveredSats), 0)
 
 /** The SDK takes a new on-chain quote at send when its own has this little left, and may
  *  then lower the speed to keep to the fee review showed (spark-sdk 0.27.1). */
@@ -170,8 +197,8 @@ export const assertQuoteOutlastsSend = (
 
 /**
  * A send-all on the Bitcoin wallet: the SDK takes the fee out of the balance, so the
- * wallet spends exactly what it holds. The Dollar wallet's send-all converts on the way
- * out and waits on the SDK's answer for how the fee meets that (#2048 SA5).
+ * wallet spends exactly what it holds. A Dollar wallet's send names its own policy on
+ * each rail (blink-wip#2426).
  */
 export const sendAllFeePolicy = (
   sendMax: boolean | undefined,
@@ -195,6 +222,18 @@ export const settledOf = (
   const amountSats = Number(payment.amount)
   const totalSats = Number(amountSentSats ?? payment.amount + payment.fees)
   return { settled: { amountSats, feeSats: totalSats - amountSats } }
+}
+
+/** What went out, for a dollar send: what the payment delivered in sats, and as its fee
+ *  all of what was spent that did not arrive, as review quoted it (blink-wip#2426 D3).
+ *  `settledOf` can't read it: the amount a dollar send was asked for is USDB, not sats. */
+export const dollarSettledOf = (
+  spentSats: number,
+  payment: Payment | undefined,
+): PaymentSendExtraInfo | undefined => {
+  if (!payment) return undefined
+  const feeSats = undeliveredSats(spentSats, payment.amount)
+  return { settled: { amountSats: Number(payment.amount), feeSats } }
 }
 
 /** What a send reports about itself: the rail category and the wallet spent from, never
@@ -239,6 +278,43 @@ const toPrepareOptions = (params: PrepareParams) => ({
   feePolicy: params.feePolicy,
 })
 
+/** Prepares the send with the amount read now when the send asks for one, as a dollar
+ *  send-all does, so the quote and the send both spend what the wallet holds. */
+const prepareFrom = async (params: PrepareParams) =>
+  prepareSend(params.sdk, {
+    ...toPrepareOptions(params),
+    amount: params.readAmount ? await params.readAmount() : params.amount,
+  })
+
+/** What a dollar send spends, in sats at the display price; undefined for a bitcoin send. */
+const dollarSpentSatsOf = (
+  params: PrepareParams,
+  prepared: PrepareSendPaymentResponse,
+): number | undefined => {
+  if (params.dollarSpentSats !== undefined) return params.dollarSpentSats
+  if (!params.usdbToSats) return undefined
+  const amountIn = prepared.conversionEstimate?.amountIn
+  if (amountIn === undefined) return undefined
+  return params.usdbToSats(amountIn)
+}
+
+/** What review quotes a Lightning or Spark send's fee as, in sats: for a dollar send,
+ *  everything that does not reach the recipient. */
+const lightningQuoteSats = (
+  params: PrepareParams,
+  prepared: PrepareSendPaymentResponse,
+): number => {
+  const spentSats = dollarSpentSatsOf(params, prepared)
+  if (spentSats === undefined) return extractLightningFee(prepared) ?? 0
+  return undeliveredSats(spentSats, prepared.amount)
+}
+
+/** What went out, read the way the send was asked for: a dollar send by what arrived. */
+const settledFor = (params: PrepareParams, payment: Payment | undefined) =>
+  params.dollarSpentSats === undefined
+    ? settledOf(params.feePolicy, params.amount, payment)
+    : dollarSettledOf(params.dollarSpentSats, payment)
+
 const asGetFeeAmount = <T extends WalletCurrency>(feeSats: number) =>
   toBtcMoneyAmount(feeSats) as unknown as WalletAmount<T>
 
@@ -275,9 +351,9 @@ export const createGetFee = <T extends WalletCurrency>(
 ): GetFee<T> => {
   return async (): Promise<SelfCustodialFeeResult<T>> => {
     try {
-      const prepared = await prepareSend(params.sdk, toPrepareOptions(params))
+      const prepared = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
-      const feeSats = extractLightningFee(prepared) ?? 0
+      const feeSats = lightningQuoteSats(params, prepared)
       recordSendAllQuote(params.quoteRef, feeSats)
       const amountAdjustment = mapAmountAdjustment(
         prepared.conversionEstimate?.amountAdjustment,
@@ -358,12 +434,58 @@ export const requestedAsOf = (
   settlement: `${settlement.currency}:${settlement.amount}`,
 })
 
-const runSendMutation = (
+/**
+ * Only a send that failed for good, or one reported by a payment the wallet already held,
+ * can have converted its dollars without paying. One whose outcome is unknown may still be
+ * paying, and is left to say so.
+ */
+const mayHaveConvertedUnpaid = (outcome: SendOutcome, wasFound: boolean): boolean => {
+  if (wasFound) return true
+  if (outcome.status !== PaymentSendResult.Failure) return false
+  return outcome.errors?.[0]?.message !== SelfCustodialErrorCode.OutcomeUnknown
+}
+
+/**
+ * A dollar send that converted its dollars and then did not pay `paymentRequest` is told
+ * apart from one that sent nothing (blink-wip#2426 R6): the balance moved, so the sender
+ * is told where the dollars went. Any other outcome stays as it was, and so does this one
+ * when the wallet can't be read.
+ */
+export const withUnpaidConversion = async ({
+  sdk,
+  paymentRequest,
+  outcome,
+  wasFound,
+}: {
+  sdk: BreezSdkInterface
+  paymentRequest: string
+  outcome: SendOutcome
+  wasFound: boolean
+}): Promise<SendOutcome> => {
+  if (!mayHaveConvertedUnpaid(outcome, wasFound)) return outcome
+  try {
+    const isLeftUnpaid = await hasConversionLeftUnpaid(sdk, paymentRequest)
+    if (!isLeftUnpaid) return outcome
+    const code = (await isStableBalanceActive(sdk))
+      ? SelfCustodialErrorCode.ConvertedNotSentConvertingBack
+      : SelfCustodialErrorCode.ConvertedNotSent
+    return {
+      status: PaymentSendResult.Failure,
+      errors: [{ __typename: "GraphQLApplicationError", message: code }],
+    }
+  } catch (err) {
+    reportError("Self-custodial unpaid conversion check", err)
+    return outcome
+  }
+}
+
+const runSendMutation = async (
   params: PrepareParams,
   { telemetry, idempotencyKeyRef = {}, requestedAs }: SendMutationOptions,
   { scope, confirmationSpeed, feeOf }: SendRail,
-): ReturnType<SendPaymentMutation> =>
-  runSelfCustodialSend({
+): ReturnType<SendPaymentMutation> => {
+  let wasFound = false
+  const outcome = await runSelfCustodialSend({
     sdk: params.sdk,
     idempotencyKeyRef,
     destination: params.paymentRequest,
@@ -373,7 +495,7 @@ const runSendMutation = (
       settlement: sendSettlement(telemetryParams(telemetry)),
     },
     prepare: async () => {
-      const prepared = await prepareSend(params.sdk, toPrepareOptions(params))
+      const prepared = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
       if (params.quoteRef) assertSendAllQuoteHolds(params.quoteRef, feeOf(prepared))
       if (params.quoteClockRef) assertQuoteOutlastsSend(params.quoteClockRef, prepared)
@@ -384,17 +506,26 @@ const runSendMutation = (
       executeSend(params.sdk, prepared, { confirmationSpeed, idempotencyKey }),
     sentOutcome: ({ payment }) => ({
       status: PaymentSendResult.Success,
-      extraInfo: settledOf(params.feePolicy, params.amount, payment),
+      extraInfo: settledFor(params, payment),
     }),
-    foundOutcome: (payment) => ({
-      status: PaymentSendResult.Success,
-      extraInfo: settledOf(params.feePolicy, params.amount, payment),
-    }),
+    foundOutcome: (payment) => {
+      wasFound = true
+      return { status: PaymentSendResult.Success, extraInfo: settledFor(params, payment) }
+    },
     failure: (err) => ({
       status: PaymentSendResult.Failure,
       errors: [reportSendFailure(scope, err)],
     }),
   })
+  /** Only a dollar send converts on the way out. */
+  if (!params.conversionOptions) return outcome
+  return withUnpaidConversion({
+    sdk: params.sdk,
+    paymentRequest: params.paymentRequest,
+    outcome,
+    wasFound,
+  })
+}
 
 export const createSendMutation = (
   params: PrepareParams,
@@ -403,7 +534,7 @@ export const createSendMutation = (
   return () =>
     runSendMutation(params, options, {
       scope: "Self-custodial Lightning send",
-      feeOf: (prepared) => extractLightningFee(prepared) ?? 0,
+      feeOf: (prepared) => lightningQuoteSats(params, prepared),
     })
 }
 

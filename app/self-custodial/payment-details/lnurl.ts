@@ -38,6 +38,7 @@ import {
   buildConversionType,
   executeLnurl,
   extractLnurlFee,
+  fetchUsdbBalance,
   prepareLnurl,
   resolveSendTokenIdentifier,
   toSdkSendAmount,
@@ -49,14 +50,17 @@ import { classifySdkError } from "../sdk-error"
 import { htlcDetailsOf } from "./lost-send"
 import {
   assertSendAllQuoteHolds,
+  centMovedSats,
+  dollarSettledOf,
   feeFailure,
   recordSendAllQuote,
   requestedAsOf,
   runSelfCustodialSend,
-  sendAllFeePolicy,
   sendSettlement,
   type SendAllQuoteRef,
   settledOf,
+  undeliveredSats,
+  withUnpaidConversion,
 } from "./send-helpers"
 
 const SAT_TO_MILLISAT = BigInt(1000)
@@ -214,13 +218,20 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
   )
   const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
   // A pay request with its own amount can't be a send-all.
-  const isSendingMax =
-    !destinationSpecifiedAmount &&
-    sendAllFeePolicy(params.sendMax, sendingWalletDescriptor.currency) !== undefined
-  /** What a send-all asks of the SDK. A dollar send always takes its fee out too, but it
-   *  keeps main's handling: its quote and receipt are not checked against the SDK's. */
-  const sendAllPolicy = isSendingMax ? FeePolicy.FeesIncluded : undefined
-  const sendAllQuoteRef: SendAllQuoteRef | undefined = isSendingMax ? {} : undefined
+  const isSendingMax = !destinationSpecifiedAmount && Boolean(params.sendMax)
+  /**
+   * A dollar send always spends exactly its amount: with a conversion the SDK only takes
+   * `FeesIncluded` (blink-wip#2426). So review takes what does not arrive out of it, and
+   * its quote is checked again at the slide as a send-all's is, to the cent.
+   */
+  const isFeeIncluded = isSendingMax || isUsdSend
+  const sendAllPolicy = isFeeIncluded ? FeePolicy.FeesIncluded : undefined
+  const movedSats = isUsdSend ? centMovedSats(convertMoneyAmount) : undefined
+  const sendAllQuoteRef: SendAllQuoteRef | undefined = isFeeIncluded
+    ? { movedSats }
+    : undefined
+  /** In sats at the display price: a dollar send's fee is all of it that does not arrive. */
+  const dollarSpentSats = convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount
   const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl)
 
   // Only the note the user typed travels as the comment. The destination's description
@@ -246,8 +257,30 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
           completionTimeoutSecs: undefined,
         }
       : undefined,
-    feePolicy: isUsdSend || isSendingMax ? FeePolicy.FeesIncluded : undefined,
+    feePolicy: sendAllPolicy,
   }
+
+  /** A dollar send-all sends the USDB the wallet holds, to the base unit: the balance on
+   *  screen is rounded to the cent, and would leave dust or ask for more than is there. */
+  const isDollarSendAll = isUsdSend && isSendingMax
+  const resolvePrepareOptions = async () =>
+    isDollarSendAll
+      ? { ...prepareOptions, amount: await fetchUsdbBalance(sdk) }
+      : prepareOptions
+
+  /** What review calls the fee: for a dollar send, all of the amount that does not reach
+   *  the recipient, the conversion included, so what review shows arriving is what
+   *  arrives (blink-wip#2426 R4). */
+  const quotedFeeSats = (prepared: Awaited<ReturnType<typeof prepareLnurl>>) =>
+    isUsdSend
+      ? undeliveredSats(dollarSpentSats, prepared.amountSats)
+      : extractLnurlFee(prepared)
+
+  /** What went out: a dollar send by what arrived, since its amount is USDB, not sats. */
+  const settledFor = (payment: Payment | undefined) =>
+    isUsdSend
+      ? dollarSettledOf(dollarSpentSats, payment)
+      : settledOf(sendAllPolicy, prepareOptions.amount, payment)
 
   /** LNURL sends report their own fine rail, split from plain BOLT11. */
   const sendTelemetry = {
@@ -295,7 +328,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
       extraInfo: {
         preimage,
         successAction: sdkSuccessActionToLib(successAction),
-        ...settledOf(sendAllPolicy, prepareOptions.amount, payment),
+        ...settledFor(payment),
       },
     }
   }
@@ -312,9 +345,9 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         canGetFee: true,
         getFee: async () => {
           try {
-            const prepared = await prepareLnurl(sdk, prepareOptions)
+            const prepared = await prepareLnurl(sdk, await resolvePrepareOptions())
             assertFeePolicyApplied(sendAllPolicy, prepared)
-            const feeSats = extractLnurlFee(prepared)
+            const feeSats = quotedFeeSats(prepared)
             recordSendAllQuote(sendAllQuoteRef, feeSats)
             return { amount: asBtcSettlementAmount<T>(feeSats) }
           } catch (err) {
@@ -329,16 +362,21 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
          * dollar send is looked for by the payment hash of each invoice its attempts
          * paid instead: every attempt pays a freshly quoted invoice.
          */
-        sendPaymentMutation: () =>
-          runSelfCustodialSend({
+        sendPaymentMutation: async () => {
+          /** The invoice this attempt asked the destination for, and whether what it
+           *  reports as sent is a payment the wallet already held. */
+          let attemptInvoice: string | undefined
+          let wasFound = false
+          const outcome = await runSelfCustodialSend({
             sdk,
             idempotencyKeyRef,
             destination: lostAttemptsKey,
             telemetry: { params: sendTelemetry, settlement: sendSettlementTelemetry },
             prepare: async () => {
-              const prepared = await prepareLnurl(sdk, prepareOptions)
+              const prepared = await prepareLnurl(sdk, await resolvePrepareOptions())
               assertFeePolicyApplied(sendAllPolicy, prepared)
-              assertSendAllQuoteHolds(sendAllQuoteRef, extractLnurlFee(prepared))
+              assertSendAllQuoteHolds(sendAllQuoteRef, quotedFeeSats(prepared))
+              attemptInvoice = prepared.invoiceDetails.invoice.bolt11
               return prepared
             },
             identify: (prepared) => ({
@@ -353,9 +391,23 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
                 result.successAction,
                 PaymentSendResult.Success,
               ),
-            foundOutcome,
+            foundOutcome: (found) => {
+              wasFound = true
+              return foundOutcome(found)
+            },
             failure: sendFailure,
-          }),
+          })
+          /** Only a dollar send converts on the way out, and only an attempt that got as
+           *  far as an invoice can have paid one. */
+          if (!isUsdSend) return outcome
+          if (!attemptInvoice) return outcome
+          return withUnpaidConversion({
+            sdk,
+            paymentRequest: attemptInvoice,
+            outcome,
+            wasFound,
+          })
+        },
       }
     : { canSendPayment: false, canGetFee: false }
 
@@ -429,14 +481,14 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
     successAction,
     setSuccessAction,
     isMerchant,
-    // A send-all takes the fee out of the amount (FeesIncluded).
-    isFeeIncluded: isSendingMax,
+    // A send-all takes the fee out of the amount (FeesIncluded), as every dollar send does.
+    isFeeIncluded,
     ...(destinationSpecifiedAmount
       ? { canSetAmount: false as const, destinationSpecifiedAmount }
       : {
           canSetAmount: true as const,
           setAmount,
-          canSendMax: !isUsdSend,
+          canSendMax: true,
           isSendingMax,
         }),
     ...setMemo,
