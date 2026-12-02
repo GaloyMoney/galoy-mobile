@@ -2404,6 +2404,7 @@
     "destinationUnverifiableAdvice": "Endagiriro eyinza okuba nga ntuufu. Ddamu ogezeeko mu kaseera katono, oba saba omufuna LN invoice oba endagiriro ya BTC.",
     "selfPaymentError": "{lnAddress: string} ye ndagiriro yo eya {bankName: string}.",
     "selfPaymentAdvice": "Bwoba oyagala okusindika ssente ku akawunti endala gy'olina, osobola okukozesa yinivoyisi, LN oba endagiriro eya BTC.",
+    "ownOnchainAddress": "Eno ye ndagiriro ya wallet yo. Tosobola kwesindikira ssente ku on-chain.",
     "lnAddressError": "Tetusobola kutuuka ku ndagiriro eno eya Lightning. Bw’oba ​​okakasa nti kiriwo, osobola okuddamu okugezaako oluvannyuma.",
     "lnurlServiceError": "Tetusobodde kukola ku koodi eno. Oboolyawo ebbanga lyayo liweddeko, oba obuweereza tebuliiwo kaseera.",
     "lnAddressAdvice": "Kakasa nti enjawulo mu mpandiika ntuufu oba saba oyo afuna yinivoyisi oba endagiriro ya BTC.",

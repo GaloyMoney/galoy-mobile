@@ -2404,6 +2404,7 @@
     "destinationUnverifiableAdvice": "Anwani huenda iko sawa kabisa. Jaribu tena baada ya muda mfupi, au mwombe mpokeaji ankara ya LN au anwani ya BTC.",
     "selfPaymentError": "{lnAddress: string} ni anwani yako ya {bankName: string}",
     "selfPaymentAdvice": "Ikiwa unataka kutuma pesa kwa akaunti yako nyingine, unaweza kutumia ankara ya malipo, LN au anwani ya BTC badala yake.",
+    "ownOnchainAddress": "Hii ni anwani ya pochi yako mwenyewe. Huwezi kujitumia malipo ya on-chain.",
     "lnAddressError": "Hatuwezi kupata anwani hii ya Lightning. Ikiwa una uhakika iko, unaweza jaribu tena baadaye.",
     "lnurlServiceError": "Hatukuweza kuchakata msimbo huu. Huenda umeisha muda wake, au huduma haipatikani kwa muda.",
     "lnAddressAdvice": "Hakikisha kwamba tahajia ni sahihi ama uliza anayepokea akupe ankara ya malipo ama anwani ya BTC.",

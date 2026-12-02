@@ -2404,6 +2404,7 @@
     "destinationUnverifiableAdvice": "Adressen er sandsynligvis fin. Prøv igen om lidt, eller bed modtageren om en LN-faktura eller BTC-adresse i stedet.",
     "selfPaymentError": "{lnAddress: string} er din {bankName: string} adresse.",
     "selfPaymentAdvice": "Hvis du vil sende penge til en anden konto, som du ejer, kan du bruge en faktura, LN eller BTC adresse i stedet.",
+    "ownOnchainAddress": "Dette er din egen wallets adresse. Du kan ikke sende en on-chain betaling til dig selv.",
     "lnAddressError": "Vi kan ikke nå denne Lightning-adresse. Hvis du er sikker på, at den eksisterer, kan du prøve igen senere.",
     "lnurlServiceError": "Vi kunne ikke behandle denne kode. Den kan være udløbet, eller tjenesten er midlertidigt utilgængelig.",
     "lnAddressAdvice": "Sørg enten for, at stavningen er korrekt, eller bed modtageren om en faktura eller BTC adresse i stedet.",

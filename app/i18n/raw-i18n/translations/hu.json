@@ -2404,6 +2404,7 @@
     "destinationUnverifiableAdvice": "A cím valószínűleg rendben van. Próbáld újra egy pillanat múlva, vagy kérj a címzettől LN-számlát vagy BTC-címet.",
     "selfPaymentError": "{lnAddress: string} a te {bankName: string} címed.",
     "selfPaymentAdvice": "Ha pénzt szeretnél küldeni egy másik saját számládra, használj inkább egy LN fizetési kérelmet, vagy BTC címet.",
+    "ownOnchainAddress": "Ez az Ön saját tárcájának címe. Nem küldhet on-chain fizetést saját magának.",
     "lnAddressError": "Nem érjük el ezt a Lightning címet. Ha biztos vagy benne, hogy létezik, próbáld újra később.",
     "lnurlServiceError": "Nem tudtuk feldolgozni ezt a kódot. Lehet, hogy lejárt, vagy a szolgáltatás átmenetileg nem érhető el.",
     "lnAddressAdvice": "Ellenőrizd a helyesírást, vagy kérd meg a címzettet, hogy küldjön LN fizetési kérelmet vagy BTC címet inkább.",

@@ -7688,6 +7688,10 @@ type RootTranslation = {
 		 */
 		selfPaymentAdvice: string
 		/**
+		 * T​h​i​s​ ​i​s​ ​y​o​u​r​ ​o​w​n​ ​w​a​l​l​e​t​'​s​ ​a​d​d​r​e​s​s​.​ ​Y​o​u​ ​c​a​n​'​t​ ​s​e​n​d​ ​a​n​ ​o​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t​ ​t​o​ ​y​o​u​r​s​e​l​f​.
+		 */
+		ownOnchainAddress: string
+		/**
 		 * W​e​ ​c​a​n​'​t​ ​r​e​a​c​h​ ​t​h​i​s​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​.​ ​I​f​ ​y​o​u​ ​a​r​e​ ​s​u​r​e​ ​i​t​ ​e​x​i​s​t​s​,​ ​y​o​u​ ​c​a​n​ ​t​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
 		 */
 		lnAddressError: string
@@ -22386,6 +22390,10 @@ export type TranslationFunctions = {
 		 * If you want to send money to another account that you own, you can use an invoice, LN or BTC address instead.
 		 */
 		selfPaymentAdvice: () => LocalizedString
+		/**
+		 * This is your own wallet's address. You can't send an on-chain payment to yourself.
+		 */
+		ownOnchainAddress: () => LocalizedString
 		/**
 		 * We can't reach this Lightning address. If you are sure it exists, you can try again later.
 		 */

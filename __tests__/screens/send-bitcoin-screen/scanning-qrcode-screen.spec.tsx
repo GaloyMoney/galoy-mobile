@@ -213,7 +213,7 @@ describe("ScanningQRCodeScreen", () => {
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
         LL.ScanningQRCodeScreen.invalidTitle(),
-        LL.SendBitcoinScreen.onchainSelfPayment(),
+        LL.SendBitcoinDestinationScreen.ownOnchainAddress(),
         expect.anything(),
       ),
     )

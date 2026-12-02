@@ -2404,6 +2404,7 @@
     "destinationUnverifiableAdvice": "Adresa je nejspíš v pořádku. Zkuste to za chvíli znovu, nebo požádejte příjemce o LN fakturu či BTC adresu.",
     "selfPaymentError": "{lnAddress: string} je vaše {bankName: string} adresa.",
     "selfPaymentAdvice": "Pokud chcete poslat peníze na jiný účet, který vlastníte, můžete místo toho použít LN fakturu nebo adresu nebo BTC adresu.",
+    "ownOnchainAddress": "Toto je adresa vaší vlastní peněženky. Nemůžete poslat on-chain platbu sami sobě.",
     "lnAddressError": "Na tuto Lightning adresu se nemůžeme připojit. Pokud jste si jisti, že existuje, zkuste to prosím za chvíli.",
     "lnurlServiceError": "Tento kód se nepodařilo zpracovat. Mohl vypršet, nebo je služba dočasně nedostupná.",
     "lnAddressAdvice": "Ujistěte se, že máte správný text, nebo požádejte příjemce o LN fakturu nebo BTC adresu.",

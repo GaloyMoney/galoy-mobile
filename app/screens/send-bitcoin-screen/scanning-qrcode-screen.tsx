@@ -250,7 +250,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
           case InvalidDestinationReason.OwnOnchainAddress:
             Alert.alert(
               LL.ScanningQRCodeScreen.invalidTitle(),
-              LL.SendBitcoinScreen.onchainSelfPayment(),
+              LL.SendBitcoinDestinationScreen.ownOnchainAddress(),
               [
                 {
                   text: LL.common.ok(),
@@ -325,7 +325,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
     }
   }, [
     LL.ScanningQRCodeScreen,
-    LL.SendBitcoinScreen,
+    LL.SendBitcoinDestinationScreen,
     LL.common,
     LL.errors,
     navigation,

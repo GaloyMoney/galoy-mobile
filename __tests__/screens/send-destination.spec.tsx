@@ -701,7 +701,7 @@ describe("SendBitcoinDestinationScreen", () => {
       input: "bc1pown",
       result: createOwnOnchainAddressResult(),
       expectedText: (ll: ReturnType<typeof i18nObject>) =>
-        ll.SendBitcoinScreen.onchainSelfPayment(),
+        ll.SendBitcoinDestinationScreen.ownOnchainAddress(),
     },
   ])("$name", async ({ input, result, expectedText }) => {
     parseDestinationMock.mockResolvedValue(result)
@@ -1637,7 +1637,9 @@ describe("SendBitcoinDestinationScreen paste buttons", () => {
         "sc-account-1",
         ownAddress,
       )
-      expect(screen.getByText(LL.SendBitcoinScreen.onchainSelfPayment())).toBeTruthy()
+      expect(
+        screen.getByText(LL.SendBitcoinDestinationScreen.ownOnchainAddress()),
+      ).toBeTruthy()
       expect(mockNavigate).not.toHaveBeenCalledWith(
         "sendBitcoinDetails",
         expect.anything(),

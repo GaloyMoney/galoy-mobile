@@ -2404,6 +2404,7 @@
     "destinationUnverifiableAdvice": "Địa chỉ nhiều khả năng vẫn đúng. Hãy thử lại sau giây lát, hoặc xin người nhận hóa đơn LN hay địa chỉ BTC.",
     "selfPaymentError": "{lnAddress: string} là địa chỉ {bankName: string} của bạn.",
     "selfPaymentAdvice": "Nếu bạn muốn gửi tiền đến một tài khoản khác mà bạn sở hữu, bạn có thể sử dụng hóa đơn, địa chỉ LN hoặc BTC để thay thế.",
+    "ownOnchainAddress": "Đây là địa chỉ ví của chính bạn. Bạn không thể gửi thanh toán on-chain cho chính mình.",
     "lnAddressError": "Chúng tôi không thể truy cập địa chỉ Lightning này. Nếu bạn chắc chắn rằng nó tồn tại, bạn có thể thử lại sau.",
     "lnurlServiceError": "Chúng tôi không thể xử lý mã này. Mã có thể đã hết hạn hoặc dịch vụ tạm thời không khả dụng.",
     "lnAddressAdvice": "Đảm bảo viết đúng chính tả hoặc yêu cầu người nhận cung cấp hóa đơn hoặc địa chỉ BTC.",

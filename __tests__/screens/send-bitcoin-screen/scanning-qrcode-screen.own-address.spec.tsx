@@ -150,7 +150,7 @@ describe("ScanningQRCodeScreen: the wallet's own on-chain address", () => {
     waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
         LL.ScanningQRCodeScreen.invalidTitle(),
-        LL.SendBitcoinScreen.onchainSelfPayment(),
+        LL.SendBitcoinDestinationScreen.ownOnchainAddress(),
         expect.anything(),
       ),
     )

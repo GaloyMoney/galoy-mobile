@@ -2404,6 +2404,7 @@
     "destinationUnverifiableAdvice": "Alamatnya kemungkinan besar benar. Coba lagi sebentar, atau minta penerima memberikan invoice LN atau alamat BTC.",
     "selfPaymentError": "{lnAddress: string} adalah alamat {bankName: string} Anda.",
     "selfPaymentAdvice": "Jika Anda ingin mengirim uang ke akun lain milik Anda, gunakan faktur, LN, atau alamat BTC.",
+    "ownOnchainAddress": "Ini adalah alamat dompet Anda sendiri. Anda tidak dapat mengirim pembayaran on-chain ke diri sendiri.",
     "lnAddressError": "Kami tidak dapat mencapai alamat Lightning ini. Jika Anda yakin itu ada, coba lagi nanti.",
     "lnurlServiceError": "Kami tidak dapat memproses kode ini. Kode mungkin sudah kedaluwarsa, atau layanan sedang tidak tersedia untuk sementara.",
     "lnAddressAdvice": "Pastikan ejaan benar atau minta penerima memberikan faktur atau alamat BTC.",
