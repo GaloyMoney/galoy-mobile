@@ -2434,8 +2434,14 @@
     "addAmount": "أضف المبلغ",
     "slideToSelectAmount": "اسحب لاختيار المبلغ",
     "lowFunds": "أموال غير كافية",
-    "amountExceed": "المقدار أعلى من ميزانيتك التي تبلغ {balance: string}",
+    "amountExceed": "يتجاوز الرصيد المتاح",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
+    "amountExceedsLimitUpgrade": "المبلغ يتجاوز حدك اليومي المتبقي البالغ {limit: string}. لزيادة حدك، <link>قم بالترقية</link>",
+    "amountExceedsLimitSupport": "المبلغ يتجاوز حدك اليومي المتبقي البالغ {limit: string}. لزيادة حدك، <link>تواصل مع الدعم</link>",
+    "exceedsDailyLimit": "يتجاوز حدك اليومي",
+    "amountMaximum": "الحد الأقصى {maxAmount: string}",
+    "amountMinimum": "الحد الأدنى {minAmount: string}",
+    "errorLineHint": "يعرض التفاصيل",
     "limitsUnavailable": "تعذّر علينا التحقق من حدك اليومي. حاول مرة أخرى بعد قليل.",
     "problemSheetTitle": "مشكلة صغيرة",
     "changeDestination": "تغيير الوجهة",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "استجاب الخادم بفاتورة ذات مقدار غير صحيح.",
     "highFeeSheet": {
       "title": "تنبيه رسوم مرتفعة!",
-      "body": "رسومك تساوي 50% أو أكثر من المبلغ الذي ترسله. هل أنت متأكد أنك تريد المتابعة؟",
+      "body": "رسومك أكثر من 25% من المبلغ الذي ترسله. هل أنت متأكد أنك تريد المتابعة؟",
       "cancelPayment": "إلغاء الدفع",
       "acceptFee": "قبول الرسوم"
     },
@@ -2488,8 +2494,8 @@
     "slow": "اقتصادي",
     "recommended": "موصى به",
     "walletOffline": "محفظتك غير متصلة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
-    "sdkInsufficientFunds": "لا توجد أموال كافية لهذه المعاملة.",
-    "sdkAmountTooLow": "المبلغ منخفض جدًا لمعاملة على السلسلة.",
+    "sdkInsufficientFunds": "رصيد غير كافٍ",
+    "sdkAmountTooLow": "منخفض جدًا لمعاملة على السلسلة",
     "sdkNetworkError": "خطأ في الشبكة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
     "sdkGenericError": "تعذّر تقدير الرسوم. يرجى تجربة مبلغ مختلف.",
     "onchainSelfPayment": "هذا عنوان محفظتك الخاصة. لا يمكنك إرسال دفعة على السلسلة إلى نفسك."
@@ -2810,6 +2816,7 @@
     "title": "Set {bankName: string} address",
     "mainTitle": "اختر عنوان Lightning",
     "setLightningAddress": "تعيين عنوان Lightning",
+    "addressSet": "تم تعيين عنوان Lightning",
     "Errors": {
       "tooShort": "Address must be at least 3 characters long",
       "tooLong": "Address must be at most 50 characters long",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "To confirm your email address, enter the code we just sent you on {email: string}",
+    "emailVerified": "تم التحقق من البريد الإلكتروني",
     "success": "Email {email: string} confirmed successfully"
   },
   "EmailLoginInitiateScreen": {

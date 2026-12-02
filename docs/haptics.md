@@ -64,12 +64,18 @@ use those.
 | `success`          | `app/screens/receive-bitcoin-screen/hooks/use-invoice-lifecycle.ts`                                              | The shown invoice is paid                                                |
 | `success`          | `app/hooks/use-intra-ledger-conversion.ts`, `app/screens/conversion-flow/hooks/self-custodial/use-conversion.ts` | A conversion succeeds                                                    |
 | `error`            | the same two conversion hooks                                                                                    | A conversion fails, throws or has no quote                               |
+| `success`          | `app/components/success-screen/success-screen.tsx`                                                               | A success screen opens, except Transfer done (see below)                 |
+| `success`          | `app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen.tsx`                                    | An LNURL withdraw is redeemed                                            |
 | `success`          | `app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen.tsx`                                           | A send lands (`SUCCESS`; `PENDING` stays silent)                         |
 | `error`            | `app/components/error-msg-bottom-sheet/error-msg-bottom-sheet.tsx` (`useErrorHaptic`)                            | A send error sheet opens                                                 |
 | `error` / `reject` | `useErrorHaptic` in the send destination, amount and review hooks                                                | An inline send error appears; `reject` when the sender fixes it in place |
 | `tap`              | `app/components/currency-keyboard/currency-keyboard.tsx`                                                         | Every accepted keypad press                                              |
 | `grab`             | `app/components/atomic/galoy-slider-button/galoy-slider-button.tsx`                                              | A finger lands on the slide-to-send handle                               |
 | `commit`           | the same slider                                                                                                  | The slide commits the send                                               |
+
+A conversion's buzz belongs to its hook, because the convert-to-BTC modals have no success
+screen. Transfer done (`conversion-success-screen.tsx`) passes `withHaptic={false}`, so a
+conversion buzzes once.
 
 A copy fires once: between the clipboard write and the toast, and not again when the
 clipboard auto-clears. Every press of an enabled control ticks, re-selecting the current

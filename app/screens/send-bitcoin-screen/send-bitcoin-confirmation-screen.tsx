@@ -15,7 +15,6 @@ import { InfoSection } from "@app/components/card-screen"
 import { ErrorMsgBottomSheet } from "@app/components/error-msg-bottom-sheet"
 import { Screen } from "@app/components/screen"
 import { SuccessGlow } from "@app/components/success-glow"
-import { WarningBanner } from "@app/components/warning-banner"
 import { PreferredAmountCurrency } from "@app/graphql/client-only-query"
 import {
   Transaction,
@@ -28,6 +27,7 @@ import { useClipboard, useDisplayCurrency } from "@app/hooks"
 import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-announcement"
 import { useAmountSliderHint } from "@app/hooks/use-amount-slider-hint"
 import { useInitialAccessibilityFocus } from "@app/hooks/use-initial-accessibility-focus"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import {
@@ -44,7 +44,6 @@ import {
 } from "@app/types/amounts"
 import { useSendDustWarning } from "@app/self-custodial/hooks"
 import { logPaymentAttempt, logPaymentResult } from "@app/utils/analytics"
-import { groupTitleGap } from "@app/rne-theme/tokens"
 import { reportError } from "@app/utils/error-logging"
 import { haptics } from "@app/utils/haptics"
 import { CommonActions, RouteProp, useNavigation } from "@react-navigation/native"
@@ -66,7 +65,7 @@ import {
 import { useSendFailureCopy } from "./hooks/use-send-failure-copy"
 import { ETA_MINUTES } from "./hooks/use-onchain-fee-tiers"
 import { ReviewHighFeeSheet } from "./review/review-high-fee-sheet"
-import { SendReviewDestination } from "./review/send-review-destination"
+import { useReviewDestination } from "./review/use-review-destination"
 import { useSentTransition } from "./review/use-sent-transition"
 import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
@@ -105,7 +104,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
   } = useTheme()
-  const styles = useStyles()
+  const styles = useStyles({ isSmallDevice: useIsSmallDevice() })
 
   const navigation =
     useNavigation<
@@ -169,6 +168,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const failureCopy = useSendFailureCopy()
   const { copyToClipboard } = useClipboard()
   const tierLabels = feeTierLabels(LL)
+  const reviewDestination = useReviewDestination({ destination, paymentType })
 
   const { fee, recipientAmount, isAwaitingIncludedFee, isFeeOverAmount, requote } =
     useReviewQuote(paymentDetail)
@@ -669,7 +669,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     hasAttemptedSend,
   })
 
-  // A failed quote leaves the row blank; its reason goes under the card with the other errors.
+  // A failed quote leaves the row blank; its reason goes in the slot under the amount.
   const feeValue = isFeeFailed ? "—" : `${feeDisplayText}${isMaxFee ? " *" : ""}`
 
   const detailItems = [
@@ -687,11 +687,11 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       loading: isFeeLoading,
       valueTestId: fee.status === "set" ? "Successful Fee" : undefined,
     },
+    { label: LL.common.type(), value: reviewDestination.typeLabel },
     ...(note ? [{ label: LL.common.note(), value: note }] : []),
   ]
 
-  /** One slot under the card, first match wins: what blocks the send (red) before the
-   *  high-fee advisory (warning). */
+  /** What blocks the send, shown red in the slot under the amount. */
   const blockingError =
     paymentFailure?.message ||
     invalidAmountErrorMessage ||
@@ -705,6 +705,18 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     !paymentFailure &&
     (Boolean(invalidAmountErrorMessage) ||
       (isFeeFailed && isAmountFixableError(feeErrorCode)))
+  /** The slot's one line, first match wins: what blocks the send (red), then the sweep
+   *  that changes what goes out, then the high-fee advice (both warning). */
+  const notice = blockingError
+    ? { message: blockingError, isWarning: false }
+    : errorSheet.dustSweepText
+      ? { message: errorSheet.dustSweepText, isWarning: true }
+      : isLightningRecommended
+        ? {
+            message: LL.SendBitcoinConfirmationScreen.lightningRecommended(),
+            isWarning: true,
+          }
+        : undefined
   const detailsOutline =
     invalidAmountErrorMessage || isFeeFailed
       ? colors.error
@@ -733,13 +745,18 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
           contentContainerStyle={styles.scrollContent}
           scrollEnabled={!isSent}
         >
-          <View style={styles.hero}>
+          <View>
             <Animated.View ref={heroRef} style={heroStyle} collapsable={false}>
               <SendHero
                 caption={
                   isSent
                     ? LL.SendBitcoinConfirmationScreen.sent()
-                    : LL.SendBitcoinConfirmationScreen.sending()
+                    : reviewDestination.caption
+                }
+                onCaptionPress={
+                  isSent
+                    ? undefined
+                    : () => handleCopyToClipboard(reviewDestination.copyText)
                 }
                 primaryAmount={hero.heroPrimaryText}
                 secondaryAmount={hero.heroSecondaryText}
@@ -755,72 +772,65 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
                 }
               />
             </Animated.View>
-          </View>
-          <Animated.View
-            style={[styles.details, detailsStyle]}
-            pointerEvents={isSent ? "none" : "auto"}
-            {...goneWhenSent}
-          >
-            <SendReviewDestination
-              destination={destination}
-              paymentType={paymentType}
-              onCopy={handleCopyToClipboard}
-            />
-            <View>
-              <Text type="p3" style={styles.fieldTitleText}>
-                {LL.SendBitcoinConfirmationScreen.fromBalance()}
-              </Text>
-              <SendWalletSummary
-                inactive
-                currency={sendingWalletDescriptor.currency}
-                isBalanceHidden={isBalanceHidden}
-                onReveal={isBalanceHidden ? () => setIsBalanceRevealed(true) : undefined}
-                balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
-                balanceSecondary={
-                  walletBalanceSecondary &&
-                  formatMoneyAmount({
-                    moneyAmount: walletBalanceSecondary,
-                    isApproximate: true,
-                  })
-                }
-              />
-            </View>
-            <View style={styles.group}>
-              <InfoSection
-                title={LL.SendBitcoinConfirmationScreen.details()}
-                items={detailItems}
-                outlineColor={detailsOutline}
-              />
-              {blockingError ? (
-                <View style={styles.errorWithAction}>
-                  <GaloyErrorBox errorMessage={blockingError} filled={false} announce />
-                  {canChangeAmount ? (
-                    <Chip
-                      label={LL.SendBitcoinConfirmationScreen.changeAmount()}
-                      onPress={errorSheet.changeAmount}
-                      style={styles.changeAmountChip}
-                    />
-                  ) : null}
-                </View>
-              ) : isLightningRecommended ? (
-                <WarningBanner announce>
-                  {LL.SendBitcoinConfirmationScreen.lightningRecommended()}
-                </WarningBanner>
+            <Animated.View
+              style={[styles.noticeSlot, detailsStyle]}
+              pointerEvents={isSent ? "none" : "auto"}
+              {...goneWhenSent}
+            >
+              {notice ? (
+                <GaloyErrorBox
+                  errorMessage={notice.message}
+                  filled={false}
+                  centered
+                  isWarning={notice.isWarning}
+                  announce
+                />
+              ) : null}
+              {blockingError && canChangeAmount ? (
+                <Chip
+                  label={LL.SendBitcoinConfirmationScreen.changeAmount()}
+                  onPress={errorSheet.changeAmount}
+                  style={styles.changeAmountChip}
+                />
               ) : null}
               {isMaxFee ? (
                 <Text type="p3" style={styles.footnote}>
                   {"*" + LL.SendBitcoinConfirmationScreen.maxFeeSelected()}
                 </Text>
               ) : null}
-              {errorSheet.dustSweepText ? (
-                <WarningBanner announce>{errorSheet.dustSweepText}</WarningBanner>
-              ) : null}
               <PaymentErrorActions
                 failedSend={failedSend}
                 canSendAnyway={!isSliderDisabled}
                 onSendAnyway={() => sendAnyway(handleSendPayment)}
               />
-            </View>
+            </Animated.View>
+          </View>
+          <Animated.View
+            style={[styles.details, detailsStyle]}
+            pointerEvents={isSent ? "none" : "auto"}
+            {...goneWhenSent}
+          >
+            <InfoSection
+              items={detailItems}
+              outlineColor={detailsOutline}
+              // Labels read as captions: regular, in textSecondary (blink-wip#2354).
+              isLabelRegular
+              labelColor={colors.textSecondary}
+            />
+            <SendWalletSummary
+              inactive
+              currency={sendingWalletDescriptor.currency}
+              isBalanceHidden={isBalanceHidden}
+              onReveal={isBalanceHidden ? () => setIsBalanceRevealed(true) : undefined}
+              balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
+              balanceSecondary={
+                walletBalanceSecondary &&
+                formatMoneyAmount({
+                  moneyAmount: walletBalanceSecondary,
+                  isApproximate: true,
+                })
+              }
+            />
           </Animated.View>
         </ScrollView>
         {/* disable slide gestures in area around the slider button */}
@@ -883,7 +893,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
 export default SendBitcoinConfirmationScreen
 
-const useStyles = makeStyles(({ colors }) => ({
+type StyleProps = { isSmallDevice: boolean }
+
+const useStyles = makeStyles(({ colors }, { isSmallDevice }: StyleProps) => ({
   /** The whole screen, header and system bars included; clips the glow as it blooms past
    *  the edges. */
   stage: {
@@ -902,37 +914,35 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   /** Figma's body column: 14 between blocks, 20 at the sides, the hero flush with the
-   *  header. */
+   *  header and the free space falling between it and the details, which sit at the
+   *  bottom, 20 above the CTA with the slider's own 10. A short phone spaces them an even
+   *  10, as amount entry does. */
   scrollContent: {
-    rowGap: 14,
+    flexGrow: 1,
+    justifyContent: "space-between",
+    rowGap: isSmallDevice ? 10 : 14,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: isSmallDevice ? 0 : 10,
   },
-  /** Holds the amounts 10 further off the destination than the blocks below sit apart. */
-  hero: {
-    paddingBottom: 10,
-  },
-  /** Everything under the hero, which dissolves as one once the payment lands. */
-  details: {
-    rowGap: 14,
-  },
-  /** A title above a card, as on the Destination field and the Details card. */
-  fieldTitleText: {
-    color: colors.textSecondary,
-    marginBottom: groupTitleGap,
-  },
-  /** The Details card and the notices under it. */
-  group: {
+  /** Under the hero, at the top while the cards sit at the bottom, so a notice or its
+   *  actions grow into the free space and move neither. Empty by default and one line (24)
+   *  high, 5 under the amount as drawn; a longer notice grows it until blink-wip#2357. */
+  noticeSlot: {
+    marginTop: 5,
+    minHeight: 24,
+    justifyContent: "center",
     rowGap: 7,
   },
-  errorWithAction: {
-    rowGap: 12,
+  /** The cards at the bottom, which dissolve with the slot once the payment lands. */
+  details: {
+    rowGap: isSmallDevice ? 10 : 14,
   },
   changeAmountChip: {
     alignSelf: "center",
   },
   footnote: {
     color: colors.textMuted,
+    textAlign: "center",
   },
   sliderContainer: {
     paddingHorizontal: 20,

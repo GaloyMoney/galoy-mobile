@@ -7799,15 +7799,42 @@ type RootTranslation = {
 		 */
 		lowFunds: string
 		/**
-		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}
-		 * @param {string} balance
+		 * E​x​c​e​e​d​s​ ​a​v​a​i​l​a​b​l​e​ ​b​a​l​a​n​c​e
 		 */
-		amountExceed: RequiredParams<'balance'>
+		amountExceed: string
 		/**
 		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}
 		 * @param {string} limit
 		 */
 		amountExceedsLimit: RequiredParams<'limit'>
+		/**
+		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​.​ ​T​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t​,​ ​<​l​i​n​k​>​U​p​g​r​a​d​e​<​/​l​i​n​k​>
+		 * @param {string} limit
+		 */
+		amountExceedsLimitUpgrade: RequiredParams<'limit'>
+		/**
+		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​.​ ​T​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t​,​ ​<​l​i​n​k​>​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​<​/​l​i​n​k​>
+		 * @param {string} limit
+		 */
+		amountExceedsLimitSupport: RequiredParams<'limit'>
+		/**
+		 * E​x​c​e​e​d​s​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t
+		 */
+		exceedsDailyLimit: string
+		/**
+		 * {​m​a​x​A​m​o​u​n​t​}​ ​m​a​x​i​m​u​m
+		 * @param {string} maxAmount
+		 */
+		amountMaximum: RequiredParams<'maxAmount'>
+		/**
+		 * {​m​i​n​A​m​o​u​n​t​}​ ​m​i​n​i​m​u​m
+		 * @param {string} minAmount
+		 */
+		amountMinimum: RequiredParams<'minAmount'>
+		/**
+		 * S​h​o​w​s​ ​t​h​e​ ​d​e​t​a​i​l​s
+		 */
+		errorLineHint: string
 		/**
 		 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
 		 */
@@ -7910,7 +7937,7 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * Y​o​u​r​ ​f​e​e​ ​i​s​ ​5​0​%​ ​o​r​ ​m​o​r​e​ ​o​f​ ​t​h​e​ ​a​m​o​u​n​t​ ​y​o​u​'​r​e​ ​s​e​n​d​i​n​g​.​ ​A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​p​r​o​c​e​e​d​?
+			 * Y​o​u​r​ ​f​e​e​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​2​5​%​ ​o​f​ ​t​h​e​ ​a​m​o​u​n​t​ ​y​o​u​'​r​e​ ​s​e​n​d​i​n​g​.​ ​A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​p​r​o​c​e​e​d​?
 			 */
 			body: string
 			/**
@@ -8017,11 +8044,11 @@ type RootTranslation = {
 		 */
 		walletOffline: string
 		/**
-		 * N​o​t​ ​e​n​o​u​g​h​ ​f​u​n​d​s​ ​f​o​r​ ​t​h​i​s​ ​t​r​a​n​s​a​c​t​i​o​n​.
+		 * I​n​s​u​f​f​i​c​i​e​n​t​ ​f​u​n​d​s
 		 */
 		sdkInsufficientFunds: string
 		/**
-		 * A​m​o​u​n​t​ ​i​s​ ​t​o​o​ ​l​o​w​ ​f​o​r​ ​a​n​ ​o​n​-​c​h​a​i​n​ ​t​r​a​n​s​a​c​t​i​o​n​.
+		 * T​o​o​ ​l​o​w​ ​f​o​r​ ​o​n​-​c​h​a​i​n
 		 */
 		sdkAmountTooLow: string
 		/**
@@ -9335,6 +9362,10 @@ type RootTranslation = {
 		 * S​e​t​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s
 		 */
 		setLightningAddress: string
+		/**
+		 * L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​ ​s​e​t
+		 */
+		addressSet: string
 		Errors: {
 			/**
 			 * A​d​d​r​e​s​s​ ​m​u​s​t​ ​b​e​ ​a​t​ ​l​e​a​s​t​ ​3​ ​c​h​a​r​a​c​t​e​r​s​ ​l​o​n​g
@@ -9745,6 +9776,10 @@ type RootTranslation = {
 		 * @param {string} email
 		 */
 		header: RequiredParams<'email'>
+		/**
+		 * E​m​a​i​l​ ​v​e​r​i​f​i​e​d
+		 */
+		emailVerified: string
 		/**
 		 * E​m​a​i​l​ ​{​e​m​a​i​l​}​ ​c​o​n​f​i​r​m​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
 		 * @param {string} email
@@ -22524,13 +22559,37 @@ export type TranslationFunctions = {
 		 */
 		lowFunds: () => LocalizedString
 		/**
-		 * Amount exceeds your balance of {balance}
+		 * Exceeds available balance
 		 */
-		amountExceed: (arg: { balance: string }) => LocalizedString
+		amountExceed: () => LocalizedString
 		/**
 		 * Amount exceeds your remaining daily limit of {limit}
 		 */
 		amountExceedsLimit: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Amount exceeds your remaining daily limit of {limit}. To increase your limit, <link>Upgrade</link>
+		 */
+		amountExceedsLimitUpgrade: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Amount exceeds your remaining daily limit of {limit}. To increase your limit, <link>Contact support</link>
+		 */
+		amountExceedsLimitSupport: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Exceeds your daily limit
+		 */
+		exceedsDailyLimit: () => LocalizedString
+		/**
+		 * {maxAmount} maximum
+		 */
+		amountMaximum: (arg: { maxAmount: string }) => LocalizedString
+		/**
+		 * {minAmount} minimum
+		 */
+		amountMinimum: (arg: { minAmount: string }) => LocalizedString
+		/**
+		 * Shows the details
+		 */
+		errorLineHint: () => LocalizedString
 		/**
 		 * We couldn't check your daily limit. Try again in a moment.
 		 */
@@ -22633,7 +22692,7 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Your fee is 50% or more of the amount you're sending. Are you sure you want to proceed?
+			 * Your fee is more than 25% of the amount you're sending. Are you sure you want to proceed?
 			 */
 			body: () => LocalizedString
 			/**
@@ -22740,11 +22799,11 @@ export type TranslationFunctions = {
 		 */
 		walletOffline: () => LocalizedString
 		/**
-		 * Not enough funds for this transaction.
+		 * Insufficient funds
 		 */
 		sdkInsufficientFunds: () => LocalizedString
 		/**
-		 * Amount is too low for an on-chain transaction.
+		 * Too low for on-chain
 		 */
 		sdkAmountTooLow: () => LocalizedString
 		/**
@@ -24023,6 +24082,10 @@ export type TranslationFunctions = {
 		 * Set Lightning address
 		 */
 		setLightningAddress: () => LocalizedString
+		/**
+		 * Lightning address set
+		 */
+		addressSet: () => LocalizedString
 		Errors: {
 			/**
 			 * Address must be at least 3 characters long
@@ -24425,6 +24488,10 @@ export type TranslationFunctions = {
 		 * To confirm your email address, enter the code we just sent you on {email}
 		 */
 		header: (arg: { email: string }) => LocalizedString
+		/**
+		 * Email verified
+		 */
+		emailVerified: () => LocalizedString
 		/**
 		 * Email {email} confirmed successfully
 		 */

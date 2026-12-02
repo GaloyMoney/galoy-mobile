@@ -2434,8 +2434,14 @@
     "addAmount": "Összeg hozzáadása",
     "slideToSelectAmount": "Húzd el az összeg kiválasztásához",
     "lowFunds": "Nincs elegendő egyenleg",
-    "amountExceed": "Az összeg meghaladja az egyenlegedet: {balance: string}",
+    "amountExceed": "Meghaladja az elérhető egyenleget",
     "amountExceedsLimit": "Az összeg meghaladja a napi limitet: {limit: string}",
+    "amountExceedsLimitUpgrade": "Az összeg meghaladja a napi limitet: {limit: string}. A limited növeléséhez <link>válts magasabb szintre</link>",
+    "amountExceedsLimitSupport": "Az összeg meghaladja a napi limitet: {limit: string}. A limited növeléséhez <link>vedd fel a kapcsolatot az ügyfélszolgálattal</link>",
+    "exceedsDailyLimit": "Meghaladja a napi limitet",
+    "amountMaximum": "Legfeljebb {maxAmount: string}",
+    "amountMinimum": "Legalább {minAmount: string}",
+    "errorLineHint": "Megmutatja a részleteket",
     "limitsUnavailable": "Nem tudtuk ellenőrizni a napi limitedet. Próbáld újra egy pillanat múlva.",
     "problemSheetTitle": "Egy kis probléma",
     "changeDestination": "Cél módosítása",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Az LNURL szerver helytelen összegű fizetési kérelemmel válaszolt.",
     "highFeeSheet": {
       "title": "Magas díj figyelmeztetés!",
-      "body": "A díj a küldött összeg 50%-a vagy több. Biztosan folytatod?",
+      "body": "A díj több mint a küldött összeg 25%-a. Biztosan folytatod?",
       "cancelPayment": "Fizetés megszakítása",
       "acceptFee": "Díj elfogadása"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Gazdaságos",
     "recommended": "Ajánlott",
     "walletOffline": "A tárcád offline. Kérjük, ellenőrizd a kapcsolatot és próbáld újra.",
-    "sdkInsufficientFunds": "Nincs elegendő egyenleg ehhez a tranzakcióhoz.",
-    "sdkAmountTooLow": "Az összeg túl alacsony egy on-chain tranzakcióhoz.",
+    "sdkInsufficientFunds": "Nincs elegendő egyenleg",
+    "sdkAmountTooLow": "Túl alacsony on-chain küldéshez",
     "sdkNetworkError": "Hálózati hiba. Ellenőrizze a kapcsolatot és próbálja újra.",
     "sdkGenericError": "Nem sikerült megbecsülni a díjakat. Próbáljon másik összeget.",
     "onchainSelfPayment": "Ez az Ön saját tárcájának címe. Nem küldhet on-chain fizetést saját magának."
@@ -2810,6 +2816,7 @@
     "title": "{bankName: string} cím beállítása",
     "mainTitle": "Lightning cím kiválasztása",
     "setLightningAddress": "Állítsd be a Lightning címed",
+    "addressSet": "Lightning cím beállítva",
     "Errors": {
       "tooShort": "A cím legalább 3 karakter hosszú kell legyen",
       "tooLong": "A cím legfeljebb 50 karakter hosszú lehet",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Az email cím megerősítéséhez add meg a kódot, amit most küldtünk a következő email címre: {email: string}",
+    "emailVerified": "Email cím megerősítve",
     "success": "Az {email: string} email cím sikeresen megerősítve"
   },
   "EmailLoginInitiateScreen": {

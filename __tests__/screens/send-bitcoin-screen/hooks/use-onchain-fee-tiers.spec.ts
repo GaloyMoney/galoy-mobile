@@ -319,6 +319,24 @@ describe("useOnchainFeeTiers", () => {
     expect(result.current.hasQuote).toBe(false)
   })
 
+  /** blink-wip#2357: the same reason twice is still two failures, so amount entry can
+   *  tell the sender the retry failed too. */
+  it("counts each failure, though its reason is the same as the last", async () => {
+    mockPrepareSend.mockRejectedValue({ tag: "NetworkError" })
+    const { result } = renderTiers()
+    expect(result.current.failures).toBe(0)
+
+    await act(async () => {
+      await result.current.quote()
+    })
+    await act(async () => {
+      await result.current.quote()
+    })
+
+    expect(result.current.error).toBe(SdkFeeError.NetworkError)
+    expect(result.current.failures).toBe(2)
+  })
+
   it("clears the error when a retry succeeds", async () => {
     mockPrepareSend.mockRejectedValueOnce(new Error("transient")).mockResolvedValue({})
     const { result } = renderTiers()

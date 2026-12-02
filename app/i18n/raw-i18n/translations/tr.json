@@ -2434,8 +2434,14 @@
     "addAmount": "Tutar ekle",
     "slideToSelectAmount": "Tutarı seçmek için kaydırın",
     "lowFunds": "Yetersiz bakiye",
-    "amountExceed": "Göndermek istediğin miktar, bakiyenin {balance: string} üstünde.",
+    "amountExceed": "Mevcut bakiyeyi aşıyor",
     "amountExceedsLimit": "Tutar, kalan günlük {limit: string} limitinizi aşıyor",
+    "amountExceedsLimitUpgrade": "Tutar, kalan günlük {limit: string} limitinizi aşıyor. Limitinizi artırmak için <link>Yükseltin</link>",
+    "amountExceedsLimitSupport": "Tutar, kalan günlük {limit: string} limitinizi aşıyor. Limitinizi artırmak için <link>Destekle iletişime geçin</link>",
+    "exceedsDailyLimit": "Günlük limitinizi aşıyor",
+    "amountMaximum": "En fazla {maxAmount: string}",
+    "amountMinimum": "En az {minAmount: string}",
+    "errorLineHint": "Ayrıntıları gösterir",
     "limitsUnavailable": "Günlük limitinizi kontrol edemedik. Birazdan tekrar deneyin.",
     "problemSheetTitle": "Küçük bir sorun",
     "changeDestination": "Alıcıyı değiştir",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "lnurl sunucusu yanlış tutarlı bir fatura ile yanıt verdi.",
     "highFeeSheet": {
       "title": "Yüksek ücret uyarısı!",
-      "body": "Ücretiniz gönderdiğiniz tutarın %50'si veya daha fazlası. Devam etmek istediğinizden emin misiniz?",
+      "body": "Ücretiniz gönderdiğiniz tutarın %25'inden fazla. Devam etmek istediğinizden emin misiniz?",
       "cancelPayment": "Ödemeyi iptal et",
       "acceptFee": "Ücreti kabul et"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Ekonomik",
     "recommended": "Önerilen",
     "walletOffline": "Cüzdanınız çevrimdışı. Lütfen bağlantınızı kontrol edin ve tekrar deneyin.",
-    "sdkInsufficientFunds": "Bu işlem için yeterli bakiye yok.",
-    "sdkAmountTooLow": "Tutar, bir on-chain işlemi için çok düşük.",
+    "sdkInsufficientFunds": "Yetersiz bakiye",
+    "sdkAmountTooLow": "On-chain için çok düşük",
     "sdkNetworkError": "Ağ hatası. Bağlantınızı kontrol edin ve tekrar deneyin.",
     "sdkGenericError": "Ücretler tahmin edilemiyor. Lütfen farklı bir tutar deneyin.",
     "onchainSelfPayment": "Bu, kendi cüzdanınızın adresi. Kendinize on-chain ödeme gönderemezsiniz."
@@ -2810,6 +2816,7 @@
     "title": "{bankName: string} adresini belirle",
     "mainTitle": "Lightning Adresi Seç",
     "setLightningAddress": " Lightning adresini ayarla",
+    "addressSet": "Lightning adresi ayarlandı",
     "Errors": {
       "tooShort": "Adres en azından 3 karakter uzunluğunda olabilir",
       "tooLong": "Adres en fazla 50 karakter uzunluğunda olabilir",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "E-posta adresinizi onaylamak için, size az önce gönderdiğimiz kodu {email: string} adresine girin",
+    "emailVerified": "E-posta doğrulandı",
     "success": "E-posta {email: string} başarıyla onaylandı"
   },
   "EmailLoginInitiateScreen": {

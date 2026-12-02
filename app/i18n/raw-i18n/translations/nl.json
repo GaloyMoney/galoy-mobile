@@ -2434,8 +2434,14 @@
     "addAmount": "Bedrag toevoegen",
     "slideToSelectAmount": "Veeg om het bedrag te kiezen",
     "lowFunds": "Onvoldoende saldo",
-    "amountExceed": "Bedrag overschrijdt uw saldo van {balance: string}",
+    "amountExceed": "Overschrijdt beschikbaar saldo",
     "amountExceedsLimit": "Bedrag overschrijdt uw resterende dagelijkse limiet van {limit: string}",
+    "amountExceedsLimitUpgrade": "Bedrag overschrijdt uw resterende dagelijkse limiet van {limit: string}. Wilt u uw limiet verhogen? <link>Upgrade</link>",
+    "amountExceedsLimitSupport": "Bedrag overschrijdt uw resterende dagelijkse limiet van {limit: string}. Wilt u uw limiet verhogen? <link>Contact opnemen met support</link>",
+    "exceedsDailyLimit": "Overschrijdt uw daglimiet",
+    "amountMaximum": "Maximaal {maxAmount: string}",
+    "amountMinimum": "Minimaal {minAmount: string}",
+    "errorLineHint": "Toont de details",
     "limitsUnavailable": "We konden uw dagelijkse limiet niet controleren. Probeer het zo opnieuw.",
     "problemSheetTitle": "Een klein probleem",
     "changeDestination": "Bestemming wijzigen",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "De ln-url server reageerde met een factuur met een onjuist bedrag.",
     "highFeeSheet": {
       "title": "Waarschuwing: hoge kosten!",
-      "body": "Je kosten zijn 50% of meer van het bedrag dat je verstuurt. Weet je zeker dat je wilt doorgaan?",
+      "body": "Je kosten zijn meer dan 25% van het bedrag dat je verstuurt. Weet je zeker dat je wilt doorgaan?",
       "cancelPayment": "Betaling annuleren",
       "acceptFee": "Accepteer kosten"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Voordelig",
     "recommended": "Aanbevolen",
     "walletOffline": "Je portemonnee is offline. Controleer je verbinding en probeer het opnieuw.",
-    "sdkInsufficientFunds": "Onvoldoende saldo voor deze transactie.",
-    "sdkAmountTooLow": "Het bedrag is te laag voor een on-chain transactie.",
+    "sdkInsufficientFunds": "Onvoldoende saldo",
+    "sdkAmountTooLow": "Te laag voor on-chain",
     "sdkNetworkError": "Netwerkfout. Controleer uw verbinding en probeer het opnieuw.",
     "sdkGenericError": "Kan kosten niet schatten. Probeer een ander bedrag.",
     "onchainSelfPayment": "Dit is het adres van uw eigen wallet. U kunt geen on-chain betaling naar uzelf sturen."
@@ -2810,6 +2816,7 @@
     "title": "Stel het adres van {bankName: string} in",
     "mainTitle": "Kies Lightning-adres",
     "setLightningAddress": "Lightning-adres instellen",
+    "addressSet": "Lightning-adres ingesteld",
     "Errors": {
       "tooShort": "Adres moet minimaal 3 tekens lang zijn",
       "tooLong": "Het adres mag maximaal 50 tekens lang zijn",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Om uw e-mailadres te bevestigen, voert u de code in die we u zojuist hebben gestuurd op {email: string}",
+    "emailVerified": "E-mail geverifieerd",
     "success": "E-mail {email: string} succesvol bevestigd"
   },
   "EmailLoginInitiateScreen": {

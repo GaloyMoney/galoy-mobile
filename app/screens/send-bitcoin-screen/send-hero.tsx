@@ -1,8 +1,10 @@
-import React, { useEffect } from "react"
+import React, { useContext, useEffect, useState } from "react"
 import { Pressable, View } from "react-native"
 import Animated, {
   Easing,
   interpolate,
+  interpolateColor,
+  runOnJS,
   SharedValue,
   useAnimatedStyle,
   useSharedValue,
@@ -12,9 +14,11 @@ import { makeStyles, useTheme } from "@rn-vui/themed"
 
 import { useBounceInAnimation } from "@app/components/animations"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { HeaderBackExtentContext } from "@app/components/header-back-control/header-back-control"
 import { IconHero } from "@app/components/icon-hero"
 import { SUCCESS_BADGE_DURATION_MS, SuccessBadge } from "@app/components/success-badge"
 import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-announcement"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 import { cappedFontScale, MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
@@ -22,24 +26,20 @@ import { cappedFontScale, MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-s
 export const SEND_HERO_CAPTION_TEST_ID = "send-hero-caption"
 export const SEND_HERO_PRIMARY_TEST_ID = "send-hero-amount-primary"
 export const SEND_HERO_SECONDARY_TEST_ID = "send-hero-amount-secondary"
+export const SEND_HERO_SECONDARY_FOLD_TEST_ID = "send-hero-amount-secondary-fold"
 
 const ICON_SIZE = 32
+/** How far in from each side both send screens lay the hero out (Figma's body padding). */
+const SCREEN_SIDE_PADDING = 20
 /** How long typing pauses before the screen reader speaks the new amount. */
 const AMOUNT_ANNOUNCE_DELAY_MS = 600
 
 /**
- * Amount entry leads with the amount being typed, review reads it back at heading size.
- * Both are the same block, so the amount does not move as the sender goes from one to the
- * other — only its scale changes.
+ * Amount entry and review show the amount alike, so it neither moves nor changes size as
+ * the sender goes from one to the other: the primary on the entry scale below, the
+ * secondary at 18/24. Only amount entry swaps the two.
  */
-const AMOUNT_SIZE = {
-  active: { secondary: 18 },
-  inactive: { primary: 20, secondary: 14 },
-} as const
-const LINE_HEIGHT = {
-  active: { secondary: 24 },
-  inactive: { primary: 24, secondary: 20 },
-} as const
+const SECONDARY_AMOUNT = { fontSize: 18, lineHeight: 24 } as const
 
 /**
  * While the amount is typed it holds full size for the first five digits, then steps down
@@ -66,6 +66,11 @@ export const entryAmountFontSize = (amount: string, isEmpty: boolean): number =>
 
 const SWAP_ANIMATION_MS = 220
 
+/** A wallet in the display currency has no second line. On amount entry the line folds
+ *  away, and back, over this long rather than going at once, so the slider and the
+ *  error line under it glide instead of jumping. */
+const SECONDARY_FOLD_MS = 120
+
 /** The transaction list's bounce, which a highlighted row plays on arrival, played once
  *  at twice its pace. The delay also lets review's push settle before the amount moves. */
 const BOUNCE_DELAY_MS = 300
@@ -73,10 +78,12 @@ const BOUNCE_DURATION_MS = 80
 const BOUNCE_PEAK = 1.3
 
 /**
- * Once the payment is sent the settled read-out grows into the centred Sent hero: each line
- * runs from its review size to its sent size as `sentProgress` goes from 0 to 1.
+ * Once the payment is sent the review hero turns into the centred Sent hero: the caption
+ * and the secondary amount run from their review size to their sent size as `sentProgress`
+ * goes from 0 to 1. The primary already stands at the size it was typed at. Until then
+ * the caption is the destination, at Paragraph 3 on amount entry and review alike.
  */
-const CAPTION_SIZE = { review: 12, sent: 16 } as const
+const CAPTION_SIZE = { review: 14, sent: 16 } as const
 const CAPTION_LINE_HEIGHT = { review: 18, sent: 22 } as const
 const SENT_AMOUNT_SIZE = { secondary: 16 } as const
 const SENT_LINE_HEIGHT = { secondary: 22 } as const
@@ -91,34 +98,25 @@ const SENT_BADGE_DELAY_MS = 150
 /** When the badge has finished drawing, counted from the payment landing. */
 export const SENT_BADGE_END_MS = SENT_BADGE_DELAY_MS + SUCCESS_BADGE_DURATION_MS
 
-/** The sent amount takes amount entry's scale, so it lands at the size it was typed at. */
-const sentPrimaryFontSize = (amount: string): number => entryAmountFontSize(amount, false)
-
 /** How much taller the hero stands once sent, so a caller centring it can allow for the
  *  growth. Every line holds to one, so the growth is exact. The text lines follow the OS
  *  text size up to the same ceiling their `maxFontSizeMultiplier` sets, line box
- *  included, where the icon frame does not. */
+ *  included, where the icon frame does not. The secondary amount settles 2 shorter. */
 export const sentHeroGrowth = ({
-  primaryAmount,
   hasSecondaryAmount,
 }: {
-  primaryAmount: string
   hasSecondaryAmount: boolean
 }): number => {
   const iconGrowth = ICON_FRAME_SIZE.sent - ICON_FRAME_SIZE.review + SENT_ICON_EXTRA_GAP
   const textGrowth =
     CAPTION_LINE_HEIGHT.sent -
     CAPTION_LINE_HEIGHT.review +
-    sentPrimaryFontSize(primaryAmount) +
-    ENTRY_LINE_HEIGHT_OFFSET -
-    LINE_HEIGHT.inactive.primary +
-    (hasSecondaryAmount ? SENT_LINE_HEIGHT.secondary - LINE_HEIGHT.inactive.secondary : 0)
+    (hasSecondaryAmount ? SENT_LINE_HEIGHT.secondary - SECONDARY_AMOUNT.lineHeight : 0)
   return iconGrowth + textGrowth * cappedFontScale()
 }
 
 type SendHeroProps = {
-  /** The line above the amount: the destination while entering it, what the screen is
-   *  doing once it is settled. */
+  /** The line above the amount: the destination, until the payment is sent. */
   caption: string
   primaryAmount: string
   secondaryAmount?: string
@@ -133,8 +131,9 @@ type SendHeroProps = {
   isEmpty?: boolean
   /** Present while the amount is typed on the keypad: swaps which currency the keys enter. */
   onSwapCurrency?: () => void
-  /** Long press on the caption, where the caption is a destination worth copying. */
-  onCaptionLongPress?: () => void
+  /** A tap on the caption, where the caption is a destination worth copying. Nothing
+   *  marks it: it is a quiet shortcut, answered by the copy toast. */
+  onCaptionPress?: () => void
   /** 0 on review, 1 once sent: grows the lines and turns the icon green. Settled only. */
   sentProgress?: SharedValue<number>
   /** The payment has landed: the sent badge mounts and draws itself in. */
@@ -157,7 +156,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
   primaryCurrency,
   isEmpty = false,
   onSwapCurrency,
-  onCaptionLongPress,
+  onCaptionPress,
   sentProgress,
   isSent = false,
   sentPlay = 1,
@@ -169,6 +168,15 @@ export const SendHero: React.FC<SendHeroProps> = ({
     theme: { colors },
   } = useTheme()
   const { LL } = useI18nContext()
+  const isSmallDevice = useIsSmallDevice()
+  // A short phone needs the room on amount entry; review keeps the glyph the sent badge
+  // grows out of.
+  const hasIcon = !(active && isSmallDevice)
+  /** Without the icon the caption rises level with the back arrow, so it keeps clear of
+   *  the back control on both sides: it stays centred, and a caption too long for the
+   *  room left shortens in the middle rather than running under the arrow. */
+  const backExtent = useContext(HeaderBackExtentContext)
+  const captionInset = hasIcon ? 0 : Math.max(backExtent - SCREEN_SIDE_PADDING, 0)
 
   /** The amount as one phrase: the screen reader reads the hero as a single element. */
   const amountLabel = [primaryAmount, secondaryAmount].filter(Boolean).join(", ")
@@ -178,19 +186,14 @@ export const SendHero: React.FC<SendHeroProps> = ({
     skipInitial: true,
   })
 
-  const entryPrimarySize = entryAmountFontSize(primaryAmount, isEmpty)
-  const primarySize = active
-    ? {
-        fontSize: entryPrimarySize,
-        lineHeight: entryPrimarySize + ENTRY_LINE_HEIGHT_OFFSET,
-      }
-    : {
-        fontSize: AMOUNT_SIZE.inactive.primary,
-        lineHeight: LINE_HEIGHT.inactive.primary,
-      }
+  const primaryFontSize = entryAmountFontSize(primaryAmount, isEmpty)
+  const primarySize = {
+    fontSize: primaryFontSize,
+    lineHeight: primaryFontSize + ENTRY_LINE_HEIGHT_OFFSET,
+  }
   /** How far each line's centre travels to reach the other's. */
-  const swapDistance = (primarySize.lineHeight + LINE_HEIGHT.active.secondary) / 2
-  const sizeRatio = AMOUNT_SIZE.active.secondary / primarySize.fontSize
+  const swapDistance = (primarySize.lineHeight + SECONDARY_AMOUNT.lineHeight) / 2
+  const sizeRatio = SECONDARY_AMOUNT.fontSize / primarySize.fontSize
 
   const swap = useSharedValue(1)
   const previousPrimaryCurrency = useSharedValue(primaryCurrency)
@@ -214,6 +217,37 @@ export const SendHero: React.FC<SendHeroProps> = ({
       ],
     }),
     [swap, swapDistance, sizeRatio],
+  )
+
+  /** The line that last showed, kept on screen while it folds away. */
+  const [foldingSecondary, setFoldingSecondary] = useState<string>()
+  const [previousSecondary, setPreviousSecondary] = useState(secondaryAmount)
+  if (secondaryAmount !== previousSecondary) {
+    setPreviousSecondary(secondaryAmount)
+    setFoldingSecondary(active && !secondaryAmount ? previousSecondary : undefined)
+  }
+  const secondaryText = secondaryAmount || foldingSecondary
+  const hasSecondary = Boolean(secondaryAmount)
+
+  const secondaryShown = useSharedValue(hasSecondary ? 1 : 0)
+  useEffect(() => {
+    secondaryShown.value = withTiming(
+      hasSecondary ? 1 : 0,
+      { duration: SECONDARY_FOLD_MS, easing: Easing.inOut(Easing.quad) },
+      (finished) => {
+        if (finished && !hasSecondary) runOnJS(setFoldingSecondary)(undefined)
+      },
+    )
+  }, [hasSecondary, secondaryShown])
+
+  /** The line holds to one, so its full height is its line box at the capped text size. */
+  const secondaryHeight = SECONDARY_AMOUNT.lineHeight * cappedFontScale()
+  const secondaryFoldStyle = useAnimatedStyle(
+    () => ({
+      height: secondaryHeight * secondaryShown.value,
+      opacity: secondaryShown.value,
+    }),
+    [secondaryShown, secondaryHeight],
   )
 
   const secondaryStyle = useAnimatedStyle(
@@ -243,8 +277,6 @@ export const SendHero: React.FC<SendHeroProps> = ({
     [bounce],
   )
 
-  const size = active ? "active" : "inactive"
-
   const noProgress = useSharedValue(0)
   const sent = sentProgress ?? noProgress
 
@@ -260,37 +292,25 @@ export const SendHero: React.FC<SendHeroProps> = ({
     [sent],
   )
 
-  const sentPrimarySize = sentPrimaryFontSize(primaryAmount)
-  const sentPrimaryStyle = useAnimatedStyle(
-    () => ({
-      fontSize: interpolate(
-        sent.value,
-        [0, 1],
-        [AMOUNT_SIZE.inactive.primary, sentPrimarySize],
-      ),
-      lineHeight: interpolate(
-        sent.value,
-        [0, 1],
-        [LINE_HEIGHT.inactive.primary, sentPrimarySize + ENTRY_LINE_HEIGHT_OFFSET],
-      ),
-    }),
-    [sent, sentPrimarySize],
-  )
-
+  /** Sent reads the secondary amount as part of the amount rather than as a hint under it:
+   *  it settles smaller and in the text colour, and takes the regular weight as the
+   *  payment lands, since a weight can't be animated. */
+  const { textMuted, textOnBackground } = colors
   const sentSecondaryStyle = useAnimatedStyle(
     () => ({
       fontSize: interpolate(
         sent.value,
         [0, 1],
-        [AMOUNT_SIZE.inactive.secondary, SENT_AMOUNT_SIZE.secondary],
+        [SECONDARY_AMOUNT.fontSize, SENT_AMOUNT_SIZE.secondary],
       ),
       lineHeight: interpolate(
         sent.value,
         [0, 1],
-        [LINE_HEIGHT.inactive.secondary, SENT_LINE_HEIGHT.secondary],
+        [SECONDARY_AMOUNT.lineHeight, SENT_LINE_HEIGHT.secondary],
       ),
+      color: interpolateColor(sent.value, [0, 1], [textMuted, textOnBackground]),
     }),
-    [sent],
+    [sent, textMuted, textOnBackground],
   )
 
   /** The send glyph fades as the frame grows round it, and the badge draws itself in its
@@ -312,16 +332,13 @@ export const SendHero: React.FC<SendHeroProps> = ({
 
   const captionNode = (
     <Pressable
-      onLongPress={onCaptionLongPress}
-      disabled={!onCaptionLongPress}
+      style={{ marginHorizontal: captionInset }}
+      onPress={onCaptionPress}
+      disabled={!onCaptionPress}
       accessibilityLabel={caption}
-      /* A long press can't be found by ear, so the copy is offered as an action. */
-      accessibilityActions={
-        onCaptionLongPress
-          ? [{ name: "longpress", label: LL.Accessibility.copy() }]
-          : undefined
-      }
-      onAccessibilityAction={onCaptionLongPress}
+      /* Nothing on screen marks the tap, so a screen reader names it. */
+      accessibilityRole={onCaptionPress ? "button" : undefined}
+      accessibilityHint={onCaptionPress ? LL.Accessibility.copy() : undefined}
     >
       <Animated.Text
         maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -334,6 +351,27 @@ export const SendHero: React.FC<SendHeroProps> = ({
       </Animated.Text>
     </Pressable>
   )
+
+  const secondaryLine = secondaryText ? (
+    <Animated.Text
+      style={[
+        styles.amount,
+        {
+          ...SECONDARY_AMOUNT,
+          color: isEmpty ? colors.textDisabled : colors.textMuted,
+        },
+        isSent && styles.sentSecondary,
+        bounceStyle,
+        active && secondaryStyle,
+        isMorphing && sentSecondaryStyle,
+      ]}
+      maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+      numberOfLines={1}
+      testID={SEND_HERO_SECONDARY_TEST_ID}
+    >
+      {secondaryText}
+    </Animated.Text>
+  ) : null
 
   const amounts = (
     <Pressable
@@ -356,7 +394,6 @@ export const SendHero: React.FC<SendHeroProps> = ({
           },
           bounceStyle,
           active && primaryStyle,
-          isMorphing && sentPrimaryStyle,
         ]}
         adjustsFontSizeToFit
         maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
@@ -365,31 +402,16 @@ export const SendHero: React.FC<SendHeroProps> = ({
       >
         {primaryAmount}
       </Animated.Text>
-      {secondaryAmount ? (
-        <Animated.Text
-          style={[
-            styles.amount,
-            {
-              fontSize: AMOUNT_SIZE[size].secondary,
-              lineHeight: LINE_HEIGHT[size].secondary,
-              color: isEmpty
-                ? colors.textDisabled
-                : active
-                  ? colors.textMuted
-                  : colors.textOnBackground,
-            },
-            !active && styles.settledSecondary,
-            bounceStyle,
-            active && secondaryStyle,
-            isMorphing && sentSecondaryStyle,
-          ]}
-          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-          numberOfLines={1}
-          testID={SEND_HERO_SECONDARY_TEST_ID}
+      {active ? (
+        <Animated.View
+          style={secondaryFoldStyle}
+          testID={SEND_HERO_SECONDARY_FOLD_TEST_ID}
         >
-          {secondaryAmount}
-        </Animated.Text>
-      ) : null}
+          {secondaryLine}
+        </Animated.View>
+      ) : (
+        secondaryLine
+      )}
     </Pressable>
   )
 
@@ -421,6 +443,7 @@ export const SendHero: React.FC<SendHeroProps> = ({
       hasIconBackground={false}
       compact
       iconFrameStyle={isMorphing ? sentIconFrameStyle : undefined}
+      hasIcon={hasIcon}
       caption={captionNode}
       title={amounts}
     />
@@ -449,8 +472,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontFamily: fonts.bold,
     textAlign: "center",
   },
-  /** A settled secondary reads as part of the amount rather than as a hint under it. */
-  settledSecondary: {
+  sentSecondary: {
     fontFamily: fonts.regular,
   },
 }))

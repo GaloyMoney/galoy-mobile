@@ -4,6 +4,7 @@ import ReactNativeHapticFeedback from "react-native-haptic-feedback"
 import {
   AccessibilityInfo,
   AppState,
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
   Text,
@@ -44,9 +45,9 @@ import * as colors from "@app/rne-theme/colors"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { RouteProp } from "@react-navigation/native"
 import { light } from "@app/rne-theme/colors"
+import { fonts } from "@app/rne-theme/fonts"
 import { haptics } from "@app/utils/haptics"
 import { INFO_SECTION_OUTLINE_TEST_ID } from "@app/components/card-screen/info-section"
-import { SEND_REVIEW_DESTINATION_TEST_ID } from "@app/screens/send-bitcoin-screen/review/send-review-destination"
 import { FeeTierOption } from "@app/types/fee-tiers"
 import {
   SEND_HERO_CAPTION_TEST_ID,
@@ -413,6 +414,11 @@ jest.mock("@app/components/hidden-balance-placeholder/hidden-balance-placeholder
   return { HiddenBalancePlaceholder: MockHiddenBalancePlaceholder }
 })
 
+let mockIsSmallDevice = false
+jest.mock("@app/hooks/use-is-small-device", () => ({
+  useIsSmallDevice: () => mockIsSmallDevice,
+}))
+
 const copyToClipboardMock = jest.fn()
 jest.mock("@app/hooks/use-clipboard", () => ({
   useClipboard: () => ({ copyToClipboard: copyToClipboardMock }),
@@ -590,7 +596,7 @@ describe("SendBitcoinConfirmationScreen", () => {
     expect(feeRow().getByText("₦0 ($0.00)")).toBeTruthy()
   })
 
-  it("paints the review fields static and keeps the copyable destination interactive", async () => {
+  it("paints the review fields static", async () => {
     const note = "Dinner split"
     const routeWithNote = {
       ...route,
@@ -608,10 +614,6 @@ describe("SendBitcoinConfirmationScreen", () => {
       </ContextForScreen>,
     )
 
-    // The destination is review's one press target: it copies.
-    const destination = screen.getByTestId(SEND_REVIEW_DESTINATION_TEST_ID)
-    expect(surfaceColor(destination)).toBe(light.surfaceInteractive)
-
     // One value per card, so dropping the static style from any one of them fails here:
     // the file-level guard only counts the style, not the cards that use it.
     const from = screen.getByTestId(`${WalletCurrency.Usd} Wallet Balance`)
@@ -619,6 +621,73 @@ describe("SendBitcoinConfirmationScreen", () => {
     for (const value of [from, screen.getByText(note), fee]) {
       expect(surfaceColor(value)).toBe(light.surfaceStatic)
     }
+  })
+
+  /** As on amount entry: no Destination field, the destination is the hero's caption,
+   *  and a tap on it copies it (blink-wip#2354). */
+  it("reads the destination in the hero and copies it on a tap", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    const caption = screen.getByTestId(SEND_HERO_CAPTION_TEST_ID)
+    expect(caption.props.children).toBe("test@blink.sv")
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.sending())).toBeNull()
+    expect(
+      screen.queryByText(LL.SendBitcoinScreen.destination(), { exact: false }),
+    ).toBeNull()
+
+    copyToClipboardMock.mockClear()
+    fireEvent.press(caption)
+
+    expect(copyToClipboardMock).toHaveBeenCalledWith({
+      content: "test@blink.sv",
+      message: LL.SendBitcoinConfirmationScreen.copiedDestination(),
+    })
+  })
+
+  /** The type the Destination field carried in its title moves into the details card,
+   *  between Fee and Note. */
+  it("shows the payment type as a row of the details card", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    const labels = screen
+      .getAllByText(
+        new RegExp(
+          `^(${LL.SendBitcoinConfirmationScreen.feeLabel()}|${LL.common.type()})$`,
+        ),
+      )
+      .map((label) => label.props.children)
+    expect(labels).toEqual([
+      LL.SendBitcoinConfirmationScreen.feeLabel(),
+      LL.common.type(),
+    ])
+    expect(screen.getByText(LL.common.intraledger())).toBeTruthy()
+  })
+
+  /** The card's labels read as captions, regular in textSecondary, and its values stay
+   *  bold in the text colour (blink-wip#2354). */
+  it("draws the details card's labels regular in textSecondary", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    for (const label of [LL.SendBitcoinConfirmationScreen.feeLabel(), LL.common.type()]) {
+      expect(StyleSheet.flatten(screen.getByText(label).props.style)).toEqual(
+        expect.objectContaining({ fontFamily: fonts.regular, color: light.grey1 }),
+      )
+    }
+    expect(
+      StyleSheet.flatten(screen.getByText(LL.common.intraledger()).props.style),
+    ).toEqual(expect.objectContaining({ fontFamily: fonts.bold, color: light.black }))
   })
 
   it("Send Screen Confirmation - Lightning lnurl Payment", async () => {
@@ -759,7 +828,8 @@ describe("SendBitcoinConfirmationScreen", () => {
         screen.queryByText(i18nObject("en").SendBitcoinConfirmationScreen.receipt()),
       ).toBeNull()
       expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe(
-        i18nObject("en").SendBitcoinConfirmationScreen.sending(),
+        PaymentDetailsLightning.createLnurlPaymentDetails(defaultLightningParams)
+          .destination,
       )
       expect(navigationDispatchMock).toHaveBeenCalledTimes(1)
     })
@@ -2532,20 +2602,80 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
   })
 
   describe("sections", () => {
-    it("renders the hero, Destination, From Balance and Details in that order", async () => {
+    /** The destination reads in the hero, with no field of its own; the details card
+     *  comes before the wallet card, and neither has a title (blink-wip#2354). */
+    it("renders the hero, the details card and the wallet card in that order", async () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
+      const balance = screen.getByTestId(`${WalletCurrency.Btc} Wallet Balance`).props
+        .children as string
       const positions = [
-        LL.SendBitcoinConfirmationScreen.sending(),
-        `${LL.SendBitcoinScreen.destination()}`,
-        LL.SendBitcoinConfirmationScreen.fromBalance(),
-        LL.SendBitcoinConfirmationScreen.details(),
-        // The destination label carries its payment type ("Destination - Intraledger"), so
-        // each section is found by the start of its string rather than the whole of it.
+        "test@blink.sv",
+        LL.SendBitcoinConfirmationScreen.feeLabel(),
+        balance,
       ].map(textPosition)
 
       expect(positions.every((position) => position >= 0)).toBe(true)
       expect([...positions].sort((a, b) => a - b)).toEqual(positions)
+    })
+
+    it("draws the details and wallet cards without titles", async () => {
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.details())).toBeNull()
+      expect(
+        screen.queryByText(LL.SendBitcoinConfirmationScreen.fromBalance()),
+      ).toBeNull()
+    })
+
+    /** As drawn: the hero at the top, the cards at the bottom with the free space between,
+     *  and 20 from the wallet card to the CTA (10 here, 10 on the slider's container). */
+    it("sits the cards at the bottom, 20 above the CTA", async () => {
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      const content = StyleSheet.flatten(
+        screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle,
+      )
+      expect(content).toEqual(
+        expect.objectContaining({
+          flexGrow: 1,
+          justifyContent: "space-between",
+          paddingBottom: 10,
+        }),
+      )
+    })
+
+    /** A short phone spaces the hero, the cards and the CTA an even 10, as amount entry
+     *  does: nothing under the cards, so the slider's own 10 is the whole gap above it. */
+    describe("spacing", () => {
+      const gaps = () => {
+        const content = StyleSheet.flatten(
+          screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle,
+        )
+        let cards: number | undefined
+        let at = screen.getByTestId(`${WalletCurrency.Btc} Wallet Balance`).parent
+        for (; at && cards === undefined; at = at.parent) {
+          cards = StyleSheet.flatten(at.props.style)?.rowGap
+        }
+        return { blocks: content.rowGap, cards, underCards: content.paddingBottom }
+      }
+
+      afterEach(() => {
+        mockIsSmallDevice = false
+      })
+
+      it("keeps 14 between blocks and cards and 10 under the cards", async () => {
+        await renderReview(buildBtcSettlementRoute(1000))
+
+        expect(gaps()).toEqual({ blocks: 14, cards: 14, underCards: 10 })
+      })
+
+      it("sets the gaps to 10 and drops the one under the cards on a small device", async () => {
+        mockIsSmallDevice = true
+        await renderReview(buildBtcSettlementRoute(1000))
+
+        expect(gaps()).toEqual({ blocks: 10, cards: 10, underCards: 0 })
+      })
     })
 
     it("shows the same amounts in the hero that it hands to the completed screen", async () => {
@@ -2570,11 +2700,12 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       expect(completed?.params.satAmount).toBe(secondary)
     })
 
-    it("copies the destination as the Destination field shows it", async () => {
+    it("copies the destination as the hero shows it", async () => {
       await renderReview(buildBtcSettlementRoute(1000))
-      const shown = screen.getByTestId(SEND_REVIEW_DESTINATION_TEST_ID).props.children
+      const caption = screen.getByTestId(SEND_HERO_CAPTION_TEST_ID)
+      const shown = caption.props.children
 
-      fireEvent.press(screen.getByTestId("send-review-copy-destination"))
+      fireEvent.press(caption)
 
       expect(shown).toMatch(/^test@/)
       expect(copyToClipboardMock).toHaveBeenCalledWith(
@@ -2607,18 +2738,18 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       expect(screen.queryByTestId("Successful Fee")).toBeNull()
     })
 
-    it("shows the fee error under the card, not in the Fee row, and outlines the card red when the quote fails", async () => {
+    it("shows the fee error in the slot under the amount, not in the Fee row, and outlines the card red when the quote fails", async () => {
       mockUseFee.mockReturnValue({ status: "error" })
       await renderReview(buildBtcSettlementRoute(1000))
 
-      expect(textPosition(LL.common.feeError())).toBeGreaterThan(
+      expect(textPosition(LL.common.feeError())).toBeLessThan(
         textPosition(LL.SendBitcoinConfirmationScreen.feeLabel()),
       )
       expect(screen.getByText("—")).toBeTruthy()
       expect(outlineColor()).toBe(colors.light.error)
     })
 
-    it("marks a maximum fee with * and explains it under the card, in grey", async () => {
+    it("marks a maximum fee with * and explains it in the slot under the amount, in grey", async () => {
       mockUseFee.mockReturnValue({
         status: "error",
         amount: { amount: 10, currency: WalletCurrency.Btc, currencyCode: "BTC" },
@@ -2677,7 +2808,46 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
     })
   })
 
-  describe("notices under Details", () => {
+  describe("notices in the slot under the amount", () => {
+    /** The slot's view: the nearest one above a notice that holds the slot's height. */
+    const slotOf = (node: ReturnType<typeof screen.getByText>) => {
+      let at: typeof node | null = node
+      while (at && StyleSheet.flatten(at.props.style)?.minHeight !== 24) at = at.parent
+      if (!at) throw new Error("the notice is not in the slot")
+      return at
+    }
+
+    /** One line, 5 under the amount, above the cards, as drawn (blink-wip#2354); its
+     *  actions follow the line inside it, so they never move the cards. */
+    it("holds the line and its action above the details card, 5 under the amount", async () => {
+      btcBalance(1050)
+      btcFee(100)
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      const [message] = screen.getAllByText(/Total exceeds your balance/)
+      const [chip] = screen.getAllByText(LL.SendBitcoinConfirmationScreen.changeAmount())
+      const slot = slotOf(message)
+
+      expect(StyleSheet.flatten(slot.props.style)).toEqual(
+        expect.objectContaining({ marginTop: 5, minHeight: 24 }),
+      )
+      expect(slotOf(chip)).toBe(slot)
+      expect(textPosition("Total exceeds your balance")).toBeLessThan(
+        textPosition(LL.SendBitcoinConfirmationScreen.feeLabel()),
+      )
+    })
+
+    it("shows a blocking error ahead of the high-fee advice", async () => {
+      btcBalance(1050)
+      btcFee(100)
+      await renderReview(buildOnchainRoute(1000, { payoutSpeed: PayoutSpeed.Fast }))
+
+      expect(screen.getAllByText(/Total exceeds your balance/).length).toBeGreaterThan(0)
+      expect(
+        screen.queryByText(LL.SendBitcoinConfirmationScreen.lightningRecommended()),
+      ).toBeNull()
+    })
+
     it("outlines the card red, explains the shortfall and offers Change amount when the total exceeds the balance", async () => {
       btcBalance(1050)
       btcFee(100)
@@ -3019,7 +3189,14 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
       expect(heroLines()).toEqual(["₦10", "1,000 SAT"])
-      expect(feeRow()).toBe("₦1 (50 SAT)")
+      expect(feeRow()).toBe("~ ₦1 (50 SAT)")
+    })
+
+    it("writes a free Blink-to-Blink send's fee as exact, with no ~", async () => {
+      btcFee(0)
+      await renderReview(buildBtcSettlementRoute(1000))
+
+      expect(feeRow()).toBe("₦0 (0 SAT)")
     })
 
     it("leads the hero and Fee row with sats when the sender typed in sats", async () => {
@@ -3028,10 +3205,10 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       await renderReview(buildBtcSettlementRoute(1000))
 
       expect(heroLines()).toEqual(["1,000 SAT", "₦10"])
-      expect(feeRow()).toBe("50 SAT (₦1)")
+      expect(feeRow()).toBe("50 SAT (~ ₦1)")
     })
 
-    it("pairs the display currency with dollars, not sats, for a dollar wallet", async () => {
+    it("leads a dollar wallet's fee charged in sats with its dollars, marked ~, and the sats", async () => {
       mockUseSendBalances.mockReturnValue({
         btcWallet: {
           id: "btc-wallet-id",
@@ -3049,7 +3226,7 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       await renderReview(buildUsdSettlementRoute(999))
 
       expect(heroLines()).toEqual(["$9.99", "₦10"])
-      expect(feeRow()).toBe("$0.01 (₦1)")
+      expect(feeRow()).toBe("~ $0.01 (50 SAT)")
     })
 
     it("leads a fixed amount with the display currency whatever the sender last typed in", async () => {
@@ -3064,7 +3241,7 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       } as unknown as ReturnType<typeof buildBtcSettlementRoute>)
 
       expect(heroLines()).toEqual(["₦10", "1,000 SAT"])
-      expect(feeRow()).toBe("₦1 (50 SAT)")
+      expect(feeRow()).toBe("~ ₦1 (50 SAT)")
     })
   })
 
@@ -3805,8 +3982,16 @@ describe("SendBitcoinConfirmationScreen — high-fee sheet (blink-wip#1323)", ()
     expect(highFeeSheet()).toBeTruthy()
   })
 
-  it("stays closed while the fee is under half the amount", async () => {
-    quoteFee(4999)
+  it("opens once the fee is just over a quarter of the amount", async () => {
+    quoteFee(2501)
+    await renderReview()
+
+    expect(highFeeSheet()).toBeTruthy()
+  })
+
+  it("stays closed while the fee is a quarter of the amount", async () => {
+    // $25.00 of $100.00 is not "more than 25%".
+    quoteFee(2500)
     await renderReview()
 
     expect(highFeeSheet()).toBeNull()
@@ -3972,7 +4157,7 @@ describe("SendBitcoinConfirmationScreen — Sent", () => {
   const dissolvingWrappers = () => [
     hidingWrapper(screen.getByLabelText("Go back", { includeHiddenElements: true })),
     hidingWrapper(
-      screen.getByText(LL.SendBitcoinConfirmationScreen.fromBalance(), {
+      screen.getByText(LL.SendBitcoinConfirmationScreen.feeLabel(), {
         includeHiddenElements: true,
       }),
     ),
@@ -4032,7 +4217,7 @@ describe("SendBitcoinConfirmationScreen — Sent", () => {
 
     expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.receipt())).toBeNull()
     expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe(
-      LL.SendBitcoinConfirmationScreen.sending(),
+      "test@blink.sv",
     )
   })
 

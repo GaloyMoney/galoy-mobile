@@ -13,6 +13,11 @@ import {
   SendWalletSummary,
 } from "@app/screens/send-bitcoin-screen/amount-entry/send-wallet-summary"
 
+let mockIsSmallDevice = false
+jest.mock("@app/hooks/use-is-small-device", () => ({
+  useIsSmallDevice: () => mockIsSmallDevice,
+}))
+
 jest.mock("@app/components/wallet-switch", () => ({
   WalletSwitch: () => null,
 }))
@@ -195,5 +200,50 @@ describe("SendWalletSummary", () => {
     rerender(bitcoinCard)
     expect(screen.getByLabelText("Bitcoin").props.accessibilityRole).toBeUndefined()
     expect(screen.queryByLabelText(/741 SAT/)).toBeNull()
+  })
+
+  /** A short phone slims the card to 60 (blink-wip#2351): 9 + 40 of text + 9, plus the
+   *  1 border top and bottom. */
+  describe("small device", () => {
+    const cardStyle = () =>
+      StyleSheet.flatten(screen.getByTestId("choose-wallet-to-send-from").props.style)
+
+    afterEach(() => {
+      mockIsSmallDevice = false
+    })
+
+    it("keeps 14 padding on a regular device", () => {
+      render(bitcoinCard)
+
+      expect(cardStyle()).toEqual(
+        expect.objectContaining({ paddingVertical: 14, minHeight: 67 }),
+      )
+    })
+
+    it("pads the card 9 top and bottom, and lets it go down to 60", () => {
+      mockIsSmallDevice = true
+      render(bitcoinCard)
+
+      expect(cardStyle()).toEqual(
+        expect.objectContaining({ paddingVertical: 9, minHeight: 60 }),
+      )
+    })
+
+    it("keeps the 1 border, so the error outline still shows", () => {
+      mockIsSmallDevice = true
+      render(
+        <ThemeProvider theme={theme}>
+          <SendWalletSummary
+            currency={WalletCurrency.Btc}
+            balancePrimary="741 SAT"
+            hasError
+          />
+        </ThemeProvider>,
+      )
+
+      expect(cardStyle()).toEqual(
+        expect.objectContaining({ borderWidth: 1, borderColor: light.error }),
+      )
+    })
   })
 })

@@ -2434,8 +2434,14 @@
     "addAmount": "Додај износ",
     "slideToSelectAmount": "Превуците за избор износа",
     "lowFunds": "Nedovoljno sredstava",
-    "amountExceed": "Износ прелази ваше стање од {balance: string}",
+    "amountExceed": "Премашује расположиви салдо",
     "amountExceedsLimit": "Износ прелази ваш дневни лимит од {limit: string}",
+    "amountExceedsLimitUpgrade": "Износ прелази ваш дневни лимит од {limit: string}. Да бисте повећали лимит, <link>Надоградите</link>",
+    "amountExceedsLimitSupport": "Износ прелази ваш дневни лимит од {limit: string}. Да бисте повећали лимит, <link>Контактирајте подршку</link>",
+    "exceedsDailyLimit": "Прелази ваш дневни лимит",
+    "amountMaximum": "Највише {maxAmount: string}",
+    "amountMinimum": "Најмање {minAmount: string}",
+    "errorLineHint": "Приказује детаље",
     "limitsUnavailable": "Нисмо могли да проверимо ваш дневни лимит. Покушајте поново за тренутак.",
     "problemSheetTitle": "Мали проблем",
     "changeDestination": "Промени дестинацију",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "„lnurl“ сервер је одговорио рачуном са нетачним износом.",
     "highFeeSheet": {
       "title": "Упозорење о високој провизији!",
-      "body": "Ваша провизија износи 50% или више од износа који шаљете. Да ли сте сигурни да желите да наставите?",
+      "body": "Ваша провизија износи више од 25% износа који шаљете. Да ли сте сигурни да желите да наставите?",
       "cancelPayment": "Откажи плаћање",
       "acceptFee": "Прихвати провизију"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Економично",
     "recommended": "Препоручено",
     "walletOffline": "Ваш новчаник је офлајн. Проверите везу и покушајте поново.",
-    "sdkInsufficientFunds": "Nedovoljno sredstava za ovu transakciju.",
-    "sdkAmountTooLow": "Iznos je prenizak za on-chain transakciju.",
+    "sdkInsufficientFunds": "Недовољно средстава",
+    "sdkAmountTooLow": "Премало за on-chain",
     "sdkNetworkError": "Greška mreže. Proverite vezu i pokušajte ponovo.",
     "sdkGenericError": "Nije moguće proceniti naknade. Pokušajte sa drugim iznosom.",
     "onchainSelfPayment": "Ovo je adresa vašeg sopstvenog novčanika. Ne možete poslati on-chain uplatu sami sebi."
@@ -2810,6 +2816,7 @@
     "title": "Set {bankName: string} address",
     "mainTitle": "Изаберите Lightning адресу",
     "setLightningAddress": "Подесите Lightning адресу",
+    "addressSet": "Lightning адреса је подешена",
     "Errors": {
       "tooShort": "Address must be at least 3 characters long",
       "tooLong": "Address must be at most 50 characters long",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "To confirm your email address, enter the code we just sent you on {email: string}",
+    "emailVerified": "Имејл је потврђен",
     "success": "Email {email: string} confirmed successfully"
   },
   "EmailLoginInitiateScreen": {

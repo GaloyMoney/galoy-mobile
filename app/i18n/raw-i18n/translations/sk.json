@@ -2434,8 +2434,14 @@
     "addAmount": "Pridať sumu",
     "slideToSelectAmount": "Posunutím vyberte sumu",
     "lowFunds": "Nedostatok prostriedkov",
-    "amountExceed": "Suma prekračuje váš zostatok vo výške {balance: string}",
+    "amountExceed": "Prekračuje dostupný zostatok",
     "amountExceedsLimit": "Suma prekračuje váš zostávajúci denný limit {limit: string}",
+    "amountExceedsLimitUpgrade": "Suma prekračuje váš zostávajúci denný limit {limit: string}. Na zvýšenie limitu <link>vylepšite účet</link>",
+    "amountExceedsLimitSupport": "Suma prekračuje váš zostávajúci denný limit {limit: string}. Na zvýšenie limitu <link>kontaktujte podporu</link>",
+    "exceedsDailyLimit": "Prekračuje váš denný limit",
+    "amountMaximum": "Maximálne {maxAmount: string}",
+    "amountMinimum": "Minimálne {minAmount: string}",
+    "errorLineHint": "Zobrazí podrobnosti",
     "limitsUnavailable": "Nepodarilo sa overiť váš denný limit. Skúste to o chvíľu znova.",
     "problemSheetTitle": "Malý problém",
     "changeDestination": "Zmeniť príjemcu",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Server lnurl odpovedal faktúrou s nesprávnou sumou.",
     "highFeeSheet": {
       "title": "Upozornenie na vysoké poplatky!",
-      "body": "Váš poplatok je 50 % alebo viac z odosielanej sumy. Naozaj chcete pokračovať?",
+      "body": "Váš poplatok je viac ako 25% z odosielanej sumy. Naozaj chcete pokračovať?",
       "cancelPayment": "Zrušiť platbu",
       "acceptFee": "Prijať poplatok"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Ekonomický",
     "recommended": "Odporúčané",
     "walletOffline": "Vaša peňaženka je offline. Skontrolujte pripojenie a skúste to znova.",
-    "sdkInsufficientFunds": "Nedostatok prostriedkov pre túto transakciu.",
-    "sdkAmountTooLow": "Suma je príliš nízka pre on-chain transakciu.",
+    "sdkInsufficientFunds": "Nedostatok prostriedkov",
+    "sdkAmountTooLow": "Príliš málo pre on-chain",
     "sdkNetworkError": "Chyba siete. Skontrolujte pripojenie a skúste to znova.",
     "sdkGenericError": "Nie je možné odhadnúť poplatky. Skúste inú sumu.",
     "onchainSelfPayment": "Toto je adresa vašej vlastnej peňaženky. Nemôžete poslať on-chain platbu sami sebe."
@@ -2810,6 +2816,7 @@
     "title": "Nastavte adresu {bankName: string}",
     "mainTitle": "Zvoľte Lightning adresu",
     "setLightningAddress": "Nastavte Lightning adresu",
+    "addressSet": "Lightning adresa nastavená",
     "Errors": {
       "tooShort": "Adresa musí mať aspoň 3 znaky",
       "tooLong": "Adresa môže mať maximálne 50 znakov",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Ak chcete potvrdiť svoju e-mailovú adresu, zadajte kód, ktorý sme vám práve poslali na {email: string}.",
+    "emailVerified": "E-mail overený",
     "success": "E-mail {email: string} bol úspešne potvrdený"
   },
   "EmailLoginInitiateScreen": {

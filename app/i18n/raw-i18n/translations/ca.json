@@ -2434,8 +2434,14 @@
     "addAmount": "Afegir import",
     "slideToSelectAmount": "Llisca per triar l'import",
     "lowFunds": "Fons insuficients",
-    "amountExceed": "L'import excedeix el teu saldo {balance: string}",
+    "amountExceed": "Supera el saldo disponible",
     "amountExceedsLimit": "La quantitat supera el teu límit diari restant de {limit: string}",
+    "amountExceedsLimitUpgrade": "La quantitat supera el teu límit diari restant de {limit: string}. Per augmentar el teu límit, <link>Actualitza</link>",
+    "amountExceedsLimitSupport": "La quantitat supera el teu límit diari restant de {limit: string}. Per augmentar el teu límit, <link>Contacta amb el suport</link>",
+    "exceedsDailyLimit": "Supera el teu límit diari",
+    "amountMaximum": "Màxim {maxAmount: string}",
+    "amountMinimum": "Mínim {minAmount: string}",
+    "errorLineHint": "Mostra els detalls",
     "limitsUnavailable": "No hem pogut comprovar el teu límit diari. Torna-ho a provar d'aquí a un moment.",
     "problemSheetTitle": "Un petit problema",
     "changeDestination": "Canvia la destinació",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "El servidor de lnurl ha enviat una factura amb un import incorrecte.",
     "highFeeSheet": {
       "title": "Alerta d'altes comissions !",
-      "body": "La teva comissió és el 50% o més de l'import que envies. Segur que vols continuar?",
+      "body": "La teva comissió és més del 25% de l'import que envies. Segur que vols continuar?",
       "cancelPayment": "Cancel·la el pagament",
       "acceptFee": "Accepta la comissió"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Econòmic",
     "recommended": "Recomanat",
     "walletOffline": "La teva cartera està fora de línia. Si us plau, comprova la connexió i torna-ho a provar.",
-    "sdkInsufficientFunds": "No hi ha prou fons per a aquesta transacció.",
-    "sdkAmountTooLow": "L'import és massa baix per a una transacció on-chain.",
+    "sdkInsufficientFunds": "Fons insuficients",
+    "sdkAmountTooLow": "Massa baix per a on-chain",
     "sdkNetworkError": "Error de xarxa. Comproveu la connexió i torneu-ho a provar.",
     "sdkGenericError": "No s'han pogut estimar les comissions. Proveu un import diferent.",
     "onchainSelfPayment": "Aquesta és l'adreça del vostre propi moneder. No us podeu enviar un pagament on-chain a vós mateix."
@@ -2810,6 +2816,7 @@
     "title": "Estableix la teva adreça {bankName: string} ",
     "mainTitle": "Tria l'adreça Lightning",
     "setLightningAddress": "Configura la adreça Lightning",
+    "addressSet": "Adreça Lightning configurada",
     "Errors": {
       "tooShort": "L'adreça ha de tenir almenys 3 caràcters",
       "tooLong": "L'adreça pot ser com a màxim de 50 caràcters",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Per confirmar la teva adreça electrònica, introdueix el codi que hem enviat a {email: string}",
+    "emailVerified": "Correu electrònic verificat",
     "success": "El correu electrònic {email: string} s'ha confirmat correctament"
   },
   "EmailLoginInitiateScreen": {

@@ -11,6 +11,7 @@ import { makeStyles, Text } from "@rn-vui/themed"
 import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
 import { WalletSwitch } from "@app/components/wallet-switch"
 import { WalletCurrency } from "@app/graphql/generated"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 import { radius } from "@app/rne-theme/radius"
@@ -56,6 +57,7 @@ export const SendWalletSummary: React.FC<SendWalletSummaryProps> = ({
 }) => {
   const styles = useStyles()
   const { LL } = useI18nContext()
+  const isSmallDevice = useIsSmallDevice()
 
   const progress = useSharedValue(1)
   const previousCurrency = useSharedValue(currency)
@@ -95,6 +97,7 @@ export const SendWalletSummary: React.FC<SendWalletSummaryProps> = ({
       {...testProps(SEND_WALLET_SUMMARY_TEST_ID)}
       style={({ pressed }) => [
         styles.card,
+        isSmallDevice && styles.cardCompact,
         inactive && styles.cardInactive,
         hasError && styles.cardError,
         pressed && onSwitch && styles.cardPressed,
@@ -167,6 +170,12 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.transparent,
     paddingHorizontal: 14,
     paddingVertical: 14,
+  },
+  /** A short phone's card: 60 with the border, which stays to show the error state. The
+   *  receive row's compact size matches it. */
+  cardCompact: {
+    minHeight: 60,
+    paddingVertical: 9,
   },
   cardInactive: staticSurface(colors),
   cardError: {

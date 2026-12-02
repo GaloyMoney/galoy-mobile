@@ -2434,8 +2434,14 @@
     "addAmount": "Tilføj beløb",
     "slideToSelectAmount": "Skub for at vælge beløb",
     "lowFunds": "Ikke nok midler",
-    "amountExceed": "Beløbet overstiger din saldo på {balance: string}",
+    "amountExceed": "Overstiger tilgængelig saldo",
     "amountExceedsLimit": "Beløbet overstiger din resterende daglige grænse på {limit: string}",
+    "amountExceedsLimitUpgrade": "Beløbet overstiger din resterende daglige grænse på {limit: string}. For at hæve din grænse, <link>Opgrader</link>",
+    "amountExceedsLimitSupport": "Beløbet overstiger din resterende daglige grænse på {limit: string}. For at hæve din grænse, <link>Kontakt support</link>",
+    "exceedsDailyLimit": "Overstiger din daglige grænse",
+    "amountMaximum": "Maksimum {maxAmount: string}",
+    "amountMinimum": "Minimum {minAmount: string}",
+    "errorLineHint": "Viser detaljerne",
     "limitsUnavailable": "Vi kunne ikke tjekke din daglige grænse. Prøv igen om et øjeblik.",
     "problemSheetTitle": "Et lille problem",
     "changeDestination": "Skift modtager",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "LNURL-serveren svarede med en faktura med en forkert beløbsangivelse.",
     "highFeeSheet": {
       "title": "Advarsel om højt gebyr!",
-      "body": "Dit gebyr er 50 % eller mere af det beløb, du sender. Er du sikker på, at du vil fortsætte?",
+      "body": "Dit gebyr er mere end 25% af det beløb, du sender. Er du sikker på, at du vil fortsætte?",
       "cancelPayment": "Annuller betaling",
       "acceptFee": "Accepter gebyr"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Økonomi",
     "recommended": "Anbefalet",
     "walletOffline": "Din tegnebog er offline. Tjek venligst din forbindelse og prøv igen.",
-    "sdkInsufficientFunds": "Ikke nok midler til denne transaktion.",
-    "sdkAmountTooLow": "Beløbet er for lavt til en on-chain transaktion.",
+    "sdkInsufficientFunds": "Utilstrækkelige midler",
+    "sdkAmountTooLow": "For lavt til on-chain",
     "sdkNetworkError": "Netværksfejl. Tjek din forbindelse og prøv igen.",
     "sdkGenericError": "Kan ikke estimere gebyrer. Prøv venligst et andet beløb.",
     "onchainSelfPayment": "Dette er din egen wallets adresse. Du kan ikke sende en on-chain betaling til dig selv."
@@ -2810,6 +2816,7 @@
     "title": "Indstil {bankName: string} adresse",
     "mainTitle": "Vælg Lightning-adresse",
     "setLightningAddress": "Indstil Lightning-adresse",
+    "addressSet": "Lightning-adresse indstillet",
     "Errors": {
       "tooShort": "Adressen skal være mindst 3 tegn lang",
       "tooLong": "Adressen må maksimalt være 50 tegn lang",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "For at bekræfte din e-mail-adresse skal du indtaste koden, vi lige har sendt dig på {email: string}",
+    "emailVerified": "E-mail bekræftet",
     "success": "E-mail {email: string} bekræftet med succes"
   },
   "EmailLoginInitiateScreen": {

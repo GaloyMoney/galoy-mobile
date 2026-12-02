@@ -35,6 +35,9 @@ type IconHeroProps = {
   /** Grows the icon frame, where the glyph swaps for a larger one (the send flow's sent
    *  badge). */
   iconFrameStyle?: StyleProp<AnimatedStyle<ViewStyle>>
+  /** Off drops the icon and its gap, leaving the text alone (the send amount step on a
+   *  small device). */
+  hasIcon?: boolean
 }
 
 export const IconHero: React.FC<IconHeroProps> = ({
@@ -48,6 +51,7 @@ export const IconHero: React.FC<IconHeroProps> = ({
   hasIconBackground = true,
   compact = false,
   iconFrameStyle,
+  hasIcon = true,
 }) => {
   const styles = useStyles()
 
@@ -58,19 +62,21 @@ export const IconHero: React.FC<IconHeroProps> = ({
 
   return (
     <View style={[styles.container, compact && styles.containerCompact]}>
-      <Animated.View
-        style={[
-          styles.iconContainer,
-          hasIconBackground && styles.iconBackground,
-          iconFrameStyle,
-        ]}
-      >
-        {typeof icon === "string" ? (
-          <GaloyIcon name={icon} size={iconSize} color={iconColor} />
-        ) : (
-          icon
-        )}
-      </Animated.View>
+      {hasIcon ? (
+        <Animated.View
+          style={[
+            styles.iconContainer,
+            hasIconBackground && styles.iconBackground,
+            iconFrameStyle,
+          ]}
+        >
+          {typeof icon === "string" ? (
+            <GaloyIcon name={icon} size={iconSize} color={iconColor} />
+          ) : (
+            icon
+          )}
+        </Animated.View>
+      ) : null}
       <View style={[styles.textContainer, compact && styles.textContainerCompact]}>
         {caption}
         {isPlainTextTitle ? (

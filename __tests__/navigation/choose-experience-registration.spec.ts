@@ -4,7 +4,7 @@ import { readFileSync } from "fs"
 // RootNavigator would mean mocking dozens of screens and providers. The predicate itself is
 // covered in stack-param-lists.spec.ts; what is worth pinning here is that the registration
 // keeps asking it, since a header that quietly goes back to a static object would restore
-// the back arrow for restore and migration without failing anything else.
+// the back arrow for restore without failing anything else.
 describe("choose experience registration in root-navigator", () => {
   const navigatorSource = readFileSync(
     require.resolve("@app/navigation/root-navigator"),

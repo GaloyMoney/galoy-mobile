@@ -2434,8 +2434,14 @@
     "addAmount": "Adaugă suma",
     "slideToSelectAmount": "Glisați pentru a alege suma",
     "lowFunds": "Fonduri insuficiente",
-    "amountExceed": "Suma depășește soldul de {balance: string}",
+    "amountExceed": "Depășește soldul disponibil",
     "amountExceedsLimit": "Suma depășește limita zilnică rămasă de {limit: string}",
+    "amountExceedsLimitUpgrade": "Suma depășește limita zilnică rămasă de {limit: string}. Pentru a-ți mări limita, <link>Fă upgrade</link>",
+    "amountExceedsLimitSupport": "Suma depășește limita zilnică rămasă de {limit: string}. Pentru a-ți mări limita, <link>Contactează asistența</link>",
+    "exceedsDailyLimit": "Depășește limita ta zilnică",
+    "amountMaximum": "Maximum {maxAmount: string}",
+    "amountMinimum": "Minimum {minAmount: string}",
+    "errorLineHint": "Afișează detaliile",
     "limitsUnavailable": "Nu am putut verifica limita dumneavoastră zilnică. Încercați din nou peste câteva momente.",
     "problemSheetTitle": "O mică problemă",
     "changeDestination": "Schimbă destinația",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Serverul lnurl a răspuns cu o factură cu o sumă incorectă.",
     "highFeeSheet": {
       "title": "Alertă de taxă mare!",
-      "body": "Taxa ta este de 50% sau mai mult din suma pe care o trimiți. Sigur vrei să continui?",
+      "body": "Taxa ta este mai mare de 25% din suma pe care o trimiți. Sigur vrei să continui?",
       "cancelPayment": "Anulează plata",
       "acceptFee": "Acceptă taxa"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Economic",
     "recommended": "Recomandat",
     "walletOffline": "Portofelul tău este offline. Te rugăm să verifici conexiunea și să încerci din nou.",
-    "sdkInsufficientFunds": "Fonduri insuficiente pentru această tranzacție.",
-    "sdkAmountTooLow": "Suma este prea mică pentru o tranzacție on-chain.",
+    "sdkInsufficientFunds": "Fonduri insuficiente",
+    "sdkAmountTooLow": "Prea puțin pentru on-chain",
     "sdkNetworkError": "Eroare de rețea. Verificați conexiunea și încercați din nou.",
     "sdkGenericError": "Nu se pot estima comisioanele. Încercați o sumă diferită.",
     "onchainSelfPayment": "Aceasta este adresa propriului portofel. Nu vă puteți trimite o plată on-chain dumneavoastră înșivă."
@@ -2810,6 +2816,7 @@
     "title": "Setare {bankName: string} adresă",
     "mainTitle": "Alegeți Adresa Lightning",
     "setLightningAddress": "Setare adresă Lightning",
+    "addressSet": "Adresă Lightning setată",
     "Errors": {
       "tooShort": "Adresa trebuie să aibă cel puțin 3 caractere",
       "tooLong": "Adresa poate să aibă cel mult 50 de caractere",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Pentru a vă confirma adresa de e-mail, introduceți codul pe care tocmai vi l-am trimis pe {email: string}",
+    "emailVerified": "E-mail verificat",
     "success": "E-mail {email: string} confirmat cu succes"
   },
   "EmailLoginInitiateScreen": {

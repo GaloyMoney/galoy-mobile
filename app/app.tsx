@@ -41,6 +41,7 @@ import { BackupStateProvider } from "./self-custodial/providers/backup-state"
 import { SelfCustodialFiatRatesProvider } from "./self-custodial/providers/fiat-rates"
 import { SelfCustodialWalletProvider } from "./self-custodial/providers/wallet"
 import { GaloyClient } from "./graphql/client"
+import { UsableHeightProvider } from "./hooks/use-is-small-device"
 import { NetworkErrorComponent } from "./graphql/network-error-component"
 import TypesafeI18n from "./i18n/i18n-react"
 import { loadLocale } from "./i18n/i18n-util.sync"
@@ -119,7 +120,11 @@ export const App = () => (
                                                     <DisplayCurrencyFromRegionMount />
                                                     <RecoveryBundleListenerMount />
                                                     <LaunchCleanupMount />
-                                                    <RootStack />
+                                                    {/* Every screen that sizes itself to the
+                                                        device reads its usable height from here. */}
+                                                    <UsableHeightProvider>
+                                                      <RootStack />
+                                                    </UsableHeightProvider>
                                                     <NetworkErrorComponent />
                                                     <ActionModals />
                                                     <SelfCustodialSplashMount />

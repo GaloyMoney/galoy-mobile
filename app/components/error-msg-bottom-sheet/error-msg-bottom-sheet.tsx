@@ -13,7 +13,8 @@ type ErrorMsgBottomSheetProps = {
   isVisible: boolean
   onClose: () => void
   title: string
-  body: string
+  /** Usually text; a node for a body that carries a link, styled as the text one is. */
+  body: React.ReactNode
   primaryLabel: string
   onPrimaryPress: () => void
   /** A second way on, under the action, for a warning the user may accept. */
@@ -22,6 +23,8 @@ type ErrorMsgBottomSheetProps = {
   /** False for a notice the user only acknowledges: nothing failed, so nothing buzzes.
    *  Errors and warnings keep the error haptic. */
   hasHaptic?: boolean
+  /** Called once the sheet's window has gone, for a modal that has to follow it. */
+  onHidden?: () => void
   testID?: string
 }
 
@@ -52,6 +55,7 @@ export const ErrorMsgBottomSheet: React.FC<ErrorMsgBottomSheetProps> = ({
   secondaryLabel,
   onSecondaryPress,
   hasHaptic = true,
+  onHidden,
   testID,
 }) => {
   const { bottom } = useSafeAreaInsets()
@@ -69,6 +73,7 @@ export const ErrorMsgBottomSheet: React.FC<ErrorMsgBottomSheetProps> = ({
     <BottomSheet
       isVisible={isVisible}
       onClose={onClose}
+      onHidden={onHidden}
       restsOnHeader
       expandable={false}
       outline="top"

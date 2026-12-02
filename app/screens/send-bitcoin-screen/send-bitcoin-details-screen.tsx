@@ -34,6 +34,7 @@ import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { ErrorHaptic } from "@app/hooks/use-error-haptic"
 import { useInitialAccessibilityFocus } from "@app/hooks/use-initial-accessibility-focus"
 import { useKeyboardVisible } from "@app/hooks/use-keyboard-visible"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { radius } from "@app/rne-theme/radius"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
@@ -62,7 +63,8 @@ import {
 } from "./amount-entry/amount-entry-error-sheet"
 import { AmountSlider } from "./amount-entry/amount-slider"
 import { SendWalletSummary } from "./amount-entry/send-wallet-summary"
-import { formatDestination } from "./format-destination"
+import { amountEntryErrorLine } from "./amount-entry/amount-entry-error-line"
+import { copyableDestination, formatDestination } from "./format-destination"
 import { HighFeeSheet } from "./high-fee-sheet"
 import { SendHero } from "./send-hero"
 import {
@@ -133,12 +135,13 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
   } = useTheme()
-  const styles = useStyles()
+  const styles = useStyles({
+    isSmallDevice: useIsSmallDevice(),
+    headerHeight: useContext(HeaderHeightContext) ?? 0,
+  })
 
   const navigation =
     useNavigation<NavigationProp<RootStackParamList, "sendBitcoinDetails">>()
-
-  const { currentLevel } = useLevel()
 
   const {
     wallets,
@@ -154,7 +157,6 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     useDisplayCurrency()
   const { LL } = useI18nContext()
   const { copyToClipboard } = useClipboard()
-  const headerHeight = useContext(HeaderHeightContext)
   /** The note is the only text field here, so a raised keyboard means the note is being
    *  typed: the system keyboard takes the keypad's place, and the bottom inset goes, since
    *  the keyboard covers it. */
@@ -167,6 +169,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   } = useAppConfig()
   const [isLoadingLnurl, setIsLoadingLnurl] = useState(false)
   const [isHighFeeSheetVisible, setIsHighFeeSheetVisible] = useState(false)
+  const [errorSheetReopens, setErrorSheetReopens] = useState(0)
   /** The thumb is held: the screen holds its scroll so the drag stays a drag, and the
    *  on-chain fee is quoted once it is let go. */
   const [isSliding, setIsSliding] = useState(false)
@@ -201,6 +204,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     feeTierErrorMessage,
     isSelfPayment,
     isFeeTierAmountTooLow,
+    feeTierSdkError,
+    feeTierSdkFailures,
     isQuotingFees,
     isQuotingFeesForNext,
     isOnchain,
@@ -228,6 +233,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     if (rebuilt) setPaymentDetail(rebuilt)
   }
 
+  const { currentLevel } = useLevel()
   /** Blink's daily limits govern the custodial account only. A self-custodial send settles
    *  in the device's own wallet, so a signed-in user on that rail is not asked for them. */
   const skipLimits = !useIsAuthed() || isSelfCustodial || !paymentDetail?.paymentType
@@ -415,7 +421,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       const max = toBtcMoneyAmount(lnurlParams.max)
       if (greaterThan({ value: btcAmount, greaterThan: max })) {
         return {
-          message: LL.AmountInputScreen.maxAmountExceeded({
+          message: LL.SendBitcoinScreen.amountMaximum({
             maxAmount: formatMoneyAmount({ moneyAmount: max }),
           }),
           isOverMax: true,
@@ -426,7 +432,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       const min = toBtcMoneyAmount(lnurlParams.min)
       if (lessThan({ value: btcAmount, lessThan: min })) {
         return {
-          message: LL.AmountInputScreen.minAmountNotMet({
+          message: LL.SendBitcoinScreen.amountMinimum({
             minAmount: formatMoneyAmount({ moneyAmount: min }),
           }),
           isOverMax: false,
@@ -437,9 +443,14 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   })()
   const lnurlBoundsErrorMessage = lnurlBoundsError?.message
 
+  const destinationParts = {
+    destination: paymentDetail.destination,
+    paymentType: paymentDetail.paymentType,
+    lnAddressHostname,
+  }
   const handleCopyToClipboard = () => {
     copyToClipboard({
-      content: paymentDetail.destination,
+      content: copyableDestination(destinationParts),
       message: LL.SendBitcoinScreen.copiedDestination(),
     })
   }
@@ -631,21 +642,20 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const isNextLoading =
     isLoadingLnurl || isQuotingFeesForNext || (isQuotingFees && !isNextDisabled)
 
-  /**
-   * The extra-info box shows one message, and an invalid amount is the one the sender can
-   * act on, so a fee error only takes the box once the amount is valid. An unread limit
-   * stays in the box after its sheet is closed, unless an amount problem holds it.
-   */
-  const isAmountBlocked =
-    !amountStatus.validAmount &&
-    amountStatus.invalidReason !== AmountInvalidReason.NoAmount
-  const extraInfoErrorMessage =
-    lnurlError?.message ||
-    lnurlBoundsErrorMessage ||
-    (amountStatus.validAmount ? feeTierErrorMessage : undefined) ||
-    (retryLimits && !isAmountBlocked
-      ? LL.SendBitcoinScreen.limitsUnavailable()
-      : undefined)
+  const errorLine = amountEntryErrorLine({
+    lnurlError,
+    lnurlBoundsErrorMessage,
+    amountStatus,
+    feeErrorMessage: feeTierErrorMessage,
+    feeSdkError: feeTierSdkError,
+    feeFailures: feeTierSdkFailures,
+    isRequotingFee: isQuotingFeesForNext,
+    isSelfPayment,
+    hasLimitsError: Boolean(retryLimits),
+    accountLevel: currentLevel,
+    formatMoneyAmount,
+    LL,
+  })
 
   const walletCurrency = sendingWalletDescriptor.currency
 
@@ -709,8 +719,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       (amountStatus.invalidReason === AmountInvalidReason.InsufficientBalance ||
         amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit))
 
-  /** The note is the last field, so while it is being typed the end of the scroll is the
-   *  note: follow it as the screen shrinks over the keyboard and as the note grows. */
+  /** Only the wallet card sits under the note, so while it is typed the end of the scroll
+   *  keeps it in view: follow it as the screen shrinks over the keyboard and as it grows. */
   const scrollNoteIntoView = () => {
     if (isKeyboardVisible) scrollRef.current?.scrollToEnd({ animated: true })
   }
@@ -724,8 +734,6 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   return (
     <Screen
       preset="fixed"
-      keyboardOffset="navigationHeader"
-      keyboardVerticalOffset={headerHeight}
       avoidKeyboardOnAndroid
       // Android reports a closed keyboard as a keyboard change, which leaves a stale lift.
       // iOS settles back by itself, and needs the lift on as the keyboard starts to move.
@@ -734,15 +742,12 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     >
       <AmountEntryErrorSheet
         lnurlError={lnurlError}
-        limitMessage={
-          !amountStatus.validAmount &&
-          amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
-            ? LL.SendBitcoinScreen.amountExceedsLimit({
-                limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
-              })
-            : undefined
-        }
+        limitMessage={errorLine.limitMessage}
+        limitLink={errorLine.limitLink}
         selfPaymentMessage={isSelfPayment ? feeTierErrorMessage : undefined}
+        feeError={errorLine.sheetFeeError}
+        canSetAmount={paymentDetail.canSetAmount}
+        reopenRequest={errorSheetReopens}
         onRetryLimits={retryLimits}
         onRetry={goToNextScreen || undefined}
         onChangeAmount={clearAmount}
@@ -785,11 +790,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         <View style={styles.amount}>
           <SendHero
             active
-            caption={formatDestination({
-              destination: paymentDetail.destination,
-              paymentType: paymentDetail.paymentType,
-              lnAddressHostname,
-            })}
+            caption={formatDestination(destinationParts)}
             primaryAmount={primaryAmountText}
             secondaryAmount={
               secondaryAmount && formatMoneyAmount({ moneyAmount: secondaryAmount })
@@ -797,8 +798,17 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             primaryCurrency={primaryCurrency}
             isEmpty={paymentDetail.canSetAmount && !hasAmount}
             onSwapCurrency={paymentDetail.canSetAmount ? swapTypedCurrency : undefined}
-            onCaptionLongPress={handleCopyToClipboard}
+            onCaptionPress={handleCopyToClipboard}
           />
+          <View style={styles.errorSlot}>
+            <SendBitcoinDetailsExtraInfo
+              errorMessage={errorLine.message}
+              amountStatus={amountStatus}
+              onPress={
+                errorLine.isInSheet ? () => setErrorSheetReopens((n) => n + 1) : undefined
+              }
+            />
+          </View>
           {paymentDetail.canSetAmount && (
             <AmountSlider
               share={balanceShare}
@@ -810,28 +820,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             />
           )}
         </View>
-        <View style={styles.fields}>
-          {/* The one error slot sits right above the wallet card it is usually about. */}
-          <View style={styles.walletWithError}>
-            <SendBitcoinDetailsExtraInfo
-              errorMessage={extraInfoErrorMessage}
-              amountStatus={amountStatus}
-              currentLevel={currentLevel}
-            />
-            <SendWalletSummary
-              currency={walletCurrency}
-              balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
-              balanceSecondary={
-                walletBalanceSecondary &&
-                formatMoneyAmount({
-                  moneyAmount: walletBalanceSecondary,
-                  isApproximate: true,
-                })
-              }
-              hasError={isAmountError}
-              onSwitch={(!isQuotingFeesForNext && switchWallet) || undefined}
-            />
-          </View>
+        <View testID="send-amount-fields" style={styles.fields}>
           {isOnchain && (
             <FeeTierSelector
               title={LL.SendBitcoinScreen.feeTier()}
@@ -852,11 +841,24 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             fontSize={14}
             style={styles.noteField}
           />
+          <SendWalletSummary
+            currency={walletCurrency}
+            balancePrimary={formatMoneyAmount({ moneyAmount: sendingWalletBalance })}
+            balanceSecondary={
+              walletBalanceSecondary &&
+              formatMoneyAmount({
+                moneyAmount: walletBalanceSecondary,
+                isApproximate: true,
+              })
+            }
+            hasError={isAmountError}
+            onSwitch={(!isQuotingFeesForNext && switchWallet) || undefined}
+          />
         </View>
       </ScrollView>
       <View style={styles.bottom}>
         {paymentDetail.canSetAmount && !isKeyboardVisible && (
-          <View style={styles.pad}>
+          <View testID="send-amount-keypad" style={styles.pad}>
             <CurrencyKeyboard
               onPress={amountPad.onKeyPress}
               disabledKeys={amountPad.disabledKeys}
@@ -882,32 +884,46 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
 export default SendBitcoinDetailsScreen
 
-const useStyles = makeStyles(() => ({
+/** How far the hero rises into the header's band, under the back arrow. */
+const HERO_RISE = 20
+
+type StyleProps = { isSmallDevice: boolean; headerHeight: number }
+
+const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProps) => ({
   walletListPendingContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
+  /** The route draws only a back arrow over the top of the screen (HeaderBackOverlay), so
+   *  the scroll begins just above the foot of the header's band. Starting it there, rather
+   *  than padding its content, keeps scrolled content from running up behind the arrow. */
   scroll: {
     flex: 1,
+    marginTop: Math.max(headerHeight - HERO_RISE, 0),
   },
-  /** Spacing follows the Figma frame: 14 between blocks, 20 at the sides, the hero flush
-   *  with the header and the free space falling between it and the wallet card. */
+  /** Spacing follows the Figma frame: 14 between blocks (10 on a short phone), 20 at the
+   *  sides, the hero risen into the header and the free space falling between it and the
+   *  wallet card. */
   scrollContent: {
     flexGrow: 1,
     justifyContent: "space-between",
-    rowGap: 14,
+    rowGap: isSmallDevice ? 10 : 14,
     paddingHorizontal: 20,
   },
-  /** The hero and the slider under it, 14 apart as drawn. */
+  /** The hero, the error slot and the slider, flush as drawn: the slot is the gap. */
   amount: {
-    rowGap: 14,
+    rowGap: 0,
   },
+  /** Empty by default and at least one error line high, so a one-line error or its clearing
+   *  moves nothing; a longer one grows it until blink-wip#2357 settles the copy. */
+  errorSlot: {
+    minHeight: 24,
+    justifyContent: "center",
+  },
+  /** A short phone spaces the fields, keypad and CTA an even 10 apart. */
   fields: {
-    rowGap: 14,
-  },
-  walletWithError: {
-    rowGap: 5,
+    rowGap: isSmallDevice ? 10 : 14,
   },
   /** Same height as the priority row above it, as drawn. */
   noteField: {
@@ -922,10 +938,10 @@ const useStyles = makeStyles(() => ({
     paddingBottom: 20,
   },
   pad: {
-    paddingTop: 14,
+    paddingTop: isSmallDevice ? 10 : 14,
   },
-  /** A constant 20 above the CTA, whether the keypad or the note field sits over it. */
+  /** A constant gap above the CTA, whether the keypad or the note field sits over it. */
   next: {
-    marginTop: 20,
+    marginTop: isSmallDevice ? 10 : 20,
   },
 }))

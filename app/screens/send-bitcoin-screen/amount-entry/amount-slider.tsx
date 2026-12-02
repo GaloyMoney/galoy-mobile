@@ -26,8 +26,8 @@ export const AMOUNT_SLIDER_PAN_TEST_ID = "send-amount-slider-pan"
 export const AMOUNT_SLIDER_HINT_TEST_ID = "send-amount-slider-hint"
 
 const THUMB_SIZE = 18
-/** The held thumb's ring, drawn 10 out from the thumb all round. */
-const HALO_SIZE = THUMB_SIZE + 20
+/** The held thumb's ring, drawn 20 out from the thumb all round (blink-wip#2354). */
+const HALO_SIZE = THUMB_SIZE + 40
 /** Figma rests the thumb's centre 5 in from each end of the track. */
 const THUMB_INSET = 5
 const TRACK_HEIGHT = 4

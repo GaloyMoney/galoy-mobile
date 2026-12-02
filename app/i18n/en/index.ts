@@ -2481,8 +2481,16 @@ const en: BaseTranslation = {
     addAmount: "Add amount",
     slideToSelectAmount: "Slide to select amount",
     lowFunds: "Low funds",
-    amountExceed: "Amount exceeds your balance of {balance: string}",
+    amountExceed: "Exceeds available balance",
     amountExceedsLimit: "Amount exceeds your remaining daily limit of {limit: string}",
+    amountExceedsLimitUpgrade:
+      "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Upgrade</link>",
+    amountExceedsLimitSupport:
+      "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Contact support</link>",
+    exceedsDailyLimit: "Exceeds your daily limit",
+    amountMaximum: "{maxAmount: string} maximum",
+    amountMinimum: "{minAmount: string} minimum",
+    errorLineHint: "Shows the details",
     limitsUnavailable: "We couldn't check your daily limit. Try again in a moment.",
     problemSheetTitle: "A small problem",
     changeDestination: "Change destination",
@@ -2511,7 +2519,7 @@ const en: BaseTranslation = {
       "The lnurl server responded with an invoice with an incorrect amount.",
     highFeeSheet: {
       title: "High fee alert!",
-      body: "Your fee is 50% or more of the amount you're sending. Are you sure you want to proceed?",
+      body: "Your fee is more than 25% of the amount you're sending. Are you sure you want to proceed?",
       cancelPayment: "Cancel payment",
       acceptFee: "Accept fee",
     },
@@ -2546,8 +2554,8 @@ const en: BaseTranslation = {
     slow: "Economy",
     recommended: "Recommended",
     walletOffline: "Your wallet is offline. Please check your connection and try again.",
-    sdkInsufficientFunds: "Not enough funds for this transaction.",
-    sdkAmountTooLow: "Amount is too low for an on-chain transaction.",
+    sdkInsufficientFunds: "Insufficient funds",
+    sdkAmountTooLow: "Too low for on-chain",
     sdkNetworkError: "Network error. Please check your connection and try again.",
     sdkGenericError: "Unable to estimate fees. Please try a different amount.",
     onchainSelfPayment:
@@ -2943,6 +2951,7 @@ const en: BaseTranslation = {
     title: "Set {bankName: string} address",
     mainTitle: "Choose Lightning Address",
     setLightningAddress: "Set Lightning address",
+    addressSet: "Lightning address set",
     Errors: {
       tooShort: "Address must be at least 3 characters long",
       tooLong: "Address must be at most 50 characters long",
@@ -3079,6 +3088,7 @@ const en: BaseTranslation = {
   EmailRegistrationValidateScreen: {
     header:
       "To confirm your email address, enter the code we just sent you on {email: string}",
+    emailVerified: "Email verified",
     success: "Email {email: string} confirmed successfully",
   },
   EmailLoginInitiateScreen: {

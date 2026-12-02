@@ -2434,8 +2434,14 @@
     "addAmount": "Voeg bedrag by",
     "slideToSelectAmount": "Gly om die bedrag te kies",
     "lowFunds": "Nie genoeg fondse",
-    "amountExceed": "Bedrag oorskry jou saldo van {balance: string}",
+    "amountExceed": "Oorskry beskikbare balans",
     "amountExceedsLimit": "Bedrag oorskry jou oorblywende daaglikse limiet van {limit: string}",
+    "amountExceedsLimitUpgrade": "Bedrag oorskry jou oorblywende daaglikse limiet van {limit: string}. Om jou limiet te verhoog, <link>Gradeer op</link>",
+    "amountExceedsLimitSupport": "Bedrag oorskry jou oorblywende daaglikse limiet van {limit: string}. Om jou limiet te verhoog, <link>Kontak ondersteuning</link>",
+    "exceedsDailyLimit": "Oorskry jou daaglikse limiet",
+    "amountMaximum": "Maksimum {maxAmount: string}",
+    "amountMinimum": "Minimum {minAmount: string}",
+    "errorLineHint": "Wys die besonderhede",
     "limitsUnavailable": "Ons kon nie jou daaglikse limiet nagaan nie. Probeer oor 'n oomblik weer.",
     "problemSheetTitle": "'n Klein probleem",
     "changeDestination": "Verander bestemming",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Die LNURL-bediener het reageer met 'n faktuur vir 'n verkeerde bedrag. ",
     "highFeeSheet": {
       "title": "Hoë fooi-waarskuwing!",
-      "body": "Jou fooi is 50% of meer van die bedrag wat jy stuur. Is jy seker jy wil voortgaan?",
+      "body": "Jou fooi is meer as 25% van die bedrag wat jy stuur. Is jy seker jy wil voortgaan?",
       "cancelPayment": "Kanselleer betaling",
       "acceptFee": "Aanvaar fooi"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Ekonomies",
     "recommended": "Aanbeveel",
     "walletOffline": "Jou beursie is vanlyn. Kontroleer asseblief jou verbinding en probeer weer.",
-    "sdkInsufficientFunds": "Nie genoeg fondse vir hierdie transaksie nie.",
-    "sdkAmountTooLow": "Bedrag is te laag vir 'n on-chain transaksie.",
+    "sdkInsufficientFunds": "Onvoldoende fondse",
+    "sdkAmountTooLow": "Te laag vir on-chain",
     "sdkNetworkError": "Netwerkfout. Kontroleer asseblief jou verbinding en probeer weer.",
     "sdkGenericError": "Kan nie fooie skat nie. Probeer asseblief 'n ander bedrag.",
     "onchainSelfPayment": "Dit is jou eie beursie se adres. Jy kan nie 'n on-chain betaling aan jouself stuur nie."
@@ -2810,6 +2816,7 @@
     "title": "486\nStel {bankName: string} adres",
     "mainTitle": "Kies Lightning-adres",
     "setLightningAddress": "Stel Lightning-adres",
+    "addressSet": "Lightning-adres gestel",
     "Errors": {
       "tooShort": "Adres moet minstens 3 karakters lank wees",
       "tooLong": "Adres kan nie meer as 50 karakters lank wees nie",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Om jou epos te bevestig, tik die kode in wat ons gestuur het na {email: string}",
+    "emailVerified": "Epos geverifieer",
     "success": "Epos {email: string} suksesvol bevestig"
   },
   "EmailLoginInitiateScreen": {

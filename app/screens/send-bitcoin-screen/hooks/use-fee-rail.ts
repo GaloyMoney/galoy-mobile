@@ -27,6 +27,13 @@ export type FeeRail = {
    * on amount entry. Only the SDK reports it; every other fee error is the service's.
    */
   isAmountTooLow: boolean
+  /**
+   * Why the quote failed, so amount entry can tell a network failure, which a retry may
+   * fix, from one it can't. Only the SDK reports a reason.
+   */
+  sdkError?: SdkFeeError | null
+  /** Counts the SDK's failed quotes, so a repeat of the same failure is a new one. */
+  sdkFailures?: number
   hasQuote: boolean
   isQuoting: boolean
 }
@@ -67,7 +74,7 @@ export const useSelfCustodialFeeRail = ({
     isActive && settlementAmount?.amount ? settlementAmount.amount : undefined
   const address = isActive ? paymentDetail?.destination : undefined
 
-  const { tiers, error, hasQuote, isQuoting, quote } = useOnchainFeeTiers({
+  const { tiers, error, failures, hasQuote, isQuoting, quote } = useOnchainFeeTiers({
     sdk: sdk ?? null,
     address,
     amountSats,
@@ -80,6 +87,8 @@ export const useSelfCustodialFeeRail = ({
     errorMessage,
     isSelfPayment: false,
     isAmountTooLow: error === FeeError.InvalidInput,
+    sdkError: error,
+    sdkFailures: failures,
     hasQuote,
     isQuoting,
     quote,

@@ -2434,8 +2434,14 @@
         "addAmount": "Aggiungi importo",
         "slideToSelectAmount": "Scorri per scegliere l'importo",
         "lowFunds": "Fondi insufficienti",
-        "amountExceed": "L'importo supera il saldo di {balance: string}",
+        "amountExceed": "Supera il saldo disponibile",
         "amountExceedsLimit": "L'importo supera il limite giornaliero rimanente di {limit: string}",
+        "amountExceedsLimitUpgrade": "L'importo supera il limite giornaliero rimanente di {limit: string}. Per aumentare il limite, <link>Esegui l'upgrade</link>",
+        "amountExceedsLimitSupport": "L'importo supera il limite giornaliero rimanente di {limit: string}. Per aumentare il limite, <link>Contatta l'assistenza</link>",
+        "exceedsDailyLimit": "Supera il tuo limite giornaliero",
+        "amountMaximum": "Massimo {maxAmount: string}",
+        "amountMinimum": "Minimo {minAmount: string}",
+        "errorLineHint": "Mostra i dettagli",
         "limitsUnavailable": "Non siamo riusciti a verificare il tuo limite giornaliero. Riprova tra un momento.",
         "problemSheetTitle": "Un piccolo problema",
         "changeDestination": "Modifica destinazione",
@@ -2461,7 +2467,7 @@
         "lnurlInvoiceIncorrectAmount": "Il server lnurl ha risposto con un'invoice di importo errato.",
         "highFeeSheet": {
             "title": "Attenzione: tariffe elevate!",
-            "body": "La commissione è pari o superiore al 50% dell'importo che invii. Vuoi davvero procedere?",
+            "body": "La commissione è superiore al 25% dell'importo che invii. Vuoi davvero procedere?",
             "cancelPayment": "Annulla pagamento",
             "acceptFee": "Accetta commissione"
         },
@@ -2488,8 +2494,8 @@
         "slow": "Economico",
         "recommended": "Consigliato",
         "walletOffline": "Il tuo portafoglio è offline. Controlla la connessione e riprova.",
-        "sdkInsufficientFunds": "Fondi insufficienti per questa transazione.",
-        "sdkAmountTooLow": "L'importo è troppo basso per una transazione on-chain.",
+        "sdkInsufficientFunds": "Fondi insufficienti",
+        "sdkAmountTooLow": "Troppo basso per on-chain",
         "sdkNetworkError": "Errore di rete. Controlla la connessione e riprova.",
         "sdkGenericError": "Impossibile stimare le commissioni. Prova con un importo diverso.",
         "onchainSelfPayment": "Questo è l'indirizzo del tuo stesso portafoglio. Non puoi inviare un pagamento on-chain a te stesso."
@@ -2810,6 +2816,7 @@
         "title": "Imposta {bankName: string} indirizzo",
         "mainTitle": "Scegli indirizzo Lightning",
         "setLightningAddress": "Imposta l'indirizzo Lightning",
+        "addressSet": "Indirizzo Lightning impostato",
         "Errors": {
             "tooShort": "L'indirizzo deve essere lungo almeno 3 caratteri",
             "tooLong": "L'indirizzo deve essere lungo al massimo 50 caratteri",
@@ -2933,6 +2940,7 @@
     },
     "EmailRegistrationValidateScreen": {
         "header": "Per confermare il tuo indirizzo email, inserisci il codice che ti abbiamo appena inviato su {email: string}",
+        "emailVerified": "Email verificata",
         "success": "Email {email: string} confermata con successo"
     },
     "EmailLoginInitiateScreen": {

@@ -2434,8 +2434,14 @@
     "addAmount": "Tambah amaun",
     "slideToSelectAmount": "Leret untuk memilih amaun",
     "lowFunds": "Dana tidak mencukupi",
-    "amountExceed": "Amaun ini telah melebihi baki {balance: string}",
+    "amountExceed": "Melebihi baki yang tersedia",
     "amountExceedsLimit": "Amaun ini telah melebihi baki transaksi harian {limit: string}",
+    "amountExceedsLimitUpgrade": "Amaun ini telah melebihi baki transaksi harian {limit: string}. Untuk menaikkan had anda, <link>Naik taraf</link>",
+    "amountExceedsLimitSupport": "Amaun ini telah melebihi baki transaksi harian {limit: string}. Untuk menaikkan had anda, <link>Hubungi sokongan</link>",
+    "exceedsDailyLimit": "Melebihi had harian anda",
+    "amountMaximum": "Maksimum {maxAmount: string}",
+    "amountMinimum": "Minimum {minAmount: string}",
+    "errorLineHint": "Menunjukkan butiran",
     "limitsUnavailable": "Kami tidak dapat menyemak had harian anda. Cuba lagi sebentar lagi.",
     "problemSheetTitle": "Masalah kecil",
     "changeDestination": "Tukar destinasi",
@@ -2461,7 +2467,7 @@
     "lnurlInvoiceIncorrectAmount": "Server lnurl telah beri respon invois tersebut salah amaunnya",
     "highFeeSheet": {
       "title": "Amaran yuran tinggi!",
-      "body": "Cas anda ialah 50% atau lebih daripada jumlah yang anda hantar. Adakah anda pasti mahu meneruskan?",
+      "body": "Cas anda melebihi 25% daripada jumlah yang anda hantar. Adakah anda pasti mahu meneruskan?",
       "cancelPayment": "Batalkan pembayaran",
       "acceptFee": "Terima cas"
     },
@@ -2488,8 +2494,8 @@
     "slow": "Ekonomi",
     "recommended": "Disyorkan",
     "walletOffline": "Dompet anda di luar talian. Sila semak sambungan anda dan cuba lagi.",
-    "sdkInsufficientFunds": "Dana tidak mencukupi untuk transaksi ini.",
-    "sdkAmountTooLow": "Jumlah terlalu rendah untuk transaksi on-chain.",
+    "sdkInsufficientFunds": "Dana tidak mencukupi",
+    "sdkAmountTooLow": "Terlalu rendah untuk on-chain",
     "sdkNetworkError": "Ralat rangkaian. Sila semak sambungan anda dan cuba lagi.",
     "sdkGenericError": "Tidak dapat menganggarkan yuran. Sila cuba jumlah yang berbeza.",
     "onchainSelfPayment": "Ini ialah alamat dompet anda sendiri. Anda tidak boleh menghantar pembayaran on-chain kepada diri sendiri."
@@ -2810,6 +2816,7 @@
     "title": "Tetapkan alamat {bankName: string}",
     "mainTitle": "Pilih Alamat Lightning",
     "setLightningAddress": "Tetapkan alamat Lightning",
+    "addressSet": "Alamat Lightning ditetapkan",
     "Errors": {
       "tooShort": "Alamat mesti melebihi 3 huruf",
       "tooLong": "Panjang alamat maksimum adalah 50 aksara",
@@ -2933,6 +2940,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Untuk sahkan emel anda, sila masukkan kod yang baru sahaja kami hantar ke {email: string}",
+    "emailVerified": "Emel disahkan",
     "success": "Emel {email: string} telah berjaya disahkan"
   },
   "EmailLoginInitiateScreen": {
