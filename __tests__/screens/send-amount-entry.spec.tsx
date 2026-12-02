@@ -1541,6 +1541,44 @@ describe("amount currency", () => {
     expect(heroLines()[0]).toMatch(/^₦/)
   })
 
+  /** A dollar wallet with USD as the display currency has no second line. It folds away
+   *  rather than going at once, so the slider and the error line under it don't jump. */
+  it("folds the sats line away when the Dollar wallet takes over, and back", async () => {
+    mockDisplayCurrency.current = "USD"
+    renderScreen(intraledgerDestination())
+    await settle()
+    typeKeys("1")
+    await settle()
+    const satsLine = heroLines()[1]
+    expect(satsLine).toMatch(/ SAT$/)
+
+    jest.useFakeTimers()
+    try {
+      const advance = (ms: number) => {
+        for (let elapsed = 0; elapsed < ms; elapsed += 16) {
+          act(() => {
+            jest.advanceTimersByTime(16)
+          })
+        }
+      }
+
+      fireEvent.press(screen.getByTestId("choose-wallet-to-send-from"))
+      await act(async () => {})
+      expect(screen.getByTestId(`${WalletCurrency.Usd} Wallet Balance`)).toBeTruthy()
+      expect(heroLines()[1]).toBe(satsLine)
+
+      advance(160)
+      expect(heroLines()[1]).toBeUndefined()
+
+      fireEvent.press(screen.getByTestId("choose-wallet-to-send-from"))
+      await act(async () => {})
+      advance(160)
+      expect(heroLines()[1]).toMatch(/ SAT$/)
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
   it("leads a fixed amount with the display currency whatever the sender last typed in", async () => {
     mockPreferredAmountCurrency.current = PreferredAmountCurrency.Default
     renderScreen(invoiceDestination)
