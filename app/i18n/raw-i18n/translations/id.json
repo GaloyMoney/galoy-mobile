@@ -2587,7 +2587,23 @@
         "title": "Perubahan harga",
         "description": "Notifikasi tentang harga Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Layar pembayaran diterima",
+    "incomingTransactionSplash": "Tampilkan layar",
+    "splashMinimum": "Jumlah minimum (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Anda menerima",
+    "pendingOnchain": "Onchain tertunda",
+    "note": "Catatan",
+    "dontShowAgain": "Jangan tampilkan lagi",
+    "details": "Detail",
+    "announcement": "Anda menerima {amount}",
+    "tapToShow": "Ketuk untuk menampilkan",
+    "announcementHidden": "Pembayaran diterima",
+    "announcementPending": "Onchain tertunda, {amount}",
+    "toastOn": "Layar pembayaran diterima aktif",
+    "toastOff": "Layar pembayaran diterima nonaktif"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Akun Anda memiliki lebih dari $5",

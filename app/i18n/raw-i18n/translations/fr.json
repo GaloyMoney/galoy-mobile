@@ -2587,7 +2587,23 @@
                 "title": "Variations de prix",
                 "description": "Notifications sur le prix du Bitcoin."
             }
-        }
+        },
+        "splashGroup": "Écran de paiement reçu",
+        "incomingTransactionSplash": "Afficher l'écran",
+        "splashMinimum": "Montant minimum (SAT)"
+    },
+    "IncomingTransactionSplash": {
+        "youReceived": "Vous avez reçu",
+        "pendingOnchain": "En attente onchain",
+        "note": "Note",
+        "dontShowAgain": "Ne plus afficher",
+        "details": "Détails",
+        "announcement": "Vous avez reçu {amount}",
+        "tapToShow": "Touchez pour afficher",
+        "announcementHidden": "Paiement reçu",
+        "announcementPending": "En attente onchain, {amount}",
+        "toastOn": "Écran de paiement reçu activé",
+        "toastOff": "Écran de paiement reçu désactivé"
     },
     "AccountScreen": {
         "fundsMoreThan5Dollars": "Votre compte contient plus de 5 $",

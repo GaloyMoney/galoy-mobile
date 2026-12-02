@@ -2587,7 +2587,23 @@
         "title": "Prijswijzigingen",
         "description": "Meldingen over de prijs van Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Scherm bij ontvangst",
+    "incomingTransactionSplash": "Scherm tonen",
+    "splashMinimum": "Minimumbedrag (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Je hebt ontvangen",
+    "pendingOnchain": "Onchain in behandeling",
+    "note": "Notitie",
+    "dontShowAgain": "Niet meer tonen",
+    "details": "Details",
+    "announcement": "Je hebt {amount} ontvangen",
+    "tapToShow": "Tik om te tonen",
+    "announcementHidden": "Betaling ontvangen",
+    "announcementPending": "Onchain in behandeling, {amount}",
+    "toastOn": "Scherm bij ontvangst staat aan",
+    "toastOff": "Scherm bij ontvangst staat uit"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Je account heeft meer dan $5",

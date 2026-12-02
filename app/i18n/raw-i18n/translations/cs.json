@@ -2587,7 +2587,23 @@
         "title": "Změny cen",
         "description": "Oznámení o ceně Bitcoinu."
       }
-    }
+    },
+    "splashGroup": "Obrazovka přijaté platby",
+    "incomingTransactionSplash": "Zobrazit obrazovku",
+    "splashMinimum": "Minimální částka (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Přijali jste",
+    "pendingOnchain": "Čekající onchain",
+    "note": "Poznámka",
+    "dontShowAgain": "Tohle už nezobrazovat",
+    "details": "Podrobnosti",
+    "announcement": "Přijali jste {amount}",
+    "tapToShow": "Klepnutím zobrazíte",
+    "announcementHidden": "Platba přijata",
+    "announcementPending": "Čekající onchain, {amount}",
+    "toastOn": "Obrazovka přijaté platby je zapnutá",
+    "toastOff": "Obrazovka přijaté platby je vypnutá"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Váš účet má více než $5",

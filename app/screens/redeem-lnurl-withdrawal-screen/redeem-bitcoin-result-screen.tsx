@@ -14,8 +14,6 @@ import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
-import { withMyLnUpdateSub } from "../receive-bitcoin-screen/my-ln-updates-sub"
-
 import { useLnurlWithdrawRedemption } from "./hooks"
 
 /** Holds the old seal's place on the screen. */
@@ -162,7 +160,7 @@ const RedeemBitcoinResultScreen: React.FC<Prop> = ({ route }) => {
   )
 }
 
-export default withMyLnUpdateSub(RedeemBitcoinResultScreen)
+export default RedeemBitcoinResultScreen
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {

@@ -2587,7 +2587,23 @@
         "title": "Modificări de preț",
         "description": "Notificări despre prețul Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Ecran pentru plată primită",
+    "incomingTransactionSplash": "Afișează ecranul",
+    "splashMinimum": "Sumă minimă (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Ați primit",
+    "pendingOnchain": "Onchain în așteptare",
+    "note": "Notă",
+    "dontShowAgain": "Nu mai afișa",
+    "details": "Detalii",
+    "announcement": "Ați primit {amount}",
+    "tapToShow": "Atingeți pentru a afișa",
+    "announcementHidden": "Plată primită",
+    "announcementPending": "Onchain în așteptare, {amount}",
+    "toastOn": "Ecranul pentru plată primită e activat",
+    "toastOff": "Ecranul pentru plată primită e dezactivat"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Contul dvs. are mai mult de 5 USD",

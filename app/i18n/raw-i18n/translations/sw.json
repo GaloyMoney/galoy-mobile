@@ -2587,7 +2587,23 @@
         "title": "Mabadiliko ya bei",
         "description": "Arifa kuhusu bei ya Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Skrini ya kupokea malipo",
+    "incomingTransactionSplash": "Onyesha skrini",
+    "splashMinimum": "Kiasi cha chini (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Umepokea",
+    "pendingOnchain": "Onchain inasubiri",
+    "note": "Dokezo",
+    "dontShowAgain": "Usionyeshe hii tena",
+    "details": "Maelezo",
+    "announcement": "Umepokea {amount}",
+    "tapToShow": "Bonyeza kuonyesha",
+    "announcementHidden": "Malipo yamepokelewa",
+    "announcementPending": "Onchain inasubiri, {amount}",
+    "toastOn": "Skrini ya kupokea malipo imewashwa",
+    "toastOff": "Skrini ya kupokea malipo imezimwa"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Akaunti yako ina zaidi ya $5",
