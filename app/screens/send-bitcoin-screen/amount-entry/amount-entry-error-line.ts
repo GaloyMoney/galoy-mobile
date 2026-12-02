@@ -32,6 +32,22 @@ export type SheetFeeError = { message: string; canRetry: boolean; attempt: numbe
  *  reach, support once the account is at Level Two or Three. */
 export type LimitLink = "upgrade" | "support"
 
+/** The way to raise the limit, for a level that is known (blink-wip#2357). A level not read
+ *  yet, as on a cold cache before the home query lands, or no account at all, has none. */
+const LIMIT_LINK_BY_LEVEL: Partial<Record<AccountLevel, LimitLink>> = {
+  [AccountLevel.Zero]: "upgrade",
+  [AccountLevel.One]: "upgrade",
+  [AccountLevel.Two]: "support",
+  [AccountLevel.Three]: "support",
+}
+
+/** The limit's message, with its link when there is a way to raise it. */
+const limitMessageFor = (limitLink: LimitLink | undefined, LL: TranslationFunctions) => {
+  if (limitLink === "upgrade") return LL.SendBitcoinScreen.amountExceedsLimitUpgrade
+  if (limitLink === "support") return LL.SendBitcoinScreen.amountExceedsLimitSupport
+  return LL.SendBitcoinScreen.amountExceedsLimit
+}
+
 /**
  * The one line under the amount (blink-wip#2357). It has room for one line, so a message
  * too long for it reads "Something went wrong" and the error sheet tells the rest; tapping
@@ -61,16 +77,14 @@ export const amountEntryErrorLine = ({
   const isOverLimit =
     !amountStatus.validAmount &&
     amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
-  // Only a level known to be Two or Three has no upgrade left. One not read yet, as on a
-  // cold cache before the home query lands, still offers the upgrade, as Zero and One do.
-  const hasNoUpgradeLeft =
-    accountLevel === AccountLevel.Two || accountLevel === AccountLevel.Three
-  const levelLimitLink: LimitLink = hasNoUpgradeLeft ? "support" : "upgrade"
-  const limitLink = isOverLimit ? levelLimitLink : undefined
+  // No way is offered until the level is known, so a Level Two or Three is never sent to an
+  // upgrade it can't have; once the level lands, the sheet's message carries its link.
+  const limitLink = isOverLimit ? LIMIT_LINK_BY_LEVEL[accountLevel] : undefined
   const limitMessage = isOverLimit
-    ? (limitLink === "upgrade"
-        ? LL.SendBitcoinScreen.amountExceedsLimitUpgrade
-        : LL.SendBitcoinScreen.amountExceedsLimitSupport)({
+    ? limitMessageFor(
+        limitLink,
+        LL,
+      )({
         limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
       })
     : undefined

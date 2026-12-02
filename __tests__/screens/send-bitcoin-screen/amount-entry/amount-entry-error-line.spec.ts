@@ -91,9 +91,8 @@ describe("amountEntryErrorLine", () => {
     })
   })
 
-  /** Account settings only offers an upgrade at Level Zero and One (blink-wip#2357). A level
-   *  not read yet, as on a cold cache, offers it too rather than support. */
-  it.each([AccountLevel.Zero, AccountLevel.One, AccountLevel.NonAuth])(
+  /** Account settings only offers an upgrade at Level Zero and One (blink-wip#2357). */
+  it.each([AccountLevel.Zero, AccountLevel.One])(
     "links the limit to the upgrade at level %s",
     (accountLevel) => {
       expect(line({ amountStatus: overLimit, accountLevel })).toMatchObject({
@@ -110,6 +109,38 @@ describe("amountEntryErrorLine", () => {
         limitMessage: LL.SendBitcoinScreen.amountExceedsLimitSupport({ limit: "$5" }),
         limitLink: "support",
       })
+    },
+  )
+
+  /** A level not read yet, as on a cold cache, or no account at all, has no known way up. */
+  it("tells the limit with no way to raise it while the level is unknown", () => {
+    expect(
+      line({ amountStatus: overLimit, accountLevel: AccountLevel.NonAuth }),
+    ).toMatchObject({
+      limitMessage: LL.SendBitcoinScreen.amountExceedsLimit({ limit: "$5" }),
+      limitLink: undefined,
+      isInSheet: true,
+    })
+  })
+
+  it.each([
+    [AccountLevel.Zero, "upgrade"],
+    [AccountLevel.One, "upgrade"],
+    [AccountLevel.Two, "support"],
+    [AccountLevel.Three, "support"],
+  ])(
+    "offers no way until the level lands, then the way for level %s (%s)",
+    (accountLevel, expectedLink) => {
+      const beforeLevel = line({
+        amountStatus: overLimit,
+        accountLevel: AccountLevel.NonAuth,
+      })
+      const afterLevel = line({ amountStatus: overLimit, accountLevel })
+
+      expect(beforeLevel.limitLink).toBeUndefined()
+      expect(beforeLevel.limitMessage).not.toContain("<link>")
+      expect(afterLevel.limitLink).toBe(expectedLink)
+      expect(afterLevel.limitMessage).toContain("<link>")
     },
   )
 
