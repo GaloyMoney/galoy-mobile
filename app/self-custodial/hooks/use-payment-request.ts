@@ -48,7 +48,6 @@ import {
   mergeSeenPendingDepositIds,
   saveIssuedOnchainAddress,
 } from "../storage/onchain-address"
-import { recordIssuedOnchainAddress } from "../storage/onchain-address-history"
 
 import { useLightningAddressGated } from "./use-lightning-address-gate"
 import { usePendingDeposits } from "./use-pending-deposits"
@@ -588,8 +587,6 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
       if (!superseded) {
         setOnchainState({ accountId, address: result.address, failed: false })
       }
-      // Kept apart from the record, so a failed read above cannot drop the earlier ones.
-      const historyRecorded = recordIssuedOnchainAddress(accountId, result.address)
       const saved = await saveIssuedOnchainAddress(accountId, {
         address: result.address,
         // Never let a snapshot that has not loaded erase a marker we already had:
@@ -604,7 +601,6 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
           pendingIds,
         ),
       })
-      await historyRecorded
       /**
        * A request is an address handed out, not a visit that shows the one issued before
        * (the first address an account gets counts too, having no record to match). It

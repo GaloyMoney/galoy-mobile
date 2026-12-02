@@ -3,8 +3,11 @@ import { address as bitcoinAddress } from "bitcoinjs-lib"
 
 import { recordAppError } from "@app/utils/error-reporting"
 
-import { loadIssuedOnchainAddress, readStringList } from "./onchain-address"
-
+/**
+ * Every on-chain address the receive screen handed out, per account, newest last. Kept
+ * under its own key, so a failed read or a malformed record of the current address never
+ * takes it along. Only `saveIssuedOnchainAddress` adds to it, in step with the record.
+ */
 const historyKeyFor = (accountId: string) =>
   `selfCustodialOnchainAddressHistory:${accountId}`
 
@@ -44,22 +47,29 @@ const isBech32Address = (address: string): boolean => {
 const normalizeAddress = (address: string): string =>
   isBech32Address(address) ? address.toLowerCase() : address
 
-/**
- * Every address handed out, kept under its own key so that a failed read or a malformed
- * record of the current address never takes it along. Unparseable contents read as an
- * empty history, which the next address replaces; `ok: false` is a failed read, where
- * the history may still be there. Never throws.
- */
-type AddressHistoryRead = { ok: true; addresses: string[] } | { ok: false }
+/** Whether `address` is one of `addresses`, written in any case a bech32 address allows. */
+export const includesAddress = (
+  addresses: readonly string[],
+  address: string,
+): boolean => {
+  const target = normalizeAddress(address)
+  return addresses.some((known) => normalizeAddress(known) === target)
+}
 
+/** Unparseable contents read as an empty history, which the next address replaces. */
 const parseAddressHistory = (raw: string | null): string[] => {
   if (!raw) return []
   try {
-    return readStringList(JSON.parse(raw)) ?? []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is string => typeof item === "string")
   } catch {
     return []
   }
 }
+
+/** `ok: false` is a failed read, where the history may still be there. Never throws. */
+type AddressHistoryRead = { ok: true; addresses: string[] } | { ok: false }
 
 const readAddressHistory = async (accountId: string): Promise<AddressHistoryRead> => {
   try {
@@ -75,51 +85,39 @@ const readAddressHistory = async (accountId: string): Promise<AddressHistoryRead
   }
 }
 
+/** The account's history, empty when it cannot be read. Never throws. */
+export const loadAddressHistory = async (accountId: string): Promise<string[]> => {
+  const read = await readAddressHistory(accountId)
+  return read.ok ? read.addresses : []
+}
+
 /**
- * Adds `address` to the account's history of handed-out addresses. A failed read
- * writes nothing, so the history is never replaced by a shorter one. Never throws.
+ * Adds `addresses` to the history in order, the last one newest, in one read and one
+ * write. A failed read writes nothing, so the history is never replaced by a shorter one.
+ * Never throws.
  */
-export const recordIssuedOnchainAddress = async (
+export const appendToAddressHistory = async (
   accountId: string,
-  address: string,
+  addresses: readonly string[],
 ): Promise<void> => {
   const read = await readAddressHistory(accountId)
   if (!read.ok) return
   // Kept in one form, so the same address can never sit in the history twice.
-  const normalized = normalizeAddress(address)
-  const isAlreadyNewest = read.addresses[read.addresses.length - 1] === normalized
-  if (isAlreadyNewest) return
+  const merged = addresses
+    .map(normalizeAddress)
+    .reduce(mergeAddressHistory, read.addresses)
+  const isUnchanged =
+    merged.length === read.addresses.length &&
+    merged.every((known, index) => known === read.addresses[index])
+  if (isUnchanged) return
   try {
-    await AsyncStorage.setItem(
-      historyKeyFor(accountId),
-      JSON.stringify(mergeAddressHistory(read.addresses, normalized)),
-    )
+    await AsyncStorage.setItem(historyKeyFor(accountId), JSON.stringify(merged))
   } catch (err) {
-    // Only costs this address being recognised as the wallet's own on the send screen.
+    // Only costs these addresses being recognised as the wallet's own on the send screen.
     recordAppError(
       err instanceof Error
         ? err
         : new Error(`Onchain address history write failed: ${err}`),
     )
   }
-}
-
-/**
- * Whether `address` is one this app handed out for the account: the history, plus the
- * record's current address, which also covers one handed out before the history was
- * kept. What cannot be read answers false, and the send goes ahead as it would have
- * without the check. Never throws.
- */
-export const isIssuedOnchainAddressOf = async (
-  accountId: string,
-  address: string,
-): Promise<boolean> => {
-  const [issued, history] = await Promise.all([
-    loadIssuedOnchainAddress(accountId),
-    readAddressHistory(accountId),
-  ])
-  const historyAddresses = history.ok ? history.addresses : []
-  const ownAddresses = issued ? [issued.address, ...historyAddresses] : historyAddresses
-  const target = normalizeAddress(address)
-  return ownAddresses.some((own) => normalizeAddress(own) === target)
 }

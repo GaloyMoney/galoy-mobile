@@ -1,10 +1,10 @@
 import { it } from "@jest/globals"
 
-import { saveIssuedOnchainAddress } from "@app/self-custodial/storage/onchain-address"
 import {
-  isIssuedOnchainAddressOf,
+  appendToAddressHistory,
+  includesAddress,
+  loadAddressHistory,
   mergeAddressHistory,
-  recordIssuedOnchainAddress,
 } from "@app/self-custodial/storage/onchain-address-history"
 
 const mockRecordAppError = jest.fn()
@@ -14,35 +14,36 @@ jest.mock("@app/utils/error-reporting", () => ({
 }))
 
 const store = new Map<string, string>()
-/** `onlyKey` limits a failure to one key, so the record and the history can fail apart. */
-const storageFailure: { read?: unknown; write?: unknown; onlyKey?: string } = {}
-const failureFor = (kind: "read" | "write", key: string): unknown => {
-  const isKeyCovered = !storageFailure.onlyKey || storageFailure.onlyKey === key
-  return isKeyCovered ? storageFailure[kind] : undefined
-}
+const storageFailure: { read?: unknown; write?: unknown } = {}
 
 jest.mock("@react-native-async-storage/async-storage", () => ({
   __esModule: true,
   default: {
     getItem: async (key: string) => {
-      const failure = failureFor("read", key)
-      if (failure) throw failure
+      if (storageFailure.read) throw storageFailure.read
       return store.get(key) ?? null
     },
     setItem: async (key: string, value: string) => {
-      const failure = failureFor("write", key)
-      if (failure) throw failure
+      if (storageFailure.write) throw storageFailure.write
       store.set(key, value)
     },
   },
 }))
 
 const ACCOUNT_ID = "account-1"
-const STORAGE_KEY = `selfCustodialOnchainAddress:${ACCOUNT_ID}`
 const HISTORY_KEY = `selfCustodialOnchainAddressHistory:${ACCOUNT_ID}`
-/** Synthetic taproot addresses (x-only keys G and 2G), not anyone's wallet. */
-const CURRENT_ADDRESS = "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"
-const OLD_ADDRESS = "bc1pccz8l9zpa47k6vz9gphftsrumpw80rjt3nhnefat4symjhrsnmjsj88cv0"
+/** A synthetic taproot address (x-only key 2G), not anyone's wallet. */
+const BECH32_ADDRESS = "bc1pccz8l9zpa47k6vz9gphftsrumpw80rjt3nhnefat4symjhrsnmjsj88cv0"
+const BASE58_ADDRESS = "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy"
+
+const storedHistory = () => JSON.parse(store.get(HISTORY_KEY) ?? "null")
+
+beforeEach(() => {
+  store.clear()
+  delete storageFailure.read
+  delete storageFailure.write
+  jest.clearAllMocks()
+})
 
 describe("mergeAddressHistory", () => {
   it("starts the history with the first address an account gets", () => {
@@ -74,41 +75,43 @@ describe("mergeAddressHistory", () => {
   })
 })
 
-const resetStorage = () => {
-  store.clear()
-  delete storageFailure.read
-  delete storageFailure.write
-  delete storageFailure.onlyKey
-  jest.clearAllMocks()
-}
+describe("includesAddress", () => {
+  it("finds a bech32 address written in upper case", () => {
+    expect(includesAddress([BECH32_ADDRESS], BECH32_ADDRESS.toUpperCase())).toBe(true)
+  })
 
-const storedHistory = () => JSON.parse(store.get(HISTORY_KEY) ?? "null")
+  it("compares a base58 address as written", () => {
+    expect(includesAddress([BASE58_ADDRESS], BASE58_ADDRESS)).toBe(true)
+    expect(includesAddress([BASE58_ADDRESS], BASE58_ADDRESS.toLowerCase())).toBe(false)
+  })
 
-describe("recordIssuedOnchainAddress", () => {
-  beforeEach(resetStorage)
+  it("does not find an address that isn't there", () => {
+    expect(includesAddress([BECH32_ADDRESS], "bc1qsomeoneelse")).toBe(false)
+  })
+})
 
-  it("keeps every address handed out, newest last", async () => {
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qfirst")
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qsecond")
+describe("appendToAddressHistory", () => {
+  it("adds the addresses in order, the last one newest, in one write", async () => {
+    await appendToAddressHistory(ACCOUNT_ID, ["bc1qfirst"])
+    await appendToAddressHistory(ACCOUNT_ID, ["bc1qsecond", "bc1qthird"])
 
-    expect(storedHistory()).toEqual(["bc1qfirst", "bc1qsecond"])
+    expect(storedHistory()).toEqual(["bc1qfirst", "bc1qsecond", "bc1qthird"])
   })
 
   it("keeps a bech32 address in lower case, so the same address is never kept twice", async () => {
-    await recordIssuedOnchainAddress(ACCOUNT_ID, OLD_ADDRESS.toUpperCase())
-    await recordIssuedOnchainAddress(ACCOUNT_ID, OLD_ADDRESS)
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy")
+    await appendToAddressHistory(ACCOUNT_ID, [BECH32_ADDRESS.toUpperCase()])
+    await appendToAddressHistory(ACCOUNT_ID, [BECH32_ADDRESS, BASE58_ADDRESS])
 
-    expect(storedHistory()).toEqual([OLD_ADDRESS, "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy"])
+    expect(storedHistory()).toEqual([BECH32_ADDRESS, BASE58_ADDRESS])
   })
 
-  it("writes nothing for the address already newest", async () => {
-    store.set(HISTORY_KEY, JSON.stringify(["bc1qfirst"]))
+  it("writes nothing when the addresses are already the newest", async () => {
+    store.set(HISTORY_KEY, JSON.stringify(["bc1qfirst", "bc1qsecond"]))
     storageFailure.write = new Error("must not write")
 
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qfirst")
+    await appendToAddressHistory(ACCOUNT_ID, ["bc1qfirst", "bc1qsecond"])
 
-    expect(storedHistory()).toEqual(["bc1qfirst"])
+    expect(storedHistory()).toEqual(["bc1qfirst", "bc1qsecond"])
     expect(mockRecordAppError).not.toHaveBeenCalled()
   })
 
@@ -116,22 +119,12 @@ describe("recordIssuedOnchainAddress", () => {
     store.set(HISTORY_KEY, JSON.stringify(["bc1qfirst", "bc1qsecond"]))
     storageFailure.read = new Error("disk unavailable")
 
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qthird")
+    await appendToAddressHistory(ACCOUNT_ID, ["bc1qthird"])
 
     expect(storedHistory()).toEqual(["bc1qfirst", "bc1qsecond"])
     expect(mockRecordAppError).toHaveBeenCalledWith(
       expect.objectContaining({ message: "disk unavailable" }),
     )
-  })
-
-  it("keeps the history when only the address record cannot be read", async () => {
-    store.set(HISTORY_KEY, JSON.stringify(["bc1qfirst"]))
-    storageFailure.read = new Error("record unavailable")
-    storageFailure.onlyKey = STORAGE_KEY
-
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qsecond")
-
-    expect(storedHistory()).toEqual(["bc1qfirst", "bc1qsecond"])
   })
 
   it.each([
@@ -140,16 +133,24 @@ describe("recordIssuedOnchainAddress", () => {
   ])("replaces a history that is $name", async ({ raw }) => {
     store.set(HISTORY_KEY, raw)
 
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qfirst")
+    await appendToAddressHistory(ACCOUNT_ID, ["bc1qfirst"])
 
     expect(storedHistory()).toEqual(["bc1qfirst"])
+  })
+
+  it("drops entries that aren't addresses", async () => {
+    store.set(HISTORY_KEY, JSON.stringify(["bc1qfirst", 7, null]))
+
+    await appendToAddressHistory(ACCOUNT_ID, ["bc1qsecond"])
+
+    expect(storedHistory()).toEqual(["bc1qfirst", "bc1qsecond"])
   })
 
   it("reports a failed write without throwing", async () => {
     storageFailure.write = new Error("disk full")
 
     await expect(
-      recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qfirst"),
+      appendToAddressHistory(ACCOUNT_ID, ["bc1qfirst"]),
     ).resolves.toBeUndefined()
     expect(mockRecordAppError).toHaveBeenCalledWith(
       expect.objectContaining({ message: "disk full" }),
@@ -162,7 +163,7 @@ describe("recordIssuedOnchainAddress", () => {
   ])("describes a $name failure that is not an Error", async ({ failure }) => {
     storageFailure[failure] = "offline"
 
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "bc1qfirst")
+    await appendToAddressHistory(ACCOUNT_ID, ["bc1qfirst"])
 
     expect(mockRecordAppError).toHaveBeenCalledWith(
       new Error(`Onchain address history ${failure} failed: offline`),
@@ -170,75 +171,20 @@ describe("recordIssuedOnchainAddress", () => {
   })
 })
 
-describe("isIssuedOnchainAddressOf", () => {
-  beforeEach(async () => {
-    resetStorage()
-    await saveIssuedOnchainAddress(ACCOUNT_ID, {
-      address: CURRENT_ADDRESS,
-      depositMarker: null,
-    })
-    await recordIssuedOnchainAddress(ACCOUNT_ID, OLD_ADDRESS)
-    await recordIssuedOnchainAddress(ACCOUNT_ID, "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy")
-    await recordIssuedOnchainAddress(ACCOUNT_ID, CURRENT_ADDRESS)
+describe("loadAddressHistory", () => {
+  it("reads the stored history", async () => {
+    store.set(HISTORY_KEY, JSON.stringify(["bc1qfirst", "bc1qsecond"]))
+
+    expect(await loadAddressHistory(ACCOUNT_ID)).toEqual(["bc1qfirst", "bc1qsecond"])
   })
 
-  it("recognises the address on the receive screen", async () => {
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, CURRENT_ADDRESS)).toBe(true)
+  it("reads a history that was never written as empty", async () => {
+    expect(await loadAddressHistory(ACCOUNT_ID)).toEqual([])
   })
 
-  it("recognises an address handed out before", async () => {
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, OLD_ADDRESS)).toBe(true)
-  })
-
-  it("recognises a bech32 address scanned in upper case", async () => {
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, OLD_ADDRESS.toUpperCase())).toBe(
-      true,
-    )
-  })
-
-  it("compares a base58 address as written", async () => {
-    expect(
-      await isIssuedOnchainAddressOf(ACCOUNT_ID, "3j98t1wpez73cnmqviecrnyiwrnqrhwnly"),
-    ).toBe(false)
-  })
-
-  it("does not claim an address it never handed out", async () => {
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, "bc1qsomeoneelse")).toBe(false)
-  })
-
-  it("does not claim another account's address", async () => {
-    expect(await isIssuedOnchainAddressOf("account-2", CURRENT_ADDRESS)).toBe(false)
-  })
-
-  it("still knows the earlier addresses when the address record cannot be read", async () => {
-    storageFailure.read = new Error("record unavailable")
-    storageFailure.onlyKey = STORAGE_KEY
-
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, OLD_ADDRESS)).toBe(true)
-  })
-
-  it("still knows the current address when the history cannot be read", async () => {
-    storageFailure.read = new Error("history unavailable")
-    storageFailure.onlyKey = HISTORY_KEY
-
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, CURRENT_ADDRESS)).toBe(true)
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, OLD_ADDRESS)).toBe(false)
-  })
-
-  it("lets the send through when nothing can be read", async () => {
+  it("reads an unreadable history as empty", async () => {
     storageFailure.read = new Error("disk unavailable")
 
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, CURRENT_ADDRESS)).toBe(false)
-  })
-
-  it("knows the current address of a wallet that had one before the history was kept", async () => {
-    resetStorage()
-    await saveIssuedOnchainAddress(ACCOUNT_ID, {
-      address: CURRENT_ADDRESS,
-      depositMarker: null,
-    })
-
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, CURRENT_ADDRESS)).toBe(true)
-    expect(await isIssuedOnchainAddressOf(ACCOUNT_ID, OLD_ADDRESS)).toBe(false)
+    expect(await loadAddressHistory(ACCOUNT_ID)).toEqual([])
   })
 })
