@@ -7502,11 +7502,11 @@ type RootTranslation = {
 		 */
 		priceUpdated: string
 		/**
-		 * Y​o​u​r​ ​b​a​l​a​n​c​e​ ​c​h​a​n​g​e​d​,​ ​s​o​ ​t​h​e​ ​a​m​o​u​n​t​s​ ​w​e​r​e​ ​u​p​d​a​t​e​d​.​ ​C​h​e​c​k​ ​t​h​e​m​ ​b​e​f​o​r​e​ ​y​o​u​ ​s​e​n​d​.
+		 * A​m​o​u​n​t​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​a​f​t​e​r​ ​f​e​e​ ​w​a​s​ ​r​e​c​a​l​c​u​l​a​t​e​d​.
 		 */
 		balanceUpdated: string
 		/**
-		 * T​h​e​ ​f​e​e​ ​c​h​a​n​g​e​d​,​ ​s​o​ ​t​h​e​ ​a​m​o​u​n​t​s​ ​w​e​r​e​ ​u​p​d​a​t​e​d​.​ ​C​h​e​c​k​ ​t​h​e​m​ ​b​e​f​o​r​e​ ​y​o​u​ ​s​e​n​d​.
+		 * T​h​e​ ​f​e​e​ ​c​h​a​n​g​e​d​,​ ​s​o​ ​t​h​e​ ​a​m​o​u​n​t​s​ ​w​e​r​e​ ​u​p​d​a​t​e​d​.
 		 */
 		feeUpdated: string
 		/**
@@ -22253,11 +22253,11 @@ export type TranslationFunctions = {
 		 */
 		priceUpdated: () => LocalizedString
 		/**
-		 * Your balance changed, so the amounts were updated. Check them before you send.
+		 * Amount has changed after fee was recalculated.
 		 */
 		balanceUpdated: () => LocalizedString
 		/**
-		 * The fee changed, so the amounts were updated. Check them before you send.
+		 * The fee changed, so the amounts were updated.
 		 */
 		feeUpdated: () => LocalizedString
 		/**
