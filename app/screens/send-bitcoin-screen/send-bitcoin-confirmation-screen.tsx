@@ -51,7 +51,11 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { SendWalletSummary } from "./amount-entry/send-wallet-summary"
-import { isAmountFixableError, isQuoteMovedError } from "./amount-fixable-error"
+import {
+  isAmountFixableError,
+  isQuoteMovedError,
+  shouldRequote,
+} from "./amount-fixable-error"
 import { feeTierLabels, formatEta } from "./fee-tier-options"
 import { FeeTierOption } from "@app/types/fee-tiers"
 import {
@@ -67,6 +71,7 @@ import { ETA_MINUTES } from "./hooks/use-onchain-fee-tiers"
 import { ReviewHighFeeSheet } from "./review/review-high-fee-sheet"
 import { useReviewDestination } from "./review/use-review-destination"
 import { useSentTransition } from "./review/use-sent-transition"
+import { isSendAllErrorCode } from "./send-all-error"
 import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
 import { useSendBalances } from "./hooks/use-send-wallets"
@@ -170,8 +175,14 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const tierLabels = feeTierLabels(LL)
   const reviewDestination = useReviewDestination({ destination, paymentType })
 
-  const { fee, recipientAmount, isAwaitingIncludedFee, isFeeOverAmount, requote } =
-    useReviewQuote(paymentDetail)
+  const {
+    fee,
+    recipientAmount,
+    isAwaitingIncludedFee,
+    isFeeOverAmount,
+    requote,
+    requoteCount,
+  } = useReviewQuote(paymentDetail)
 
   /** The receipt a landed payment opens from Sent, kept until the sender asks for it. */
   const sentReceiptRef =
@@ -463,11 +474,14 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       }
 
       /** Refused before anything went out (blink-wip#2048 E4), so review is as it was
-       *  before the slide: back, the balance check and the high-fee sheet included. */
+       *  before the slide: back, the balance check and the high-fee sheet included. A
+       *  custodial send-all whose balance keeps moving shows its error instead (SA8). */
       if (isQuoteMovedError(errorsMessage)) {
         forgetAttempt()
-        requote()
-        return
+        if (shouldRequote(errorsMessage, requoteCount)) {
+          requote({ isBalanceMoved: isSendAllErrorCode(errorsMessage) })
+          return
+        }
       }
 
       setFailedSend(extraInfo)
@@ -542,6 +556,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     errorMsgActionFor,
     forgetAttempt,
     requote,
+    requoteCount,
   ])
 
   let validAmount = true

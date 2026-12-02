@@ -19,30 +19,40 @@ import useFee from "../use-fee"
  *
  * Such a send is quoted again at the slide, and one whose quote moved since review is
  * never sent (blink-wip#2048 E4): `requote` fetches a new one, and a toast asks the
- * sender to look at the new amounts.
+ * sender to look at the new amounts. A custodial Lightning send-all (SA8) is quoted by
+ * core, which names what the recipient gets, and is refused at the send when the balance
+ * moved since its quote; its toast says so.
  */
 export const useReviewQuote = (paymentDetail: PaymentDetail<WalletCurrency>) => {
   const { LL } = useI18nContext()
   const [quoteRound, setQuoteRound] = useState(0)
   const fee = useFee(paymentDetail.getFee, quoteRound)
 
-  const requote = useCallback(() => {
-    toastShow({
-      message: (translations) =>
-        translations.SendBitcoinConfirmationScreen.priceUpdated(),
-      LL,
-      type: "warning",
-    })
-    setQuoteRound((round) => round + 1)
-  }, [LL])
+  const requote = useCallback(
+    ({ isBalanceMoved = false }: { isBalanceMoved?: boolean } = {}) => {
+      toastShow({
+        message: (translations) =>
+          isBalanceMoved
+            ? translations.SendBitcoinConfirmationScreen.balanceUpdated()
+            : translations.SendBitcoinConfirmationScreen.priceUpdated(),
+        LL,
+        type: "warning",
+      })
+      setQuoteRound((round) => round + 1)
+    },
+    [LL],
+  )
 
   const { settlementAmount, isFeeIncluded, convertMoneyAmount } = paymentDetail
+  const quotedAmount = fee.status === "set" ? fee.quotedAmount : undefined
   const lessFee =
     isFeeIncluded && fee.status === "set"
-      ? subtractMoneyAmounts({
-          a: settlementAmount,
-          b: convertMoneyAmount(fee.amount, settlementAmount.currency),
-        })
+      ? quotedAmount
+        ? convertMoneyAmount(quotedAmount, settlementAmount.currency)
+        : subtractMoneyAmounts({
+            a: settlementAmount,
+            b: convertMoneyAmount(fee.amount, settlementAmount.currency),
+          })
       : undefined
   /** A fee that would take the whole amount leaves the recipient nothing: no send, and
    *  never a negative amount on review. */
@@ -57,5 +67,7 @@ export const useReviewQuote = (paymentDetail: PaymentDetail<WalletCurrency>) => 
     isAwaitingIncludedFee: Boolean(isFeeIncluded) && fee.status !== "set",
     isFeeOverAmount,
     requote,
+    /** How many times review quoted again, for the send-all loop guard. */
+    requoteCount: quoteRound,
   }
 }

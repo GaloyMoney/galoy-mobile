@@ -40,6 +40,10 @@ import { i18nObject } from "@app/i18n/i18n-util"
 import SendBitcoinConfirmationScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen"
 import { SendBitcoinConfirmationGated } from "@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-gated"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
+import {
+  MAX_SEND_ALL_REQUOTES,
+  SendAllErrorCode,
+} from "@app/screens/send-bitcoin-screen/send-all-error"
 import type { useNonCustodialConversionLimits } from "@app/self-custodial/hooks/use-non-custodial-conversion-limits"
 import * as colors from "@app/rne-theme/colors"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
@@ -2160,6 +2164,51 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     )
     expect(errorSheet()).toBeNull()
   })
+
+  const balanceMoved = () => {
+    hasAttemptedSend = true
+    return Promise.resolve({
+      status: "FAILURE",
+      errorsMessage: SendAllErrorCode.RequoteRequired,
+    })
+  }
+
+  it("quotes a custodial send-all again when its balance moved, saying so", async () => {
+    sendPaymentMock.mockImplementationOnce(balanceMoved)
+    await renderAndSlide()
+
+    expect(forgetAttemptMock).toHaveBeenCalledTimes(1)
+    expect(mockUseFee.mock.calls[mockUseFee.mock.calls.length - 1][1]).toBe(1)
+    const { message } = mockToastShow.mock.calls[0][0]
+    expect(message(i18nObject("en"))).toBe(
+      i18nObject("en").SendBitcoinConfirmationScreen.balanceUpdated(),
+    )
+    expect(errorSheet()).toBeNull()
+  })
+
+  it("stops quoting a custodial send-all again after two tries and shows why", async () => {
+    sendPaymentMock.mockImplementation(balanceMoved)
+    await renderAndSlide()
+    for (let slide = 1; slide <= MAX_SEND_ALL_REQUOTES; slide += 1) {
+      await act(async () => {
+        fireEvent.press(screen.getByTestId("slider"))
+      })
+    }
+
+    expect(sendPaymentMock).toHaveBeenCalledTimes(MAX_SEND_ALL_REQUOTES + 1)
+    // Nothing went out on any of them, the last one included.
+    expect(forgetAttemptMock).toHaveBeenCalledTimes(MAX_SEND_ALL_REQUOTES + 1)
+    expect(mockToastShow).toHaveBeenCalledTimes(MAX_SEND_ALL_REQUOTES)
+    expectInlineAndInSheet(
+      i18nObject("en").SendBitcoinConfirmationScreen.sendAllKeepsMoving(),
+    )
+    // Nothing went out, so a new payment may be started.
+    expect(
+      within(screen.getByTestId(ERROR_SHEET_TEST_ID)).getByText(
+        i18nObject("en").SendBitcoinConfirmationScreen.tryAgain(),
+      ),
+    ).toBeTruthy()
+  })
 })
 
 describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
@@ -3420,6 +3469,23 @@ describe("SendBitcoinConfirmationScreen — error message sheet", () => {
       expect(screen.getAllByText(LL.common.feeError()).length).toBeGreaterThan(0)
       expect(errorSheet()).toBeNull()
     })
+
+    /** blink-wip#2048 SA8: a custodial send-all quote fails with its own code. */
+    it.each([
+      [SendAllErrorCode.Disabled, "sendAllUnavailable"],
+      [SendAllErrorCode.InvoiceAmountTooLow, "sendAllAddressCantReceive"],
+    ] as const)(
+      "names a custodial send-all refused with %s, offering Change amount",
+      async (code, copy) => {
+        failFee(code)
+        await renderReview(route)
+
+        const sheet = within(screen.getByTestId(ERROR_SHEET_TEST_ID))
+        expect(sheet.getByText(LL.SendBitcoinConfirmationScreen[copy]())).toBeTruthy()
+        fireEvent.press(sheetButton(LL.SendBitcoinConfirmationScreen.changeAmount()))
+        expectChangeAmountDispatched()
+      },
+    )
   })
 
   describe("Try again", () => {

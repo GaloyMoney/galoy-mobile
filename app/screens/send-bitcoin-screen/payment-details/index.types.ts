@@ -4,6 +4,7 @@ import {
   IntraLedgerPaymentSendMutationHookResult,
   IntraLedgerUsdPaymentSendMutationHookResult,
   LnInvoicePaymentSendMutationHookResult,
+  LnInvoicePaymentSendAllMutationHookResult,
   LnNoAmountInvoicePaymentSendMutationHookResult,
   LnNoAmountUsdInvoicePaymentSendMutationHookResult,
   OnChainPaymentSendMutationHookResult,
@@ -13,6 +14,7 @@ import {
   PaymentSendResult,
   PayoutSpeed,
   useLnInvoiceFeeProbeMutation,
+  useLnInvoiceSendAllFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
   useLnNoAmountUsdInvoiceFeeProbeMutation,
   useLnUsdInvoiceFeeProbeMutation,
@@ -70,6 +72,7 @@ export type SetSendingWalletDescriptor<T extends WalletCurrency> = (
 export type GetFeeParams = {
   lnInvoiceFeeProbe: ReturnType<typeof useLnInvoiceFeeProbeMutation>["0"]
   lnNoAmountInvoiceFeeProbe: ReturnType<typeof useLnNoAmountInvoiceFeeProbeMutation>["0"]
+  lnInvoiceSendAllFeeProbe: ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>["0"]
   lnNoAmountUsdInvoiceFeeProbe: ReturnType<
     typeof useLnNoAmountUsdInvoiceFeeProbeMutation
   >["0"]
@@ -84,10 +87,13 @@ export type GetFeeParams = {
 export type GetFee<T extends WalletCurrency> = (getFeeFns: GetFeeParams) => Promise<{
   amount?: WalletAmount<T> | null | undefined
   errors?: readonly GraphQlApplicationError[]
+  /** What the recipient gets, when the quote names it: a custodial send-all's amount. */
+  quotedAmount?: WalletAmount<T>
 }>
 
 export type SendPaymentMutationParams = {
   lnInvoicePaymentSend: LnInvoicePaymentSendMutationHookResult["0"]
+  lnInvoicePaymentSendAll: LnInvoicePaymentSendAllMutationHookResult["0"]
   lnNoAmountInvoicePaymentSend: LnNoAmountInvoicePaymentSendMutationHookResult["0"]
   lnNoAmountUsdInvoicePaymentSend: LnNoAmountUsdInvoicePaymentSendMutationHookResult["0"]
   onChainPaymentSend: OnChainPaymentSendMutationHookResult["0"]

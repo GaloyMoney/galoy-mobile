@@ -1280,6 +1280,23 @@ export type LnInvoicePaymentInput = {
   readonly walletId: Scalars['WalletId']['input'];
 };
 
+export type LnInvoicePaymentSendAllInput = {
+  /** Amount from lnInvoiceSendAllFeeProbe. Required for an invoice with no amount; must be omitted for an invoice with an amount, which is paid at its own amount. */
+  readonly amount?: InputMaybe<Scalars['SatAmount']['input']>;
+  /** Fee from lnInvoiceSendAllFeeProbe. It includes a routing allowance; the part the payment does not use is not refunded. */
+  readonly fee: Scalars['SatAmount']['input'];
+  /** Optional memo to associate with the lightning invoice. */
+  readonly memo?: InputMaybe<Scalars['Memo']['input']>;
+  /**
+   * Invoice to pay. For an invoice with no amount, the invoice used with lnInvoiceSendAllFeeProbe.
+   * For an invoice with an amount (such as LNURL), not the first invoice used to quote
+   * but a second invoice requested for the amount returned by lnInvoiceSendAllFeeProbe.
+   */
+  readonly paymentRequest: Scalars['LnPaymentRequest']['input'];
+  /** BTC wallet ID to empty. Must belong to the account of the current user. */
+  readonly walletId: Scalars['WalletId']['input'];
+};
+
 export type LnInvoicePaymentStatus = {
   readonly __typename: 'LnInvoicePaymentStatus';
   readonly paymentHash?: Maybe<Scalars['PaymentHash']['output']>;
@@ -1307,6 +1324,28 @@ export type LnInvoicePaymentStatusPayload = {
   readonly paymentPreimage?: Maybe<Scalars['LnPaymentPreImage']['output']>;
   readonly paymentRequest?: Maybe<Scalars['LnPaymentRequest']['output']>;
   readonly status?: Maybe<InvoicePaymentStatus>;
+};
+
+export type LnInvoiceSendAllFeeProbeInput = {
+  /**
+   * Invoice to quote. An invoice with no amount is quoted directly.
+   * An invoice with an amount (such as an LNURL invoice) is only used to quote: request it for exactly the wallet balance.
+   * A larger invoice is accepted but is probed at its own amount and may quote a smaller amount;
+   * a smaller one fails with SEND_ALL_INVOICE_AMOUNT_TOO_LOW.
+   * The payment then needs a second invoice for the returned amount.
+   */
+  readonly paymentRequest: Scalars['LnPaymentRequest']['input'];
+  /** BTC wallet ID to empty. Must belong to the account of the current user. */
+  readonly walletId: Scalars['WalletId']['input'];
+};
+
+export type LnInvoiceSendAllFeeProbePayload = {
+  readonly __typename: 'LnInvoiceSendAllFeeProbePayload';
+  /** Largest amount the wallet balance can send to the invoice. */
+  readonly amount?: Maybe<Scalars['SatAmount']['output']>;
+  readonly errors: ReadonlyArray<Error>;
+  /** Fee charged for the send, equal to the wallet balance minus amount. */
+  readonly fee?: Maybe<Scalars['SatAmount']['output']>;
 };
 
 export type LnNoAmountInvoice = Invoice & {
@@ -1610,6 +1649,36 @@ export type Mutation = {
    */
   readonly lnInvoicePaymentSend: PaymentSendPayload;
   /**
+   * Pay a lightning invoice with the whole balance of a BTC wallet, using a quote from lnInvoiceSendAllFeeProbe.
+   * For an invoice with no amount, pass the probed invoice with the quoted amount and fee.
+   * For an invoice with an amount (such as LNURL), the quote comes from a first invoice for exactly the wallet balance;
+   * pass a second invoice requested for the quoted amount, the quoted fee and no amount.
+   * The fee includes a routing allowance; the part the payment does not use is not refunded.
+   * The wallet ends at zero when it succeeds. Returns payment status (success, failed, pending, already_paid).
+   * Error codes: SEND_ALL_REQUOTE_REQUIRED (the balance no longer equals amount plus fee; nothing was paid),
+   * SEND_ALL_INVALID_FEE (the fee is not a valid quote for the invoice; nothing was paid),
+   * SEND_ALL_DISABLED (send-all is turned off).
+   * Request a new quote after SEND_ALL_REQUOTE_REQUIRED or SEND_ALL_INVALID_FEE.
+   * A wallet emptied since the quote fails with SEND_ALL_REQUOTE_REQUIRED.
+   * A USD wallet is refused; only BTC wallets can be emptied this way.
+   */
+  readonly lnInvoicePaymentSendAll: PaymentSendPayload;
+  /**
+   * Quote a Lightning payment of the whole BTC wallet balance.
+   * Returns the largest amount the balance can send and the fee, which together equal the balance.
+   * The fee includes the service fee and a routing allowance; the part of the allowance the payment does not use is not refunded.
+   * For an invoice with no amount, pass the same invoice, amount and fee to lnInvoicePaymentSendAll.
+   * For an invoice with an amount (such as LNURL): request a first invoice for exactly the wallet balance and probe with it
+   * (a larger invoice is accepted but probes a larger amount and may quote less), request a second invoice for the returned amount,
+   * and pay the second invoice with lnInvoicePaymentSendAll, passing the fee and no amount.
+   * The wallet ends at zero when the payment succeeds.
+   * Error codes: SEND_ALL_DISABLED (send-all is turned off), SEND_ALL_INVOICE_AMOUNT_TOO_LOW (the invoice amount is below the balance);
+   * lnInvoicePaymentSendAll can also return SEND_ALL_REQUOTE_REQUIRED and SEND_ALL_INVALID_FEE.
+   * An empty wallet, or one too small to cover any amount plus fees, is refused with INSUFFICIENT_BALANCE.
+   * A USD wallet is refused; only BTC wallets can be emptied this way.
+   */
+  readonly lnInvoiceSendAllFeeProbe: LnInvoiceSendAllFeeProbePayload;
+  /**
    * Returns a lightning invoice for an associated wallet.
    * Can be used to receive any supported currency value (currently USD or BTC).
    * Expires after 'expiresIn' or 24 hours for BTC invoices or 5 minutes for USD invoices.
@@ -1877,6 +1946,16 @@ export type MutationLnInvoiceFeeProbeArgs = {
 
 export type MutationLnInvoicePaymentSendArgs = {
   input: LnInvoicePaymentInput;
+};
+
+
+export type MutationLnInvoicePaymentSendAllArgs = {
+  input: LnInvoicePaymentSendAllInput;
+};
+
+
+export type MutationLnInvoiceSendAllFeeProbeArgs = {
+  input: LnInvoiceSendAllFeeProbeInput;
 };
 
 
@@ -4003,6 +4082,13 @@ export type LnUsdInvoiceFeeProbeMutationVariables = Exact<{
 
 export type LnUsdInvoiceFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnUsdInvoiceFeeProbe: { readonly __typename: 'SatAmountPayload', readonly amount?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
 
+export type LnInvoiceSendAllFeeProbeMutationVariables = Exact<{
+  input: LnInvoiceSendAllFeeProbeInput;
+}>;
+
+
+export type LnInvoiceSendAllFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnInvoiceSendAllFeeProbe: { readonly __typename: 'LnInvoiceSendAllFeeProbePayload', readonly amount?: number | null, readonly fee?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
+
 export type LnNoAmountUsdInvoiceFeeProbeMutationVariables = Exact<{
   input: LnNoAmountUsdInvoiceFeeProbeInput;
 }>;
@@ -4074,6 +4160,13 @@ export type LnInvoicePaymentSendMutationVariables = Exact<{
 
 
 export type LnInvoicePaymentSendMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain' } } | null } };
+
+export type LnInvoicePaymentSendAllMutationVariables = Exact<{
+  input: LnInvoicePaymentSendAllInput;
+}>;
+
+
+export type LnInvoicePaymentSendAllMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSendAll: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain' } } | null } };
 
 export type LnNoAmountUsdInvoicePaymentSendMutationVariables = Exact<{
   input: LnNoAmountUsdInvoicePaymentInput;
@@ -9333,6 +9426,44 @@ export function useLnUsdInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHoo
 export type LnUsdInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnUsdInvoiceFeeProbeMutation>;
 export type LnUsdInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnUsdInvoiceFeeProbeMutation>;
 export type LnUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>;
+export const LnInvoiceSendAllFeeProbeDocument = gql`
+    mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
+  lnInvoiceSendAllFeeProbe(input: $input) {
+    errors {
+      message
+      code
+    }
+    amount
+    fee
+  }
+}
+    `;
+export type LnInvoiceSendAllFeeProbeMutationFn = Apollo.MutationFunction<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>;
+
+/**
+ * __useLnInvoiceSendAllFeeProbeMutation__
+ *
+ * To run a mutation, you first call `useLnInvoiceSendAllFeeProbeMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useLnInvoiceSendAllFeeProbeMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [lnInvoiceSendAllFeeProbeMutation, { data, loading, error }] = useLnInvoiceSendAllFeeProbeMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useLnInvoiceSendAllFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>(LnInvoiceSendAllFeeProbeDocument, options);
+      }
+export type LnInvoiceSendAllFeeProbeMutationHookResult = ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>;
+export type LnInvoiceSendAllFeeProbeMutationResult = Apollo.MutationResult<LnInvoiceSendAllFeeProbeMutation>;
+export type LnInvoiceSendAllFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>;
 export const LnNoAmountUsdInvoiceFeeProbeDocument = gql`
     mutation lnNoAmountUsdInvoiceFeeProbe($input: LnNoAmountUsdInvoiceFeeProbeInput!) {
   lnNoAmountUsdInvoiceFeeProbe(input: $input) {
@@ -9715,6 +9846,54 @@ export function useLnInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHoo
 export type LnInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendMutation>;
 export type LnInvoicePaymentSendMutationResult = Apollo.MutationResult<LnInvoicePaymentSendMutation>;
 export type LnInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>;
+export const LnInvoicePaymentSendAllDocument = gql`
+    mutation lnInvoicePaymentSendAll($input: LnInvoicePaymentSendAllInput!) {
+  lnInvoicePaymentSendAll(input: $input) {
+    errors {
+      message
+      code
+    }
+    status
+    transaction {
+      createdAt
+      settlementVia {
+        ... on SettlementViaLn {
+          preImage
+        }
+        ... on SettlementViaIntraLedger {
+          preImage
+        }
+      }
+    }
+  }
+}
+    `;
+export type LnInvoicePaymentSendAllMutationFn = Apollo.MutationFunction<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>;
+
+/**
+ * __useLnInvoicePaymentSendAllMutation__
+ *
+ * To run a mutation, you first call `useLnInvoicePaymentSendAllMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useLnInvoicePaymentSendAllMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [lnInvoicePaymentSendAllMutation, { data, loading, error }] = useLnInvoicePaymentSendAllMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useLnInvoicePaymentSendAllMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>(LnInvoicePaymentSendAllDocument, options);
+      }
+export type LnInvoicePaymentSendAllMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendAllMutation>;
+export type LnInvoicePaymentSendAllMutationResult = Apollo.MutationResult<LnInvoicePaymentSendAllMutation>;
+export type LnInvoicePaymentSendAllMutationOptions = Apollo.BaseMutationOptions<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>;
 export const LnNoAmountUsdInvoicePaymentSendDocument = gql`
     mutation lnNoAmountUsdInvoicePaymentSend($input: LnNoAmountUsdInvoicePaymentInput!) {
   lnNoAmountUsdInvoicePaymentSend(input: $input) {
@@ -11419,11 +11598,14 @@ export type ResolversTypes = {
   LnInvoiceFeeProbeInput: LnInvoiceFeeProbeInput;
   LnInvoicePayload: ResolverTypeWrapper<LnInvoicePayload>;
   LnInvoicePaymentInput: LnInvoicePaymentInput;
+  LnInvoicePaymentSendAllInput: LnInvoicePaymentSendAllInput;
   LnInvoicePaymentStatus: ResolverTypeWrapper<LnInvoicePaymentStatus>;
   LnInvoicePaymentStatusByHashInput: LnInvoicePaymentStatusByHashInput;
   LnInvoicePaymentStatusByPaymentRequestInput: LnInvoicePaymentStatusByPaymentRequestInput;
   LnInvoicePaymentStatusInput: LnInvoicePaymentStatusInput;
   LnInvoicePaymentStatusPayload: ResolverTypeWrapper<LnInvoicePaymentStatusPayload>;
+  LnInvoiceSendAllFeeProbeInput: LnInvoiceSendAllFeeProbeInput;
+  LnInvoiceSendAllFeeProbePayload: ResolverTypeWrapper<LnInvoiceSendAllFeeProbePayload>;
   LnNoAmountInvoice: ResolverTypeWrapper<LnNoAmountInvoice>;
   LnNoAmountInvoiceCreateInput: LnNoAmountInvoiceCreateInput;
   LnNoAmountInvoiceCreateOnBehalfOfRecipientInput: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput;
@@ -11727,11 +11909,14 @@ export type ResolversParentTypes = {
   LnInvoiceFeeProbeInput: LnInvoiceFeeProbeInput;
   LnInvoicePayload: LnInvoicePayload;
   LnInvoicePaymentInput: LnInvoicePaymentInput;
+  LnInvoicePaymentSendAllInput: LnInvoicePaymentSendAllInput;
   LnInvoicePaymentStatus: LnInvoicePaymentStatus;
   LnInvoicePaymentStatusByHashInput: LnInvoicePaymentStatusByHashInput;
   LnInvoicePaymentStatusByPaymentRequestInput: LnInvoicePaymentStatusByPaymentRequestInput;
   LnInvoicePaymentStatusInput: LnInvoicePaymentStatusInput;
   LnInvoicePaymentStatusPayload: LnInvoicePaymentStatusPayload;
+  LnInvoiceSendAllFeeProbeInput: LnInvoiceSendAllFeeProbeInput;
+  LnInvoiceSendAllFeeProbePayload: LnInvoiceSendAllFeeProbePayload;
   LnNoAmountInvoice: LnNoAmountInvoice;
   LnNoAmountInvoiceCreateInput: LnNoAmountInvoiceCreateInput;
   LnNoAmountInvoiceCreateOnBehalfOfRecipientInput: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput;
@@ -12558,6 +12743,13 @@ export type LnInvoicePaymentStatusPayloadResolvers<ContextType = any, ParentType
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type LnInvoiceSendAllFeeProbePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoiceSendAllFeeProbePayload'] = ResolversParentTypes['LnInvoiceSendAllFeeProbePayload']> = {
+  amount?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
+  errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
+  fee?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type LnNoAmountInvoiceResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnNoAmountInvoice'] = ResolversParentTypes['LnNoAmountInvoice']> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   externalId?: Resolver<ResolversTypes['TxExternalId'], ParentType, ContextType>;
@@ -12696,6 +12888,8 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   lnInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
   lnInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceFeeProbeArgs, 'input'>>;
   lnInvoicePaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendArgs, 'input'>>;
+  lnInvoicePaymentSendAll?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendAllArgs, 'input'>>;
+  lnInvoiceSendAllFeeProbe?: Resolver<ResolversTypes['LnInvoiceSendAllFeeProbePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceSendAllFeeProbeArgs, 'input'>>;
   lnNoAmountInvoiceCreate?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateArgs, 'input'>>;
   lnNoAmountInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
   lnNoAmountInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceFeeProbeArgs, 'input'>>;
@@ -13475,6 +13669,7 @@ export type Resolvers<ContextType = any> = {
   LnInvoicePayload?: LnInvoicePayloadResolvers<ContextType>;
   LnInvoicePaymentStatus?: LnInvoicePaymentStatusResolvers<ContextType>;
   LnInvoicePaymentStatusPayload?: LnInvoicePaymentStatusPayloadResolvers<ContextType>;
+  LnInvoiceSendAllFeeProbePayload?: LnInvoiceSendAllFeeProbePayloadResolvers<ContextType>;
   LnNoAmountInvoice?: LnNoAmountInvoiceResolvers<ContextType>;
   LnNoAmountInvoicePayload?: LnNoAmountInvoicePayloadResolvers<ContextType>;
   LnPaymentPreImage?: GraphQLScalarType;

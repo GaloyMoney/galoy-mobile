@@ -21,6 +21,7 @@ jest.mock("@app/graphql/generated", () => {
     WalletCurrency: { Btc: "BTC", Usd: "USD" },
     useLnInvoiceFeeProbeMutation: () => probe,
     useLnNoAmountInvoiceFeeProbeMutation: () => probe,
+    useLnInvoiceSendAllFeeProbeMutation: () => probe,
     useLnUsdInvoiceFeeProbeMutation: () => probe,
     useLnNoAmountUsdInvoiceFeeProbeMutation: () => probe,
     useOnChainTxFeeLazyQuery: recordOptions("onChainTxFee"),
@@ -83,6 +84,21 @@ describe("useFee", () => {
       expect(result.current.status).toBe("set")
     })
     expect(result.current.amount?.amount).toBe(42)
+  })
+
+  /** blink-wip#2048 SA8: a custodial send-all's quote names what the recipient gets. */
+  it("keeps what the quote says the recipient gets", async () => {
+    const getFee = jest.fn().mockResolvedValue({
+      amount: toBtcMoneyAmount(80),
+      quotedAmount: toBtcMoneyAmount(9_920),
+    })
+
+    const { result } = renderHook(() => useFee(getFee))
+
+    await waitFor(() => {
+      expect(result.current.status).toBe("set")
+    })
+    expect(result.current).toMatchObject({ quotedAmount: toBtcMoneyAmount(9_920) })
   })
 
   it("asks for a fresh quote each time the quote round changes", async () => {

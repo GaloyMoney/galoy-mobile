@@ -5,6 +5,7 @@ import {
   GraphQlApplicationError,
   WalletCurrency,
   useLnInvoiceFeeProbeMutation,
+  useLnInvoiceSendAllFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
   useLnNoAmountUsdInvoiceFeeProbeMutation,
   useLnUsdInvoiceFeeProbeMutation,
@@ -28,6 +29,8 @@ export type FeeType =
       amount: WalletAmount<WalletCurrency>
       status: "set"
       amountAdjustment?: ConvertAmountAdjustment
+      /** What the recipient gets, when the quote names it (a custodial send-all). */
+      quotedAmount?: WalletAmount<WalletCurrency>
     }
   // The only arm that carries errors: a quote that failed, with the classified reason.
   // `null` because GetFee may report a failure alongside an absent amount.
@@ -62,6 +65,17 @@ gql`
         message
       }
       amount
+    }
+  }
+
+  mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
+    lnInvoiceSendAllFeeProbe(input: $input) {
+      errors {
+        message
+        code
+      }
+      amount
+      fee
     }
   }
 
@@ -129,6 +143,7 @@ const useFee = <T extends WalletCurrency>(
 
   const [lnInvoiceFeeProbe] = useLnInvoiceFeeProbeMutation()
   const [lnNoAmountInvoiceFeeProbe] = useLnNoAmountInvoiceFeeProbeMutation()
+  const [lnInvoiceSendAllFeeProbe] = useLnInvoiceSendAllFeeProbeMutation()
   const [lnUsdInvoiceFeeProbe] = useLnUsdInvoiceFeeProbeMutation()
   const [lnNoAmountUsdInvoiceFeeProbe] = useLnNoAmountUsdInvoiceFeeProbeMutation()
   /**
@@ -156,6 +171,7 @@ const useFee = <T extends WalletCurrency>(
         const feeResponse = await getFeeFn({
           lnInvoiceFeeProbe,
           lnNoAmountInvoiceFeeProbe,
+          lnInvoiceSendAllFeeProbe,
           lnUsdInvoiceFeeProbe,
           lnNoAmountUsdInvoiceFeeProbe,
           onChainTxFee,
@@ -176,6 +192,7 @@ const useFee = <T extends WalletCurrency>(
           status: "set",
           amount: feeResponse.amount,
           amountAdjustment,
+          quotedAmount: feeResponse.quotedAmount ?? undefined,
         })
       } catch (err) {
         reportError("use-fee", err)
@@ -192,6 +209,7 @@ const useFee = <T extends WalletCurrency>(
     setFee,
     lnInvoiceFeeProbe,
     lnNoAmountInvoiceFeeProbe,
+    lnInvoiceSendAllFeeProbe,
     lnUsdInvoiceFeeProbe,
     lnNoAmountUsdInvoiceFeeProbe,
     onChainTxFee,

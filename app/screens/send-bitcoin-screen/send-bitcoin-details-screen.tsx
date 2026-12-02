@@ -37,6 +37,7 @@ import { useKeyboardVisible } from "@app/hooks/use-keyboard-visible"
 import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { radius } from "@app/rne-theme/radius"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import {
   DisplayCurrency,
@@ -126,6 +127,55 @@ gql`
     }
   }
 `
+
+/**
+ * The LNURL service's bounds, which the amount modal this screen replaced enforced before
+ * it let an amount through. With the keypad in-screen they hold Next instead.
+ *
+ * Over the maximum, every further digit only goes further over. Under the minimum is
+ * where every amount starts as it is typed, on its way to a valid one.
+ */
+const lnurlBoundsErrorOf = ({
+  lnurlParams,
+  paymentDetail,
+  LL,
+  formatMoneyAmount,
+}: {
+  lnurlParams: LnUrlPayServiceResponse | undefined
+  paymentDetail: PaymentDetail<WalletCurrency>
+  LL: TranslationFunctions
+  formatMoneyAmount: ReturnType<typeof useDisplayCurrency>["formatMoneyAmount"]
+}): { message: string; isOverMax: boolean } | undefined => {
+  if (!lnurlParams || !paymentDetail.canSetAmount) return undefined
+  const amount = paymentDetail.unitOfAccountAmount
+  if (!amount.amount) return undefined
+  const btcAmount = paymentDetail.convertMoneyAmount(amount, WalletCurrency.Btc)
+  if (lnurlParams.max) {
+    const max = toBtcMoneyAmount(lnurlParams.max)
+    if (greaterThan({ value: btcAmount, greaterThan: max })) {
+      const maxAmount = formatMoneyAmount({ moneyAmount: max })
+      return {
+        // A send-all asks the address for the whole balance, which it can't take.
+        message: paymentDetail.isSendingMax
+          ? LL.SendBitcoinScreen.sendAllAboveMaximum({ maxAmount })
+          : LL.SendBitcoinScreen.amountMaximum({ maxAmount }),
+        isOverMax: true,
+      }
+    }
+  }
+  if (lnurlParams.min) {
+    const min = toBtcMoneyAmount(lnurlParams.min)
+    if (lessThan({ value: btcAmount, lessThan: min })) {
+      return {
+        message: LL.SendBitcoinScreen.amountMinimum({
+          minAmount: formatMoneyAmount({ moneyAmount: min }),
+        }),
+        isOverMax: false,
+      }
+    }
+  }
+  return undefined
+}
 
 type Props = {
   route: RouteProp<RootStackParamList, "sendBitcoinDetails">
@@ -405,42 +455,12 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     withdrawalLimits: withdrawalLimitsData?.me?.defaultAccount?.limits?.withdrawal,
   })
 
-  /**
-   * The LNURL service's bounds, which the amount modal this screen replaced enforced before
-   * it let an amount through. With the keypad in-screen they hold Next instead.
-   *
-   * Over the maximum, every further digit only goes further over. Under the minimum is
-   * where every amount starts as it is typed, on its way to a valid one.
-   */
-  const lnurlBoundsError = ((): { message: string; isOverMax: boolean } | undefined => {
-    if (!lnurlParams || !paymentDetail.canSetAmount) return undefined
-    const amount = paymentDetail.unitOfAccountAmount
-    if (!amount.amount) return undefined
-    const btcAmount = convertMoneyAmount(amount, WalletCurrency.Btc)
-    if (lnurlParams.max) {
-      const max = toBtcMoneyAmount(lnurlParams.max)
-      if (greaterThan({ value: btcAmount, greaterThan: max })) {
-        return {
-          message: LL.SendBitcoinScreen.amountMaximum({
-            maxAmount: formatMoneyAmount({ moneyAmount: max }),
-          }),
-          isOverMax: true,
-        }
-      }
-    }
-    if (lnurlParams.min) {
-      const min = toBtcMoneyAmount(lnurlParams.min)
-      if (lessThan({ value: btcAmount, lessThan: min })) {
-        return {
-          message: LL.SendBitcoinScreen.amountMinimum({
-            minAmount: formatMoneyAmount({ moneyAmount: min }),
-          }),
-          isOverMax: false,
-        }
-      }
-    }
-    return undefined
-  })()
+  const lnurlBoundsError = lnurlBoundsErrorOf({
+    lnurlParams,
+    paymentDetail,
+    LL,
+    formatMoneyAmount,
+  })
   const lnurlBoundsErrorMessage = lnurlBoundsError?.message
 
   const destinationParts = {

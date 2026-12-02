@@ -6,6 +6,8 @@ import { FeeType } from "@app/screens/send-bitcoin-screen/use-fee"
 import { PaymentDetail } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { createNoAmountOnchainPaymentDetails } from "@app/screens/send-bitcoin-screen/payment-details/onchain"
 import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
+import { i18nObject } from "@app/i18n/i18n-util"
+import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import {
   btcSendingWalletDescriptor,
@@ -22,6 +24,8 @@ const mockToastShow = jest.fn()
 jest.mock("@app/utils/toast", () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
 }))
+
+loadLocale("en")
 
 const getFee = jest.fn()
 const settlementAmount = toBtcMoneyAmount(1000)
@@ -123,6 +127,33 @@ describe("useReviewQuote", () => {
     expect(mockUseFee).toHaveBeenLastCalledWith(getFee, 1)
     expect(mockToastShow).toHaveBeenCalledWith(
       expect.objectContaining({ type: "warning" }),
+    )
+    expect(result.current.requoteCount).toBe(1)
+  })
+
+  /** blink-wip#2048 SA8: core's quote names what the recipient gets. */
+  it("leads with the quoted amount when the quote names it", () => {
+    mockUseFee.mockReturnValue({
+      status: "set",
+      amount: toBtcMoneyAmount(80),
+      quotedAmount: toBtcMoneyAmount(9_900),
+    })
+
+    expect(run(true)).toMatchObject({
+      recipientAmount: { amount: 9_900, currency: WalletCurrency.Btc },
+      isFeeOverAmount: false,
+    })
+  })
+
+  it("says the balance moved when a custodial send-all is quoted again", () => {
+    mockUseFee.mockReturnValue({ status: "loading" })
+    const { result } = renderHook(() => useReviewQuote(detail(true)))
+
+    act(() => result.current.requote({ isBalanceMoved: true }))
+
+    const { message } = mockToastShow.mock.calls[0][0]
+    expect(message(i18nObject("en"))).toBe(
+      i18nObject("en").SendBitcoinConfirmationScreen.balanceUpdated(),
     )
   })
 
