@@ -22,14 +22,22 @@ export type DollarQuote = {
 }
 
 /**
- * A dollar send that can't be quoted to the cent, as with no display price (sats-only
- * mode): review shows no fee to slide on, and the send goes nowhere.
+ * A dollar send that can't be quoted to the cent: with no display price (sats-only mode),
+ * or a conversion asked for that the SDK quoted without one. Review shows no fee to slide
+ * on, and the send goes nowhere.
  */
 export class DollarQuoteUnavailableError extends Error {
   constructor() {
-    super("A dollar send can't be quoted without a display price")
+    super("A dollar send can't be quoted to the cent")
     this.name = "DollarQuoteUnavailableError"
   }
+}
+
+/** A send that asked for a conversion and came back quoted without one is not the send
+ *  that was asked for, and is not quoted. */
+export const requireConversionEstimate = <T>(estimate: T | undefined): T => {
+  if (estimate === undefined) throw new DollarQuoteUnavailableError()
+  return estimate
 }
 
 const finite = (value: number | undefined): number => {

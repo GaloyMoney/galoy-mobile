@@ -78,6 +78,7 @@ import {
   dollarQuote,
   dollarSettledOf,
   recordDollarQuote,
+  requireConversionEstimate,
   type DollarQuote,
   type DollarQuoteRef,
 } from "./dollar-quote"
@@ -112,18 +113,24 @@ type PrepareParams = {
 }
 
 /**
- * How a dollar send is quoted: as its fee, everything spent that does not reach the
+ * How a dollar send is quoted, by what the send asks for, never by what the SDK's answer
+ * happens to carry. A conversion's fee is everything spent that does not reach the
  * recipient, in sats at the display price.
- * - `spentSats`: the amount in sats, for a send that takes its fee out of it (R4)
- * - `usdbToSats`: for an amount the destination fixes in sats, what the conversion takes
+ * - `transfer`: a USDB transfer, which converts nothing; its fee is the transfer's own
+ * - `feeIncluded`: a conversion that takes its fee out of the amount, `spentSats` in sats
+ *   (R4)
+ * - `fixedAmount`: a conversion for an amount the destination fixes in sats, what it takes
  *   read in sats (SA5-IA)
- * - `quoteRef`: review's quote, which the send checks at the slide (R5)
+ * `quoteRef` is review's quote, which the send checks at the slide (R5).
  */
-export type DollarQuotePolicy = {
-  spentSats?: number
-  usdbToSats?: (baseUnits: bigint) => number
-  quoteRef?: DollarQuoteRef
-}
+export type DollarQuotePolicy =
+  | { kind: "transfer"; quoteRef?: DollarQuoteRef }
+  | { kind: "feeIncluded"; spentSats: number; quoteRef?: DollarQuoteRef }
+  | {
+      kind: "fixedAmount"
+      usdbToSats: (baseUnits: bigint) => number
+      quoteRef?: undefined
+    }
 
 /** The fee review quoted a send-all on, in sats. */
 export type SendAllQuoteRef = { feeSats?: number }
@@ -279,22 +286,24 @@ const prepareFrom = async (params: PrepareParams) => {
 }
 
 /**
- * A prepared dollar send's quote. A USDB transfer converts nothing, so its fee is the
- * transfer's own and nothing arrives in sats to hold it to. One that converts is held
- * to the USDB it spends and the sats that reach the recipient.
+ * A prepared dollar send's quote. A USDB transfer converts nothing: it is held to the
+ * USDB the SDK quoted it for (a token payment's `amount`), and its fee is the transfer's
+ * own. One that converts is held to the USDB it spends and the sats that reach the
+ * recipient, and the SDK must have quoted the conversion it was asked for.
  */
 const quoteOfDollarSend = (
   dollar: DollarQuotePolicy,
   amount: bigint | undefined,
   prepared: PrepareSendPaymentResponse,
 ): DollarQuote => {
-  const estimate = prepared.conversionEstimate
-  if (!estimate) {
-    return { usdbIn: amount ?? BigInt(0), feeSats: extractLightningFee(prepared) ?? 0 }
+  if (dollar.kind === "transfer") {
+    return { usdbIn: prepared.amount, feeSats: extractLightningFee(prepared) ?? 0 }
   }
-  const spentSats = dollar.spentSats ?? dollar.usdbToSats?.(estimate.amountIn)
+  const { amountIn } = requireConversionEstimate(prepared.conversionEstimate)
+  const spentSats =
+    dollar.kind === "feeIncluded" ? dollar.spentSats : dollar.usdbToSats(amountIn)
   return dollarQuote({
-    usdbIn: amount ?? estimate.amountIn,
+    usdbIn: amount ?? amountIn,
     deliveredSats: Number(prepared.amount),
     spentSats,
   })
@@ -303,9 +312,11 @@ const quoteOfDollarSend = (
 /** What went out, read the way the send was asked for: a dollar send that takes its fee
  *  out by what arrived, since what it was asked for is USDB, not sats. */
 const settledFor = (params: PrepareParams, payment: Payment | undefined) => {
-  const spentSats = params.dollar?.spentSats
-  if (spentSats === undefined) return settledOf(params.feePolicy, params.amount, payment)
-  return dollarSettledOf(spentSats, payment)
+  const { dollar } = params
+  if (dollar?.kind !== "feeIncluded") {
+    return settledOf(params.feePolicy, params.amount, payment)
+  }
+  return dollarSettledOf(dollar.spentSats, payment)
 }
 
 const asGetFeeAmount = <T extends WalletCurrency>(feeSats: number) =>

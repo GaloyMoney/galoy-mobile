@@ -22,6 +22,7 @@ import {
   createSendMutation,
   requestedAsOf,
   sendAllFeePolicy,
+  type DollarQuotePolicy,
 } from "./send-helpers"
 
 type CreateSparkParams<T extends WalletCurrency> = {
@@ -72,6 +73,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
   const isDollarSendAll =
     isSendingMax && sendingWalletDescriptor.currency === WalletCurrency.Usd
   const isBitcoinSendAll = feePolicy !== undefined
+  const dollarSendAllPolicy: DollarQuotePolicy = { kind: "transfer", quoteRef: {} }
 
   const prepareParams = {
     sdk,
@@ -81,7 +83,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     readAmount: isDollarSendAll ? () => fetchUsdbBalance(sdk) : undefined,
     /** Held at the slide to the USDB review quoted: a balance that moved since is
      *  quoted again rather than sent. */
-    dollar: isDollarSendAll ? { quoteRef: {} } : undefined,
+    dollar: isDollarSendAll ? dollarSendAllPolicy : undefined,
     amount: settlementAmount.amount
       ? toSdkSendAmount(settlementAmount.amount, sendingWalletDescriptor.currency)
       : undefined,

@@ -2153,7 +2153,7 @@ describe("a dollar send", () => {
     amount: BigInt(1_180_000),
     tokenIdentifier: "usdb-token",
     feePolicy: FEES_INCLUDED,
-    dollar: { spentSats: 1_980, quoteRef: { movedSats: 18 } },
+    dollar: { kind: "feeIncluded", spentSats: 1_980, quoteRef: { movedSats: 18 } },
     ...overrides,
   })
 
@@ -2193,7 +2193,10 @@ describe("a dollar send", () => {
     mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_980, 1_200_000))
     const params = dollarSend({
       amount: undefined,
-      dollar: { usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600 },
+      dollar: {
+        kind: "fixedAmount",
+        usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600,
+      },
     })
 
     const result = await createGetFee(params as never)()
@@ -2213,7 +2216,10 @@ describe("a dollar send", () => {
     })
 
     const result = await createGetFee(
-      dollarSend({ feePolicy: undefined, dollar: { quoteRef: {} } }) as never,
+      dollarSend({
+        feePolicy: undefined,
+        dollar: { kind: "transfer", quoteRef: {} },
+      }) as never,
     )()
 
     expect(result.amount?.amount).toBe(0)
@@ -2224,7 +2230,11 @@ describe("a dollar send", () => {
   it("quotes nothing and sends nothing without a display price", async () => {
     mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
     const params = dollarSend({
-      dollar: { spentSats: Number.NaN, quoteRef: { movedSats: Number.NaN } },
+      dollar: {
+        kind: "feeIncluded",
+        spentSats: Number.NaN,
+        quoteRef: { movedSats: Number.NaN },
+      },
     })
 
     const fee = await createGetFee(params as never)()
@@ -2271,6 +2281,32 @@ describe("a dollar send", () => {
     expect(result.extraInfo).toEqual({ settled: { amountSats: 1_972, feeSats: 8 } })
   })
 
+  /** What the send asks for decides how it is quoted, never the answer's fields: a
+   *  conversion the SDK quoted without one is not the send that was asked for. */
+  it.each([
+    [
+      "takes its fee out",
+      { kind: "feeIncluded", spentSats: 1_980, quoteRef: { movedSats: 18 } },
+    ],
+    ["fixes the amount in sats", { kind: "fixedAmount", usdbToSats: () => 2_000 }],
+  ])(
+    "quotes and sends nothing for a conversion that %s quoted without one",
+    async (_, dollar) => {
+      mockPrepareSendPayment.mockResolvedValue({
+        ...dollarQuote(1_972),
+        conversionEstimate: undefined,
+      })
+      const params = dollarSend({ dollar })
+
+      const fee = await createGetFee(params as never)()
+      const result = await createSendMutation(params as never, { telemetry })()
+
+      expect(fee.amount).toBeUndefined()
+      expect(result.status).toBe(PaymentSendResult.Failure)
+      expect(mockSendPayment).not.toHaveBeenCalled()
+    },
+  )
+
   it("sends nothing when the USDB a send-all would spend moved since review", async () => {
     const readAmount = jest
       .fn()
@@ -2287,13 +2323,15 @@ describe("a dollar send", () => {
   })
 
   it("holds a USDB transfer send-all to the balance review quoted", async () => {
-    const transferQuote = {
+    /** The SDK quotes a token payment for the amount it was asked to move. */
+    const transferQuote = (request: { amount: bigint }) => ({
       paymentMethod: {
         tag: "SparkAddress",
         inner: { address: "sp1...", fee: BigInt(0), tokenIdentifier: "usdb-token" },
       },
+      amount: request.amount,
       conversionEstimate: undefined,
-    }
+    })
     const readAmount = jest
       .fn()
       .mockResolvedValueOnce(BALANCE_BASE_UNITS)
@@ -2302,9 +2340,9 @@ describe("a dollar send", () => {
       paymentRequest: "sp1...",
       readAmount,
       feePolicy: undefined,
-      dollar: { quoteRef: {} },
+      dollar: { kind: "transfer", quoteRef: {} },
     })
-    mockPrepareSendPayment.mockResolvedValue(transferQuote)
+    mockPrepareSendPayment.mockImplementation(async (request) => transferQuote(request))
 
     await createGetFee(params as never)()
     const result = await createSendMutation(params as never, { telemetry })()

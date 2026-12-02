@@ -2486,6 +2486,23 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
     expect(mockExecuteLnurl).not.toHaveBeenCalled()
   })
 
+  /** A conversion the SDK quoted without an estimate is not the send asked for. */
+  it("quotes and sends nothing for a conversion quoted without an estimate", async () => {
+    mockPrepareLnurl.mockResolvedValue({
+      ...dollarQuote(1_990),
+      conversionEstimate: undefined,
+    })
+    const detail = dollarDetail()
+    if (!detail.canGetFee || !detail.canSendPayment) throw new Error("expected a send")
+
+    const fee = await detail.getFee({} as never)
+    const result = await detail.sendPaymentMutation({} as never)
+
+    expect(fee.amount).toBeUndefined()
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockExecuteLnurl).not.toHaveBeenCalled()
+  })
+
   /** blink-wip#2426: with no display price (sats-only mode) the send can't be held to a
    *  cent, with the converter the app uses then: nothing is quoted or sent. */
   it("quotes nothing and sends nothing without a display price", async () => {

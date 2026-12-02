@@ -54,6 +54,7 @@ import {
   dollarQuote,
   dollarSettledOf,
   recordDollarQuote,
+  requireConversionEstimate,
   type DollarQuoteRef,
 } from "./dollar-quote"
 import {
@@ -277,12 +278,14 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
   const quoteOfDollarSend = (
     options: Awaited<ReturnType<typeof resolvePrepareOptions>>,
     prepared: Awaited<ReturnType<typeof prepareLnurl>>,
-  ) =>
-    dollarQuote({
+  ) => {
+    requireConversionEstimate(prepared.conversionEstimate)
+    return dollarQuote({
       usdbIn: options.amount,
       deliveredSats: Number(prepared.amountSats),
       spentSats: dollarSpentSats,
     })
+  }
 
   /** What went out: a dollar send by what arrived, since its amount is USDB, not sats. */
   const settledFor = (payment: Payment | undefined) =>

@@ -34,7 +34,7 @@ recipient gets that amount less the conversion's cost and the routing fee.
 | Lightning address / LNURL | USDB base units | USDB, `ToBitcoin` | `FeesIncluded` | yes | everything that does not arrive | every send: what arrives moved ≤ 1¢ |
 | Lightning invoice, no amount | USDB base units | USDB, `ToBitcoin` | `FeesIncluded` | yes | everything that does not arrive | every send: ≤ 1¢ |
 | Lightning invoice with an amount | none (the invoice's) | `ToBitcoin`, sized by the SDK | fee on top | no | everything the conversion takes that does not arrive | no |
-| Spark address | USDB base units | USDB transfer, no conversion | none | yes | 0 | no |
+| Spark address | USDB base units | USDB transfer, no conversion | none | yes | 0 | send-all: the USDB it spends differs; a typed amount: no |
 | Bitcoin address (on-chain) | broken on main: cents passed as sats ([#1602](https://github.com/blinkbitcoin/blink-wip/issues/1602)) | | | no | | |
 
 - **Send-all** sends the exact USDB balance, read from the SDK (`fetchUsdbBalance`) each

@@ -133,6 +133,17 @@ describe("hasConversionLeftUnpaid", () => {
     await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
   })
 
+  /** Receipts are in the history too, and one the wallet has not described yet spends
+   *  nothing. */
+  it("does not count a receipt the wallet has not described as a send in flight", async () => {
+    walletHolds(
+      { paymentType: RECEIVE, status: PENDING, details: undefined },
+      conversionReceipt(),
+    )
+
+    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(true)
+  })
+
   it("does not count an undescribed send that already failed", async () => {
     walletHolds(
       { paymentType: SEND, status: FAILED, details: undefined },

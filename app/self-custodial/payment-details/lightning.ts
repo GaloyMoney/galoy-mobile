@@ -117,10 +117,11 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
    * it needs, and review's fee is all of that which does not arrive (SA5-IA).
    */
   const dollarAmountlessPolicy: DollarQuotePolicy = {
+    kind: "feeIncluded",
     spentSats: btcAmount.amount,
     quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
   }
-  const dollarFixedAmountPolicy: DollarQuotePolicy = { usdbToSats }
+  const dollarFixedAmountPolicy: DollarQuotePolicy = { kind: "fixedAmount", usdbToSats }
   const dollarPolicy = isDollarAmountless
     ? dollarAmountlessPolicy
     : dollarFixedAmountPolicy

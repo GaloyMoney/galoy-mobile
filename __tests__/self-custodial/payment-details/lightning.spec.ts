@@ -551,6 +551,41 @@ describe("createSelfCustodialLightningPaymentDetails without a display price", (
     })
   })
 
+  /** The SDK's answer without a conversion estimate is still a conversion asked for:
+   *  it is not quoted as a USDB transfer and sent past the cent. */
+  it("quotes nothing and sends nothing for a valid answer that carries no estimate", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" }, lightningFeeSats: BigInt(3) },
+      },
+      amount: BigInt(830),
+      conversionEstimate: undefined,
+      feePolicy: 1,
+    })
+    const detail = createSelfCustodialLightningPaymentDetails(
+      createParams({
+        sdk,
+        hasAmount: false,
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+        unitOfAccountAmount: {
+          amount: 50,
+          currency: WalletCurrency.Usd,
+          currencyCode: "USD",
+        },
+        convertMoneyAmount: satsOnly.convertMoneyAmount,
+      }),
+    )
+    if (!detail.canGetFee || !detail.canSendPayment) throw new Error("expected a send")
+
+    const fee = await detail.getFee({} as never)
+    const result = await detail.sendPaymentMutation({} as never)
+
+    expect(fee.amount).toBeUndefined()
+    expect(result.status).toBe("FAILURE")
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
   it("quotes nothing and sends nothing for an invoice with no amount", async () => {
     const detail = createSelfCustodialLightningPaymentDetails(
       createParams({

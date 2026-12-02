@@ -22,6 +22,11 @@ const isLightningSendOf = (payment: Payment, paymentRequest: string): boolean =>
   return details.inner.invoice === paymentRequest
 }
 
+/** The history holds receipts too, and a receipt the wallet has not described yet spends
+ *  nothing: only an outgoing one may be a send still on its way. */
+const isUndescribedOutgoing = (payment: Payment): boolean =>
+  payment.paymentType === PaymentType.Send && isUndescribedSend(payment)
+
 /** The sats a dollar send's conversion put in the wallet to pay `paymentRequest` with. */
 const isConversionFor = (payment: Payment, paymentRequest: string): boolean => {
   const { details } = payment
@@ -51,7 +56,7 @@ export const hasConversionLeftUnpaid = async (
   paymentRequest: string,
 ): Promise<boolean> => {
   const { payments } = await listPayments(sdk, 0, RECENT_PAYMENTS)
-  const isAnySendInFlightUnread = payments.some(isUndescribedSend)
+  const isAnySendInFlightUnread = payments.some(isUndescribedOutgoing)
   if (isAnySendInFlightUnread) return false
   for (const payment of payments) {
     const isPaymentOfIt =

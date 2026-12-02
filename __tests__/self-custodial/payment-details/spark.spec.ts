@@ -284,7 +284,7 @@ describe("createSelfCustodialSparkPaymentDetails send-all", () => {
       }),
     ).setAmount!(balance, true)
 
-    expect(lastFeeParams().dollar).toEqual({ quoteRef: {} })
+    expect(lastFeeParams().dollar).toEqual({ kind: "transfer", quoteRef: {} })
     expect(lastSendParams().dollar).toBe(lastFeeParams().dollar)
   })
 

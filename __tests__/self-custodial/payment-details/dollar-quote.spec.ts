@@ -8,6 +8,7 @@ import {
   dollarSettledOf,
   DollarQuoteUnavailableError,
   recordDollarQuote,
+  requireConversionEstimate,
   type DollarQuoteRef,
 } from "@app/self-custodial/payment-details/dollar-quote"
 import { QuoteMovedError } from "@app/self-custodial/sdk-error"
@@ -184,5 +185,19 @@ describe("dollarSettledOf", () => {
     expect(
       dollarSettledOf(Number.NaN, { amount: BigInt(1_972) } as never),
     ).toBeUndefined()
+  })
+})
+
+describe("requireConversionEstimate", () => {
+  it("hands back the estimate of a conversion the SDK quoted", () => {
+    const estimate = { amountIn: USDB_IN }
+
+    expect(requireConversionEstimate(estimate)).toBe(estimate)
+  })
+
+  it("fails a conversion quoted without one", () => {
+    expect(() => requireConversionEstimate(undefined)).toThrow(
+      DollarQuoteUnavailableError,
+    )
   })
 })
