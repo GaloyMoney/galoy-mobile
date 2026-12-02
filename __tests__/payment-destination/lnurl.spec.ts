@@ -13,6 +13,7 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
 import { createLnurlPaymentDetails } from "@app/screens/send-bitcoin-screen/payment-details"
 import { ZeroBtcMoneyAmount } from "@app/types/amounts"
+import { fetchLnurlPayJson, LNURL_REQUEST_TIMEOUT_MS } from "@app/utils/lnurl-fetch"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { defaultPaymentDetailParams } from "./helpers"
@@ -731,6 +732,28 @@ describe("lnurl service failures", () => {
     )
   })
 
+  /** What axios rejects with once the shared fetcher's timeout runs out: the request was
+   *  made and nothing came back. */
+  it("reports a service that timed out as a service error", async () => {
+    mockAxiosGet.mockRejectedValue(
+      Object.assign(new Error("timeout of 15000ms exceeded"), {
+        code: "ECONNABORTED",
+        request: {},
+      }),
+    )
+    mockRequestPayServiceParams.mockImplementation(async ({ fetchGet }) => {
+      await fetchGet?.({ url: "https://merchant.example/bill/1" })
+      throw new Error("unreachable: the fetcher rejects on a timeout")
+    })
+
+    expect(await resolveMerchantLnurl()).toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.LnurlServiceError,
+      }),
+    )
+  })
+
   it("keeps reporting a destination the service does not know as unsupported", async () => {
     mockRequestPayServiceParams.mockRejectedValue(httpError(404))
 
@@ -803,5 +826,44 @@ describe("lnurl service failures", () => {
         destinationDirection: DestinationDirection.Send,
       }),
     )
+  })
+})
+
+/**
+ * The one fetcher every custodial LNURL request goes through. lnurl-pay's own fetch is a
+ * bare axios.get with no timeout, and the app sets none globally.
+ */
+describe("shared lnurl fetcher", () => {
+  beforeEach(() => {
+    mockAxiosGet.mockReset()
+  })
+
+  it("bounds the request and passes the query params", async () => {
+    mockAxiosGet.mockResolvedValue({ data: { pr: "lnbc1" } })
+
+    const data = await fetchLnurlPayJson({
+      url: "https://example.com/callback",
+      params: { amount: 1000 },
+    })
+
+    expect(LNURL_REQUEST_TIMEOUT_MS).toBe(15_000)
+    expect(mockAxiosGet).toHaveBeenCalledWith("https://example.com/callback", {
+      params: { amount: 1000 },
+      timeout: 15_000,
+    })
+    expect(data).toEqual({ pr: "lnbc1" })
+  })
+
+  it("throws a service failure on a LUD-06 ERROR body", async () => {
+    mockAxiosGet.mockResolvedValue({
+      data: { status: "ERROR", reason: "swap provider unavailable" },
+    })
+
+    await expect(
+      fetchLnurlPayJson({ url: "https://example.com/callback" }),
+    ).rejects.toMatchObject({
+      message: "swap provider unavailable",
+      isLnurlServiceFailure: true,
+    })
   })
 })

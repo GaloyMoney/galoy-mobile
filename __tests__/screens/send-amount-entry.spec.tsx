@@ -788,6 +788,20 @@ describe("LNURL bounds", () => {
     await settle()
     expect(mockHapticReject).toHaveBeenCalledTimes(2)
   })
+
+  /** #2048 SA8: a send-all asks the address for the whole balance, over its maximum here,
+   *  and says so as a typed amount over it does. */
+  it("names the address's maximum on a send-all over it", async () => {
+    renderScreen(lnurlDestination({ min: 1, max: 10000 }))
+    await settle()
+
+    slideTo(100)
+    await settle()
+
+    expect(mockSetAmount.mock.calls.at(-1)?.[1]).toBe(true)
+    expect(screen.getByText(maxExceededText)).toBeTruthy()
+    expect(isNextDisabled()).toBe(true)
+  })
 })
 
 describe("a self-custodial on-chain fee", () => {

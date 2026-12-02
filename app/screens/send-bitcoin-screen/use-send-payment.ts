@@ -8,6 +8,7 @@ import {
   useIntraLedgerPaymentSendMutation,
   useIntraLedgerUsdPaymentSendMutation,
   useLnInvoicePaymentSendMutation,
+  useLnInvoicePaymentSendAllMutation,
   useLnNoAmountInvoicePaymentSendMutation,
   useLnNoAmountUsdInvoicePaymentSendMutation,
   useOnChainPaymentSendMutation,
@@ -104,6 +105,27 @@ gql`
     lnInvoicePaymentSend(input: $input) {
       errors {
         message
+      }
+      status
+      transaction {
+        createdAt
+        settlementVia {
+          ... on SettlementViaLn {
+            preImage
+          }
+          ... on SettlementViaIntraLedger {
+            preImage
+          }
+        }
+      }
+    }
+  }
+
+  mutation lnInvoicePaymentSendAll($input: LnInvoicePaymentSendAllInput!) {
+    lnInvoicePaymentSendAll(input: $input) {
+      errors {
+        message
+        code
       }
       status
       transaction {
@@ -223,6 +245,9 @@ export const useSendPayment = (
   const [lnInvoicePaymentSend, { loading: lnInvoicePaymentSendLoading }] =
     useLnInvoicePaymentSendMutation(options)
 
+  const [lnInvoicePaymentSendAll, { loading: lnInvoicePaymentSendAllLoading }] =
+    useLnInvoicePaymentSendAllMutation(options)
+
   const [lnNoAmountInvoicePaymentSend, { loading: lnNoAmountInvoicePaymentSendLoading }] =
     useLnNoAmountInvoicePaymentSendMutation(options)
 
@@ -263,6 +288,7 @@ export const useSendPayment = (
     intraLedgerPaymentSendLoading ||
     intraLedgerUsdPaymentSendLoading ||
     lnInvoicePaymentSendLoading ||
+    lnInvoicePaymentSendAllLoading ||
     lnNoAmountInvoicePaymentSendLoading ||
     lnNoAmountUsdInvoicePaymentSendLoading ||
     onChainPaymentSendLoading ||
@@ -317,6 +343,10 @@ export const useSendPayment = (
                 lnInvoicePaymentSend,
                 idempotencyKey,
               ),
+              lnInvoicePaymentSendAll: withIdempotencyKey(
+                lnInvoicePaymentSendAll,
+                idempotencyKey,
+              ),
               lnNoAmountInvoicePaymentSend: withIdempotencyKey(
                 lnNoAmountInvoicePaymentSend,
                 idempotencyKey,
@@ -365,6 +395,7 @@ export const useSendPayment = (
     intraLedgerPaymentSend,
     intraLedgerUsdPaymentSend,
     lnInvoicePaymentSend,
+    lnInvoicePaymentSendAll,
     lnNoAmountInvoicePaymentSend,
     lnNoAmountUsdInvoicePaymentSend,
     onChainPaymentSend,

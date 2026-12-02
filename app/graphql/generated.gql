@@ -537,6 +537,46 @@ mutation lnInvoicePaymentSend($input: LnInvoicePaymentInput!) {
   }
 }
 
+mutation lnInvoicePaymentSendAll($input: LnInvoicePaymentSendAllInput!) {
+  lnInvoicePaymentSendAll(input: $input) {
+    errors {
+      message
+      code
+      __typename
+    }
+    status
+    transaction {
+      createdAt
+      settlementVia {
+        ... on SettlementViaLn {
+          preImage
+          __typename
+        }
+        ... on SettlementViaIntraLedger {
+          preImage
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
+  lnInvoiceSendAllFeeProbe(input: $input) {
+    errors {
+      message
+      code
+      __typename
+    }
+    amount
+    fee
+    __typename
+  }
+}
+
 mutation lnNoAmountInvoiceCreate($input: LnNoAmountInvoiceCreateInput!) {
   lnNoAmountInvoiceCreate(input: $input) {
     errors {

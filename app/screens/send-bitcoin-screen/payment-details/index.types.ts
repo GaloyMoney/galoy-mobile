@@ -4,6 +4,7 @@ import {
   IntraLedgerPaymentSendMutationHookResult,
   IntraLedgerUsdPaymentSendMutationHookResult,
   LnInvoicePaymentSendMutationHookResult,
+  LnInvoicePaymentSendAllMutationHookResult,
   LnNoAmountInvoicePaymentSendMutationHookResult,
   LnNoAmountUsdInvoicePaymentSendMutationHookResult,
   OnChainPaymentSendMutationHookResult,
@@ -13,6 +14,7 @@ import {
   PaymentSendResult,
   PayoutSpeed,
   useLnInvoiceFeeProbeMutation,
+  useLnInvoiceSendAllFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
   useLnNoAmountUsdInvoiceFeeProbeMutation,
   useLnUsdInvoiceFeeProbeMutation,
@@ -70,6 +72,10 @@ export type SetSendingWalletDescriptor<T extends WalletCurrency> = (
 export type GetFeeParams = {
   lnInvoiceFeeProbe: ReturnType<typeof useLnInvoiceFeeProbeMutation>["0"]
   lnNoAmountInvoiceFeeProbe: ReturnType<typeof useLnNoAmountInvoiceFeeProbeMutation>["0"]
+  lnInvoiceSendAllFeeProbe: ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>["0"]
+  /** A custodial wallet's balance as core has it now (sats for the Bitcoin wallet), or
+   *  undefined when it can't be read. Read for an LNURL send-all's quote. */
+  walletBalanceSats: (walletId: string) => Promise<number | undefined>
   lnNoAmountUsdInvoiceFeeProbe: ReturnType<
     typeof useLnNoAmountUsdInvoiceFeeProbeMutation
   >["0"]
@@ -84,10 +90,13 @@ export type GetFeeParams = {
 export type GetFee<T extends WalletCurrency> = (getFeeFns: GetFeeParams) => Promise<{
   amount?: WalletAmount<T> | null | undefined
   errors?: readonly GraphQlApplicationError[]
+  /** What the recipient gets, when the quote names it: a custodial send-all's amount. */
+  quotedAmount?: WalletAmount<T>
 }>
 
 export type SendPaymentMutationParams = {
   lnInvoicePaymentSend: LnInvoicePaymentSendMutationHookResult["0"]
+  lnInvoicePaymentSendAll: LnInvoicePaymentSendAllMutationHookResult["0"]
   lnNoAmountInvoicePaymentSend: LnNoAmountInvoicePaymentSendMutationHookResult["0"]
   lnNoAmountUsdInvoicePaymentSend: LnNoAmountUsdInvoicePaymentSendMutationHookResult["0"]
   onChainPaymentSend: OnChainPaymentSendMutationHookResult["0"]
@@ -168,6 +177,16 @@ type BasePaymentDetail<T extends WalletCurrency> = {
   /** The fee comes out of the amount sent, so the recipient gets the amount less the fee:
    *  a send-all, or a dollar send to a Lightning address. */
   isFeeIncluded?: boolean
+  /** The send checks the balance against review's quote, so review doesn't: a custodial
+   *  Lightning send-all, which core refuses unless the balance is the quote's amount plus
+   *  its fee. */
+  isBalanceCheckedBySend?: boolean
+  /** The invoice the last send paid, when the detail's own `paymentRequest` isn't it: an
+   *  LNURL send-all pays invoice #2 from its quote. */
+  sentPaymentRequest?: () => string | undefined
+  /** The success action of the invoice the last send paid, read with `sentPaymentRequest`:
+   *  an LNURL send-all's lives in its quote, not on the detail. */
+  sentSuccessAction?: () => LNURLPaySuccessAction | undefined
   setMemo?: SetMemo<T>
   canSetMemo: boolean
   setAmount?: SetAmount<T>

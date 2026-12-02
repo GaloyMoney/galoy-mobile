@@ -9,11 +9,12 @@ import {
   useSendPayment,
 } from "@app/screens/send-bitcoin-screen/use-send-payment"
 
-/** The nine payment mutations, by the key each one is handed to sendPaymentMutation under. */
+/** The ten payment mutations, by the key each one is handed to sendPaymentMutation under. */
 const MUTATION_NAMES = [
   "intraLedgerPaymentSend",
   "intraLedgerUsdPaymentSend",
   "lnInvoicePaymentSend",
+  "lnInvoicePaymentSendAll",
   "lnNoAmountInvoicePaymentSend",
   "lnNoAmountUsdInvoicePaymentSend",
   "onChainPaymentSend",
@@ -27,7 +28,7 @@ type MutationOptions = { context?: { headers?: Record<string, string> } }
 const mockHookOptions: unknown[] = []
 const mockMutateFns: Record<string, jest.Mock> = {}
 
-// Spread the real module so every export the graph pulls in beyond these nine hooks
+// Spread the real module so every export the graph pulls in beyond these ten hooks
 // (PaymentSendResult, HomeAuthedDocument, the fee-probe hooks reached through
 // payment-details/index.types) keeps tracking codegen instead of silently becoming
 // undefined.
@@ -38,6 +39,7 @@ jest.mock("@app/graphql/generated", () => {
     intraLedgerPaymentSend: "useIntraLedgerPaymentSendMutation",
     intraLedgerUsdPaymentSend: "useIntraLedgerUsdPaymentSendMutation",
     lnInvoicePaymentSend: "useLnInvoicePaymentSendMutation",
+    lnInvoicePaymentSendAll: "useLnInvoicePaymentSendAllMutation",
     lnNoAmountInvoicePaymentSend: "useLnNoAmountInvoicePaymentSendMutation",
     lnNoAmountUsdInvoicePaymentSend: "useLnNoAmountUsdInvoicePaymentSendMutation",
     onChainPaymentSend: "useOnChainPaymentSendMutation",
@@ -70,7 +72,7 @@ const KEY_B = "22222222-2222-4222-8222-222222222222"
 // than as a confusing `undefined`.
 const KEY_C = "33333333-3333-4333-8333-333333333333"
 
-/** Drives every one of the nine mutations, the way a real payment detail drives one. */
+/** Drives every one of the ten mutations, the way a real payment detail drives one. */
 const sendAllMutations =
   (status: PaymentSendResult = PaymentSendResult.Success) =>
   async (fns: Record<string, (options: MutationOptions) => Promise<unknown>>) => {
@@ -317,7 +319,7 @@ describe("useSendPayment attempt gating", () => {
   })
 
   it("lets a mutation that bypasses Apollo send without stamping a key", async () => {
-    // The self-custodial rail drives its SDK directly and never touches the nine wrapped
+    // The self-custodial rail drives its SDK directly and never touches the ten wrapped
     // mutations, so nothing carries the header; the minted key is written to the ref and
     // goes unused. Replay protection on that rail is the SDK's own concern — this pins
     // that the new call shape neither breaks the rail nor pretends to cover it.

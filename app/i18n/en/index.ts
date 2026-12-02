@@ -2385,6 +2385,23 @@ const en: BaseTranslation = {
     invoiceAlreadyPaid: "This invoice has already been paid",
     somethingWentWrong: "Something went wrong",
     priceUpdated: "The price moved, so the amounts were updated. Check them before you send.",
+    // Design decision (blink-wip#2048 SA8): the two send-all requote toasts are shortened
+    // and reworded for clarity. They name what moved and drop "Check them before you
+    // send.": review already shows the new amounts and the slider still has to be slid.
+    balanceUpdated: "Amount has changed after fee was recalculated.",
+    feeUpdated: "The fee changed, so the amounts were updated.",
+    sendAllKeepsMoving:
+      "Your balance kept changing, so nothing was sent. Try again in a moment.",
+    sendAllFeeChanged: "The fee changed, so nothing was sent. Try again in a moment.",
+    sendAllUnavailable:
+      "Sending your whole balance isn't available right now. Enter an amount instead.",
+    sendAllAddressCantReceive:
+      "This address can't receive your whole balance. Enter a smaller amount.",
+    sendAllAddressMaximum:
+      "This address can't receive your whole balance. It takes up to {maxAmount: string}.",
+    sendAllBelowMinimum:
+      "After the fee, the amount left to send is below this address's minimum of {minAmount: string}.",
+    sendAllBalanceTooLow: "Your balance is too small to cover the fee.",
     paymentAlreadyAttempted:
       "Payment already attempted.\n\nIf you want to send this payment again, start from scratch.",
     paymentMayStillLand:

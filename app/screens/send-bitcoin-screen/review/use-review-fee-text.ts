@@ -5,10 +5,11 @@ import { useDisplayCurrency } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useTranslateSdkError } from "@app/self-custodial/hooks"
 import { isSelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
-import { DisplayCurrency, ZeroUsdMoneyAmount } from "@app/types/amounts"
+import { DisplayCurrency, toBtcMoneyAmount, ZeroUsdMoneyAmount } from "@app/types/amounts"
 import { SATS_DISPLAY_CURRENCY } from "@app/types/price"
 
 import { PaymentDetail, PaymentDetailType } from "../payment-details/index.types"
+import { useSendAllErrorCopy } from "../send-all-error"
 import { FeeType } from "../use-fee"
 
 /** A Lightning fee is the route's estimate, so even a zero can end up costing something. */
@@ -32,8 +33,9 @@ type ReviewFeeText = {
 /**
  * The fee as review writes it. Until a quote lands, every text is the fee error.
  *
- * Self-custodial fee failures carry a classified SDK code; custodial ones carry raw
- * GraphQL text that is not fit to show, so only the former replaces the generic string.
+ * Self-custodial fee failures carry a classified SDK code, and a custodial send-all's
+ * carry its send-all code; other custodial ones carry raw GraphQL text that is not fit to
+ * show, so only the codes replace the generic string.
  */
 export const useReviewFeeText = ({
   fee,
@@ -46,6 +48,7 @@ export const useReviewFeeText = ({
 }): ReviewFeeText => {
   const { LL } = useI18nContext()
   const translateSdkError = useTranslateSdkError()
+  const sendAllErrorCopy = useSendAllErrorCopy()
   const {
     formatDisplayAndWalletAmount,
     getSecondaryAmountIfCurrencyIsDifferent,
@@ -53,10 +56,20 @@ export const useReviewFeeText = ({
   } = useDisplayCurrency()
 
   const feeErrorCode = fee.status === "error" ? fee.errors?.[0]?.message : undefined
+  // A send-all to an LNURL service names the bound its balance fell outside.
+  const lnurlParams =
+    paymentDetail.paymentType === PaymentType.Lnurl
+      ? paymentDetail.lnurlParams
+      : undefined
+  const boundText = (sats: number | undefined) =>
+    sats ? formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(sats) }) : undefined
   const feeErrorText =
     (isSelfCustodialErrorCode(feeErrorCode)
       ? translateSdkError(feeErrorCode)
-      : undefined) ?? String(LL.common.feeError())
+      : sendAllErrorCopy(feeErrorCode, {
+          minAmount: boundText(lnurlParams?.min),
+          maxAmount: boundText(lnurlParams?.max),
+        })) ?? String(LL.common.feeError())
 
   if (!fee.amount) {
     return {

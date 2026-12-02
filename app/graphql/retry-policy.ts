@@ -24,6 +24,8 @@ const noRetryOperations = [
   "lnNoAmountUsdInvoiceFeeProbe",
   "lnUsdInvoiceFeeProbe",
   "lnNoAmountUsdInvoicePaymentSend",
+  "lnInvoiceSendAllFeeProbe",
+  "lnInvoicePaymentSendAll",
 
   "onChainPaymentSend",
   "onChainPaymentSendAll",
