@@ -25,6 +25,8 @@ export type AmountInputScreenUIProps = {
   secondaryCurrencyFormattedAmount?: string
   secondaryCurrencyCode?: string
   errorMessage?: string
+  /** Shown in the error slot without the error border; never disables the CTA. */
+  warningMessage?: string
   setAmountDisabled?: boolean
   onKeyPress: (key: Key) => boolean
   onPaste: (keys: number) => void
@@ -42,6 +44,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   secondaryCurrencyFormattedAmount,
   secondaryCurrencyCode,
   errorMessage,
+  warningMessage,
   onKeyPress,
   onPaste,
   onToggleCurrency,
@@ -55,6 +58,8 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
 
   const hasSecondary = Boolean(secondaryCurrencyFormattedAmount)
   const hasError = Boolean(errorMessage)
+  const message = errorMessage || warningMessage
+  const hasMessage = Boolean(message)
   /** With nothing to swap to, the button keeps no handler, so it neither ticks nor acts. */
   const handleToggleCurrency =
     onToggleCurrency &&
@@ -134,10 +139,14 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
           <GaloyIcon
             name="warning"
             size={14}
-            color={hasError ? theme.colors.error : "transparent"}
+            color={hasMessage ? theme.colors.error : "transparent"}
           />
-          <Text type="p3" color={hasError ? theme.colors.error : "transparent"}>
-            {errorMessage || " "}
+          <Text
+            type="p3"
+            color={hasMessage ? theme.colors.error : "transparent"}
+            testID={warningMessage && !hasError ? "amount-input-warning" : undefined}
+          >
+            {message || " "}
           </Text>
         </View>
         <View testID={AMOUNT_INPUT_KEYPAD_TEST_ID} style={styles.keyboardContainer}>
