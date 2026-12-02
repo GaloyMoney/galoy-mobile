@@ -1,4 +1,5 @@
 import React from "react"
+import { it } from "@jest/globals"
 import { ApolloError } from "@apollo/client"
 import { GraphQLError } from "graphql"
 import { Satoshis, type LnUrlPayServiceResponse } from "lnurl-pay"
@@ -16,6 +17,7 @@ import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { i18nObject } from "@app/i18n/i18n-util"
 
 import { WalletCurrency } from "@app/graphql/generated"
+import { AccountLevel, LevelContextProvider } from "@app/graphql/level-context"
 import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
 import { SCRIM_TEST_ID } from "@app/components/bottom-sheet"
 import { AmountSlider } from "@app/screens/send-bitcoin-screen/amount-entry/amount-slider"
@@ -1159,6 +1161,57 @@ describe("onchain fee tier gating", () => {
     const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID))
     expect(sheet.getByText(LL.SendBitcoinScreen.problemSheetTitle())).toBeTruthy()
   })
+})
+
+/** The level as the app's provider gives it; only the current level matters here. */
+const levelOf = (currentLevel: AccountLevel) => ({
+  isAtLeastLevelZero: true,
+  isAtLeastLevelOne: false,
+  isAtLeastLevelTwo: false,
+  isAtLeastLevelThree: false,
+  currentLevel,
+})
+
+/** blink-wip#2357: a cold cache reads the level after the screen opens, so the limit's
+ *  sheet offers no way up until it does, rather than one the account may not have. */
+describe("daily limit's way up while the account level is read", () => {
+  const OnchainAtLevel = ({ level }: { level: AccountLevel }) => (
+    <ContextForScreen>
+      <LevelContextProvider value={levelOf(level)}>
+        <Onchain />
+      </LevelContextProvider>
+    </ContextForScreen>
+  )
+
+  it.each([
+    [AccountLevel.One, "Upgrade"],
+    [AccountLevel.Two, "Contact support"],
+  ])(
+    "offers no link before the level lands, then the way for level %s",
+    async (level, linkName) => {
+      loadLocale("en")
+      const LL = i18nObject("en")
+      mockWithdrawalAllowance.remaining = 500
+
+      const { rerender } = render(<OnchainAtLevel level={AccountLevel.NonAuth} />)
+      await screen.findByTestId("fee-tier-dropdown")
+      await flushAsync()
+      for (let i = 0; i < 4; i += 1) fireEvent.press(screen.getByTestId("Key 9"))
+      await flushAsync()
+      await flushAsync()
+
+      const before = within(await screen.findByTestId(ERROR_SHEET_TEST_ID))
+      const limitOpening = LL.SendBitcoinScreen.amountExceedsLimit({ limit: "" }).trim()
+      expect(before.getByText(new RegExp(`^${limitOpening}`))).toBeTruthy()
+      expect(before.queryByRole("link")).toBeNull()
+
+      rerender(<OnchainAtLevel level={level} />)
+      await flushAsync()
+
+      const after = within(await screen.findByTestId(ERROR_SHEET_TEST_ID))
+      expect(after.getByRole("link", { name: linkName })).toBeTruthy()
+    },
+  )
 })
 
 describe("daily limit that could not be read", () => {
