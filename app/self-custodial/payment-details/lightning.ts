@@ -114,7 +114,8 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
   /**
    * With no amount, the fee comes out of the USDB amount and the quote is held to a cent
    * at the slide. An invoice that fixes the amount in sats lets the conversion take what
-   * it needs, and review's fee is all of that which does not arrive (SA5-IA).
+   * it needs, and review's fee is what the conversion takes and the routing fee: sats it
+   * buys on top stay in the Bitcoin wallet (SA5-IA).
    */
   const dollarAmountlessPolicy: DollarQuotePolicy = {
     kind: "feeIncluded",

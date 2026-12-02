@@ -7,11 +7,12 @@ import {
   dollarQuote,
   dollarSettledOf,
   DollarQuoteUnavailableError,
+  fixedAmountDollarQuote,
   recordDollarQuote,
   requireConversionEstimate,
   type DollarQuoteRef,
 } from "@app/self-custodial/payment-details/dollar-quote"
-import { QuoteMovedError } from "@app/self-custodial/sdk-error"
+import { BalanceMovedError, QuoteMovedError } from "@app/self-custodial/sdk-error"
 
 const USDB_IN = BigInt(1_180_000)
 
@@ -37,6 +38,43 @@ describe("dollarQuote", () => {
     expect(() => dollarQuote({ usdbIn: USDB_IN, ...values })).toThrow(
       DollarQuoteUnavailableError,
     )
+  })
+})
+
+/** blink-mobile#4476 review: an invoice that fixes the amount in sats. */
+describe("fixedAmountDollarQuote", () => {
+  const quoteOf = (overrides = {}) =>
+    fixedAmountDollarQuote({
+      usdbIn: BigInt(5_200_000),
+      spentSats: 8_840,
+      convertedSats: 8_840,
+      deliveredSats: 8_500,
+      routingFeeSats: 3,
+      ...overrides,
+    })
+
+  it("takes as its fee the routing fee, not the sats bought on top of the payment", () => {
+    expect(quoteOf()).toEqual({
+      usdbIn: BigInt(5_200_000),
+      deliveredSats: 8_500,
+      feeSats: 3,
+    })
+  })
+
+  it("adds what the conversion takes, at the display price, to the routing fee", () => {
+    expect(quoteOf({ convertedSats: 8_820 }).feeSats).toBe(23)
+  })
+
+  it("never counts the conversion below 0, as when the pool pays above the display price", () => {
+    expect(quoteOf({ convertedSats: 8_900 }).feeSats).toBe(3)
+  })
+
+  it.each([
+    ["the amount in sats", { spentSats: Number.NaN }],
+    ["what the conversion buys", { convertedSats: Number.NaN }],
+    ["what arrives", { deliveredSats: Number.NaN }],
+  ])("can't be quoted without %s", (_, values) => {
+    expect(() => quoteOf(values)).toThrow(DollarQuoteUnavailableError)
   })
 })
 
@@ -105,10 +143,11 @@ describe("assertDollarQuoteHolds", () => {
     expect(() => assertDollarQuoteHolds(undefined, fresh())).not.toThrow()
   })
 
-  it("stops a send that would spend other USDB than review's, as when the balance moved", () => {
+  /** blink-mobile#4476 review: told apart from a price that moved. */
+  it("stops a send that would spend other USDB than review's, as the balance moved", () => {
     expect(() =>
       assertDollarQuoteHolds(reviewedRef(), fresh({ usdbIn: BigInt(1_190_000) })),
-    ).toThrow(QuoteMovedError)
+    ).toThrow(BalanceMovedError)
   })
 
   it.each([
@@ -118,9 +157,37 @@ describe("assertDollarQuoteHolds", () => {
   ])("%s when what arrives moved to %i sats", (_, deliveredSats, isStopped) => {
     const check = () => assertDollarQuoteHolds(reviewedRef(), fresh({ deliveredSats }))
 
-    if (isStopped) expect(check).toThrow(QuoteMovedError)
-    else expect(check).not.toThrow()
+    if (isStopped) {
+      expect(check).toThrow(QuoteMovedError)
+      expect(check).not.toThrow(BalanceMovedError)
+    } else expect(check).not.toThrow()
   })
+
+  /** blink-mobile#4476 review: about $50, 83,000 sats, where a cent is 17 sats. The SDK's
+   *  0.1% guard, 83 sats, is the wider margin there. */
+  it.each([
+    ["sends", 83_000 - 50, false],
+    ["sends", 83_000 + 83, false],
+    ["sends nothing", 83_000 - 84, true],
+    ["sends nothing", 83_000 + 84, true],
+  ])(
+    "%s when what arrives on a larger send moved to %i sats",
+    (_, deliveredSats, isStopped) => {
+      const ref: DollarQuoteRef = {
+        movedSats: 18,
+        reviewed: { usdbIn: BigInt(50_000_000), deliveredSats: 83_000, feeSats: 300 },
+      }
+      const check = () =>
+        assertDollarQuoteHolds(ref, {
+          usdbIn: BigInt(50_000_000),
+          deliveredSats,
+          feeSats: 300,
+        })
+
+      if (isStopped) expect(check).toThrow(QuoteMovedError)
+      else expect(check).not.toThrow()
+    },
+  )
 
   /** The fee is clamped at 0, so two quotes can show the same fee while what arrives
    *  moved: the check reads what arrives, not the fee. */
@@ -143,7 +210,7 @@ describe("assertDollarQuoteHolds", () => {
     ).not.toThrow()
     expect(() =>
       assertDollarQuoteHolds(ref, { usdbIn: BigInt(1_000_000), feeSats: 0 }),
-    ).toThrow(QuoteMovedError)
+    ).toThrow(BalanceMovedError)
   })
 
   it("lets a fresh quote of a transfer through against a review that converted", () => {

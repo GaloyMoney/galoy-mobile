@@ -35,6 +35,9 @@ const PENDING = 1
 const FAILED = 2
 const INVOICE = "lnbc1invoice"
 const sdk = {} as never
+/** Half a second into the second the attempt went out, by this device's clock. */
+const DISPATCHED_SEC = 1_700_000_000
+const ATTEMPT = { paymentRequest: INVOICE, dispatchedAtMs: DISPATCHED_SEC * 1000 + 500 }
 
 /** A Lightning payment of `invoice`, as the wallet keeps it. */
 const lightningSend = (status: number, invoice = INVOICE) => ({
@@ -43,13 +46,15 @@ const lightningSend = (status: number, invoice = INVOICE) => ({
   details: { tag: "Lightning", inner: { invoice } },
 })
 
-/** The sats a dollar send's conversion bought to pay `paymentRequest`. */
+/** The sats a dollar send's conversion bought to pay `paymentRequest`, by default a
+ *  moment after this attempt went out. */
 const conversionReceipt = (
   paymentRequest = INVOICE,
-  { tag = "Amm", purpose = "OngoingPayment" } = {},
+  { tag = "Amm", purpose = "OngoingPayment", timestampSec = DISPATCHED_SEC + 2 } = {},
 ) => ({
   paymentType: RECEIVE,
   status: COMPLETED,
+  timestamp: BigInt(timestampSec),
   details: {
     tag: "Spark",
     inner: {
@@ -71,32 +76,55 @@ describe("hasConversionLeftUnpaid", () => {
   it("is true when the conversion's sats are the newest the wallet holds for the request", async () => {
     walletHolds(conversionReceipt())
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(true)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(true)
   })
 
   it("is false once the request was paid after its conversion", async () => {
     walletHolds(lightningSend(COMPLETED), conversionReceipt())
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(false)
   })
 
   it("is false while that payment is still on its way", async () => {
     walletHolds(lightningSend(PENDING), conversionReceipt())
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(false)
   })
 
   it("does not count a failed payment of the request as paying it", async () => {
     walletHolds(lightningSend(FAILED), conversionReceipt())
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(true)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(true)
   })
 
   /** Paying an invoice already paid: the earlier payment of it comes after, not before. */
   it("is true when the only payment of the request is older than its conversion", async () => {
     walletHolds(conversionReceipt(), lightningSend(COMPLETED))
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(true)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(true)
+  })
+
+  /** blink-mobile#4476 review: a retry of an invoice whose earlier attempt converted and
+   *  did not pay, stopped before it went out itself. */
+  it("does not count a conversion an earlier attempt made before this one went out", async () => {
+    walletHolds(conversionReceipt(INVOICE, { timestampSec: DISPATCHED_SEC - 1 }))
+
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(false)
+  })
+
+  it("counts a conversion made in the second the attempt went out", async () => {
+    walletHolds(conversionReceipt(INVOICE, { timestampSec: DISPATCHED_SEC }))
+
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(true)
+  })
+
+  it("counts this attempt's conversion over an earlier attempt's to the same request", async () => {
+    walletHolds(
+      conversionReceipt(),
+      conversionReceipt(INVOICE, { timestampSec: DISPATCHED_SEC - 60 }),
+    )
+
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(true)
   })
 
   it.each([
@@ -119,7 +147,7 @@ describe("hasConversionLeftUnpaid", () => {
   ])("ignores %s", async (_, payment) => {
     walletHolds(payment)
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(false)
   })
 
   /** SDK 0.27 can hold a send that committed funds, Pending with no invoice or hash, and
@@ -130,7 +158,7 @@ describe("hasConversionLeftUnpaid", () => {
       conversionReceipt(),
     )
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(false)
   })
 
   /** Receipts are in the history too, and one the wallet has not described yet spends
@@ -141,7 +169,7 @@ describe("hasConversionLeftUnpaid", () => {
       conversionReceipt(),
     )
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(true)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(true)
   })
 
   it("does not count an undescribed send that already failed", async () => {
@@ -150,13 +178,13 @@ describe("hasConversionLeftUnpaid", () => {
       conversionReceipt(),
     )
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(true)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(true)
   })
 
   it("reads only the wallet's newest payments", async () => {
     walletHolds()
 
-    await expect(hasConversionLeftUnpaid(sdk, INVOICE)).resolves.toBe(false)
+    await expect(hasConversionLeftUnpaid(sdk, ATTEMPT)).resolves.toBe(false)
     expect(mockListPayments).toHaveBeenCalledWith(sdk, 0, 10)
   })
 })

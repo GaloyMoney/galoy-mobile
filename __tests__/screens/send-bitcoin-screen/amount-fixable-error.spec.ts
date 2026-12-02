@@ -4,8 +4,11 @@ import { WalletCurrency } from "@app/graphql/generated"
 import {
   isAmountFixableError,
   isDollarPriceMoved,
+  isQuoteMovedError,
   isUnpaidConversion,
   isUnpaidConversionConvertingBack,
+  movedQuoteReason,
+  shouldRequote,
 } from "@app/screens/send-bitcoin-screen/amount-fixable-error"
 import { SendAllErrorCode } from "@app/screens/send-bitcoin-screen/send-all-error"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
@@ -66,10 +69,30 @@ describe("isDollarPriceMoved", () => {
 
   it.each([
     SendAllErrorCode.RequoteRequired,
+    SelfCustodialErrorCode.BalanceMoved,
     SelfCustodialErrorCode.InsufficientFunds,
     undefined,
   ])("is not a dollar send stopped for another reason (%s)", (raw) => {
     expect(isDollarPriceMoved(raw, WalletCurrency.Usd)).toBe(false)
+  })
+})
+
+/** blink-mobile#4476 review: a dollar send-all whose balance moved is quoted again, and
+ *  review says the balance changed, not the price. */
+describe("a dollar send-all whose balance moved", () => {
+  it("is quoted again, with no cap", () => {
+    expect(isQuoteMovedError(SelfCustodialErrorCode.BalanceMoved)).toBe(true)
+    expect(shouldRequote(SelfCustodialErrorCode.BalanceMoved, 10)).toBe(true)
+  })
+
+  it.each([
+    [SelfCustodialErrorCode.BalanceMoved, "balance"],
+    [SendAllErrorCode.RequoteRequired, "balance"],
+    [SendAllErrorCode.InvalidFee, "fee"],
+    [SelfCustodialErrorCode.QuoteMoved, "price"],
+    [undefined, "price"],
+  ])("%s says the %s changed", (raw, reason) => {
+    expect(movedQuoteReason(raw)).toBe(reason)
   })
 })
 

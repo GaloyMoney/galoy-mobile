@@ -56,6 +56,7 @@ import {
   isDollarPriceMoved,
   isQuoteMovedError,
   isUnpaidConversion,
+  movedQuoteReason,
   shouldRequote,
 } from "./amount-fixable-error"
 import { feeTierLabels, formatEta } from "./fee-tier-options"
@@ -74,7 +75,6 @@ import { DollarSendSheets, useDollarSendSheets } from "./review/dollar-send-shee
 import { ReviewHighFeeSheet } from "./review/review-high-fee-sheet"
 import { useReviewDestination } from "./review/use-review-destination"
 import { useSentTransition } from "./review/use-sent-transition"
-import { requoteReasonFor } from "./send-all-error"
 import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
 import { useSendBalances } from "./hooks/use-send-wallets"
@@ -176,7 +176,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     showPriceMoved,
     closePriceMoved,
     unpaidConversionCode,
+    isUnpaidConversionVisible,
     showUnpaidConversion,
+    closeUnpaidConversion,
   } = useDollarSendSheets()
   const verifyPaymentSettled = useVerifyPaymentSettled()
   const { LL, locale } = useI18nContext()
@@ -494,7 +496,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             sendingWalletDescriptor.currency,
           )
           if (isPriceMoved) showPriceMoved()
-          requote({ reason: requoteReasonFor(errorsMessage), quiet: isPriceMoved })
+          requote({ reason: movedQuoteReason(errorsMessage), quiet: isPriceMoved })
           return
         }
       }
@@ -936,6 +938,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         isPriceMovedVisible={isPriceMovedVisible}
         closePriceMoved={closePriceMoved}
         unpaidConversionCode={unpaidConversionCode}
+        isUnpaidConversionVisible={isUnpaidConversionVisible}
+        closeUnpaidConversion={closeUnpaidConversion}
       />
       <ReviewHighFeeSheet
         paymentDetail={paymentDetail}

@@ -15,6 +15,10 @@ import { isUndescribedSend } from "./lost-send"
 /** The conversion a send just made is among the wallet's newest payments. */
 const RECENT_PAYMENTS = 10
 
+/** A dollar send's attempt that went out: the request it paid, and when, by this
+ *  device's clock. */
+export type DispatchedAttempt = { paymentRequest: string; dispatchedAtMs: number }
+
 const isLightningSendOf = (payment: Payment, paymentRequest: string): boolean => {
   const { details } = payment
   if (payment.paymentType !== PaymentType.Send) return false
@@ -40,12 +44,16 @@ const isConversionFor = (payment: Payment, paymentRequest: string): boolean => {
 }
 
 /**
- * Whether a dollar send converted its dollars and then did not pay `paymentRequest`
+ * Whether a dollar send's attempt converted its dollars and then did not pay its request
  * (blink-wip#2426 R6). The SDK keeps no failed Lightning payment for it: what it leaves is
  * the conversion, a USDB send and the sats it bought, both naming the payment request.
  * So the newest of what the wallet holds for that request decides: the sats of a
  * conversion with no Lightning payment of it after them. A failed payment of it is not
  * one, and an older payment of the same request does not count either. Newest first.
+ *
+ * Only a conversion made since the attempt went out is its own: an earlier attempt to
+ * the same request, retried, left its conversion behind. A device clock running ahead
+ * of the server's misses this attempt's, and the send keeps its own failure.
  *
  * Only a history that shows nothing in flight can say so. A send the wallet has not
  * described yet may be this one, still on its way (the lost-send lookup reads it the same
@@ -53,8 +61,9 @@ const isConversionFor = (payment: Payment, paymentRequest: string): boolean => {
  */
 export const hasConversionLeftUnpaid = async (
   sdk: BreezSdkInterface,
-  paymentRequest: string,
+  { paymentRequest, dispatchedAtMs }: DispatchedAttempt,
 ): Promise<boolean> => {
+  const sinceSec = Math.floor(dispatchedAtMs / 1000)
   const { payments } = await listPayments(sdk, 0, RECENT_PAYMENTS)
   const isAnySendInFlightUnread = payments.some(isUndescribedOutgoing)
   if (isAnySendInFlightUnread) return false
@@ -63,7 +72,9 @@ export const hasConversionLeftUnpaid = async (
       isLightningSendOf(payment, paymentRequest) &&
       payment.status !== PaymentStatus.Failed
     if (isPaymentOfIt) return false
-    if (isConversionFor(payment, paymentRequest)) return true
+    const isThisAttemptsConversion =
+      isConversionFor(payment, paymentRequest) && Number(payment.timestamp) >= sinceSec
+    if (isThisAttemptsConversion) return true
   }
   return false
 }

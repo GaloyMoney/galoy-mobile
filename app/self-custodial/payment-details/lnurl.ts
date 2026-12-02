@@ -68,6 +68,7 @@ import {
   settledOf,
   withUnpaidConversion,
 } from "./send-helpers"
+import { type DispatchedAttempt } from "./unpaid-conversion"
 
 const SAT_TO_MILLISAT = BigInt(1000)
 
@@ -380,9 +381,9 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
          * paid instead: every attempt pays a freshly quoted invoice.
          */
         sendPaymentMutation: async () => {
-          /** The invoice this attempt asked the destination for, and whether what it
+          /** The invoice this attempt paid once it went out, and whether what it
            *  reports as sent is a payment the wallet already held. */
-          let attemptInvoice: string | undefined
+          let attempt: DispatchedAttempt | undefined
           let wasFound = false
           const outcome = await runSelfCustodialSend({
             sdk,
@@ -401,14 +402,18 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
               } else {
                 assertSendAllQuoteHolds(sendAllQuoteRef, extractLnurlFee(prepared))
               }
-              attemptInvoice = prepared.invoiceDetails.invoice.bolt11
               return prepared
             },
             identify: (prepared) => ({
               paymentHash: prepared.invoiceDetails.paymentHash,
             }),
-            execute: (prepared, idempotencyKey) =>
-              executeLnurl(sdk, prepared, idempotencyKey),
+            execute: (prepared, idempotencyKey) => {
+              attempt = {
+                paymentRequest: prepared.invoiceDetails.invoice.bolt11,
+                dispatchedAtMs: Date.now(),
+              }
+              return executeLnurl(sdk, prepared, idempotencyKey)
+            },
             requestedAs: requestedAsOf(unitOfAccountAmount, settlementAmount),
             sentOutcome: (result) =>
               sendOutcome(
@@ -422,16 +427,9 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
             },
             failure: sendFailure,
           })
-          /** Only a dollar send converts on the way out, and only an attempt that got as
-           *  far as an invoice can have paid one. */
+          /** Only a dollar send converts on the way out. */
           if (!isUsdSend) return outcome
-          if (!attemptInvoice) return outcome
-          return withUnpaidConversion({
-            sdk,
-            paymentRequest: attemptInvoice,
-            outcome,
-            wasFound,
-          })
+          return withUnpaidConversion({ sdk, attempt, outcome, wasFound })
         },
       }
     : { canSendPayment: false, canGetFee: false }

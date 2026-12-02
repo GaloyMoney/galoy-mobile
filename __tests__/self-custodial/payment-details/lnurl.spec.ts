@@ -132,7 +132,12 @@ jest.mock("@app/self-custodial/sdk-error", () => {
     Signer: "Signer",
     Generic: "Generic",
   }
+  /** A balance that moved is a moved quote of its own kind, as in the real module. */
+  class QuoteMovedError extends Error {}
+  class BalanceMovedError extends QuoteMovedError {}
   return {
+    BalanceMovedError,
+    QuoteMovedError,
     SelfCustodialErrorCode: {
       InsufficientFunds: "sc_insufficient_funds",
       BelowMinimum: "sc_below_minimum",
@@ -145,6 +150,8 @@ jest.mock("@app/self-custodial/sdk-error", () => {
       ConvertedNotSentConvertingBack: "sc_converted_not_sent_converting_back",
     },
     classifySdkError: (err: { tag?: string } | unknown) => {
+      if (err instanceof BalanceMovedError) return "sc_balance_moved"
+      if (err instanceof QuoteMovedError) return "sc_quote_moved"
       const t = (err as { tag?: string })?.tag
       if (t === tags.LnurlError || t === tags.InvalidInput) return "sc_invalid_input"
       if (t === tags.InsufficientFunds) return "sc_insufficient_funds"
@@ -2460,6 +2467,17 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
     },
   )
 
+  it("says the price moved when what arrives moved by more than a cent", async () => {
+    const detail = dollarDetail()
+    if (!detail.canGetFee || !detail.canSendPayment) throw new Error("expected a send")
+    await detail.getFee({} as never)
+    mockPrepareLnurl.mockResolvedValue(dollarQuote(1_990 - SATS_PER_CENT - 1))
+
+    const result = await detail.sendPaymentMutation({} as never)
+
+    expect(result.errors?.[0]?.message).toBe("sc_quote_moved")
+  })
+
   it("hands back what arrived, and as its fee all that was spent and did not arrive", async () => {
     const detail = dollarDetail()
     if (!detail.canSendPayment) throw new Error("expected canSendPayment")
@@ -2483,6 +2501,7 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
     const result = await sendAll.sendPaymentMutation({} as never)
 
     expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0]?.message).toBe("sc_balance_moved")
     expect(mockExecuteLnurl).not.toHaveBeenCalled()
   })
 
@@ -2569,15 +2588,19 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send that converted and 
     mockHasConversionLeftUnpaid.mockResolvedValue(true)
   })
 
-  it("says the dollars are now bitcoin, looking up the invoice this attempt asked for", async () => {
+  it("says the dollars are now bitcoin, looking up the invoice this attempt paid", async () => {
+    const dispatchedAtMs = 1_700_000_000_500
+    jest.spyOn(Date, "now").mockReturnValue(dispatchedAtMs)
+
     const result = await send()
 
     expect(result.status).toBe(PaymentSendResult.Failure)
     expect(result.errors?.[0]?.message).toBe("sc_converted_not_sent")
-    expect(mockHasConversionLeftUnpaid).toHaveBeenCalledWith(
-      expect.anything(),
-      ATTEMPT_INVOICE,
-    )
+    expect(mockHasConversionLeftUnpaid).toHaveBeenCalledWith(expect.anything(), {
+      paymentRequest: ATTEMPT_INVOICE,
+      dispatchedAtMs,
+    })
+    jest.restoreAllMocks()
   })
 
   /** Paying an invoice already paid: the wallet answers with the earlier payment of it. */
@@ -2614,5 +2637,21 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send that converted and 
 
     expect(result.status).toBe(PaymentSendResult.Failure)
     expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+  })
+
+  /** blink-mobile#4476 review: a retry whose earlier attempt converted and did not pay is
+   *  stopped at the slide, after its invoice came: it never went out, so the price sheet
+   *  shows, not the earlier attempt's conversion. */
+  it("looks nothing up for an attempt stopped at the slide, after its invoice", async () => {
+    const detail = usdDetail()
+    if (!detail.canGetFee || !detail.canSendPayment) throw new Error("expected a send")
+    await detail.getFee({} as never)
+    mockPrepareLnurl.mockResolvedValue({ ...quoteWithInvoice(), amountSats: BigInt(80) })
+
+    const result = await detail.sendPaymentMutation({} as never)
+
+    expect(mockExecuteLnurl).not.toHaveBeenCalled()
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+    expect(result.errors?.[0]?.message).toBe("sc_quote_moved")
   })
 })

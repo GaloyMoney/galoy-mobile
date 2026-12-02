@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react"
+import React, { useCallback, useRef, useState } from "react"
 
 import { ErrorMsgBottomSheet } from "@app/components/error-msg-bottom-sheet"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -16,26 +16,39 @@ import { useGoHomeAfterSend } from "../hooks/use-home-on-back-after-send"
  */
 export const useDollarSendSheets = () => {
   const [isPriceMovedVisible, setIsPriceMovedVisible] = useState(false)
+  /** The code stays once the sheet closes, so its copy holds while it slides out. */
   const [unpaidConversionCode, setUnpaidConversionCode] = useState<string>()
+  const [isUnpaidConversionVisible, setIsUnpaidConversionVisible] = useState(false)
 
   return {
     isPriceMovedVisible,
     showPriceMoved: useCallback(() => setIsPriceMovedVisible(true), []),
     closePriceMoved: useCallback(() => setIsPriceMovedVisible(false), []),
     unpaidConversionCode,
-    showUnpaidConversion: setUnpaidConversionCode,
+    isUnpaidConversionVisible,
+    showUnpaidConversion: useCallback((code: string) => {
+      setUnpaidConversionCode(code)
+      setIsUnpaidConversionVisible(true)
+    }, []),
+    closeUnpaidConversion: useCallback(() => setIsUnpaidConversionVisible(false), []),
   }
 }
 
 type Props = Pick<
   ReturnType<typeof useDollarSendSheets>,
-  "isPriceMovedVisible" | "closePriceMoved" | "unpaidConversionCode"
+  | "isPriceMovedVisible"
+  | "closePriceMoved"
+  | "unpaidConversionCode"
+  | "isUnpaidConversionVisible"
+  | "closeUnpaidConversion"
 >
 
 export const DollarSendSheets: React.FC<Props> = ({
   isPriceMovedVisible,
   closePriceMoved,
   unpaidConversionCode,
+  isUnpaidConversionVisible,
+  closeUnpaidConversion,
 }) => {
   const { LL } = useI18nContext()
   const navigation =
@@ -43,6 +56,19 @@ export const DollarSendSheets: React.FC<Props> = ({
       NativeStackNavigationProp<RootStackParamList, "sendBitcoinConfirmation">
     >()
   const goHome = useGoHomeAfterSend()
+
+  /** Transfer is asked for from the sheet, and opened only once the sheet has gone: review
+   *  stays under Transfer, and its sheet would stay on top of it. */
+  const isTransferAsked = useRef(false)
+  const askForTransfer = () => {
+    isTransferAsked.current = true
+    closeUnpaidConversion()
+  }
+  const openAskedTransfer = () => {
+    if (!isTransferAsked.current) return
+    isTransferAsked.current = false
+    navigation.navigate("conversionDetails")
+  }
 
   /** With stable balance on, the SDK turns the sats back into dollars by itself;
    *  otherwise they wait in the Bitcoin wallet, and Transfer converts them back. */
@@ -55,11 +81,10 @@ export const DollarSendSheets: React.FC<Props> = ({
     : {
         body: LL.SendBitcoinConfirmationScreen.unpaidConversionBody(),
         primaryLabel: LL.SendBitcoinConfirmationScreen.convertToDollars(),
-        onPrimaryPress: () => navigation.navigate("conversionDetails"),
+        onPrimaryPress: askForTransfer,
         secondaryLabel: LL.common.okay(),
         onSecondaryPress: goHome,
       }
-  const isUnpaidConversionVisible = unpaidConversionCode !== undefined
 
   return (
     <>
@@ -76,6 +101,7 @@ export const DollarSendSheets: React.FC<Props> = ({
       <ErrorMsgBottomSheet
         isVisible={isUnpaidConversionVisible}
         onClose={goHome}
+        onHidden={openAskedTransfer}
         title={LL.SendBitcoinConfirmationScreen.unpaidConversionTitle()}
         {...unpaidConversion}
         testID="review-unpaid-conversion-bottom-sheet"

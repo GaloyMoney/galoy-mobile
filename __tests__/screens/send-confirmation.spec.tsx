@@ -4,6 +4,7 @@ import ReactNativeHapticFeedback from "react-native-haptic-feedback"
 import {
   AccessibilityInfo,
   AppState,
+  Modal,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -2243,6 +2244,24 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     expect(errorSheet()).toBeNull()
   })
 
+  /** blink-mobile#4476 review: the USDB a send-all would spend moved, not the price. */
+  it("tells a dollar sender whose balance moved so in the toast, not the price sheet", async () => {
+    sendPaymentMock.mockImplementationOnce(() => {
+      hasAttemptedSend = true
+      return Promise.resolve({ status: "FAILURE", errorsMessage: "sc_balance_moved" })
+    })
+    await renderAndSlide(dollarWallet)
+
+    expect(priceMovedSheet()).toBeNull()
+    expect(forgetAttemptMock).toHaveBeenCalledTimes(1)
+    expect(mockUseFee.mock.calls[mockUseFee.mock.calls.length - 1][1]).toBe(1)
+    const { message } = mockToastShow.mock.calls[0][0]
+    expect(message(i18nObject("en"))).toBe(
+      i18nObject("en").SendBitcoinConfirmationScreen.balanceUpdated(),
+    )
+    expect(errorSheet()).toBeNull()
+  })
+
   it("closes the price sheet on its action, so the sender can slide again", async () => {
     sendPaymentMock.mockImplementationOnce(quoteMoved)
     await renderAndSlide(dollarWallet)
@@ -2264,6 +2283,16 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     hasAttemptedSend = true
     return Promise.resolve({ status: "FAILURE", errorsMessage: code })
   }
+  /** The unpaid sheet's own window, which says when it has gone. */
+  const unpaidConversionWindow = () =>
+    screen
+      .UNSAFE_getAllByType(Modal)
+      .find(
+        (modal) =>
+          modal.findAll(
+            (node) => node.props.testID === "review-unpaid-conversion-bottom-sheet",
+          ).length > 0,
+      )
 
   /** blink-wip#2426 R6: the dollars were converted and nothing was paid. */
   it("tells a dollar sender their dollars are now bitcoin, offering to convert them back", async () => {
@@ -2277,11 +2306,40 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     expect(within(sheet!).getByText(LL.unpaidConversionBody())).toBeTruthy()
     expect(errorSheet()).toBeNull()
     expect(forgetAttemptMock).not.toHaveBeenCalled()
+  })
+
+  /** blink-mobile#4476 review: review stays under Transfer, and so would its sheet. React
+   *  Native can't present Transfer while the sheet's window is still leaving. */
+  it("closes the sheet first, and opens Transfer once it has gone", async () => {
+    sendPaymentMock.mockImplementationOnce(convertedNotSent("sc_converted_not_sent"))
+    await renderAndSlide(dollarWallet)
+    const sheetWindow = unpaidConversionWindow()!
 
     await act(async () => {
-      fireEvent.press(within(sheet!).getByText(LL.convertToDollars()))
+      fireEvent.press(
+        within(unpaidConversionSheet()!).getByText(
+          i18nObject("en").SendBitcoinConfirmationScreen.convertToDollars(),
+        ),
+      )
     })
+
+    expect(sheetWindow.props.visible).toBe(false)
+    expect(mockNavigate).not.toHaveBeenCalled()
+
+    act(() => sheetWindow.props.onDismiss())
+    act(() => sheetWindow.props.onDismiss())
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
     expect(mockNavigate).toHaveBeenCalledWith("conversionDetails")
+  })
+
+  it("opens nothing when the sheet goes without Transfer asked for", async () => {
+    sendPaymentMock.mockImplementationOnce(convertedNotSent("sc_converted_not_sent"))
+    await renderAndSlide(dollarWallet)
+
+    act(() => unpaidConversionWindow()!.props.onDismiss())
+
+    expect(mockNavigate).not.toHaveBeenCalled()
   })
 
   it("tells them the dollars are being converted back when stable balance is on", async () => {

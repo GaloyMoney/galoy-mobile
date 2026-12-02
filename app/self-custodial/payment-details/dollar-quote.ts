@@ -7,7 +7,7 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { toUsdMoneyAmount } from "@app/types/amounts"
 
-import { QuoteMovedError } from "../sdk-error"
+import { BalanceMovedError, QuoteMovedError } from "../sdk-error"
 
 /**
  * What a dollar send's quote stands on (blink-wip#2426): the USDB it spends and the sats
@@ -68,10 +68,41 @@ export const dollarQuote = ({
   }
 }
 
+/**
+ * The quote of a dollar send for an amount the destination fixes in sats (SA5-IA). The
+ * conversion buys what the payment needs, and can buy more (raised to the conversion
+ * minimum, or to the whole balance so no dollar dust is left), which stays in the Bitcoin
+ * wallet. So the fee is what the conversion takes, never below 0, and the routing fee,
+ * never the sats bought on top. `spentSats` is the USDB it spends in sats at the display
+ * price, and `convertedSats` what the conversion buys.
+ */
+export const fixedAmountDollarQuote = ({
+  usdbIn,
+  spentSats,
+  convertedSats,
+  deliveredSats,
+  routingFeeSats,
+}: {
+  usdbIn: bigint
+  spentSats: number
+  convertedSats: number
+  deliveredSats: number
+  routingFeeSats: number
+}): DollarQuote => ({
+  usdbIn,
+  deliveredSats: finite(deliveredSats),
+  feeSats: Math.max(finite(spentSats) - finite(convertedSats), 0) + routingFeeSats,
+})
+
 /** Ruled 2026-12-02 (blink-wip#2426 R3, R5): a dollar send may arrive up to a cent off
  *  what review showed, so one that moved by a cent and a sat is stopped. */
 export const centMovedSats = (convertMoneyAmount: ConvertMoneyAmount): number =>
   convertMoneyAmount(toUsdMoneyAmount(1), WalletCurrency.Btc).amount + 1
+
+/** Ruled 2026-12-03 (blink-mobile#4476 review): what arrives may move by the SDK's own
+ *  slippage guard as well, 10 bps by default (spark-sdk 0.27.1), where that is more than a
+ *  cent. A cent alone is 0.01% of $100, and would stop most larger sends. */
+const SDK_SLIPPAGE_BPS = 10
 
 /** The quote review stood on, and how far what arrives may move before the send is
  *  stopped; no margin for a USDB transfer, where nothing arrives in sats. */
@@ -90,8 +121,9 @@ export const recordDollarQuote = (
 
 /**
  * Stops a dollar send whose fresh quote spends other USDB than review's (the balance
- * moved under a send-all), or delivers a cent and a sat or more away from it. One sent
- * with no quote on record has nothing to compare: review quotes first.
+ * moved under a send-all, told apart from a price that moved), or delivers more than a
+ * cent or 0.1% away from it, whichever is more. One sent with no quote on record has
+ * nothing to compare: review quotes first.
  */
 export const assertDollarQuoteHolds = (
   ref: DollarQuoteRef | undefined,
@@ -99,11 +131,14 @@ export const assertDollarQuoteHolds = (
 ) => {
   const reviewed = ref?.reviewed
   if (!reviewed) return
-  if (fresh.usdbIn !== reviewed.usdbIn) throw new QuoteMovedError()
+  if (fresh.usdbIn !== reviewed.usdbIn) throw new BalanceMovedError()
   if (fresh.deliveredSats === undefined) return
   if (reviewed.deliveredSats === undefined) return
   const moved = Math.abs(fresh.deliveredSats - reviewed.deliveredSats)
-  if (moved >= finite(ref?.movedSats)) throw new QuoteMovedError()
+  const isWithinCent = moved < finite(ref?.movedSats)
+  const isWithinSlippage = moved * 10_000 <= reviewed.deliveredSats * SDK_SLIPPAGE_BPS
+  const isWithinMargin = isWithinCent || isWithinSlippage
+  if (!isWithinMargin) throw new QuoteMovedError()
 }
 
 /** What went out, for a dollar send that takes its fee out: what the payment delivered,
