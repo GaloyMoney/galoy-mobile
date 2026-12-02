@@ -3,6 +3,7 @@ import { StyleSheet, Text as RNText, View } from "react-native"
 import { ReactTestInstance } from "react-test-renderer"
 import { render, screen } from "@testing-library/react-native"
 
+import { InfoRow } from "@app/components/card-screen/info-row"
 import {
   INFO_SECTION_OUTLINE_TEST_ID,
   InfoSection,
@@ -66,6 +67,16 @@ describe("InfoSection", () => {
       const { toJSON } = render(<InfoSection {...defaultProps} />)
 
       expect(toJSON()).toBeTruthy()
+    })
+
+    /** Send's review card stands on its own, untitled as drawn (blink-wip#2354). */
+    it("draws no title row without a title", () => {
+      const { title: _title, ...untitled } = defaultProps
+      render(<InfoSection {...untitled} />)
+
+      expect(
+        screen.UNSAFE_getAllByType(RNText).map((text) => text.props.children),
+      ).toEqual(["Amount", "-$12.50", "Time", "Jan 30, 10:58 AM"])
     })
 
     it("displays the section title", () => {
@@ -299,6 +310,29 @@ describe("InfoSection", () => {
       expect(StyleSheet.flatten(outline.props.style).position).toBe("absolute")
       expect(outline.props.pointerEvents).toBe("none")
       expect(cardStyle(screen.UNSAFE_getAllByType(View))?.borderWidth).toBeUndefined()
+    })
+  })
+
+  /** Send review asks for caption labels; every other section keeps the rows' own. */
+  describe("label style", () => {
+    const rowProps = () => screen.UNSAFE_getAllByType(InfoRow).map((row) => row.props)
+
+    it("hands every row a regular label in the colour given", () => {
+      render(<InfoSection {...defaultProps} isLabelRegular labelColor="#E9E8E8" />)
+
+      expect(rowProps()).toEqual([
+        expect.objectContaining({ isLabelRegular: true, labelColor: "#E9E8E8" }),
+        expect.objectContaining({ isLabelRegular: true, labelColor: "#E9E8E8" }),
+      ])
+    })
+
+    it("leaves the rows' own label style by default", () => {
+      render(<InfoSection {...defaultProps} />)
+
+      for (const props of rowProps()) {
+        expect(props.isLabelRegular).toBeUndefined()
+        expect(props.labelColor).toBeUndefined()
+      }
     })
   })
 })

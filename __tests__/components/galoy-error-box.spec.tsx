@@ -1,9 +1,10 @@
 import React from "react"
-import { AccessibilityInfo } from "react-native"
+import { AccessibilityInfo, StyleSheet } from "react-native"
 import { act, render } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { WarningBanner } from "@app/components/warning-banner"
 import theme from "@app/rne-theme/theme"
 
@@ -72,5 +73,61 @@ describe("inline messages and the screen reader", () => {
     act(() => jest.runAllTimers())
 
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledTimes(2)
+  })
+})
+
+/** The Send error row under the amount: the warning glyph, P3's own 18 line so one line
+ *  fills its 24 slot; one line sits centred, a wrapped one reads left-aligned. The plain
+ *  unfilled line keeps its info look. */
+describe("GaloyErrorBox's centred line", () => {
+  const unfilled = (centered?: boolean, isWarning?: boolean) => {
+    const screen = render(
+      wrap(
+        <GaloyErrorBox
+          errorMessage="Low funds"
+          filled={false}
+          centered={centered}
+          isWarning={isWarning}
+        />,
+      ),
+    )
+    const text = screen.getByText("Low funds")
+    let row = text.parent
+    while (row && (row.type as string) !== "View") row = row.parent
+    return {
+      icon: screen.UNSAFE_getByType(GaloyIcon).props.name,
+      iconColor: screen.UNSAFE_getByType(GaloyIcon).props.color,
+      row: StyleSheet.flatten(row?.props.style),
+      text: StyleSheet.flatten(text.props.style),
+    }
+  }
+
+  /** The text hugs its width rather than filling the row, so the row centres one line with
+   *  its glyph, and a wrapped message keeps a straight left edge. */
+  it("centres the warning glyph and a hugging, left-aligned message on an 18 line", () => {
+    const { icon, row, text } = unfilled(true)
+
+    expect(icon).toBe("warning")
+    expect(row.justifyContent).toBe("center")
+    expect(text).toMatchObject({ textAlign: "left", lineHeight: 18, flexShrink: 1 })
+    expect(text.flex).toBeUndefined()
+  })
+
+  it("draws an alert in the warning colour and an error in the error colour", () => {
+    const warning = unfilled(true, true)
+    const error = unfilled(true)
+
+    expect(warning.iconColor).toBe(theme.lightColors?.warning)
+    expect(warning.text.color).toBe(theme.lightColors?.warning)
+    expect(error.iconColor).toBe(theme.lightColors?.error)
+    expect(error.text.color).toBe(theme.lightColors?.error)
+  })
+
+  it("leaves the plain unfilled line as it was", () => {
+    const { icon, row, text } = unfilled()
+
+    expect(icon).toBe("info")
+    expect(row.justifyContent).toBe("flex-start")
+    expect(text).toMatchObject({ textAlign: "left", lineHeight: 20 })
   })
 })

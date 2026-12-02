@@ -1,5 +1,5 @@
 import React from "react"
-import { AccessibilityInfo, PixelRatio, StyleSheet } from "react-native"
+import { AccessibilityInfo, PixelRatio, processColor, StyleSheet } from "react-native"
 import { useSharedValue } from "react-native-reanimated"
 import { ReactTestInstance } from "react-test-renderer"
 import { act, fireEvent, render, screen } from "@testing-library/react-native"
@@ -7,8 +7,10 @@ import { ThemeProvider } from "@rn-vui/themed"
 
 import TypesafeI18n from "@app/i18n/i18n-react"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { HeaderBackExtentContext } from "@app/components/header-back-control/header-back-control"
 import { SuccessBadge } from "@app/components/success-badge"
 import { light } from "@app/rne-theme/colors"
+import { fonts } from "@app/rne-theme/fonts"
 import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import theme from "@app/rne-theme/theme"
 import {
@@ -45,7 +47,7 @@ loadLocale("en")
 const hero = (props: Partial<React.ComponentProps<typeof SendHero>> = {}) => (
   <TypesafeI18n locale="en">
     <ThemeProvider theme={theme}>
-      <SendHero caption="Sending" primaryAmount="$0.57" {...props} />
+      <SendHero caption="alice@blink.sv" primaryAmount="$0.57" {...props} />
     </ThemeProvider>
   </TypesafeI18n>
 )
@@ -57,7 +59,9 @@ describe("SendHero", () => {
   it("shows the caption, the amount and the wallet-unit amount", () => {
     renderHero({ secondaryAmount: "746 SAT" })
 
-    expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe("Sending")
+    expect(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID).props.children).toBe(
+      "alice@blink.sv",
+    )
     expect(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID).props.children).toBe("$0.57")
     expect(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID).props.children).toBe("746 SAT")
   })
@@ -79,25 +83,57 @@ describe("SendHero", () => {
     expect(style(frame as ReactTestInstance).backgroundColor).toBeUndefined()
   })
 
-  /** Review reads the amount back at Figma's heading sizes. */
-  it("uses the settled type sizes when it is not active", () => {
+  /** Review reads the amount back exactly as amount entry shows it (blink-wip#2354), under
+   *  the destination at Paragraph 3. */
+  it("shows the amount at amount entry's sizes and colours on review", () => {
     renderHero({ secondaryAmount: "746 SAT" })
 
     expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
-      expect.objectContaining({ fontSize: 12, lineHeight: 18 }),
+      expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
     )
     expect(style(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID))).toEqual(
-      expect.objectContaining({ fontSize: 20, lineHeight: 24 }),
+      expect.objectContaining({
+        fontSize: 36,
+        lineHeight: 38,
+        color: light.black,
+        fontFamily: fonts.bold,
+      }),
     )
     expect(style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID))).toEqual(
-      expect.objectContaining({ fontSize: 14, lineHeight: 20 }),
+      expect.objectContaining({
+        fontSize: 18,
+        lineHeight: 24,
+        color: light.grey2,
+        fontFamily: fonts.bold,
+      }),
     )
   })
 
-  /** Amount entry leads with the amount being typed, so both lines are larger there. */
+  it("shrinks a long amount on review as amount entry does", () => {
+    renderHero({ primaryAmount: "1,000,000,000 SAT" })
+
+    expect(style(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID))).toEqual(
+      expect.objectContaining({ fontSize: 22, lineHeight: 24 }),
+    )
+  })
+
+  /** Only amount entry swaps the currency it is typed in. */
+  it("offers no currency swap on review", () => {
+    renderHero({ secondaryAmount: "746 SAT" })
+
+    const amounts = screen.getByLabelText("$0.57, 746 SAT")
+    expect(amounts.props.accessibilityRole).toBeUndefined()
+    expect(amounts.props.accessibilityHint).toBeUndefined()
+  })
+
+  /** Amount entry leads with the amount being typed, so both lines are larger there. The
+   *  destination above them reads at Paragraph 3, as on review. */
   it("uses the entry type sizes when it is active", () => {
     renderHero({ active: true, secondaryAmount: "746 SAT" })
 
+    expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
+      expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
+    )
     expect(style(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID))).toEqual(
       expect.objectContaining({ fontSize: 36, lineHeight: 38 }),
     )
@@ -159,13 +195,22 @@ describe("SendHero", () => {
     expect(onSwapCurrency).toHaveBeenCalledTimes(1)
   })
 
-  it("copies the caption on a long press where one is offered", () => {
-    const onCaptionLongPress = jest.fn()
-    renderHero({ active: true, onCaptionLongPress })
+  it("copies the caption on a tap where one is offered", () => {
+    const onCaptionPress = jest.fn()
+    renderHero({ active: true, onCaptionPress })
 
-    fireEvent(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID), "longPress")
+    fireEvent.press(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))
 
-    expect(onCaptionLongPress).toHaveBeenCalledTimes(1)
+    expect(onCaptionPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("copies on a tap on review too, where nothing swaps", () => {
+    const onCaptionPress = jest.fn()
+    renderHero({ onCaptionPress })
+
+    fireEvent.press(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))
+
+    expect(onCaptionPress).toHaveBeenCalledTimes(1)
   })
 
   describe("screen reader", () => {
@@ -192,19 +237,25 @@ describe("SendHero", () => {
       expect(screen.queryByLabelText(SEND_HERO_CAPTION_TEST_ID)).toBeNull()
     })
 
-    it("offers the caption's copy as an action, since a long press can't be found by ear", () => {
-      const onCaptionLongPress = jest.fn()
-      renderHero({ caption: "alice@blink.sv", onCaptionLongPress })
+    /** Nothing on screen marks the tap, so a screen reader has to name it. */
+    it("names the caption's copy as a button with a hint", () => {
+      const onCaptionPress = jest.fn()
+      renderHero({ caption: "alice@blink.sv", onCaptionPress })
 
       const caption = screen.getByLabelText("alice@blink.sv")
-      expect(caption.props.accessibilityActions).toEqual([
-        { name: "longpress", label: "Copy" },
-      ])
-      fireEvent(caption, "accessibilityAction", {
-        nativeEvent: { actionName: "longpress" },
-      })
+      expect(caption.props.accessibilityRole).toBe("button")
+      expect(caption.props.accessibilityHint).toBe("Copy")
+      fireEvent.press(caption)
 
-      expect(onCaptionLongPress).toHaveBeenCalledTimes(1)
+      expect(onCaptionPress).toHaveBeenCalledTimes(1)
+    })
+
+    it("leaves a caption with nothing to copy as plain text", () => {
+      renderHero({ caption: "alice@blink.sv" })
+
+      const caption = screen.getByLabelText("alice@blink.sv")
+      expect(caption.props.accessibilityRole).toBeUndefined()
+      expect(caption.props.accessibilityHint).toBeUndefined()
     })
 
     it("says what pressing the amount does where it swaps the currency", () => {
@@ -262,19 +313,19 @@ describe("SendHero", () => {
       jest.restoreAllMocks()
     })
 
-    /** Icon frame 44 → 72 plus 10 more gap (38), caption 18 → 22 (4), and the amount's line
-     *  from 24 to amount entry's size plus 2. */
-    const cases: Array<[amount: string, hasSecondary: boolean, expected: number]> = [
-      ["$10.00", false, 38 + 4 + (36 + 2 - 24)],
-      ["$10.00", true, 38 + 4 + (36 + 2 - 24) + (22 - 20)],
-      ["1,000,000,000 SAT", false, 38 + 4 + (22 + 2 - 24)],
+    /** Icon frame 44 → 72 plus 10 more gap (38) and caption 18 → 22 (4). The amount
+     *  already stands at the size it was typed at, and its second line settles from 24 to
+     *  22. */
+    const cases: Array<[hasSecondary: boolean, expected: number]> = [
+      [false, 38 + 4],
+      [true, 38 + 4 + (22 - 24)],
     ]
 
-    cases.forEach(([primaryAmount, hasSecondaryAmount, expected]) => {
-      it(`grows ${primaryAmount} (second line: ${hasSecondaryAmount}) by ${expected}`, () => {
+    cases.forEach(([hasSecondaryAmount, expected]) => {
+      it(`grows by ${expected} (second line: ${hasSecondaryAmount})`, () => {
         jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(1)
 
-        expect(sentHeroGrowth({ primaryAmount, hasSecondaryAmount })).toBe(expected)
+        expect(sentHeroGrowth({ hasSecondaryAmount })).toBe(expected)
       })
     })
 
@@ -282,18 +333,20 @@ describe("SendHero", () => {
     it("scales the text lines' growth with the OS text size, and not the icon's", () => {
       jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(1.2)
 
-      expect(
-        sentHeroGrowth({ primaryAmount: "$10.00", hasSecondaryAmount: true }),
-      ).toBeCloseTo(38 + 1.2 * (4 + (36 + 2 - 24) + (22 - 20)), 5)
+      expect(sentHeroGrowth({ hasSecondaryAmount: true })).toBeCloseTo(
+        38 + 1.2 * (4 + (22 - 24)),
+        5,
+      )
     })
 
     /** The lines stop growing at the ceiling, so the centring stops with them. */
     it("stops the text lines' growth at the text-size ceiling", () => {
       jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(3)
 
-      expect(
-        sentHeroGrowth({ primaryAmount: "$10.00", hasSecondaryAmount: true }),
-      ).toBeCloseTo(38 + MAX_FONT_SIZE_MULTIPLIER * (4 + (36 + 2 - 24) + (22 - 20)), 5)
+      expect(sentHeroGrowth({ hasSecondaryAmount: true })).toBeCloseTo(
+        38 + MAX_FONT_SIZE_MULTIPLIER * (4 + (22 - 24)),
+        5,
+      )
     })
   })
 
@@ -413,13 +466,13 @@ describe("SendHero", () => {
       render(sentHero({ progress: 0, secondaryAmount: "746 SAT" }))
 
       expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
-        expect.objectContaining({ fontSize: 12, lineHeight: 18 }),
+        expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
       )
       expect(style(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID))).toEqual(
-        expect.objectContaining({ fontSize: 20, lineHeight: 24 }),
+        expect.objectContaining({ fontSize: 36, lineHeight: 38 }),
       )
       expect(style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID))).toEqual(
-        expect.objectContaining({ fontSize: 14, lineHeight: 20 }),
+        expect.objectContaining({ fontSize: 18, lineHeight: 24, fontFamily: fonts.bold }),
       )
     })
 
@@ -437,6 +490,28 @@ describe("SendHero", () => {
       expect(style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID))).toEqual(
         expect.objectContaining({ fontSize: 16, lineHeight: 22 }),
       )
+    })
+
+    /** Sent keeps its own second line: it fades from review's muted to the text colour,
+     *  and takes the regular weight as the payment lands, since a weight can't animate. */
+    it("settles the second line in the text colour and regular weight once sent", () => {
+      render(sentHero({ progress: 1, isSent: true, secondaryAmount: "746 SAT" }))
+
+      expect(style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID))).toEqual(
+        expect.objectContaining({ fontFamily: fonts.regular }),
+      )
+      // The animated colour comes back as rgba, the token as hex: compare them as colours.
+      expect(
+        processColor(style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID)).color),
+      ).toBe(processColor(light.black))
+    })
+
+    it("keeps the second line muted and bold before the payment lands", () => {
+      render(sentHero({ progress: 0, secondaryAmount: "746 SAT" }))
+
+      const secondary = style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID))
+      expect(secondary.fontFamily).toBe(fonts.bold)
+      expect(processColor(secondary.color)).toBe(processColor(light.grey2))
     })
 
     it("lands a long amount at amount entry's size for it", () => {
@@ -488,7 +563,7 @@ describe("SendHero", () => {
         expect.objectContaining({ fontSize: 36, lineHeight: 38 }),
       )
       expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
-        expect.objectContaining({ fontSize: 12, lineHeight: 18 }),
+        expect.objectContaining({ fontSize: 14, lineHeight: 18 }),
       )
     })
   })
@@ -519,6 +594,64 @@ describe("SendHero", () => {
       renderHero({ active: true })
 
       expect(screen.getByTestId("icon-send")).toBeTruthy()
+    })
+
+    /** Without the icon the caption rises level with the back arrow, so it keeps clear of
+     *  the back control on both sides (blink-wip#2354). The control reaches 54 in on
+     *  Android; the hero starts 20 in, so 34 more each side. */
+    describe("caption clear of the back control", () => {
+      const BACK_EXTENT = 54
+
+      const renderUnderArrow = (
+        props: Partial<React.ComponentProps<typeof SendHero>>,
+        backExtent = BACK_EXTENT,
+      ) =>
+        render(
+          <HeaderBackExtentContext.Provider value={backExtent}>
+            {hero({ onCaptionPress: jest.fn(), ...props })}
+          </HeaderBackExtentContext.Provider>,
+        )
+
+      const captionMargin = () =>
+        StyleSheet.flatten(screen.getByLabelText("alice@blink.sv").props.style)
+          ?.marginHorizontal
+
+      it("keeps the caption clear of it on both sides on a small device", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({ active: true })
+
+        expect(captionMargin()).toBe(BACK_EXTENT - 20)
+      })
+
+      /** A long one shortens in the middle within that room rather than running under. */
+      it("shortens a caption too long for the room in the middle, on one line", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({ active: true })
+
+        const text = screen.getByTestId(SEND_HERO_CAPTION_TEST_ID)
+        expect(text.props.numberOfLines).toBe(1)
+        expect(text.props.ellipsizeMode).toBe("middle")
+      })
+
+      it("leaves the caption its full width where the icon keeps it under the arrow", () => {
+        renderUnderArrow({ active: true })
+
+        expect(captionMargin()).toBe(0)
+      })
+
+      it("leaves review's caption its full width, since review keeps its icon", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({})
+
+        expect(captionMargin()).toBe(0)
+      })
+
+      it("adds nothing where the control doesn't reach past the hero's own inset", () => {
+        mockIsSmallDevice = true
+        renderUnderArrow({ active: true }, 12)
+
+        expect(captionMargin()).toBe(0)
+      })
     })
   })
 })

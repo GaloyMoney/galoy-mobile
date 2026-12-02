@@ -1,10 +1,8 @@
 import React from "react"
-import { StyleSheet } from "react-native"
-import { fireEvent, render, screen } from "@testing-library/react-native"
+import { render, screen } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
 import { WalletCurrency } from "@app/graphql/generated"
 import theme from "@app/rne-theme/theme"
 import { SendBitcoinDetailsExtraInfo } from "@app/screens/send-bitcoin-screen/send-bitcoin-details-extra-info"
@@ -13,17 +11,6 @@ import {
   AmountStatus,
   LimitType,
 } from "@app/screens/send-bitcoin-screen/payment-details"
-
-const mockNavigate = jest.fn()
-
-jest.mock("@react-navigation/native", () => ({
-  useNavigation: () => ({ navigate: mockNavigate }),
-  useFocusEffect: jest.fn(),
-}))
-
-jest.mock("@app/components/upgrade-account-modal", () => ({
-  TrialAccountLimitsModal: () => null,
-}))
 
 jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => ({ formatMoneyAmount: () => "$418.90" }),
@@ -35,9 +22,9 @@ jest.mock("@app/i18n/i18n-react", () => ({
       SendBitcoinScreen: {
         amountExceedsLimit: ({ limit }: { limit: string }) =>
           `Amount exceeds your remaining daily limit of ${limit}`,
-        upgradeAccountToIncreaseLimit: () => "Upgrade your account",
+        amountExceed: ({ balance }: { balance: string }) =>
+          `Amount exceeds your balance of ${balance}`,
       },
-      TransactionLimitsScreen: { increaseLimits: () => "Increase your limits" },
     },
   }),
 }))
@@ -49,29 +36,55 @@ const overLimit: AmountStatus = {
   limitType: LimitType.Withdrawal,
 }
 
-const renderOverLimit = () =>
+const overBalance: AmountStatus = {
+  validAmount: false,
+  invalidReason: AmountInvalidReason.InsufficientBalance,
+  balance: { amount: 41890, currency: WalletCurrency.Usd, currencyCode: "USD" },
+}
+
+const renderInfo = (props: React.ComponentProps<typeof SendBitcoinDetailsExtraInfo>) =>
   render(
     <ThemeProvider theme={theme}>
-      <SendBitcoinDetailsExtraInfo amountStatus={overLimit} currentLevel="ONE" />
+      <SendBitcoinDetailsExtraInfo {...props} />
     </ThemeProvider>,
   )
 
-describe("SendBitcoinDetailsExtraInfo over the daily limit", () => {
-  it("offers Increase your limits as a tertiary action, not a second CTA", () => {
-    renderOverLimit()
+/** The amount step's error is one centred line in the slot under the amount
+ *  (blink-wip#2354); the daily limit's upgrade actions were dropped with the move. */
+describe("SendBitcoinDetailsExtraInfo", () => {
+  it("shows only the message over the daily limit, with no upgrade action", () => {
+    renderInfo({ amountStatus: overLimit })
 
-    const increaseLimits = screen.UNSAFE_getByType(GaloyTertiaryButton)
-
-    expect(screen.UNSAFE_queryByType(GaloyPrimaryButton)).toBeNull()
-    expect(increaseLimits.props.clear).toBe(true)
-    expect(StyleSheet.flatten(increaseLimits.props.containerStyle).marginBottom).toBe(10)
+    expect(screen.UNSAFE_getAllByType(GaloyErrorBox)).toHaveLength(1)
+    expect(
+      screen.getByText("Amount exceeds your remaining daily limit of $418.90"),
+    ).toBeTruthy()
+    expect(screen.queryByText("Upgrade your account")).toBeNull()
+    expect(screen.queryByText("Increase your limits")).toBeNull()
   })
 
-  it("opens the onboarding flow from Increase your limits", () => {
-    renderOverLimit()
+  it("draws the error as the centred, unfilled, announced line", () => {
+    renderInfo({ amountStatus: overBalance })
 
-    fireEvent.press(screen.getByText("Increase your limits"))
+    expect(screen.UNSAFE_getByType(GaloyErrorBox).props).toMatchObject({
+      errorMessage: "Amount exceeds your balance of $418.90",
+      filled: false,
+      centered: true,
+      announce: true,
+    })
+  })
 
-    expect(mockNavigate).toHaveBeenCalledWith("fullOnboardingFlow")
+  it("shows a passed error ahead of the amount's own", () => {
+    renderInfo({ errorMessage: "Network error", amountStatus: overBalance })
+
+    expect(screen.UNSAFE_getByType(GaloyErrorBox).props.errorMessage).toBe(
+      "Network error",
+    )
+  })
+
+  it("leaves the slot empty for a valid amount", () => {
+    renderInfo({ amountStatus: { validAmount: true } })
+
+    expect(screen.UNSAFE_queryByType(GaloyErrorBox)).toBeNull()
   })
 })
