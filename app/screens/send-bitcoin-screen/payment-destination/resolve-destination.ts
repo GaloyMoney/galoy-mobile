@@ -35,14 +35,12 @@ const rejectOwnOnchainAddress = async (
   destination: ParseDestinationResult,
   accountId: string | null | undefined,
 ): Promise<ParseDestinationResult> => {
-  if (!accountId || !destination.valid) return destination
+  if (!accountId) return destination
+  if (!destination.valid) return destination
   const { validDestination } = destination
-  if (
-    validDestination.paymentType !== PaymentType.Onchain ||
-    !(await isIssuedOnchainAddressOf(accountId, validDestination.address))
-  ) {
-    return destination
-  }
+  if (validDestination.paymentType !== PaymentType.Onchain) return destination
+  const isOwnAddress = await isIssuedOnchainAddressOf(accountId, validDestination.address)
+  if (!isOwnAddress) return destination
   return {
     valid: false,
     invalidReason: InvalidDestinationReason.OwnOnchainAddress,

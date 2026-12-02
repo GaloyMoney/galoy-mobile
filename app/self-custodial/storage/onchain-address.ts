@@ -75,7 +75,10 @@ export const mergePreviousAddresses = (
   nextAddress: string,
 ): string[] | undefined => {
   const previous = [...(issued?.previousAddresses ?? [])]
-  if (issued && !previous.includes(issued.address)) previous.push(issued.address)
+  const replacedAddress = issued?.address
+  const isReplacedAddressNew =
+    replacedAddress !== undefined && !previous.includes(replacedAddress)
+  if (isReplacedAddressNew) previous.push(replacedAddress)
   const merged = previous
     .filter((address) => address !== nextAddress)
     .slice(-PREVIOUS_ADDRESS_LIMIT)
