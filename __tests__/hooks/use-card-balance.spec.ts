@@ -1,4 +1,5 @@
 import { renderHook } from "@testing-library/react-hooks"
+import { it } from "@jest/globals"
 import { useCardBalance } from "@app/hooks/use-card-balance"
 
 const mockUseIsAuthed = jest.fn()
@@ -216,19 +217,32 @@ describe("useCardBalance", () => {
     expect(result.current.refetch).toBe(refetch)
   })
 
-  it("formats zero while the balance is unknown", () => {
+  it.each([
+    ["loading", { loading: true, error: undefined }],
+    ["failed", { loading: false, error: new Error("card balance unavailable") }],
+  ])("formats no amount while the balance is %s, rather than a zero", (_, state) => {
+    mockUseCardCollateralBalanceQuery.mockReturnValue({ data: undefined, ...state })
+
+    const { result } = renderHook(() => useCardBalance())
+
+    expect(result.current.balancePrimary).toBeUndefined()
+    expect(result.current.balanceSecondary).toBeUndefined()
+    expect(mockFormatMoneyAmount).not.toHaveBeenCalled()
+    expect(mockMoneyAmountToDisplayCurrencyString).not.toHaveBeenCalled()
+  })
+
+  it("formats a confirmed zero balance", () => {
     mockUseCardCollateralBalanceQuery.mockReturnValue({
-      data: undefined,
+      data: { cardCollateralBalance: { availableSats: 0, pendingSats: 0 } },
       loading: false,
       error: undefined,
     })
 
-    renderHook(() => useCardBalance())
+    const { result } = renderHook(() => useCardBalance())
 
-    expect(mockMoneyAmountToDisplayCurrencyString).toHaveBeenCalledWith(
-      expect.objectContaining({
-        moneyAmount: expect.objectContaining({ amount: 0 }),
-      }),
+    expect(result.current.balancePrimary).toBe("0.0015 BTC")
+    expect(mockFormatMoneyAmount).toHaveBeenCalledWith(
+      expect.objectContaining({ moneyAmount: expect.objectContaining({ amount: 0 }) }),
     )
   })
 })

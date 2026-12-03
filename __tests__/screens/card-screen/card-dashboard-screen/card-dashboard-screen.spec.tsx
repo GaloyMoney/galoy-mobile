@@ -256,6 +256,27 @@ describe("CardDashboardScreen", () => {
       expect(getByText("~ $100.00")).toBeTruthy()
     })
 
+    it("shows a loader, and no zero, while the balance is loading", async () => {
+      setupMocks({
+        balance: {
+          balancePrimary: undefined,
+          balanceSecondary: undefined,
+          loading: true,
+        },
+      })
+
+      const { getByTestId, queryByText } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByTestId("card-balance-loading")).toBeTruthy()
+      expect(queryByText(/^0|SAT|\$0/)).toBeNull()
+    })
+
     it("displays all action buttons", async () => {
       const { getByText } = render(
         <ContextForScreen>
@@ -519,6 +540,32 @@ describe("CardDashboardScreen", () => {
 
       await act(async () => {})
 
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Balance failed" }),
+      )
+    })
+
+    it("shows no zero when the balance failed to load", async () => {
+      setupMocks({
+        balance: {
+          balancePrimary: undefined,
+          balanceSecondary: undefined,
+          error: new Error("Balance failed") as ReturnType<
+            typeof mockUseCardBalance
+          >["error"],
+        },
+      })
+
+      const { getByTestId, queryByText } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByTestId("card-balance-loading")).toBeTruthy()
+      expect(queryByText(/^0|SAT|\$0/)).toBeNull()
       expect(mockToastShow).toHaveBeenCalledWith(
         expect.objectContaining({ message: "Balance failed" }),
       )

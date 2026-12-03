@@ -33,16 +33,23 @@ export const useCardBalance = ({ skip = false }: { skip?: boolean } = {}) => {
   const availableSats = data?.cardCollateralBalance.availableSats
   /** What payments not settled yet hold. */
   const pendingSats = data?.cardCollateralBalance.pendingSats
-  const btcAmount = toBtcMoneyAmount(availableSats ?? 0)
+  const isBalanceKnown = availableSats !== undefined
+  const btcAmount = isBalanceKnown ? toBtcMoneyAmount(availableSats) : undefined
 
   /** The Card Balance is held in bitcoin, so it reads in bitcoin first, as the wallets on
-   *  Home do, with the display currency under it. */
+   *  Home do, with the display currency under it. Both stay undefined until the balance
+   *  arrives, so the dashboard never paints an unknown balance as zero. */
   const balancePrimary =
-    formatMoneyAmount({ moneyAmount: btcAmount, isApproximate: false }) ?? ""
+    btcAmount &&
+    (formatMoneyAmount({ moneyAmount: btcAmount, isApproximate: false }) ?? "")
 
   const balanceSecondary =
-    moneyAmountToDisplayCurrencyString({ moneyAmount: btcAmount, isApproximate: true }) ??
-    ""
+    btcAmount &&
+    (moneyAmountToDisplayCurrencyString({
+      moneyAmount: btcAmount,
+      isApproximate: true,
+    }) ??
+      "")
 
   return {
     balancePrimary,
