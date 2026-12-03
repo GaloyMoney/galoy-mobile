@@ -476,7 +476,6 @@ const ConversionDetailsScreenContent = ({
 
   /** Swaps the direction and saves it, so the next visit opens the same way round. */
   const flipWallets = () => {
-    if (!toggleWallet || !toWallet) return
     toggleWallet()
     saveChoice({ fromCurrency: toWallet.walletCurrency })
   }
