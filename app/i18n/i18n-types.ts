@@ -11659,10 +11659,14 @@ type RootTranslation = {
 			 */
 			closeCardPendingTransactions: string
 			/**
-			 * Y​o​u​r​ ​c​a​r​d​ ​h​a​s​ ​a​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}​.​ ​P​l​e​a​s​e​ ​w​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​c​l​o​s​i​n​g​.​ ​D​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​p​r​o​c​e​e​d​ ​a​n​y​w​a​y​?
+			 * Y​o​u​r​ ​c​a​r​d​ ​h​a​s​ ​a​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}​.​ ​P​l​e​a​s​e​ ​w​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​c​l​o​s​i​n​g​.
 			 * @param {string} balance
 			 */
 			closeCardBalanceWarning: RequiredParams<'balance'>
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​c​a​r​d​ ​b​a​l​a​n​c​e​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
+			 */
+			closeCardBalanceUnknown: string
 			/**
 			 * C​a​r​d​ ​A​c​c​o​u​n​t​ ​C​l​o​s​e​d
 			 */
@@ -26300,9 +26304,13 @@ export type TranslationFunctions = {
 			 */
 			closeCardPendingTransactions: () => LocalizedString
 			/**
-			 * Your card has a balance of {balance}. Please withdraw your funds before closing. Do you want to proceed anyway?
+			 * Your card has a balance of {balance}. Please withdraw your funds before closing.
 			 */
 			closeCardBalanceWarning: (arg: { balance: string }) => LocalizedString
+			/**
+			 * We couldn't check your card balance. Please try again in a moment.
+			 */
+			closeCardBalanceUnknown: () => LocalizedString
 			/**
 			 * Card Account Closed
 			 */

@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { Alert, Pressable, View } from "react-native"
+import { Pressable, View } from "react-native"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
@@ -35,13 +35,7 @@ export const CardSettingsScreen: React.FC = () => {
   const { cardTermsAndConditionsUrl, cardPrivacyPolicyUrl } = useRemoteConfig()
   const { card, hasPhysicalCard } = useCardData()
   const { isCategoryEnabled, toggleCategory } = useNotificationToggle()
-  const {
-    closeCard,
-    loading,
-    hasPendingTransactions,
-    hasPositiveBalance,
-    balanceDisplay,
-  } = useCloseCardAccount()
+  const { closeCard, loading, closeBlock, showCloseBlock } = useCloseCardAccount()
 
   const [closeModalVisible, setCloseModalVisible] = useState(false)
   const [isDangerZoneOpen, setIsDangerZoneOpen] = useState(false)
@@ -50,23 +44,8 @@ export const CardSettingsScreen: React.FC = () => {
   const toggleDangerZone = () => setIsDangerZoneOpen((isOpen) => !isOpen)
 
   const handleCloseCardPress = () => {
-    if (hasPendingTransactions) {
-      Alert.alert(
-        LL.common.warning(),
-        LL.CardFlow.CardSettings.closeCardPendingTransactions(),
-      )
-      return
-    }
-
-    if (hasPositiveBalance) {
-      Alert.alert(
-        LL.common.warning(),
-        LL.CardFlow.CardSettings.closeCardBalanceWarning({ balance: balanceDisplay }),
-        [
-          { text: LL.common.cancel() },
-          { text: LL.common.yes(), onPress: () => setCloseModalVisible(true) },
-        ],
-      )
+    if (closeBlock) {
+      showCloseBlock(closeBlock)
       return
     }
 
