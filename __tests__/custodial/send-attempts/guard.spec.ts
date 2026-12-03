@@ -4,6 +4,7 @@ import {
   CONFLICT_LOOKS,
   GuardDeps,
   guardSendWith,
+  HELD_AFTER_LANDING_MS,
   LOOK_BACK_MARGIN_SEC,
   LOOK_BACK_WITHOUT_CLOCK_SEC,
   paymentHashOf,
@@ -664,13 +665,42 @@ describe("guardSendWith, an outcome told once its attempt is taken back", () => 
 })
 
 describe("reconcileWith", () => {
-  const withEarlier = (earlier: Partial<CustodialSendAttempt> = {}) =>
-    fakeStore([["user:alice", storedAttempt(earlier)]])
+  /** Last tried right at the end of the hold: a landed payment of it is taken back. */
+  const PAST_THE_HOLD = NOW_MS - HELD_AFTER_LANDING_MS
+  const SAME_REQUEST = { request: { entered: "SAT:1000", settlement: "BTC:1000" } }
 
-  it("lets a later send of the same amount go out once the history showed the earlier payment", async () => {
-    const store = withEarlier({
-      request: { entered: "SAT:1000", settlement: "BTC:1000" },
+  const withEarlier = (earlier: Partial<CustodialSendAttempt> = {}) =>
+    fakeStore([
+      [
+        "user:alice",
+        storedAttempt({
+          firstSentAtMs: PAST_THE_HOLD,
+          lastSentAtMs: PAST_THE_HOLD,
+          ...earlier,
+        }),
+      ],
+    ])
+
+  /** A send to Alice under way, answered when the test says, on a clock it moves. */
+  const sendUnderWay = async (lookUp: LedgerLookup) => {
+    const clock = { nowMs: NOW_MS }
+    const store = fakeStore()
+    const deps = depsWith(store, {
+      nowMs: () => clock.nowMs,
+      lookUp: jest.fn(async () => lookUp),
     })
+    const inFlight = heldSend()
+    const guarded = guardSendWith(deps)({
+      attempt: attemptTo(),
+      send: inFlight.send,
+      answerOf: ({ answer }: { answer: SendAnswer }) => answer,
+    })
+    await flush()
+    return { clock, store, deps, inFlight, guarded }
+  }
+
+  it("lets a later send of the same amount go out once the earlier payment landed past the hold", async () => {
+    const store = withEarlier(SAME_REQUEST)
     const deps = depsWith(store, { lookUp: jest.fn(async () => FOUND) })
     const { send, answerOf } = sendAnswering()
 
@@ -682,31 +712,48 @@ describe("reconcileWith", () => {
     expect(deps.lookUp).toHaveBeenCalledTimes(1)
   })
 
-  it.each([
-    { outcome: "its payment landed", lookUp: FOUND, sentAgoMs: RULE_OUT_AFTER_MS - 1 },
-    {
-      outcome: "it is missing past the wait",
-      lookUp: NOT_FOUND,
-      sentAgoMs: RULE_OUT_AFTER_MS,
-    },
-  ])("takes an attempt back once $outcome", async ({ lookUp, sentAgoMs }) => {
-    const store = withEarlier({ lastSentAtMs: NOW_MS - sentAgoMs })
+  it("keeps a recent lost send whose payment landed, so the same amount again is shown as that payment", async () => {
+    const store = withEarlier({ ...SAME_REQUEST, lastSentAtMs: PAST_THE_HOLD + 1 })
+    const deps = depsWith(store, { lookUp: jest.fn(async () => FOUND) })
+    const { send, answerOf } = sendAnswering()
 
-    await reconcileWith(depsWith(store, { lookUp: jest.fn(async () => lookUp) }))()
+    await reconcileWith(deps)()
+    expect(store.settle).not.toHaveBeenCalled()
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
 
-    expect(store.settle).toHaveBeenCalledWith("user:alice", OTHER_KEY)
-    expect(store.held.size).toBe(0)
+    expect(guarded).toEqual({ kind: "foundThisSend", payment: paymentFound })
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it("counts the hold from the attempt's latest try, and looks nothing up inside it", async () => {
+    const store = withEarlier({ firstSentAtMs: PAST_THE_HOLD - 1, lastSentAtMs: NOW_MS })
+    const deps = depsWith(store, { lookUp: jest.fn(async () => FOUND) })
+
+    await reconcileWith(deps)()
+
+    expect(deps.lookUp).not.toHaveBeenCalled()
+    expect(store.held.size).toBe(1)
   })
 
   it.each([
-    { outcome: "it may still land", lookUp: NOT_FOUND, sentAgoMs: RULE_OUT_AFTER_MS - 1 },
-    {
-      outcome: "its history can't be read",
-      lookUp: UNREADABLE,
-      sentAgoMs: RULE_OUT_AFTER_MS,
+    { when: "right at its end", lastSentAtMs: PAST_THE_HOLD, isTakenBack: true },
+    { when: "a moment before", lastSentAtMs: PAST_THE_HOLD + 1, isTakenBack: false },
+  ])(
+    "takes a landed payment's attempt back from the end of the hold: $when",
+    async ({ lastSentAtMs, isTakenBack }) => {
+      const store = withEarlier({ lastSentAtMs })
+
+      await reconcileWith(depsWith(store, { lookUp: jest.fn(async () => FOUND) }))()
+
+      expect(store.held.has("user:alice")).toBe(!isTakenBack)
     },
-  ])("keeps an attempt while $outcome", async ({ lookUp, sentAgoMs }) => {
-    const store = withEarlier({ lastSentAtMs: NOW_MS - sentAgoMs })
+  )
+
+  it.each([
+    { outcome: "its payment is missing", lookUp: NOT_FOUND },
+    { outcome: "its history can't be read", lookUp: UNREADABLE },
+  ])("keeps an attempt past the hold while $outcome", async ({ lookUp }) => {
+    const store = withEarlier()
 
     await reconcileWith(depsWith(store, { lookUp: jest.fn(async () => lookUp) }))()
 
@@ -714,10 +761,26 @@ describe("reconcileWith", () => {
     expect(store.held.get("user:alice")?.idempotencyKey).toBe(OTHER_KEY)
   })
 
+  it("leaves a missing payment to the look right before the next send, which still finds it", async () => {
+    const store = withEarlier()
+    const lookUp = jest
+      .fn<Promise<LedgerLookup>, [CustodialSendAttempt]>()
+      .mockResolvedValueOnce(NOT_FOUND)
+      .mockResolvedValueOnce(FOUND)
+    const deps = depsWith(store, { lookUp })
+    const { send, answerOf } = sendAnswering()
+
+    await reconcileWith(deps)()
+    const guarded = await guardSendWith(deps)({ attempt: attemptTo(), send, answerOf })
+
+    expect(guarded).toEqual({ kind: "foundEarlierPayment", payment: paymentFound })
+    expect(send).not.toHaveBeenCalled()
+  })
+
   it("looks each destination up by its own attempt", async () => {
-    const toBob = storedAttempt({ idempotencyKey: KEY })
+    const toBob = storedAttempt({ idempotencyKey: KEY, lastSentAtMs: PAST_THE_HOLD })
     const store = fakeStore([
-      ["user:alice", storedAttempt()],
+      ["user:alice", storedAttempt({ lastSentAtMs: PAST_THE_HOLD })],
       ["user:bob", toBob],
     ])
     const lookUp = jest.fn(async (attempt: CustodialSendAttempt) =>
@@ -749,42 +812,26 @@ describe("reconcileWith", () => {
   })
 
   it("waits for a send under way to the destination, then looks at what it left", async () => {
-    const store = fakeStore()
-    const deps = depsWith(store)
-    const inFlight = heldSend()
-    const guarded = guardSendWith(deps)({
-      attempt: attemptTo(),
-      send: inFlight.send,
-      answerOf: ({ answer }: { answer: SendAnswer }) => answer,
-    })
-    await flush()
+    const { clock, store, deps, inFlight, guarded } = await sendUnderWay(FOUND)
 
     const reconciled = reconcileWith(deps)()
     await flush()
-    expect(deps.lookUp).not.toHaveBeenCalled()
-
+    clock.nowMs += HELD_AFTER_LANDING_MS
     inFlight.answer(SendAnswer.Unknown)
-    await guarded
-    await reconciled
+    await Promise.all([guarded, reconciled])
+
     expect(deps.lookUp).toHaveBeenCalledWith(
       expect.objectContaining({ idempotencyKey: KEY }),
     )
-    expect(store.held.get("user:alice")?.idempotencyKey).toBe(KEY)
+    expect(store.held.size).toBe(0)
   })
 
   it("looks nothing up once the send it waited for answered and took its attempt back", async () => {
-    const store = fakeStore()
-    const deps = depsWith(store)
-    const inFlight = heldSend()
-    const guarded = guardSendWith(deps)({
-      attempt: attemptTo(),
-      send: inFlight.send,
-      answerOf: ({ answer }: { answer: SendAnswer }) => answer,
-    })
-    await flush()
+    const { clock, store, deps, inFlight, guarded } = await sendUnderWay(FOUND)
 
     const reconciled = reconcileWith(deps)()
     await flush()
+    clock.nowMs += HELD_AFTER_LANDING_MS
     inFlight.answer(SendAnswer.WentOut)
     await Promise.all([guarded, reconciled])
 
@@ -793,19 +840,12 @@ describe("reconcileWith", () => {
   })
 
   it("joins a reconcile already waiting at the destination", async () => {
-    const store = fakeStore()
-    const deps = depsWith(store)
-    const inFlight = heldSend()
-    const guarded = guardSendWith(deps)({
-      attempt: attemptTo(),
-      send: inFlight.send,
-      answerOf: ({ answer }: { answer: SendAnswer }) => answer,
-    })
-    await flush()
+    const { clock, deps, inFlight, guarded } = await sendUnderWay(NOT_FOUND)
 
     const first = reconcileWith(deps)()
     const second = reconcileWith(deps)()
     await flush()
+    clock.nowMs += HELD_AFTER_LANDING_MS
     inFlight.answer(SendAnswer.Unknown)
     await Promise.all([guarded, first, second])
 

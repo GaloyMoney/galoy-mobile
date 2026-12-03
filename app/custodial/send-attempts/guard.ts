@@ -37,6 +37,14 @@ export const RULE_OUT_AFTER_MS = 3 * 60 * 1000
  */
 export const RETRY_UNDER_KEY_WINDOW_MS = 50 * 60 * 1000
 
+/**
+ * How long after its latest try a lost send whose payment landed stays held, even once
+ * Home shows the history. Its sender may not have noticed the payment and still be
+ * retrying it, from the send screens or after a relaunch, which opens on Home. Past it, a
+ * send of the same amount to the destination is a new one made on purpose, and goes out.
+ */
+export const HELD_AFTER_LANDING_MS = 50 * 60 * 1000
+
 /** How far before the server's clock reading an attempt's payment can be stamped: the
  *  reading carries the latency of the response it came with, and a one-second resolution. */
 export const LOOK_BACK_MARGIN_SEC = 120
@@ -259,41 +267,27 @@ const outcomeOfEarlier = async (
 }
 
 /**
- * Looks an earlier attempt up and takes it back once the history tells its outcome,
- * either way. One it can't tell yet stays, to be looked for again.
- */
-const settleIfTold = async (
-  { deps, store, destination }: AttemptPlace<Pick<GuardDeps, "lookUp" | "nowMs">>,
-  earlier: CustodialSendAttempt,
-): Promise<EarlierOutcome> => {
-  const outcome = await outcomeOfEarlier(deps, earlier)
-  const isPaid = outcome.kind === "paid"
-  const isRuledOut = outcome.kind === "ruledOut"
-  const isTold = isPaid || isRuledOut
-  if (isTold) await store.settle(destination, earlier.idempotencyKey)
-  return outcome
-}
-
-/**
  * What an earlier attempt to the destination leaves in the way: its payment, found for
  * this request or another, a refusal while it can't be ruled out, or nothing once the
  * history shows it never paid. A history that can't be read is no answer: nothing is
  * sent over it, and the attempt stays to be looked for again.
  */
 const clearEarlier = async (
-  place: SendPlace,
+  { deps, store, destination }: SendPlace,
   earlier: CustodialSendAttempt,
   request: SendAttemptRequest,
 ): Promise<Refusal | undefined> => {
-  const outcome = await settleIfTold(place, earlier)
+  const outcome = await outcomeOfEarlier(deps, earlier)
   switch (outcome.kind) {
     case "paid": {
+      await store.settle(destination, earlier.idempotencyKey)
       const kind = isSameRequest(earlier.request, request)
         ? "foundThisSend"
         : "foundEarlierPayment"
       return { kind, payment: outcome.payment }
     }
     case "ruledOut":
+      await store.settle(destination, earlier.idempotencyKey)
       return undefined
     default:
       return outcome
@@ -362,15 +356,14 @@ const findAfterConflict = async (
 }
 
 /**
- * Takes back each stored attempt of the account whose outcome the history now tells: its
- * payment landed, or it can no longer land. Left standing, a payment that landed would be
- * taken for a later send of the same amount to the destination, made on purpose, and that
- * send would never go out.
+ * Takes back each stored attempt of the account whose payment landed, once it is past
+ * `HELD_AFTER_LANDING_MS`. Left standing, a payment that landed would be taken for a
+ * later send of the same amount to the destination, made on purpose, and that send would
+ * never go out. A recent one stays, since its sender may still be retrying it; so does
+ * one whose payment is missing, ruled out only by the look right before the next send.
  *
- * Meant for when the app shows the sender their history, not for any refresh of it: an
- * attempt stands until the sender can see how it ended, so a retry made from the send
- * screens before then is still held over it. Each destination is reconciled in its turn,
- * never while a send to it is under way.
+ * Meant for when the app shows the sender their history, not for any refresh of it. Each
+ * destination is reconciled in its turn, never while a send to it is under way.
  */
 export const reconcileWith =
   (deps: ReconcileDeps): SendAttemptReconciler =>
@@ -390,8 +383,16 @@ export const reconcileWith =
     await Promise.all(reconciles)
   }
 
-const reconcileTurn = async (place: AttemptPlace<ReconcileDeps>): Promise<void> => {
-  const held = place.store.get(place.destination)
+const reconcileTurn = async ({
+  deps,
+  store,
+  destination,
+}: AttemptPlace<ReconcileDeps>): Promise<void> => {
+  const held = store.get(destination)
   if (!held) return
-  await settleIfTold(place, held)
+  const isStillHeld = deps.nowMs() - held.lastSentAtMs < HELD_AFTER_LANDING_MS
+  if (isStillHeld) return
+  const outcome = await outcomeOfEarlier(deps, held)
+  if (outcome.kind !== "paid") return
+  await store.settle(destination, held.idempotencyKey)
 }

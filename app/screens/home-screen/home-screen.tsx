@@ -432,7 +432,7 @@ export const HomeScreen: React.FC = () => {
   const pendingIncomingTransactions =
     dataAuthed?.me?.defaultAccount?.pendingIncomingTransactions
   const transactionsEdges = dataAuthed?.me?.defaultAccount?.transactions?.edges
-  /** A lost send whose payment this list now shows is taken back, so it can never stand
+  /** A lost send whose payment landed a while ago is taken back here, so it can't stand
    *  in for a later send of the same amount made on purpose. */
   useReconcileSendAttempts(transactionsEdges)
 

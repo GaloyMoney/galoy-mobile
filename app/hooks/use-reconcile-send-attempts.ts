@@ -14,8 +14,7 @@ const reconcileNothing: SendAttemptReconciler = async () => undefined
  * Reconciles the active account's lost sends with its history while a screen shows that
  * history: when the screen comes to the front, and each time the list it shows changes
  * while it is there. Nothing before the list is shown, and nothing from behind another
- * screen: a lost send may be retried there, and its attempt stands until the sender can
- * see how it ended.
+ * screen, where a lost send may be being retried.
  */
 export const useReconcileSendAttempts = (
   shownTransactions: ReadonlyArray<unknown> | null | undefined,
