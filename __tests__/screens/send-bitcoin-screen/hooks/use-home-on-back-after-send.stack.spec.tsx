@@ -12,7 +12,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack"
 
 import {
   homeAfterSendAction,
-  useHomeOnBackAfterSend,
+  useHomeOnBackWhileSending,
 } from "@app/screens/send-bitcoin-screen/hooks/use-home-on-back-after-send"
 
 /**
@@ -31,7 +31,7 @@ type PeopleParamList = {
 type RootParamList = {
   Primary: undefined
   sendBitcoinDetails: undefined
-  sendBitcoinConfirmation: { hasAttemptedSend: boolean }
+  sendBitcoinConfirmation: { isSendInFlight: boolean }
 }
 
 const Root = createNativeStackNavigator<RootParamList>()
@@ -58,9 +58,9 @@ const PrimaryTabs = () => (
   </Tabs.Navigator>
 )
 
-const ReviewStub = ({ route }: { route: { params: { hasAttemptedSend: boolean } } }) => {
+const ReviewStub = ({ route }: { route: { params: { isSendInFlight: boolean } } }) => {
   const navigation = useNavigation()
-  useHomeOnBackAfterSend(route.params.hasAttemptedSend)
+  useHomeOnBackWhileSending(route.params.isSendInFlight)
   return (
     <>
       <Pressable testID="go-back" onPress={() => navigation.goBack()}>
@@ -79,11 +79,11 @@ const ReviewStub = ({ route }: { route: { params: { hasAttemptedSend: boolean } 
 
 const renderSend = async ({
   fromContact,
-  hasAttemptedSend,
+  isSendInFlight,
   leaveBy = "go-back",
 }: {
   fromContact: boolean
-  hasAttemptedSend: boolean
+  isSendInFlight: boolean
   leaveBy?: "go-back" | "sent-close"
 }) => {
   render(
@@ -111,7 +111,7 @@ const renderSend = async ({
     navigationRef.navigate("sendBitcoinDetails")
   })
   await act(async () => {
-    navigationRef.navigate("sendBitcoinConfirmation", { hasAttemptedSend })
+    navigationRef.navigate("sendBitcoinConfirmation", { isSendInFlight })
   })
   await act(async () => {
     fireEvent.press(screen.getByTestId(leaveBy))
@@ -131,29 +131,29 @@ const where = () => {
   }
 }
 
-describe("useHomeOnBackAfterSend on the app's navigators", () => {
-  it("lets goBack return to amount entry before any send", async () => {
-    await renderSend({ fromContact: false, hasAttemptedSend: false })
+describe("useHomeOnBackWhileSending on the app's navigators", () => {
+  it("lets goBack return to amount entry while no send is in flight", async () => {
+    await renderSend({ fromContact: false, isSendInFlight: false })
 
     expect(where().root).toEqual(["Primary", "sendBitcoinDetails"])
   })
 
   /** Any goBack from review, a header arrow or a "Change amount" alike, lands Home once a
    *  send was attempted: review must not offer a way back to amount entry after one. */
-  it("turns goBack into Home after a send attempt", async () => {
-    await renderSend({ fromContact: false, hasAttemptedSend: true })
+  it("turns goBack into Home while a send is in flight", async () => {
+    await renderSend({ fromContact: false, isSendInFlight: true })
 
     expect(where()).toEqual({ root: ["Primary"], tab: "Home", tabTop: undefined })
   })
 
   it("lands on Home, not the contact, for a send started from People", async () => {
-    await renderSend({ fromContact: true, hasAttemptedSend: true })
+    await renderSend({ fromContact: true, isSendInFlight: true })
 
     expect(where()).toEqual({ root: ["Primary"], tab: "Home", tabTop: undefined })
   })
 
-  it("still returns to amount entry before any send started from People", async () => {
-    await renderSend({ fromContact: true, hasAttemptedSend: false })
+  it("still returns to amount entry from People while no send is in flight", async () => {
+    await renderSend({ fromContact: true, isSendInFlight: false })
 
     expect(where().root).toEqual(["Primary", "sendBitcoinDetails"])
   })
@@ -165,7 +165,7 @@ describe("Sent's Close on the app's navigators", () => {
   it("lands on Home for a send started from Home", async () => {
     await renderSend({
       fromContact: false,
-      hasAttemptedSend: false,
+      isSendInFlight: false,
       leaveBy: "sent-close",
     })
 
@@ -175,7 +175,7 @@ describe("Sent's Close on the app's navigators", () => {
   it("lands on Home, not the contact, for a send started from People", async () => {
     await renderSend({
       fromContact: true,
-      hasAttemptedSend: false,
+      isSendInFlight: false,
       leaveBy: "sent-close",
     })
 

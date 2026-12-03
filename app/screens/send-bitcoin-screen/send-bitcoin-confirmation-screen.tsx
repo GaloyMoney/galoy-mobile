@@ -63,7 +63,7 @@ import { feeTierLabels, formatEta } from "./fee-tier-options"
 import { FeeTierOption } from "@app/types/fee-tiers"
 import {
   useGoHomeAfterSend,
-  useHomeOnBackAfterSend,
+  useHomeOnBackWhileSending,
 } from "./hooks/use-home-on-back-after-send"
 import {
   CUSTODIAL_PAYOUT_ETA_MINUTES,
@@ -79,13 +79,13 @@ import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
 import { useSendBalances } from "./hooks/use-send-wallets"
 import { useReviewErrorSheet } from "./hooks/use-review-error-sheet"
-import { useVerifyPaymentSettled } from "./hooks/use-verify-payment-settled"
 import { PaymentSendExtraInfo } from "./payment-details/index.types"
 import { useReviewFeeText } from "./review/use-review-fee-text"
 import { usePaymentFailure } from "./review/use-payment-failure"
 import { useReviewQuote } from "./review/use-review-quote"
 import { useSettledAmountText } from "./review/use-settled-amount-text"
 import { PaymentErrorActions } from "./payment-error-actions"
+import { sendAttemptDraftOf } from "./send-attempt"
 import { PaymentSendCompletedStatus, useSendPayment } from "./use-send-payment"
 import { useSaveLnAddressContact } from "./use-save-lnaddress-contact"
 
@@ -170,7 +170,6 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     setFailedSend,
     sendAnyway,
   } = usePaymentFailure(paymentDetail)
-  const [isVerifying, setIsVerifying] = useState(false)
   const {
     isPriceMovedVisible,
     showPriceMoved,
@@ -180,7 +179,6 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     showUnpaidConversion,
     closeUnpaidConversion,
   } = useDollarSendSheets()
-  const verifyPaymentSettled = useVerifyPaymentSettled()
   const { LL, locale } = useI18nContext()
   const failureCopy = useSendFailureCopy()
   const { copyToClipboard } = useClipboard()
@@ -282,14 +280,19 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const { feeDisplayText, currencyFeeAmount, satFeeAmount, feeErrorCode, feeErrorText } =
     useReviewFeeText({ fee, paymentDetail, leadsWithWalletCurrency })
 
+  const draftAttempt = useMemo(() => sendAttemptDraftOf(paymentDetail), [paymentDetail])
   const {
     loading: sendPaymentLoading,
     sendPayment,
     hasAttemptedSend,
     forgetAttempt,
-  } = useSendPayment(sendPaymentMutation, paymentDetail.idempotencyKeyRef)
-  // Once Sent takes over, its own hold owns back.
-  useHomeOnBackAfterSend(hasAttemptedSend && !sentTransition.isSettled)
+  } = useSendPayment(sendPaymentMutation, paymentDetail.idempotencyKeyRef, draftAttempt)
+  /** Back goes Home only while a send is in flight. Once it has an outcome, back returns
+   *  to amount entry as before the slide: a new amount or wallet to the same destination
+   *  looks for this attempt before it goes out, so it can't pay twice. Once Sent takes
+   *  over, its own hold owns back. */
+  const isSendInFlight = sendPaymentLoading && !sentTransition.isSettled
+  useHomeOnBackWhileSending(isSendInFlight)
 
   // What the recipient gets: the amount less the fee, when the fee comes out of it.
   const displayAmount = paymentDetail.convertMoneyAmount(recipientAmount, DisplayCurrency)
@@ -386,10 +389,15 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
       const sent = settle(extraInfo?.settled)
       const isSuccess = status === "SUCCESS"
+      /** An LNURL send-all's success action lives in its quote, read after the send. */
+      const successAction =
+        extraInfo?.successAction ??
+        paymentDetail.sentSuccessAction?.() ??
+        paymentDetail?.successAction
       const params: RootStackParamList["sendBitcoinCompleted"] = {
         arrivalAtMempoolEstimate: extraInfo?.arrivalAtMempoolEstimate,
         status,
-        successAction: extraInfo?.successAction ?? paymentDetail?.successAction,
+        successAction,
         preimage: extraInfo?.preimage ?? undefined,
         note,
         currencyAmount,
@@ -512,45 +520,10 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       if (err instanceof Error) {
         reportError("send-bitcoin-confirmation", err)
 
+        /** The backend already holds a request under the key, and the send looked for
+         *  its payment without finding it yet. It may still land, so nothing here may
+         *  start it again (#1273 N14). */
         if (isIdempotencyConflict(err)) {
-          // The server already processed a first attempt of this payment, so it may well
-          // have succeeded — check the ledger before claiming failure, by the invoice the
-          // send paid (an LNURL send-all's is invoice #2, from its quote).
-          const paymentRequest =
-            paymentDetail.paymentType === "lightning"
-              ? destination
-              : paymentDetail.paymentType === "lnurl"
-                ? paymentDetail.sentPaymentRequest?.() ?? paymentDetail.paymentRequest
-                : undefined
-
-          if (paymentRequest) {
-            setIsVerifying(true)
-            let verified
-            try {
-              verified = await verifyPaymentSettled({
-                walletId: sendingWalletDescriptor.id,
-                paymentRequest,
-              })
-            } finally {
-              setIsVerifying(false)
-            }
-            if (verified) {
-              logPaymentResult({
-                paymentType: paymentDetail.paymentType,
-                paymentStatus: verified.status,
-                sendingWallet: sendingWalletDescriptor.currency,
-              })
-              await navigateToCompleted({
-                status: verified.status,
-                transaction: { createdAt: verified.createdAt },
-                // An LNURL send-all's success action is invoice #2's, from its quote.
-                extraInfo: { successAction: paymentDetail.sentSuccessAction?.() },
-              })
-              return
-            }
-          }
-
-          // It may still land, so nothing here may start it again (#1273 N14).
           setPaymentError(
             LL.SendBitcoinConfirmationScreen.paymentMayStillLand(),
             undefined,
@@ -576,9 +549,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     showPriceMoved,
     showUnpaidConversion,
     sendingWalletDescriptor,
-    destination,
     navigateToCompleted,
-    verifyPaymentSettled,
     failureCopy,
     errorMsgActionFor,
     forgetAttempt,
@@ -749,9 +720,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     isPriceMovedVisible ||
     hasAttemptedSend
   // Offered only when the error on show is about the amount; a network or invoice failure
-  // is not fixed by going back to change it. Never after a send attempt: back goes Home
-  // from then on (useHomeOnBackAfterSend), and an amount code on a send is the SDK's word
-  // that nothing went out, not a certainty.
+  // is not fixed by going back to change it. Never after a send attempt: an amount code on
+  // a send is the SDK's word that nothing went out, not a certainty.
   const canChangeAmount =
     !hasAttemptedSend &&
     !paymentFailure &&
@@ -893,7 +863,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             {...goneWhenSent}
           >
             <GaloySliderButton
-              isLoading={sendPaymentLoading || isVerifying}
+              isLoading={sendPaymentLoading}
               initialText={LL.SendBitcoinConfirmationScreen.slideToSend()}
               loadingText={LL.SendBitcoinConfirmationScreen.sendProgress.reviewing()}
               busyLabels={sendProgressLabels}

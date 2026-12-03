@@ -5,15 +5,18 @@ import { WalletCurrency } from "@app/graphql/generated"
 import { isAmountFixableError } from "./amount-fixable-error"
 import { PaymentDetail } from "./payment-details/index.types"
 import { SendAllErrorCode } from "./send-all-error"
+import { SendAttemptRefusal } from "./send-attempt"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "./use-send-payment"
 
 /** Failures certain to be raised before anything is sent, so a new payment can be
- *  offered: the idempotency key could not be minted, so the send never started, or core
- *  refused a custodial send-all by its code (blinkbitcoin/blink#238). The self-custodial
+ *  offered: the idempotency key could not be minted, or the send could not be made safe,
+ *  so it never started, or core refused a custodial send-all by its code
+ *  (blinkbitcoin/blink#238). The self-custodial
  *  amount and input codes are not here: on a send they are the SDK's word that nothing
  *  went out, read partly from its error text, and not certain enough. */
 const NOTHING_SENT_CODES: ReadonlySet<string> = new Set([
   IDEMPOTENCY_KEY_UNAVAILABLE,
+  SendAttemptRefusal.NotStarted,
   SendAllErrorCode.RequoteRequired,
   SendAllErrorCode.InvalidFee,
   SendAllErrorCode.Disabled,

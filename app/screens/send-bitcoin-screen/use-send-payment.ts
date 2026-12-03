@@ -18,6 +18,13 @@ import {
   Transaction,
 } from "@app/graphql/generated"
 import { getErrorMessages } from "@app/graphql/utils"
+import { useSendAttemptGuard } from "@app/hooks/use-send-attempt-guard"
+import {
+  FoundPayment,
+  GuardedSend,
+  SendAnswer,
+  SendAttemptGuard,
+} from "@app/types/send-attempt"
 import { reportError } from "@app/utils/error-logging"
 
 import {
@@ -25,23 +32,24 @@ import {
   PaymentSendExtraInfo,
   SendPaymentMutation,
 } from "./payment-details/index.types"
+import { SendAttemptDraft, SendAttemptRefusal } from "./send-attempt"
 
 export type PaymentSendCompletedStatus = "SUCCESS" | "PENDING"
 
+type SendPaymentOutcome = {
+  status: PaymentSendResult | null | undefined
+  transaction?: Partial<Transaction> | null
+  errorsMessage?: string
+  extraInfo?: PaymentSendExtraInfo
+}
+
 type UseSendPaymentResult = {
   loading: boolean
-  sendPayment:
-    | (() => Promise<{
-        status: PaymentSendResult | null | undefined
-        transaction?: Partial<Transaction> | null
-        errorsMessage?: string
-        extraInfo?: PaymentSendExtraInfo
-      }>)
-    | undefined
-    | null
+  sendPayment: (() => Promise<SendPaymentOutcome>) | undefined | null
   /**
-   * A send attempt reached the network, so money may already have moved. Sticky for the
-   * life of the mount, short of `forgetAttempt`: it stays true even after a failure,
+   * A send attempt went out to the network, so money may already have moved: not one the
+   * guard held back over an earlier attempt. Sticky for the life of the mount, short of
+   * `forgetAttempt`: it stays true even after a failure,
    * because the caller uses it to stop validating against a balance the backend may
    * already have debited. It does NOT
    * mean "the send is spent" — whether another attempt is allowed is expressed by
@@ -228,10 +236,99 @@ const withIdempotencyKey =
       context: { headers: { "X-Idempotency-Key": idempotencyKey } },
     })
 
+type SendResult = Awaited<ReturnType<SendPaymentMutation>>
+
+/** What a custodial send's own answer says of its money: a payment that went out or is
+ *  on its way, one the backend refused, or no answer it gave. */
+const answerOfSend = ({ status }: SendResult): SendAnswer => {
+  switch (status) {
+    case PaymentSendResult.Success:
+    case PaymentSendResult.Pending:
+      return SendAnswer.WentOut
+    case PaymentSendResult.Failure:
+    case PaymentSendResult.AlreadyPaid:
+      return SendAnswer.DidNotGoOut
+    default:
+      return SendAnswer.Unknown
+  }
+}
+
+const NOT_STARTED: GuardedSend<never> = { kind: "notStarted" }
+
+/**
+ * Sends through the guard when the payment says what finds it. A detail that names
+ * nothing to find it by (a self-custodial send, which guards itself) sends as it is; one
+ * that can't name it this time is not sent, since its outcome could never be looked for.
+ */
+const sendGuarded = async ({
+  guardSend,
+  draftAttempt,
+  idempotencyKey,
+  dispatch,
+}: {
+  guardSend: SendAttemptGuard
+  draftAttempt: (() => SendAttemptDraft | undefined) | undefined
+  idempotencyKey: string
+  dispatch: () => Promise<SendResult>
+}): Promise<GuardedSend<SendResult>> => {
+  if (!draftAttempt) return { kind: "sent", result: await dispatch() }
+  const draft = draftAttempt()
+  if (!draft) return NOT_STARTED
+  return guardSend({
+    attempt: { ...draft, idempotencyKey },
+    send: dispatch,
+    answerOf: answerOfSend,
+  })
+}
+
+const statusOf = ({ status }: FoundPayment): PaymentSendResult => {
+  const hasSettled = status === "SUCCESS"
+  return hasSettled ? PaymentSendResult.Success : PaymentSendResult.Pending
+}
+
+const refused = (
+  code: SendAttemptRefusal,
+  extraInfo?: PaymentSendExtraInfo,
+): SendPaymentOutcome => ({
+  status: PaymentSendResult.Failure,
+  errorsMessage: code,
+  extraInfo,
+})
+
+/** A guarded send as review reads it: its own answer, the earlier payment of the same
+ *  send found in its place, or a failure that says why nothing went out. */
+const outcomeOf = (guarded: GuardedSend<SendResult>): SendPaymentOutcome => {
+  switch (guarded.kind) {
+    case "sent": {
+      const { status, errors, extraInfo, transaction } = guarded.result
+      const errorsMessage = errors ? getErrorMessages(errors) : undefined
+      return { status, errorsMessage, extraInfo, transaction }
+    }
+    case "foundThisSend":
+      return {
+        status: statusOf(guarded.payment),
+        transaction: { createdAt: guarded.payment.createdAt },
+      }
+    case "foundEarlierPayment":
+      return refused(SendAttemptRefusal.EarlierPaymentFound, {
+        earlierPaymentId: guarded.payment.transactionId,
+      })
+    case "mayStillLand":
+      return refused(SendAttemptRefusal.MayStillLand)
+    case "historyUnreadable":
+      return refused(SendAttemptRefusal.HistoryUnreadable, { checkHistory: true })
+    case "notStarted":
+      return refused(SendAttemptRefusal.NotStarted)
+  }
+}
+
 export const useSendPayment = (
   sendPaymentMutation?: SendPaymentMutation | null,
   idempotencyKeyRef?: IdempotencyKeyRef,
+  /** Reads the send on review for the guard, as it goes out. */
+  draftAttempt?: () => SendAttemptDraft | undefined,
 ): UseSendPaymentResult => {
+  const guardSend = useSendAttemptGuard()
   const options = {
     refetchQueries: [HomeAuthedDocument],
   }
@@ -324,13 +421,12 @@ export const useSendPayment = (
             idempotencyKeyRef.current = idempotencyKey
           }
 
-          // Set only once the key exists and the mutation is about to fire: before this
-          // point nothing has reached the network, so a CSPRNG failure must not suppress
-          // the balance check for the rest of the mount.
-          setHasAttemptedSend(true)
-
-          try {
-            const { status, errors, extraInfo, transaction } = await sendPaymentMutation({
+          const dispatch = () => {
+            // Set only once the mutation is about to fire: before this point nothing has
+            // reached the network, so neither a CSPRNG failure nor a send the guard held
+            // back may suppress the balance check for the rest of the mount.
+            setHasAttemptedSend(true)
+            return sendPaymentMutation({
               intraLedgerPaymentSend: withIdempotencyKey(
                 intraLedgerPaymentSend,
                 idempotencyKey,
@@ -369,14 +465,16 @@ export const useSendPayment = (
                 idempotencyKey,
               ),
             })
-            let errorsMessage = undefined
-            if (errors) {
-              errorsMessage = getErrorMessages(errors)
-            }
-            if (status === PaymentSendResult.Failure) {
+          }
+
+          try {
+            const outcome = outcomeOf(
+              await sendGuarded({ guardSend, draftAttempt, idempotencyKey, dispatch }),
+            )
+            if (outcome.status === PaymentSendResult.Failure) {
               setSendLocked(false)
             }
-            return { status, errorsMessage, extraInfo, transaction }
+            return outcome
           } catch (err) {
             // A throw is precisely the ambiguous case — the request may have landed. Let
             // the user attempt again under the same key, so a true duplicate comes back
@@ -392,6 +490,8 @@ export const useSendPayment = (
     sendLocked,
     idempotencyKeyRef,
     sendPaymentMutation,
+    guardSend,
+    draftAttempt,
     intraLedgerPaymentSend,
     intraLedgerUsdPaymentSend,
     lnInvoicePaymentSend,

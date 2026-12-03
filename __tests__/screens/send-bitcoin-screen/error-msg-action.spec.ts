@@ -2,6 +2,7 @@ import {
   ErrorMsgAction,
   errorMsgAction,
 } from "@app/screens/send-bitcoin-screen/error-msg-action"
+import { SendAttemptRefusal } from "@app/screens/send-bitcoin-screen/send-attempt"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "@app/screens/send-bitcoin-screen/use-send-payment"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 
@@ -28,6 +29,27 @@ const cases: Case[] = [
     "throw before a key existed, nothing sent",
     { raw: IDEMPOTENCY_KEY_UNAVAILABLE, outcome: "unconfirmed" },
     "tryAgain",
+  ],
+  [
+    "send that could not be made safe, nothing sent",
+    { raw: SendAttemptRefusal.NotStarted },
+    "tryAgain",
+  ],
+  // Held back over an earlier attempt that went out or may yet: Home, as after it.
+  [
+    "earlier payment to the destination found",
+    { raw: SendAttemptRefusal.EarlierPaymentFound },
+    "home",
+  ],
+  [
+    "earlier attempt that may still land",
+    { raw: SendAttemptRefusal.MayStillLand },
+    "home",
+  ],
+  [
+    "earlier attempt the history can't answer",
+    { raw: SendAttemptRefusal.HistoryUnreadable },
+    "home",
   ],
   // On a send, these codes are the SDK's word that nothing went out, read partly from
   // its error text: not proof enough to build a new payment.

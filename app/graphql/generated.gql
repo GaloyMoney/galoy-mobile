@@ -29,6 +29,22 @@ fragment CardTransactionDetails on CardTransaction {
   __typename
 }
 
+fragment SendAttemptTransaction on Transaction {
+  id
+  status
+  direction
+  createdAt
+  initiationVia {
+    ... on InitiationViaIntraLedger {
+      counterPartyWalletId
+      counterPartyUsername
+      __typename
+    }
+    __typename
+  }
+  __typename
+}
+
 fragment Transaction on Transaction {
   __typename
   id
@@ -2175,6 +2191,121 @@ query scanningQRCodeScreen {
   }
 }
 
+query sendAttemptAccount {
+  me {
+    id
+    defaultAccount {
+      id
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByPaymentHash(paymentHash: $paymentHash) {
+          ...SendAttemptTransaction
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptKnownTransactions {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: 20) {
+        edges {
+          node {
+            id
+            createdAt
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptNetwork {
+  globals {
+    network
+    __typename
+  }
+}
+
+query sendAttemptsFromWallet($walletIds: [WalletId!], $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: $first, after: $after, walletIds: $walletIds) {
+        pageInfo {
+          hasNextPage
+          endCursor
+          __typename
+        }
+        edges {
+          node {
+            ...SendAttemptTransaction
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptsToAddress($walletId: WalletId!, $address: OnChainAddress!, $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByAddress(address: $address, first: $first, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+            __typename
+          }
+          edges {
+            node {
+              ...SendAttemptTransaction
+              __typename
+            }
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
 query sendBitcoinConfirmationScreen {
   me {
     id
@@ -2415,28 +2546,6 @@ query transactionOwnershipProbe($first: Int) {
             id
             __typename
           }
-          __typename
-        }
-        __typename
-      }
-      __typename
-    }
-    __typename
-  }
-}
-
-query transactionsByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
-  me {
-    id
-    defaultAccount {
-      id
-      walletById(walletId: $walletId) {
-        id
-        transactionsByPaymentHash(paymentHash: $paymentHash) {
-          id
-          status
-          direction
-          createdAt
           __typename
         }
         __typename
