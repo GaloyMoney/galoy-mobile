@@ -2784,6 +2784,43 @@ describe("Last transfer choice", () => {
     expect(savedChoice().inputCurrency).toBe(WalletCurrency.Usd)
   })
 
+  it("saves the From field's currency when that field is tapped", async () => {
+    const screen = await renderScreen(100000, 50000)
+    const [fromRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+
+    act(() => {
+      fromRow.props.onOverlayPress()
+    })
+
+    expect(savedChoice().inputCurrency).toBe(WalletCurrency.Btc)
+  })
+
+  it("saves no field tapped while the swap is still re-quoting the amount", async () => {
+    const screen = await renderScreen(100000, 50000)
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("convert-50%"))
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId("next-button").props.accessibilityState?.disabled).toBe(
+        false,
+      )
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("wallet-toggle-button"))
+    })
+
+    const [fromRow, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+    act(() => {
+      fromRow.props.onOverlayPress()
+      toRow.props.onOverlayPress()
+    })
+
+    expect(savedChoice().inputCurrency).toBeUndefined()
+  })
+
   it("does not save the field it focuses by itself on open", async () => {
     await renderScreen(100000, 50000)
 

@@ -81,6 +81,10 @@ jest.mock("@app/components/amount-input-screen/amount-input-screen-ui", () => ({
           testID="toggle-currency"
           onPress={props.onToggleCurrency as (() => void) | undefined}
         />
+        <ReactNative.Pressable
+          testID="set-amount"
+          onPress={props.onSetAmountPress as (() => void) | undefined}
+        />
         <ReactNative.Text testID="primary-code">
           {props.primaryCurrencyCode}
         </ReactNative.Text>
@@ -311,6 +315,23 @@ describe("AmountInputScreen", () => {
       fireEvent.press(getByTestId("toggle-currency"))
 
       expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith("display")
+    })
+
+    it("saves the currency the amount is set in", () => {
+      mockPreferredCurrencyData.data = { preferredAmountCurrency: "default" }
+      const setAmount = jest.fn()
+
+      const { getByTestId } = render(
+        <AmountInputScreen
+          walletCurrency={WalletCurrency.Btc}
+          convertMoneyAmount={mockConvertMoneyAmount}
+          setAmount={setAmount}
+        />,
+      )
+      fireEvent.press(getByTestId("set-amount"))
+
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith("default")
+      expect(setAmount).toHaveBeenCalled()
     })
 
     it("saves nothing until the user toggles or sets an amount", () => {
