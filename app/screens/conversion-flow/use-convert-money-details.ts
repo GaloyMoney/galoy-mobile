@@ -39,22 +39,13 @@ export const useConvertMoneyDetails = (params?: UseConvertMoneyDetailsParams) =>
         toWallet: WalletFragment
       }
     | undefined
-  >(() => {
-    if (params) {
-      // if the from wallet is empty, swap the wallets
-      if (params.initialFromWallet.balance === 0) {
-        return {
-          fromWallet: params.initialToWallet,
-          toWallet: params.initialFromWallet,
-        }
-      }
-      return {
-        fromWallet: params.initialFromWallet,
-        toWallet: params.initialToWallet,
-      }
-    }
-    return undefined
-  })
+  >(() =>
+    /** The direction is the caller's to pick, empty source included: the screen opens
+     *  in the user's last direction, which may well start from an empty balance. */
+    params
+      ? { fromWallet: params.initialFromWallet, toWallet: params.initialToWallet }
+      : undefined,
+  )
   const [moneyAmount, setMoneyAmount] =
     React.useState<MoneyAmount<WalletOrDisplayCurrency>>(zeroDisplayAmount)
 

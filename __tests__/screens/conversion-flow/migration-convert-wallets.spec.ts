@@ -56,15 +56,25 @@ describe("resolveInitialConvertWallets", () => {
     ).toEqual({ initialFromWallet: btcWallet, initialToWallet: usdWallet })
   })
 
-  it("ignores a last direction from an empty dollar wallet", () => {
-    const emptyUsdWallet = { ...usdWallet, balance: 0 }
+  it("keeps the last direction even when its source is empty", () => {
+    const emptyBtcWallet = { ...btcWallet, balance: 0 }
 
     expect(
-      resolveInitialConvertWallets(btcWallet, emptyUsdWallet, {
+      resolveInitialConvertWallets(emptyBtcWallet, usdWallet, {
         isMigrationConversion: false,
-        lastFromCurrency: WalletCurrency.Usd,
+        lastFromCurrency: WalletCurrency.Btc,
       }),
-    ).toEqual({ initialFromWallet: btcWallet, initialToWallet: emptyUsdWallet })
+    ).toEqual({ initialFromWallet: emptyBtcWallet, initialToWallet: usdWallet })
+  })
+
+  it("opens USD to BTC without a last direction when the bitcoin balance is empty", () => {
+    const emptyBtcWallet = { ...btcWallet, balance: 0 }
+
+    expect(
+      resolveInitialConvertWallets(emptyBtcWallet, usdWallet, {
+        isMigrationConversion: false,
+      }),
+    ).toEqual({ initialFromWallet: usdWallet, initialToWallet: emptyBtcWallet })
   })
 
   it("opens USD to BTC for a migration conversion whatever the last direction", () => {

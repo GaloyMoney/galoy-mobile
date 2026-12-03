@@ -2750,12 +2750,18 @@ describe("Last transfer choice", () => {
     expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
   })
 
-  it("keeps BTC to USD when the last direction's source is empty", async () => {
-    withLastChoice({ fromCurrency: WalletCurrency.Usd })
+  it("keeps the last direction even when its source is empty", async () => {
+    withLastChoice({ fromCurrency: WalletCurrency.Btc })
 
-    const screen = await renderScreen(100000, 0)
+    const screen = await renderScreen(0, 50000)
 
     expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, WalletCurrency.Usd])
+  })
+
+  it("opens from dollars without a last direction when the bitcoin balance is empty", async () => {
+    const screen = await renderScreen(0, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
   })
 
   it("lets a migration conversion open USD to BTC whatever the last direction", async () => {
