@@ -1,5 +1,6 @@
 import React from "react"
 import {
+  StyleSheet,
   Text,
   type LayoutChangeEvent,
   type StyleProp,
@@ -783,6 +784,89 @@ describe("Initial render with both wallets having balance", () => {
     expect(getByTestId("convert-75%")).toBeTruthy()
     expect(getByTestId("convert-100%")).toBeTruthy()
     expect(getByTestId("convert-25%")).toBeTruthy()
+  })
+})
+
+describe("Wallet card is final from the first frame", () => {
+  const buildMocks = () =>
+    createGraphQLMocks({
+      btcBalance: 100000,
+      usdBalance: 50000,
+    })
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  const cardState = (getByTestId: (id: string) => { props: { style?: unknown } }) => {
+    const from = getByTestId("wallet-row-from")
+    const to = getByTestId("wallet-row-to")
+    const fromStyle = StyleSheet.flatten(from.props.style as StyleProp<ViewStyle>)
+    const toStyle = StyleSheet.flatten(to.props.style as StyleProp<ViewStyle>)
+    return {
+      fromHeight: fromStyle.minHeight ?? fromStyle.height,
+      toHeight: toStyle.minHeight ?? toStyle.height,
+      twoTone: fromStyle.backgroundColor !== toStyle.backgroundColor,
+      dividerOpacity: StyleSheet.flatten(
+        getByTestId("wallet-divider").props.style as StyleProp<ViewStyle>,
+      ).opacity,
+    }
+  }
+
+  it("draws the focused half and hides the divider before the initial focus lands", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    const firstFrame = cardState(getByTestId)
+    expect(firstFrame).toEqual({
+      fromHeight: undefined,
+      toHeight: undefined,
+      twoTone: true,
+      dividerOpacity: 0,
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect(cardState(getByTestId)).toEqual(firstFrame)
+  })
+
+  it("sizes both halves from their content, not from a measured height", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId, getAllByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    expect(getByTestId("wallet-row-from").props.onLayout).toBeUndefined()
+    expect(getByTestId("wallet-row-to").props.onLayout).toBeUndefined()
+    /** The Dollar half has no secondary amount, so it keeps the invisible placeholder line
+     *  that gives it the Bitcoin half's three lines. */
+    expect(
+      getAllByTestId("wallet-amount-row-secondary-placeholder", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveLength(1)
   })
 })
 

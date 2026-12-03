@@ -89,9 +89,20 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
         </View>
         <View style={styles.walletSelectorBalanceContainer}>
           <Text style={styles.primaryBalanceText}>{balancePrimary}</Text>
-          {balanceSecondary && (
+          {/** The secondary line is always laid out, invisible when there is nothing to show,
+           *  so both wallet rows are the same height from the first frame. */}
+          {balanceSecondary ? (
             <Text style={styles.secondaryBalanceText}>
               {APPROXIMATE_PREFIX} {balanceSecondary}
+            </Text>
+          ) : (
+            <Text
+              style={[styles.secondaryBalanceText, styles.hiddenLine]}
+              testID="wallet-amount-row-secondary-placeholder"
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            >
+              {" "}
             </Text>
           )}
         </View>
@@ -158,6 +169,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 14,
     color: colors.textSecondary,
   },
+  hiddenLine: { opacity: 0 },
   primaryNumberContainer: { flex: 1 },
   primaryNumberText: {
     fontSize: 20,
