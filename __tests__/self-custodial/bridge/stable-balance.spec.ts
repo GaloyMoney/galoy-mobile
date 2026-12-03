@@ -1,6 +1,7 @@
 import {
   activateStableBalance,
   deactivateStableBalance,
+  isStableBalanceActive,
 } from "@app/self-custodial/bridge/stable-balance"
 
 const mockSet = jest.fn()
@@ -85,5 +86,27 @@ describe("deactivateStableBalance", () => {
     await expect(
       deactivateStableBalance({ updateUserSettings } as never),
     ).rejects.toThrow("boom")
+  })
+})
+
+describe("isStableBalanceActive", () => {
+  it("is true when stable balance has a label set", async () => {
+    const sdk = {
+      getUserSettings: jest
+        .fn()
+        .mockResolvedValue({ stableBalanceActiveLabel: { label: "USDB" } }),
+    } as never
+
+    await expect(isStableBalanceActive(sdk)).resolves.toBe(true)
+  })
+
+  it("is false when it has none", async () => {
+    const sdk = {
+      getUserSettings: jest
+        .fn()
+        .mockResolvedValue({ stableBalanceActiveLabel: undefined }),
+    } as never
+
+    await expect(isStableBalanceActive(sdk)).resolves.toBe(false)
   })
 })

@@ -2385,6 +2385,15 @@ const en: BaseTranslation = {
     invoiceAlreadyPaid: "This invoice has already been paid",
     somethingWentWrong: "Something went wrong",
     priceUpdated: "The price moved, so the amounts were updated. Check them before you send.",
+    priceMovedTitle: "The price changed",
+    priceMovedBody: "The price moved, so nothing was sent. Check the new amount and slide again.",
+    priceMovedAction: "Check new amount",
+    unpaidConversionTitle: "Payment didn't go through",
+    unpaidConversionBody:
+      "Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet.",
+    unpaidConversionConvertingBackBody:
+      "Nothing was sent. Your dollars are being converted back, less a few cents.",
+    convertToDollars: "Convert to dollars",
     // Design decision (blink-wip#2048 SA8): the two send-all requote toasts are shortened
     // and reworded for clarity. They name what moved and drop "Check them before you
     // send.": review already shows the new amounts and the slider still has to be slid.
