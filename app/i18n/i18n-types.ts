@@ -7502,6 +7502,34 @@ type RootTranslation = {
 		 */
 		priceUpdated: string
 		/**
+		 * T​h​e​ ​p​r​i​c​e​ ​c​h​a​n​g​e​d
+		 */
+		priceMovedTitle: string
+		/**
+		 * T​h​e​ ​p​r​i​c​e​ ​m​o​v​e​d​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​C​h​e​c​k​ ​t​h​e​ ​n​e​w​ ​a​m​o​u​n​t​ ​a​n​d​ ​s​l​i​d​e​ ​a​g​a​i​n​.
+		 */
+		priceMovedBody: string
+		/**
+		 * C​h​e​c​k​ ​n​e​w​ ​a​m​o​u​n​t
+		 */
+		priceMovedAction: string
+		/**
+		 * P​a​y​m​e​n​t​ ​d​i​d​n​'​t​ ​g​o​ ​t​h​r​o​u​g​h
+		 */
+		unpaidConversionTitle: string
+		/**
+		 * N​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​Y​o​u​r​ ​d​o​l​l​a​r​s​ ​a​r​e​ ​n​o​w​ ​b​i​t​c​o​i​n​ ​i​n​ ​y​o​u​r​ ​B​i​t​c​o​i​n​ ​w​a​l​l​e​t​.
+		 */
+		unpaidConversionBody: string
+		/**
+		 * N​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​Y​o​u​r​ ​d​o​l​l​a​r​s​ ​a​r​e​ ​b​e​i​n​g​ ​c​o​n​v​e​r​t​e​d​ ​b​a​c​k​,​ ​l​e​s​s​ ​a​ ​f​e​w​ ​c​e​n​t​s​.
+		 */
+		unpaidConversionConvertingBackBody: string
+		/**
+		 * C​o​n​v​e​r​t​ ​t​o​ ​d​o​l​l​a​r​s
+		 */
+		convertToDollars: string
+		/**
 		 * A​m​o​u​n​t​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​a​f​t​e​r​ ​f​e​e​ ​w​a​s​ ​r​e​c​a​l​c​u​l​a​t​e​d​.
 		 */
 		balanceUpdated: string
@@ -7725,6 +7753,10 @@ type RootTranslation = {
 		 * I​f​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​s​e​n​d​ ​m​o​n​e​y​ ​t​o​ ​a​n​o​t​h​e​r​ ​a​c​c​o​u​n​t​ ​t​h​a​t​ ​y​o​u​ ​o​w​n​,​ ​y​o​u​ ​c​a​n​ ​u​s​e​ ​a​n​ ​i​n​v​o​i​c​e​,​ ​L​N​ ​o​r​ ​B​T​C​ ​a​d​d​r​e​s​s​ ​i​n​s​t​e​a​d​.
 		 */
 		selfPaymentAdvice: string
+		/**
+		 * T​h​i​s​ ​i​s​ ​y​o​u​r​ ​o​w​n​ ​w​a​l​l​e​t​'​s​ ​a​d​d​r​e​s​s​.​ ​Y​o​u​ ​c​a​n​'​t​ ​s​e​n​d​ ​a​n​ ​o​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t​ ​t​o​ ​y​o​u​r​s​e​l​f​.
+		 */
+		ownOnchainAddress: string
 		/**
 		 * W​e​ ​c​a​n​'​t​ ​r​e​a​c​h​ ​t​h​i​s​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​.​ ​I​f​ ​y​o​u​ ​a​r​e​ ​s​u​r​e​ ​i​t​ ​e​x​i​s​t​s​,​ ​y​o​u​ ​c​a​n​ ​t​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
 		 */
@@ -22321,6 +22353,34 @@ export type TranslationFunctions = {
 		 */
 		priceUpdated: () => LocalizedString
 		/**
+		 * The price changed
+		 */
+		priceMovedTitle: () => LocalizedString
+		/**
+		 * The price moved, so nothing was sent. Check the new amount and slide again.
+		 */
+		priceMovedBody: () => LocalizedString
+		/**
+		 * Check new amount
+		 */
+		priceMovedAction: () => LocalizedString
+		/**
+		 * Payment didn't go through
+		 */
+		unpaidConversionTitle: () => LocalizedString
+		/**
+		 * Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet.
+		 */
+		unpaidConversionBody: () => LocalizedString
+		/**
+		 * Nothing was sent. Your dollars are being converted back, less a few cents.
+		 */
+		unpaidConversionConvertingBackBody: () => LocalizedString
+		/**
+		 * Convert to dollars
+		 */
+		convertToDollars: () => LocalizedString
+		/**
 		 * Amount has changed after fee was recalculated.
 		 */
 		balanceUpdated: () => LocalizedString
@@ -22528,6 +22588,10 @@ export type TranslationFunctions = {
 		 * If you want to send money to another account that you own, you can use an invoice, LN or BTC address instead.
 		 */
 		selfPaymentAdvice: () => LocalizedString
+		/**
+		 * This is your own wallet's address. You can't send an on-chain payment to yourself.
+		 */
+		ownOnchainAddress: () => LocalizedString
 		/**
 		 * We can't reach this Lightning address. If you are sure it exists, you can try again later.
 		 */

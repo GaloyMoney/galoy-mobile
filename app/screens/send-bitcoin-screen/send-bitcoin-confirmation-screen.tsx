@@ -53,7 +53,10 @@ import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 import { SendWalletSummary } from "./amount-entry/send-wallet-summary"
 import {
   isAmountFixableError,
+  isDollarPriceMoved,
   isQuoteMovedError,
+  isUnpaidConversion,
+  movedQuoteReason,
   shouldRequote,
 } from "./amount-fixable-error"
 import { feeTierLabels, formatEta } from "./fee-tier-options"
@@ -68,10 +71,10 @@ import {
 } from "./hooks/use-custodial-onchain-fee-tiers"
 import { useSendFailureCopy } from "./hooks/use-send-failure-copy"
 import { ETA_MINUTES } from "./hooks/use-onchain-fee-tiers"
+import { DollarSendSheets, useDollarSendSheets } from "./review/dollar-send-sheets"
 import { ReviewHighFeeSheet } from "./review/review-high-fee-sheet"
 import { useReviewDestination } from "./review/use-review-destination"
 import { useSentTransition } from "./review/use-sent-transition"
-import { requoteReasonFor } from "./send-all-error"
 import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
 import { useSendBalances } from "./hooks/use-send-wallets"
@@ -167,6 +170,15 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     setFailedSend,
     sendAnyway,
   } = usePaymentFailure(paymentDetail)
+  const {
+    isPriceMovedVisible,
+    showPriceMoved,
+    closePriceMoved,
+    unpaidConversionCode,
+    isUnpaidConversionVisible,
+    showUnpaidConversion,
+    closeUnpaidConversion,
+  } = useDollarSendSheets()
   const { LL, locale } = useI18nContext()
   const failureCopy = useSendFailureCopy()
   const { copyToClipboard } = useClipboard()
@@ -487,9 +499,19 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       if (isQuoteMovedError(errorsMessage)) {
         forgetAttempt()
         if (shouldRequote(errorsMessage, requoteCount)) {
-          requote({ reason: requoteReasonFor(errorsMessage) })
+          const isPriceMoved = isDollarPriceMoved(
+            errorsMessage,
+            sendingWalletDescriptor.currency,
+          )
+          if (isPriceMoved) showPriceMoved()
+          requote({ reason: movedQuoteReason(errorsMessage), quiet: isPriceMoved })
           return
         }
+      }
+
+      if (isUnpaidConversion(errorsMessage)) {
+        showUnpaidConversion(errorsMessage)
+        return
       }
 
       setFailedSend(extraInfo)
@@ -524,6 +546,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     sendPayment,
     setPaymentError,
     setFailedSend,
+    showPriceMoved,
+    showUnpaidConversion,
     sendingWalletDescriptor,
     navigateToCompleted,
     failureCopy,
@@ -689,6 +713,12 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     paymentFailure?.message ||
     invalidAmountErrorMessage ||
     (isFeeFailed ? feeErrorText : "")
+  /** The high-fee sheet waits while anything else is in the sender's way. */
+  const isHighFeeSheetBlocked =
+    Boolean(blockingError) ||
+    errorSheet.isVisible ||
+    isPriceMovedVisible ||
+    hasAttemptedSend
   // Offered only when the error on show is about the amount; a network or invoice failure
   // is not fixed by going back to change it. Never after a send attempt: an amount code on
   // a send is the SDK's word that nothing went out, not a certainty.
@@ -874,10 +904,17 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         {...errorSheet.button}
         testID="review-error-msg-bottom-sheet"
       />
+      <DollarSendSheets
+        isPriceMovedVisible={isPriceMovedVisible}
+        closePriceMoved={closePriceMoved}
+        unpaidConversionCode={unpaidConversionCode}
+        isUnpaidConversionVisible={isUnpaidConversionVisible}
+        closeUnpaidConversion={closeUnpaidConversion}
+      />
       <ReviewHighFeeSheet
         paymentDetail={paymentDetail}
         fee={fee}
-        isBlocked={Boolean(blockingError) || errorSheet.isVisible || hasAttemptedSend}
+        isBlocked={isHighFeeSheetBlocked}
       />
     </Screen>
   )
