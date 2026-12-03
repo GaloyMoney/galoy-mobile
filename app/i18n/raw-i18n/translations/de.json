@@ -3302,7 +3302,7 @@
             "emptyTransactions": "Noch keine Transaktionen",
             "addFunds": "Guthaben hinzufügen",
             "transactionsTitle": "Transaktionen",
-            "title": "Visa-Karte",
+            "title": "Blink Card",
             "noCardAvailable": "Keine Karten verfügbar",
             "cardNotUsable": "Diese Karte ist derzeit nicht verfügbar",
             "cardUpdateError": "Kartenstatus konnte nicht aktualisiert werden"
@@ -3322,8 +3322,7 @@
             "fees": {
                 "annualFee": {
                     "title": "Jahresgebühr",
-                    "subtitle": "Im ersten Jahr ab dem Ausstellungsdatum der Karte erlassen",
-                    "value": "{amount: string} / Jahr"
+                    "subtitle": "Für die Blink Card fällt keine Jahresgebühr an"
                 },
                 "cardReplacement": {
                     "title": "Kartenersatz"
@@ -3462,10 +3461,10 @@
             "termsAndConditions": "Karten-AGB",
             "privacyPolicy": "Karten-Datenschutzrichtlinie",
             "closeCardAccount": "Kartenkonto schließen",
-            "closeCardAccountDescription": "Schließen Sie Ihre Visa-Karte dauerhaft",
+            "closeCardAccountDescription": "Schließen Sie Ihre Blink Card dauerhaft",
             "addToAppleWallet": "Zu Apple Wallet hinzufuegen",
             "notificationToggleError": "Benachrichtigungseinstellungen konnten nicht aktualisiert werden",
-            "closeCardWarning": "Diese Aktion ist dauerhaft. Deine Visa-Karte wird gekündigt und kann nicht reaktiviert werden.",
+            "closeCardWarning": "Diese Aktion ist dauerhaft. Deine Blink Card wird gekündigt und kann nicht reaktiviert werden.",
             "closeCardTypeClose": "Bitte gib \"{close}\" zur Bestätigung ein",
             "closeCardClose": "schließen",
             "closeCardFinalConfirmTitle": "Letzte Bestätigung",
@@ -3473,7 +3472,7 @@
             "closeCardPendingTransactions": "Du hast ausstehende Transaktionen. Bitte warte, bis diese abgeschlossen sind, bevor du deine Karte schließt.",
             "closeCardBalanceWarning": "Deine Karte hat ein Guthaben von {balance}. Bitte hebe dein Guthaben ab, bevor du schließt. Möchtest du trotzdem fortfahren?",
             "closeCardSuccessTitle": "Kartenkonto geschlossen",
-            "closeCardSuccessSubtitle": "Deine Visa-Karte wurde dauerhaft geschlossen.",
+            "closeCardSuccessSubtitle": "Deine Blink Card wurde dauerhaft geschlossen.",
             "closeCardSuccessButton": "Zurück zur Startseite",
             "closeCardError": "Kartenkonto konnte nicht geschlossen werden. Bitte kontaktiere den Support."
         },
@@ -3504,7 +3503,7 @@
         },
         "PersonalDetails": {
             "title": "Persönliche Daten",
-            "blinkVisaCardholder": "Blink Visa-Karteninhaber",
+            "blinkCardholder": "Blink Card-Inhaber",
             "kycVerifiedInformation": "KYC-verifizierte Informationen",
             "kycVerifiedDescription": "Ihr Name, Geburtsdatum und Adresse wurden durch unseren KYC-Prozess verifiziert. Sie können die Informationen ändern, indem Sie den KYC-Prozess erneut durchführen. Wir garantieren keine Genehmigung.",
             "changeKycInformation": "KYC-Informationen ändern",
@@ -3530,7 +3529,7 @@
         "AddToMobileWallet": {
             "title": "Zur mobilen Geldbörse hinzufügen",
             "addYourCard": "Füge deine Karte hinzu",
-            "addYourCardDescription": "Füge deine Blink Visa-Karte zu deiner mobilen Geldbörse für schnelle und sichere Zahlungen hinzu",
+            "addYourCardDescription": "Füge deine Blink Card zu deiner mobilen Geldbörse für schnelle und sichere Zahlungen hinzu",
             "addTo": "Hinzufügen zu",
             "Benefits": {
                 "title": "Vorteile der mobilen Geldbörse",
@@ -3541,10 +3540,10 @@
             }
         },
         "CardStatus": {
-            "title": "Visa-Karte",
+            "title": "Blink Card",
             "CardApproved": {
                 "title": "Herzlichen Glückwunsch!",
-                "subtitle": "Deine Blink Visa-Karte wurde aktiviert.",
+                "subtitle": "Deine Blink Card wurde aktiviert.",
                 "buttonLabel": "Physische Karte bestellen",
                 "buttonLabelDashboard": "Übersicht"
             },
@@ -3696,7 +3695,6 @@
             },
             "Shipping": {
                 "title": "Bestellen Sie Ihre physische Karte",
-                "subtitle": "Lassen Sie sich Ihre Blink Visa Karte an Ihre Adresse liefern.",
                 "registeredAddress": "Registrierte Adresse",
                 "useRegisteredAddress": "Registrierte Adresse als Lieferadresse verwenden",
                 "delivery": "Lieferung",
@@ -3740,9 +3738,7 @@
             "kycHeaderTitle": "Verifizierung",
             "CardSubscription": {
                 "subscribeTitle": "Abonnieren",
-                "paymentTitle": "Zahlung",
                 "acceptButton": "Akzeptieren",
-                "payButton": "Fortfahren und Bezahlen",
                 "cardTitle": "Blink Orange",
                 "free": "Kostenlos",
                 "forNow": "vorerst",
@@ -3752,20 +3748,11 @@
                     "memberBenefits": "Weitere Mitgliedervorteile"
                 },
                 "status": {
-                    "label": "Status",
                     "specialOfferLabel": "Sonderangebot",
-                    "paymentPending": "Zahlung Ausstehend",
                     "firstYearFree": "Erstes Jahr kostenlos"
                 },
                 "renewalDate": {
                     "label": "Verlängerungsdatum"
-                },
-                "agreement": {
-                    "text": "Ich stimme den",
-                    "termsOfService": "Nutzungsbedingungen",
-                    "privacyPolicy": "Datenschutzrichtlinie",
-                    "cardholderAgreement": "Karteninhabervereinbarung",
-                    "and": "und"
                 },
                 "feeSchedule": {
                     "text": "Ich habe geprüft und akzeptiere die",
@@ -3821,12 +3808,6 @@
                     }
                 },
                 "buttonText": "Los geht's"
-            },
-            "LoadingCard": {
-                "title": "Wir arbeiten an deiner Karte",
-                "subtitle": "Wir benachrichtigen dich, sobald sie da ist",
-                "codingBackend": "...Backend programmieren",
-                "buttonText": "Super"
             },
             "PersonalInformation": {
                 "title": "Letzter Schritt",

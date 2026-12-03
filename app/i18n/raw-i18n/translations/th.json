@@ -3302,7 +3302,7 @@
       "emptyTransactions": "ยังไม่มีธุรกรรม",
       "addFunds": "เติมเงิน",
       "transactionsTitle": "ธุรกรรม",
-      "title": "บัตร Visa",
+      "title": "บัตร Blink",
       "noCardAvailable": "ไม่มีบัตรที่ใช้ได้",
       "cardNotUsable": "ขณะนี้บัตรนี้ไม่พร้อมใช้งาน",
       "cardUpdateError": "ไม่สามารถอัปเดตสถานะบัตรได้"
@@ -3354,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "ค่าธรรมเนียมรายปี",
-          "subtitle": "ยกเว้นในปีแรกนับจากวันที่ออกบัตร",
-          "value": "{amount: string} / ปี"
+          "subtitle": "บัตร Blink ไม่มีค่าธรรมเนียมรายปี"
         },
         "cardReplacement": {
           "title": "การเปลี่ยนบัตร"
@@ -3462,10 +3461,10 @@
       "termsAndConditions": "ข้อกำหนดและเงื่อนไขของบัตร",
       "privacyPolicy": "นโยบายความเป็นส่วนตัวของบัตร",
       "closeCardAccount": "ปิดบัญชีบัตร",
-      "closeCardAccountDescription": "ปิดบัตร Visa ของคุณอย่างถาวร",
+      "closeCardAccountDescription": "ปิดบัตร Blink ของคุณอย่างถาวร",
       "addToAppleWallet": "เพิ่มไปยัง Apple Wallet",
       "notificationToggleError": "ไม่สามารถอัปเดตการตั้งค่าการแจ้งเตือนได้",
-      "closeCardWarning": "การดำเนินการนี้ถาวร บัตร Visa ของคุณจะถูกยกเลิกและไม่สามารถเปิดใช้งานใหม่ได้",
+      "closeCardWarning": "การดำเนินการนี้ถาวร บัตร Blink ของคุณจะถูกยกเลิกและไม่สามารถเปิดใช้งานใหม่ได้",
       "closeCardTypeClose": "กรุณาพิมพ์ \"{close}\" เพื่อยืนยัน",
       "closeCardClose": "ปิด",
       "closeCardFinalConfirmTitle": "การยืนยันขั้นสุดท้าย",
@@ -3473,7 +3472,7 @@
       "closeCardPendingTransactions": "คุณมีธุรกรรมที่รอดำเนินการ กรุณารอจนกว่าจะเสร็จสิ้นก่อนปิดบัตรของคุณ",
       "closeCardBalanceWarning": "บัตรของคุณมียอดคงเหลือ {balance} กรุณาถอนเงินก่อนปิด คุณต้องการดำเนินการต่อหรือไม่?",
       "closeCardSuccessTitle": "ปิดบัญชีบัตรแล้ว",
-      "closeCardSuccessSubtitle": "บัตร Visa ของคุณถูกปิดอย่างถาวรแล้ว",
+      "closeCardSuccessSubtitle": "บัตร Blink ของคุณถูกปิดอย่างถาวรแล้ว",
       "closeCardSuccessButton": "กลับสู่หน้าหลัก",
       "closeCardError": "ไม่สามารถปิดบัญชีบัตรได้ กรุณาติดต่อฝ่ายสนับสนุน"
     },
@@ -3504,7 +3503,7 @@
     },
     "PersonalDetails": {
       "title": "ข้อมูลส่วนตัว",
-      "blinkVisaCardholder": "ผู้ถือบัตร Blink Visa",
+      "blinkCardholder": "ผู้ถือบัตร Blink",
       "kycVerifiedInformation": "ข้อมูล KYC ที่ยืนยันแล้ว",
       "kycVerifiedDescription": "ชื่อ วันเกิด และที่อยู่ของคุณได้รับการยืนยันผ่านกระบวนการ KYC ของเรา คุณสามารถเปลี่ยนข้อมูลได้โดยทำ KYC ใหม่ เราไม่รับประกันการอนุมัติ",
       "changeKycInformation": "เปลี่ยนข้อมูล KYC",
@@ -3530,7 +3529,7 @@
     "AddToMobileWallet": {
       "title": "เพิ่มไปยังกระเป๋าเงินมือถือ",
       "addYourCard": "เพิ่มบัตรของคุณ",
-      "addYourCardDescription": "เพิ่มบัตร Blink Visa ไปยังกระเป๋าเงินมือถือเพื่อการชำระเงินที่รวดเร็วและปลอดภัย",
+      "addYourCardDescription": "เพิ่มบัตร Blink ไปยังกระเป๋าเงินมือถือเพื่อการชำระเงินที่รวดเร็วและปลอดภัย",
       "addTo": "เพิ่มไปยัง",
       "Benefits": {
         "title": "ประโยชน์ของกระเป๋าเงินมือถือ",
@@ -3541,10 +3540,10 @@
       }
     },
     "CardStatus": {
-      "title": "บัตร Visa",
+      "title": "บัตร Blink",
       "CardApproved": {
         "title": "ยินดีด้วย!",
-        "subtitle": "บัตร Blink Visa ของคุณได้รับการเปิดใช้งานแล้ว",
+        "subtitle": "บัตร Blink ของคุณได้รับการเปิดใช้งานแล้ว",
         "buttonLabel": "สั่งบัตรจริง",
         "buttonLabelDashboard": "แดชบอร์ด"
       },
@@ -3696,7 +3695,6 @@
       },
       "Shipping": {
         "title": "สั่งบัตรจริงของคุณ",
-        "subtitle": "รับบัตร Blink Visa ส่งถึงที่อยู่ของคุณ",
         "registeredAddress": "ที่อยู่ที่ลงทะเบียน",
         "useRegisteredAddress": "ใช้ที่อยู่ที่ลงทะเบียนเป็นที่อยู่จัดส่ง",
         "delivery": "การจัดส่ง",
@@ -3740,9 +3738,7 @@
       "kycHeaderTitle": "การยืนยันตัวตน",
       "CardSubscription": {
         "subscribeTitle": "สมัครสมาชิก",
-        "paymentTitle": "การชำระเงิน",
         "acceptButton": "ยอมรับ",
-        "payButton": "ดำเนินการและชำระเงิน",
         "cardTitle": "Blink Orange",
         "free": "ฟรี",
         "forNow": "ในตอนนี้",
@@ -3752,20 +3748,11 @@
           "memberBenefits": "สิทธิประโยชน์สมาชิกอื่นๆ"
         },
         "status": {
-          "label": "สถานะ",
           "specialOfferLabel": "ข้อเสนอพิเศษ",
-          "paymentPending": "รอการชำระเงิน",
           "firstYearFree": "ปีแรกฟรี"
         },
         "renewalDate": {
           "label": "วันที่ต่ออายุ"
-        },
-        "agreement": {
-          "text": "ฉันยอมรับ",
-          "termsOfService": "เงื่อนไขการให้บริการ",
-          "privacyPolicy": "นโยบายความเป็นส่วนตัว",
-          "cardholderAgreement": "ข้อตกลงผู้ถือบัตร",
-          "and": "และ"
         },
         "feeSchedule": {
           "text": "ฉันได้ตรวจสอบและยอมรับ",
@@ -3821,12 +3808,6 @@
           }
         },
         "buttonText": "ไปกันเลย"
-      },
-      "LoadingCard": {
-        "title": "เรากำลังดำเนินการบัตรของคุณ",
-        "subtitle": "เราจะแจ้งให้คุณทราบเมื่อพร้อม",
-        "codingBackend": "...กำลังเขียนโค้ดแบ็กเอนด์",
-        "buttonText": "เยี่ยม"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

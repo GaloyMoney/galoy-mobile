@@ -3485,7 +3485,7 @@ const en: BaseTranslation = {
         setLimits: "Set limits",
         statements: "Statements",
       },
-      title: "Visa card",
+      title: "Blink Card",
       addFunds: "Add funds",
       transactionsTitle: "Transactions",
       emptyTransactions: "No transactions yet",
@@ -3504,8 +3504,7 @@ const en: BaseTranslation = {
       fees: {
         annualFee: {
           title: "Annual fee",
-          subtitle: "Waived for the first year from the date of Card issuance",
-          value: "{amount: string} / year",
+          subtitle: "The Blink Card has no annual fee",
         },
         cardReplacement: {
           title: "Card Replacement",
@@ -3647,9 +3646,9 @@ const en: BaseTranslation = {
       termsAndConditions: "Card Terms & Conditions",
       privacyPolicy: "Card Privacy Policy",
       closeCardAccount: "Close card account",
-      closeCardAccountDescription: "Permanently close your Visa card",
+      closeCardAccountDescription: "Permanently close your Blink Card",
       closeCardWarning:
-        "This action is permanent. Your Visa card will be canceled and cannot be reactivated.",
+        "This action is permanent. Your Blink Card will be canceled and cannot be reactivated.",
       closeCardTypeClose: 'Please type "{close}" to confirm',
       closeCardClose: "close",
       closeCardFinalConfirmTitle: "Final Confirmation",
@@ -3660,14 +3659,14 @@ const en: BaseTranslation = {
       closeCardBalanceWarning:
         "Your card has a balance of {balance: string}. Please withdraw your funds before closing. Do you want to proceed anyway?",
       closeCardSuccessTitle: "Card Account Closed",
-      closeCardSuccessSubtitle: "Your Visa card has been permanently closed.",
+      closeCardSuccessSubtitle: "Your Blink Card has been permanently closed.",
       closeCardSuccessButton: "Back to Home",
       closeCardError: "Failed to close card account. Please contact support.",
       notificationToggleError: "Failed to update notification settings",
     },
     PersonalDetails: {
       title: "Personal details",
-      blinkVisaCardholder: "Blink Visa Cardholder",
+      blinkCardholder: "Blink Cardholder",
       kycVerifiedInformation: "KYC verified information",
       kycVerifiedDescription:
         "Your name, date of birth and address are verified through our KYC process. You can change the information by redoing the KYC process. We don't guarantee an approval.",
@@ -3701,7 +3700,7 @@ const en: BaseTranslation = {
       title: "Add to mobile wallet",
       addYourCard: "Add your card",
       addYourCardDescription:
-        "Add your Blink Visa card to your mobile wallet for quick and secure payments",
+        "Add your Blink Card to your mobile wallet for quick and secure payments",
       addTo: "Add to",
       Benefits: {
         title: "Benefits of mobile wallet",
@@ -3712,10 +3711,10 @@ const en: BaseTranslation = {
       },
     },
     CardStatus: {
-      title: "Visa card",
+      title: "Blink Card",
       CardApproved: {
         title: "Congratulations!",
-        subtitle: "Your Blink Visa Card has been activated.",
+        subtitle: "Your Blink Card has been activated.",
         buttonLabel: "Order physical card",
         buttonLabelDashboard: "Dashboard",
       },
@@ -3894,7 +3893,6 @@ const en: BaseTranslation = {
       },
       Shipping: {
         title: "Order your physical card",
-        subtitle: "Get your Blink Visa card delivered to your address.",
         registeredAddress: "Registered address",
         useRegisteredAddress: "Use registered address as shipping address",
         delivery: "Delivery",
@@ -3975,9 +3973,7 @@ const en: BaseTranslation = {
       },
       CardSubscription: {
         subscribeTitle: "Subscribe",
-        paymentTitle: "Payment",
         acceptButton: "Accept",
-        payButton: "Continue & Pay",
         cardTitle: "Blink Orange",
         free: "Free",
         forNow: "for now",
@@ -3987,20 +3983,11 @@ const en: BaseTranslation = {
           memberBenefits: "Other member benefits",
         },
         status: {
-          label: "Status",
           specialOfferLabel: "Special offer",
-          paymentPending: "Payment Pending",
           firstYearFree: "First year free",
         },
         renewalDate: {
           label: "Renewal date",
-        },
-        agreement: {
-          text: "I agree to the",
-          termsOfService: "Terms of Service",
-          privacyPolicy: "Privacy Policy",
-          cardholderAgreement: "Cardholder Agreement",
-          and: "and",
         },
         feeSchedule: {
           text: "I have reviewed and agree to the",
@@ -4019,12 +4006,6 @@ const en: BaseTranslation = {
           questions: "A few questions about you",
         },
         buttonText: "Continue",
-      },
-      LoadingCard: {
-        title: "We're working on your card",
-        subtitle: "We'll notify you once it's here",
-        codingBackend: "...coding the backend",
-        buttonText: "Nice",
       },
       WelcomeInvest: {
         welcomeMessage: {

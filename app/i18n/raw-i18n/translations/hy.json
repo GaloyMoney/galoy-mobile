@@ -3302,7 +3302,7 @@
       "emptyTransactions": "Դեռ գործարքներ չկան",
       "addFunds": "Ավելացնել միջոցներ",
       "transactionsTitle": "Գործարքներ",
-      "title": "Visa քարտ",
+      "title": "Blink քարտ",
       "noCardAvailable": "Հասանելի քարտեր չկան",
       "cardNotUsable": "Այս քարտը ներկայումս հասանելի չէ օգտագործման համար",
       "cardUpdateError": "Չհաջողվեց թարմացնել քարտի կարգավիճակը"
@@ -3354,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Տարեկան վճար",
-          "subtitle": "Ազատված է առաջին տարվա համար քարտի թողարկման ամսաթվից",
-          "value": "{amount: string} / տարի"
+          "subtitle": "Blink քարտը տարեկան վճար չունի"
         },
         "cardReplacement": {
           "title": "Քարտի փոխարինում"
@@ -3462,10 +3461,10 @@
       "termsAndConditions": "Քարտի պայմաններն ու դրույթները",
       "privacyPolicy": "Քարտի գաղտնիության քաղաքականություն",
       "closeCardAccount": "Փակել քարտային հաշիվը",
-      "closeCardAccountDescription": "Մշտապես փակել Ձեր Visa քարտը",
+      "closeCardAccountDescription": "Մշտապես փակել Ձեր Blink քարտը",
       "addToAppleWallet": "Ավելացնել Apple Wallet-ին",
       "notificationToggleError": "Չհաջողվեց թարմացնել ծանուցումների կարգավորումները",
-      "closeCardWarning": "Այս գործողությունը մշտական է։ Ձեր Visa քարտը կչեղարկվի և չի կարող կրկին ակտիվացվել։",
+      "closeCardWarning": "Այս գործողությունը մշտական է։ Ձեր Blink քարտը կչեղարկվի և չի կարող կրկին ակտիվացվել։",
       "closeCardTypeClose": "Հաստատելու համար մուտքագրեք \"{close}\"",
       "closeCardClose": "փակել",
       "closeCardFinalConfirmTitle": "Վերջնական հաստատում",
@@ -3473,7 +3472,7 @@
       "closeCardPendingTransactions": "Դուք ունեք սպասման մեջ գտնվող գործարքներ։ Խնդրում ենք սպասել, մինչև դրանք մշակվեն, նախքան քարտը փակելը։",
       "closeCardBalanceWarning": "Ձեր քարտի մնացորդը {balance} է։ Խնդրում ենք դուրս բերել Ձեր միջոցները նախքան փակելը։ Ցանկանու՞մ եք, այնուամենայնիվ, շարունակել։",
       "closeCardSuccessTitle": "Քարտային հաշիվը փակվել է",
-      "closeCardSuccessSubtitle": "Ձեր Visa քարտը մշտապես փակվել է։",
+      "closeCardSuccessSubtitle": "Ձեր Blink քարտը մշտապես փակվել է։",
       "closeCardSuccessButton": "Վերադառնալ գլխավոր էջ",
       "closeCardError": "Չհաջողվեց փակել քարտային հաշիվը։ Խնդրում ենք կապվել աջակցման թիմի հետ։"
     },
@@ -3504,7 +3503,7 @@
     },
     "PersonalDetails": {
       "title": "Անձնական տվյալներ",
-      "blinkVisaCardholder": "Blink Visa քարտապան",
+      "blinkCardholder": "Blink քարտապան",
       "kycVerifiedInformation": "KYC-ով հաստատված տվյալներ",
       "kycVerifiedDescription": "Ձեր անունը, ծննդյան ամսաթիվը և հասցեն հաստատված են մեր KYC գործընթացի միջոցով։ Դուք կարող եք փոխել տվյալները՝ կրկին անցնելով KYC գործընթացը։ Մենք չենք երաշխավորում հաստատումը։",
       "changeKycInformation": "Փոխել KYC տվյալները",
@@ -3530,7 +3529,7 @@
     "AddToMobileWallet": {
       "title": "Ավելացնել բջջային դրամապանակում",
       "addYourCard": "Ավելացնել ձեր քարտը",
-      "addYourCardDescription": "Ավելացրեք ձեր Blink Visa քարտը բջջային դրամապանակում՝ արագ և անվտանգ վճարումների համար",
+      "addYourCardDescription": "Ավելացրեք ձեր Blink քարտը բջջային դրամապանակում՝ արագ և անվտանգ վճարումների համար",
       "addTo": "Ավելացնել",
       "Benefits": {
         "title": "Բջջային դրամապանակի առավելությունները",
@@ -3541,10 +3540,10 @@
       }
     },
     "CardStatus": {
-      "title": "Վիզա քարտ",
+      "title": "Blink քարտ",
       "CardApproved": {
         "title": "Շնորհավորում ենք!",
-        "subtitle": "Ձեր Blink Visa քարտն ակտիվացվել է։",
+        "subtitle": "Ձեր Blink քարտն ակտիվացվել է։",
         "buttonLabel": "Պատվիրել ֆիզիկական քարտ",
         "buttonLabelDashboard": "Վահանակ"
       },
@@ -3696,7 +3695,6 @@
       },
       "Shipping": {
         "title": "Պատվիրեք ձեր ֆիզիկական քարտը",
-        "subtitle": "Ստացեք ձեր Blink Visa քարտը ձեր հասցեով։",
         "registeredAddress": "Գրանցված հասցե",
         "useRegisteredAddress": "Օգտագործել գրանցված հասցեն որպես առաքման հասցե",
         "delivery": "Առաքում",
@@ -3740,9 +3738,7 @@
       "kycHeaderTitle": "Հաստատում",
       "CardSubscription": {
         "subscribeTitle": "Բաժանորդագրվել",
-        "paymentTitle": "Վճարում",
         "acceptButton": "Ընդունել",
-        "payButton": "Շարունակել և վճարել",
         "cardTitle": "Blink Orange",
         "free": "Անվճար",
         "forNow": "առայժմ",
@@ -3752,20 +3748,11 @@
           "memberBenefits": "Անդամակցության այլ առավելություններ"
         },
         "status": {
-          "label": "Կարգավիճակ",
           "specialOfferLabel": "Հատուկ առաջարկ",
-          "paymentPending": "Վճարումը սպասման մեջ է",
           "firstYearFree": "Առաջին տարին անվճար է"
         },
         "renewalDate": {
           "label": "Երկարաձգման ամսաթիվ"
-        },
-        "agreement": {
-          "text": "Ես համաձայն եմ",
-          "termsOfService": "Ծառայության պայմաններին",
-          "privacyPolicy": "Գաղտնիության քաղաքականությանը",
-          "cardholderAgreement": "Քարտապանի համաձայնագրին",
-          "and": "և"
         },
         "feeSchedule": {
           "text": "Ես ծանոթացել եմ և համաձայն եմ",
@@ -3821,12 +3808,6 @@
           }
         },
         "buttonText": "Սկսենք"
-      },
-      "LoadingCard": {
-        "title": "Մենք աշխատում ենք Ձեր քարտի վրա",
-        "subtitle": "Կտեղեկացնենք Ձեզ, երբ այն պատրաստ լինի",
-        "codingBackend": "...մշակում ենք backend-ը",
-        "buttonText": "Հիանալի"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
