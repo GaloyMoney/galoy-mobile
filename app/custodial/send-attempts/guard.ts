@@ -6,7 +6,6 @@ import {
   SendAnswer,
   SendAttempt,
   SendAttemptGuard,
-  SendAttemptReconciler,
   SendAttemptRequest,
   SendAttemptTarget,
 } from "@app/types/send-attempt"
@@ -38,10 +37,10 @@ export const RULE_OUT_AFTER_MS = 3 * 60 * 1000
 export const RETRY_UNDER_KEY_WINDOW_MS = 50 * 60 * 1000
 
 /**
- * How long after its latest try a lost send whose payment landed stays held, even once
- * Home shows the history. Its sender may not have noticed the payment and still be
- * retrying it, from the send screens or after a relaunch, which opens on Home. Past it, a
- * send of the same amount to the destination is a new one made on purpose, and goes out.
+ * How long after its latest try a lost send whose payment landed still stands in front of
+ * the next send to the destination. Its sender may not have noticed the payment and be
+ * retrying it, from the send screens or after a relaunch. Past it, a send to the
+ * destination is a new one made on purpose, and goes out.
  */
 export const HELD_AFTER_LANDING_MS = 50 * 60 * 1000
 
@@ -78,42 +77,14 @@ export type GuardDeps = {
   turns: DestinationTurns
 }
 
-/** What reconciling the stored attempts with the history reads and writes through. */
-export type ReconcileDeps = Pick<
-  GuardDeps,
-  "accountId" | "lookUp" | "storeFor" | "nowMs" | "turns"
->
-
 const NOT_STARTED = { kind: "notStarted" } as const
 const MAY_STILL_LAND = { kind: "mayStillLand" } as const
 const HISTORY_UNREADABLE = { kind: "historyUnreadable" } as const
-const RULED_OUT = { kind: "ruledOut" } as const
 
 type Refusal = Exclude<GuardedSend<never>, { kind: "sent" }>
 
-/**
- * What the history says of an earlier attempt: its payment, its absence once it can no
- * longer land, or no answer yet, because it may still land or the history can't be read.
- */
-type EarlierOutcome =
-  | { kind: "paid"; payment: FoundPayment }
-  | typeof RULED_OUT
-  | typeof MAY_STILL_LAND
-  | typeof HISTORY_UNREADABLE
-
-/** Where an attempt is held: what it is read and taken back through, and its destination. */
-type AttemptPlace<D> = { deps: D; store: SendAttemptStore; destination: string }
-
 /** One send's place: what it reads and writes through, and the destination it goes to. */
-type SendPlace = AttemptPlace<GuardDeps>
-
-/** What a reconcile takes its turn under, so one asked for again while another is queued
- *  or running at the destination joins it. Never an idempotency key, which is a UUID. */
-const RECONCILE_TURN = "reconcile"
-
-/** Sends to, and reconciling of, one account's destination take turns under this key. */
-const turnKeyOf = (accountId: string, destination: string): string =>
-  `${accountId}\n${destination}`
+type SendPlace = { deps: GuardDeps; store: SendAttemptStore; destination: string }
 
 /** An invoice's payment hash, or undefined when it does not decode for the network. */
 export const paymentHashOf = (
@@ -201,10 +172,8 @@ export const guardSendWith =
     const accountId = await deps.accountId()
     if (!accountId) return NOT_STARTED
     const destination = destinationOf(params.attempt)
-    return deps.turns(
-      turnKeyOf(accountId, destination),
-      params.attempt.idempotencyKey,
-      () => guardTurn(deps, { accountId, destination }, params),
+    return deps.turns(`${accountId}\n${destination}`, params.attempt.idempotencyKey, () =>
+      guardTurn(deps, { accountId, destination }, params),
     )
   }
 
@@ -254,44 +223,33 @@ const retriedAttemptOf = (
   return isRetry ? earlier : undefined
 }
 
-const outcomeOfEarlier = async (
-  deps: Pick<GuardDeps, "lookUp" | "nowMs">,
-  earlier: CustodialSendAttempt,
-): Promise<EarlierOutcome> => {
-  const lookup = await deps.lookUp(earlier)
-  if (lookup.status === "unreadable") return HISTORY_UNREADABLE
-  if (lookup.status === "found") return { kind: "paid", payment: lookup.payment }
-  const isTooRecent = deps.nowMs() - earlier.lastSentAtMs < RULE_OUT_AFTER_MS
-  if (isTooRecent) return MAY_STILL_LAND
-  return RULED_OUT
-}
-
 /**
  * What an earlier attempt to the destination leaves in the way: its payment, found for
- * this request or another, a refusal while it can't be ruled out, or nothing once the
- * history shows it never paid. A history that can't be read is no answer: nothing is
- * sent over it, and the attempt stays to be looked for again.
+ * this request or another, while it is within `HELD_AFTER_LANDING_MS`; a refusal while it
+ * can't be ruled out; or nothing once the history shows it never paid, or once its payment
+ * landed long enough ago. A history that can't be read is no answer: nothing is sent over
+ * it, and the attempt stays to be looked for again.
  */
 const clearEarlier = async (
   { deps, store, destination }: SendPlace,
   earlier: CustodialSendAttempt,
   request: SendAttemptRequest,
 ): Promise<Refusal | undefined> => {
-  const outcome = await outcomeOfEarlier(deps, earlier)
-  switch (outcome.kind) {
-    case "paid": {
-      await store.settle(destination, earlier.idempotencyKey)
-      const kind = isSameRequest(earlier.request, request)
-        ? "foundThisSend"
-        : "foundEarlierPayment"
-      return { kind, payment: outcome.payment }
-    }
-    case "ruledOut":
-      await store.settle(destination, earlier.idempotencyKey)
-      return undefined
-    default:
-      return outcome
+  const lookup = await deps.lookUp(earlier)
+  if (lookup.status === "unreadable") return HISTORY_UNREADABLE
+  if (lookup.status === "found") {
+    await store.settle(destination, earlier.idempotencyKey)
+    const isPastHold = deps.nowMs() - earlier.lastSentAtMs >= HELD_AFTER_LANDING_MS
+    if (isPastHold) return undefined
+    const kind = isSameRequest(earlier.request, request)
+      ? "foundThisSend"
+      : "foundEarlierPayment"
+    return { kind, payment: lookup.payment }
   }
+  const isTooRecent = deps.nowMs() - earlier.lastSentAtMs < RULE_OUT_AFTER_MS
+  if (isTooRecent) return MAY_STILL_LAND
+  await store.settle(destination, earlier.idempotencyKey)
+  return undefined
 }
 
 const recordOf = async (
@@ -353,46 +311,4 @@ const findAfterConflict = async (
     if (lookup.status === "found") return lookup.payment
   }
   return undefined
-}
-
-/**
- * Takes back each stored attempt of the account whose payment landed, once it is past
- * `HELD_AFTER_LANDING_MS`. Left standing, a payment that landed would be taken for a
- * later send of the same amount to the destination, made on purpose, and that send would
- * never go out. A recent one stays, since its sender may still be retrying it; so does
- * one whose payment is missing, ruled out only by the look right before the next send.
- *
- * Meant for when the app shows the sender their history, not for any refresh of it. Each
- * destination is reconciled in its turn, never while a send to it is under way.
- */
-export const reconcileWith =
-  (deps: ReconcileDeps): SendAttemptReconciler =>
-  async () => {
-    const accountId = await deps.accountId()
-    if (!accountId) return
-    const store = deps.storeFor(accountId)
-    const isStoredRead = await store.isRead()
-    if (!isStoredRead) return
-    const reconciles = store
-      .destinations()
-      .map((destination) =>
-        deps.turns(turnKeyOf(accountId, destination), RECONCILE_TURN, () =>
-          reconcileTurn({ deps, store, destination }),
-        ),
-      )
-    await Promise.all(reconciles)
-  }
-
-const reconcileTurn = async ({
-  deps,
-  store,
-  destination,
-}: AttemptPlace<ReconcileDeps>): Promise<void> => {
-  const held = store.get(destination)
-  if (!held) return
-  const isStillHeld = deps.nowMs() - held.lastSentAtMs < HELD_AFTER_LANDING_MS
-  if (isStillHeld) return
-  const outcome = await outcomeOfEarlier(deps, held)
-  if (outcome.kind !== "paid") return
-  await store.settle(destination, held.idempotencyKey)
 }

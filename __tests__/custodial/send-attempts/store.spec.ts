@@ -300,14 +300,6 @@ describe("sendAttemptStoreFor", () => {
     expect(save).toHaveBeenCalledTimes(2)
   })
 
-  it("lists every destination it holds an attempt for", async () => {
-    const store = sendAttemptStoreFor(nextAccount(), storageWith())
-    await store.isRead()
-    await store.writeAhead("to:new", NEW)
-
-    expect(store.destinations()).toEqual(["to:kept", "to:new"])
-  })
-
   it("tries a failed write again, each time later, until one is stored", async () => {
     jest.useFakeTimers({ doNotFake: ["setImmediate"] })
     const save = jest

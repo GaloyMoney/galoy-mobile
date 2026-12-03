@@ -37,7 +37,6 @@ export const SEND_ATTEMPTS_RETRY_MAX_DELAY_MS = 30_000
  * - `isRead`: whether what an earlier launch kept has been read back, waiting for it as
  *   long as a send may; a read that failed is read again.
  * - `get`: the attempt to a destination still waiting for its outcome.
- * - `destinations`: every destination an attempt is held for.
  * - `writeAhead`: stores the attempt a send is about to make, before it goes out. False
  *   when it could not be stored in time: the send must not go out, as an app closed with
  *   it in flight would leave the next launch nothing to look for.
@@ -49,7 +48,6 @@ export const SEND_ATTEMPTS_RETRY_MAX_DELAY_MS = 30_000
 export type SendAttemptStore = {
   isRead: () => Promise<boolean>
   get: (destination: string) => CustodialSendAttempt | undefined
-  destinations: () => ReadonlyArray<string>
   writeAhead: (destination: string, attempt: CustodialSendAttempt) => Promise<boolean>
   settle: (destination: string, idempotencyKey: string) => Promise<void>
 }
@@ -170,13 +168,7 @@ const createSendAttemptStore = (
     ).then(noop, noop)
   }
 
-  return {
-    isRead,
-    get: (destination) => held.get(destination),
-    destinations: () => [...held.keys()],
-    writeAhead,
-    settle,
-  }
+  return { isRead, get: (destination) => held.get(destination), writeAhead, settle }
 }
 
 const stores = new Map<string, SendAttemptStore>()

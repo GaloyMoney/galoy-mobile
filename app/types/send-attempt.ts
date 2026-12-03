@@ -76,10 +76,3 @@ export type GuardSendParams<R> = {
 
 /** Runs a send so that one whose outcome was lost can never be paid again by another. */
 export type SendAttemptGuard = <R>(params: GuardSendParams<R>) => Promise<GuardedSend<R>>
-
-/**
- * Takes back each remembered attempt whose payment landed long enough ago that its sender
- * is no longer retrying it, so it can't be taken for a later send made on purpose. It
- * never rejects: an attempt it leaves stays for the next send to look for.
- */
-export type SendAttemptReconciler = () => Promise<void>
