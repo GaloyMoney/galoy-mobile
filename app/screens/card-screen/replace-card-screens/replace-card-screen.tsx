@@ -92,8 +92,11 @@ export const ReplaceCardScreen: React.FC = () => {
   const isShippingAddressReady = isRegisteredAddressSent
     ? hasRegisteredAddress
     : isCustomAddressValid
-  const isDeliveryContinueDisabled = !state.selectedDelivery || !isShippingAddressReady
-  const isSubmitDisabled = !isShippingAddressReady
+  const hasPhoneNumber = phone !== ""
+  /** Everything the request sends: the address and the courier's phone. */
+  const isRequestReady = isShippingAddressReady && hasPhoneNumber
+  const isDeliveryContinueDisabled = !state.selectedDelivery || !isRequestReady
+  const isSubmitDisabled = !isRequestReady
 
   const handleReportIssueContinue = useCallback(async () => {
     if (!state.selectedIssue) return
@@ -111,6 +114,8 @@ export const ReplaceCardScreen: React.FC = () => {
 
   const handleSubmit = useCallback(async () => {
     if (!state.selectedIssue) return
+    /** Fails closed on the same check that enables the buttons. */
+    if (!isRequestReady) return
 
     const isRequested = await replaceCard({
       cardId,
@@ -144,6 +149,7 @@ export const ReplaceCardScreen: React.FC = () => {
     replaceCard,
     cardId,
     state.selectedIssue,
+    isRequestReady,
     shippingAddress,
     phone,
     completeFlow,

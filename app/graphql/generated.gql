@@ -2085,6 +2085,7 @@ query personalDetails {
             postalCode
             country
             countryCode
+            phoneNumber
             __typename
           }
           __typename

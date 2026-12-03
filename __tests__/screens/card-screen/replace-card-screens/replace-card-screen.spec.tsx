@@ -1,8 +1,10 @@
 import React from "react"
+import { Pressable, Text } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { ReplaceCardScreen } from "@app/screens/card-screen/replace-card-screens/replace-card-screen"
+import * as SteppedCardLayoutModule from "@app/screens/card-screen/stepped-card-layout"
 import { ContextForScreen } from "../../helper"
 import { flushEffects } from "../../../helpers/flush-effects"
 
@@ -608,6 +610,79 @@ describe("ReplaceCardScreen", () => {
       expect(mockReplace).not.toHaveBeenCalled()
     })
 
+    describe("with no phone for the courier", () => {
+      beforeEach(() => {
+        mockUseShippingAddressData.mockReturnValue({
+          initialAddress: REGISTERED_ADDRESS,
+          phone: "",
+          loading: false,
+        })
+      })
+
+      afterEach(() => {
+        jest.restoreAllMocks()
+      })
+
+      it("keeps Continue off even with a full address", async () => {
+        const { getByText, queryByText } = render(
+          <ContextForScreen>
+            <ReplaceCardScreen />
+          </ContextForScreen>,
+        )
+
+        await flushEffects()
+
+        await act(async () => {
+          fireEvent.press(getByText("Damaged card"))
+        })
+        await act(async () => {
+          fireEvent.press(getByText("Continue"))
+        })
+        await act(async () => {
+          fireEvent.press(getByText("Standard delivery"))
+        })
+        await act(async () => {
+          fireEvent.press(getByText("Continue"))
+        })
+
+        expect(queryByText("Confirm replacement")).toBeNull()
+        expect(getByText("Delivery options")).toBeTruthy()
+      })
+
+      /** The button is forced past here, to prove the submit checks on its own. */
+      it("sends nothing even when Submit is pressed", async () => {
+        mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => {
+          const flow = actualUseReplaceCardFlow(...args)
+          return {
+            ...flow,
+            currentStep: "Confirm",
+            state: { ...flow.state, selectedIssue: "damaged" },
+          }
+        })
+        jest
+          .spyOn(SteppedCardLayoutModule, "SteppedCardLayout")
+          .mockImplementation(({ onButtonPress }) => (
+            <Pressable onPress={onButtonPress}>
+              <Text>Force submit</Text>
+            </Pressable>
+          ))
+
+        const { getByText } = render(
+          <ContextForScreen>
+            <ReplaceCardScreen />
+          </ContextForScreen>,
+        )
+
+        await flushEffects()
+
+        await act(async () => {
+          fireEvent.press(getByText("Force submit"))
+        })
+
+        expect(mockCardReplace).not.toHaveBeenCalled()
+      })
+    })
+
     it("requests nothing while no issue is picked", async () => {
       mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => ({
         ...actualUseReplaceCardFlow(...args),
@@ -731,6 +806,38 @@ describe("ReplaceCardScreen", () => {
       expect(mockCardReplace).toHaveBeenCalledWith(
         expect.objectContaining({ shippingAddress: REGISTERED_ADDRESS }),
       )
+    })
+
+    it("requests nothing when there is no phone for the courier", async () => {
+      mockUseShippingAddressData.mockReturnValue({
+        initialAddress: REGISTERED_ADDRESS,
+        phone: "",
+        loading: false,
+      })
+
+      const { getByText, getByRole } = render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(getByText("Damaged card"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Continue"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Submit request"))
+      })
+
+      expect(
+        getByRole("button", { name: "Submit request" }).props.accessibilityState,
+      ).toEqual(expect.objectContaining({ disabled: true }))
+      expect(getByText("Confirm replacement")).toBeTruthy()
+      expect(mockCardReplace).not.toHaveBeenCalled()
     })
 
     it("requests nothing when there is no registered address to send", async () => {
