@@ -11,22 +11,11 @@ const mockPreferredCurrencyData = {
   data: null as { preferredAmountCurrency: string } | null,
 }
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
-  useApolloClient: () => ({
-    writeQuery: jest.fn(),
+jest.mock("@app/hooks/use-preferred-amount-currency", () => ({
+  usePreferredAmountCurrency: () => ({
+    preferredAmountCurrency: mockPreferredCurrencyData.data?.preferredAmountCurrency,
+    savePreferredAmountCurrency: mockSavePreferredAmountCurrency,
   }),
-}))
-
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
-  usePreferredAmountCurrencyQuery: () => mockPreferredCurrencyData,
-}))
-
-jest.mock("@app/graphql/client-only-query", () => ({
-  PreferredAmountCurrency: { Display: "display", Default: "default" },
-  savePreferredAmountCurrency: (...args: readonly []) =>
-    mockSavePreferredAmountCurrency(...args),
 }))
 
 const stableCurrencyInfo = {
@@ -302,10 +291,7 @@ describe("AmountInputScreen", () => {
       )
       fireEvent.press(getByTestId("toggle-currency"))
 
-      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith(
-        expect.anything(),
-        "default",
-      )
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith("default")
     })
 
     it("saves the display currency when toggled back to it", () => {
@@ -324,10 +310,7 @@ describe("AmountInputScreen", () => {
       )
       fireEvent.press(getByTestId("toggle-currency"))
 
-      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith(
-        expect.anything(),
-        "display",
-      )
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith("display")
     })
 
     it("saves nothing until the user toggles or sets an amount", () => {

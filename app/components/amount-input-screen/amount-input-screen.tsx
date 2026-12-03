@@ -1,16 +1,12 @@
 import * as React from "react"
 import { useCallback, useEffect, useMemo, useReducer } from "react"
 
-import { useApolloClient } from "@apollo/client"
-
-import {
-  PreferredAmountCurrency,
-  savePreferredAmountCurrency,
-} from "@app/graphql/client-only-query"
-import { usePreferredAmountCurrencyQuery, WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from "@app/graphql/generated"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { usePreferredAmountCurrency } from "@app/hooks/use-preferred-amount-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
+import { PreferredAmountCurrency } from "@app/store/persistent-state/preferred-amount-currency"
 import {
   DisplayCurrency,
   greaterThan,
@@ -60,9 +56,8 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   } = useDisplayCurrency()
 
   const { LL } = useI18nContext()
-  const client = useApolloClient()
-  const { data: preferredData } = usePreferredAmountCurrencyQuery()
-  const preferredCurrency = preferredData?.preferredAmountCurrency
+  const { preferredAmountCurrency: preferredCurrency, savePreferredAmountCurrency } =
+    usePreferredAmountCurrency()
 
   const resolvedInitialAmount = useMemo(() => {
     if (initialAmount && initialAmount.amount !== undefined) return initialAmount
@@ -141,7 +136,6 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
 
   const savePreferredCurrency = (currency: WalletOrDisplayCurrency) =>
     savePreferredAmountCurrency(
-      client,
       currency === DisplayCurrency
         ? PreferredAmountCurrency.Display
         : PreferredAmountCurrency.Default,

@@ -1,5 +1,6 @@
 import { GALOY_INSTANCES, GaloyInstance, GaloyInstanceInput } from "@app/config"
 import { type LastTransferChoice } from "./last-transfer-choice"
+import { type PreferredAmountCurrency } from "./preferred-amount-currency"
 import { type StoredFiatCurrencies } from "./self-custodial-fiat-currencies"
 import { type StoredFiatRates } from "./self-custodial-fiat-rates"
 import { AccountMode } from "@app/types/account"
@@ -370,6 +371,10 @@ type PersistentState_24 = Omit<PersistentState_23, "schemaVersion"> & {
   // screen opens where they left it. Optional and unset reads as "never chosen", which
   // keeps the screen's own default, so it needs no schema bump.
   lastTransferChoiceByAccountId?: Record<string, LastTransferChoice>
+  // The currency Send's and Receive's keypads open in, per account. It lived on the Apollo
+  // cache, which is never restored for a self-custodial account, so it reset on restart.
+  // Optional and unset reads as "never chosen", so it needs no schema bump.
+  preferredAmountCurrencyByAccountId?: Record<string, PreferredAmountCurrency>
 }
 
 const migrate24ToCurrent = (state: PersistentState_24): Promise<PersistentState> =>

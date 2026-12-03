@@ -15,12 +15,7 @@ import { InfoSection } from "@app/components/card-screen"
 import { ErrorMsgBottomSheet } from "@app/components/error-msg-bottom-sheet"
 import { Screen } from "@app/components/screen"
 import { SuccessGlow } from "@app/components/success-glow"
-import { PreferredAmountCurrency } from "@app/graphql/client-only-query"
-import {
-  Transaction,
-  usePreferredAmountCurrencyQuery,
-  WalletCurrency,
-} from "@app/graphql/generated"
+import { Transaction, WalletCurrency } from "@app/graphql/generated"
 import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { isIdempotencyConflict } from "@app/graphql/is-idempotency-conflict"
 import { useClipboard, useDisplayCurrency } from "@app/hooks"
@@ -28,6 +23,7 @@ import { useAccessibilityAnnouncement } from "@app/hooks/use-accessibility-annou
 import { useAmountSliderHint } from "@app/hooks/use-amount-slider-hint"
 import { useInitialAccessibilityFocus } from "@app/hooks/use-initial-accessibility-focus"
 import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
+import { usePreferredAmountCurrency } from "@app/hooks/use-preferred-amount-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import {
@@ -42,6 +38,7 @@ import {
   ZeroBtcMoneyAmount,
   ZeroUsdMoneyAmount,
 } from "@app/types/amounts"
+import { PreferredAmountCurrency } from "@app/store/persistent-state/preferred-amount-currency"
 import { useSendDustWarning } from "@app/self-custodial/hooks"
 import { logPaymentAttempt, logPaymentResult } from "@app/utils/analytics"
 import { reportError } from "@app/utils/error-logging"
@@ -147,10 +144,10 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
   /** A typed amount reads back in the currency the sender last swapped the keypad to; a
    *  fixed amount leads with the display currency, as amount entry does. */
-  const { data: preferredData } = usePreferredAmountCurrencyQuery()
+  const { preferredAmountCurrency } = usePreferredAmountCurrency()
   const leadsWithWalletCurrency =
     paymentDetail.canSetAmount &&
-    preferredData?.preferredAmountCurrency === PreferredAmountCurrency.Default
+    preferredAmountCurrency === PreferredAmountCurrency.Default
 
   const { btcWallet, usdWallet } = useSendBalances()
 
