@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { NavigationProp, useNavigation } from "@react-navigation/native"
 import { View, ActivityIndicator, Animated, Easing } from "react-native"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
@@ -360,6 +367,16 @@ const ConversionDetailsScreenContent = ({
   ).current
   const highlightedId =
     focusedInputValues?.id ?? (hadInitialFocus.current ? undefined : initialFocusId)
+
+  /** The display currency (USD is the fallback) and the wallets can resolve after the first
+   *  render, which moves initialFocusId. Until the initial focus lands, the highlight jumps
+   *  to it before paint instead of fading over from the input it guessed first. */
+  useLayoutEffect(() => {
+    if (hadInitialFocus.current) return
+    ;[ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].forEach(
+      (type) => inputAnimations[type].setValue(type === initialFocusId ? 1 : 0),
+    )
+  }, [initialFocusId, inputAnimations, hadInitialFocus])
 
   useEffect(() => {
     const focusedId = highlightedId
