@@ -1,5 +1,4 @@
 import {
-  CARD_TRANSFER_ATTEMPT_TTL_MS,
   CardTopUpAttempt,
   CardWithdrawalAttempt,
   forgetCardTopUpAttempt,
@@ -29,21 +28,20 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
 }))
 
 const ACCOUNT_ID = "account-1"
-const NOW_MS = 1_800_000_000_000
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const topUp: CardTopUpAttempt = {
   intentId: "intent-1",
   destination: "lnbcrt214200n1invoice",
   amountSats: 21420,
   expiresAt: "2026-11-30T20:00:00Z",
-  recordedAtMs: NOW_MS,
+  walletId: "btc-wallet-id",
 }
 
 const withdrawal: CardWithdrawalAttempt = {
   idempotencyKey: "key-1",
   amountSats: 21420,
   isReceived: false,
-  recordedAtMs: NOW_MS,
 }
 
 describe("card transfer attempts", () => {
@@ -52,33 +50,41 @@ describe("card transfer attempts", () => {
     mockGetItem.mockClear()
   })
 
+  /** Reads what's kept as it would be read days from now. */
+  const daysLater = async <T>(read: () => Promise<T>): Promise<T> => {
+    const now = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 7 * DAY_MS)
+    try {
+      return await read()
+    } finally {
+      now.mockRestore()
+    }
+  }
+
   describe("a top-up", () => {
     it("is read back as it was kept", async () => {
       await saveCardTopUpAttempt(ACCOUNT_ID, topUp)
 
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID, NOW_MS)).toEqual(topUp)
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toEqual(topUp)
     })
 
     it("is nothing once forgotten", async () => {
       await saveCardTopUpAttempt(ACCOUNT_ID, topUp)
       await forgetCardTopUpAttempt(ACCOUNT_ID)
 
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID, NOW_MS)).toBeNull()
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
     })
 
     it("is kept for its account only", async () => {
       await saveCardTopUpAttempt(ACCOUNT_ID, topUp)
 
-      expect(await loadCardTopUpAttempt("account-2", NOW_MS)).toBeNull()
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID, NOW_MS)).toBeNull()
+      expect(await loadCardTopUpAttempt("account-2")).toBeNull()
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
     })
 
-    it("lapses a day after it was kept", async () => {
+    it("stays kept however old until its outcome forgets it", async () => {
       await saveCardTopUpAttempt(ACCOUNT_ID, topUp)
-      const lapsedAt = NOW_MS + CARD_TRANSFER_ATTEMPT_TTL_MS
 
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID, lapsedAt - 1)).toEqual(topUp)
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID, lapsedAt)).toBeNull()
+      expect(await daysLater(() => loadCardTopUpAttempt(ACCOUNT_ID))).toEqual(topUp)
     })
 
     it("reads what no longer parses as one as nothing", async () => {
@@ -87,19 +93,13 @@ describe("card transfer attempts", () => {
         JSON.stringify({ intentId: "intent-1" }),
       )
 
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID, NOW_MS)).toBeNull()
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
     })
 
     it("throws when it can't be read, rather than reading as nothing", async () => {
       mockGetItem.mockRejectedValueOnce(new Error("disk"))
 
-      await expect(loadCardTopUpAttempt(ACCOUNT_ID, NOW_MS)).rejects.toThrow("disk")
-    })
-
-    it("reads as now when no time is given", async () => {
-      await saveCardTopUpAttempt(ACCOUNT_ID, { ...topUp, recordedAtMs: Date.now() })
-
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).not.toBeNull()
+      await expect(loadCardTopUpAttempt(ACCOUNT_ID)).rejects.toThrow("disk")
     })
   })
 
@@ -107,29 +107,31 @@ describe("card transfer attempts", () => {
     it("is read back as it was kept", async () => {
       await saveCardWithdrawalAttempt(ACCOUNT_ID, withdrawal)
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID, NOW_MS)).toEqual(withdrawal)
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toEqual(withdrawal)
     })
 
     it("is nothing once forgotten", async () => {
       await saveCardWithdrawalAttempt(ACCOUNT_ID, withdrawal)
       await forgetCardWithdrawalAttempt(ACCOUNT_ID)
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID, NOW_MS)).toBeNull()
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
     })
 
-    it("lapses a day after it was kept while its answer is lost", async () => {
+    it("stays kept however old while its answer is lost", async () => {
       await saveCardWithdrawalAttempt(ACCOUNT_ID, withdrawal)
-      const lapsedAt = NOW_MS + CARD_TRANSFER_ATTEMPT_TTL_MS
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID, lapsedAt)).toBeNull()
+      expect(await daysLater(() => loadCardWithdrawalAttempt(ACCOUNT_ID))).toEqual(
+        withdrawal,
+      )
     })
 
     it("stays kept however old once blink-card left it in review", async () => {
       const received = { ...withdrawal, isReceived: true }
       await saveCardWithdrawalAttempt(ACCOUNT_ID, received)
-      const weekLater = NOW_MS + 7 * CARD_TRANSFER_ATTEMPT_TTL_MS
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID, weekLater)).toEqual(received)
+      expect(await daysLater(() => loadCardWithdrawalAttempt(ACCOUNT_ID))).toEqual(
+        received,
+      )
     })
 
     it("reads what no longer parses as one as nothing", async () => {
@@ -138,16 +140,7 @@ describe("card transfer attempts", () => {
         JSON.stringify({ idempotencyKey: "key-1", amountSats: "21420" }),
       )
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID, NOW_MS)).toBeNull()
-    })
-
-    it("reads as now when no time is given", async () => {
-      await saveCardWithdrawalAttempt(ACCOUNT_ID, {
-        ...withdrawal,
-        recordedAtMs: Date.now(),
-      })
-
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).not.toBeNull()
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
     })
   })
 })

@@ -5,6 +5,8 @@ import {
   CardCollateralDepositMethod,
   HomeAuthedDocument,
   PaymentSendResult,
+  TxDirection,
+  TxStatus,
 } from "@app/graphql/generated"
 import {
   CardTopUpAttempt,
@@ -50,6 +52,9 @@ const mockPay = jest.fn()
 let mockPaying = false
 const mockReadDeposit = jest.fn()
 let mockReading = false
+const mockReadPayments = jest.fn()
+let mockReadingPayments = false
+let mockNetwork: string | undefined = "regtest"
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
   useLnInvoicePaymentSendMutation: () => [mockPay, { loading: mockPaying }],
@@ -57,6 +62,18 @@ jest.mock("@app/graphql/generated", () => ({
     mockReadDeposit,
     { loading: mockReading },
   ],
+  useSendAttemptByPaymentHashLazyQuery: () => [
+    mockReadPayments,
+    { loading: mockReadingPayments },
+  ],
+  useHomeUnauthedQuery: () => ({ data: { globals: { network: mockNetwork } } }),
+}))
+
+const KEPT_PAYMENT_HASH = "kept-payment-hash"
+const mockPaymentHashOf = jest.fn()
+jest.mock("@blinkbitcoin/blink-client", () => ({
+  ...jest.requireActual("@blinkbitcoin/blink-client"),
+  getHashFromInvoice: (...args: unknown[]) => mockPaymentHashOf(...args),
 }))
 
 const mockLL = {
@@ -67,6 +84,7 @@ const mockLL = {
       tooManyPending: () => "Too many top-ups waiting",
       earlierTransferArrived: () => "Your last transfer already went through",
       earlierTransferPending: () => "Your last transfer is still being confirmed",
+      inReview: () => "We're checking this transfer",
     },
   },
 }
@@ -104,7 +122,7 @@ const keptAttempt = (overrides: Partial<CardTopUpAttempt> = {}): CardTopUpAttemp
   destination: "lnbcrt214200n1kept",
   amountSats: 21420,
   expiresAt: PAYABLE_UNTIL,
-  recordedAtMs: Date.now(),
+  walletId: "btc-wallet-id",
   ...overrides,
 })
 
@@ -118,6 +136,31 @@ const depositAt = (status: CardCollateralDepositIntentStatus | null) => ({
     cardCollateralDepositIntent: status ? { id: "intent-0", status } : null,
   },
 })
+
+/** The paying wallet's own record of the kept invoice, one transaction per status. */
+const walletRecordOf = (direction: TxDirection, statuses: TxStatus[]) => ({
+  data: {
+    me: {
+      id: "user-1",
+      defaultAccount: {
+        id: ACCOUNT_ID,
+        walletById: {
+          id: "btc-wallet-id",
+          transactionsByPaymentHash: statuses.map((status, index) => ({
+            id: `tx-${index}`,
+            status,
+            direction,
+            createdAt: 1,
+          })),
+        },
+      },
+    },
+  },
+})
+
+/** Sends from the paying wallet, one per status. */
+const walletRecord = (...statuses: TxStatus[]) =>
+  walletRecordOf(TxDirection.Send, statuses)
 
 const paidWith = (status: PaymentSendResult, message?: string) => ({
   data: {
@@ -140,7 +183,11 @@ describe("useCardTopUp", () => {
     mockCreating = false
     mockPaying = false
     mockReading = false
+    mockReadingPayments = false
+    mockNetwork = "regtest"
     mockCreate.mockResolvedValue({ intent })
+    mockPaymentHashOf.mockReturnValue(KEPT_PAYMENT_HASH)
+    mockReadPayments.mockResolvedValue(walletRecord())
     mockPay.mockResolvedValue(paidWith(PaymentSendResult.Success))
   })
 
@@ -330,6 +377,11 @@ describe("useCardTopUp", () => {
     mockReading = true
     rerender({})
     expect(result.current.loading).toBe(true)
+
+    mockReading = false
+    mockReadingPayments = true
+    rerender({})
+    expect(result.current.loading).toBe(true)
   })
 
   it("keeps the deposit before its invoice is paid, and forgets it once paid", async () => {
@@ -509,15 +561,84 @@ describe("useCardTopUp", () => {
       expect(await kept()).toMatchObject({ intentId: "intent-0" })
     })
 
-    const unpaidStatuses = [
-      CardCollateralDepositIntentStatus.Expired,
-      CardCollateralDepositIntentStatus.Failed,
-      null,
-    ]
-    unpaidStatuses.forEach((status) =>
-      it(`starts a new deposit once the kept one reads ${status ?? "unknown"}`, async () => {
+    it("tells a kept deposit blink-card couldn't credit is with support, and moves nothing", async () => {
+      keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+      mockReadDeposit.mockResolvedValue(
+        depositAt(CardCollateralDepositIntentStatus.Failed),
+      )
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result)
+
+      expect(result.current.errorMessage).toBe("We're checking this transfer")
+      expect(mockCreate).not.toHaveBeenCalled()
+      expect(mockPay).not.toHaveBeenCalled()
+      expect(await kept()).toBeNull()
+    })
+
+    const unlandedStatuses = [CardCollateralDepositIntentStatus.Expired, null]
+    unlandedStatuses.forEach((status) => {
+      const read = status ?? "unknown"
+
+      it(`asks the paying wallet about a kept deposit that reads ${read}`, async () => {
+        keep(keptAttempt({ expiresAt: EXPIRED_AT, walletId: "usd-wallet-id" }))
+        mockReadDeposit.mockResolvedValue(depositAt(status))
+        const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+        await run(result)
+
+        expect(mockPaymentHashOf).toHaveBeenCalledWith("lnbcrt214200n1kept", "regtest")
+        expect(mockReadPayments).toHaveBeenCalledWith({
+          variables: { walletId: "usd-wallet-id", paymentHash: KEPT_PAYMENT_HASH },
+        })
+      })
+
+      it(`tells a kept deposit that reads ${read} but was paid went through, and moves nothing`, async () => {
         keep(keptAttempt({ expiresAt: EXPIRED_AT }))
         mockReadDeposit.mockResolvedValue(depositAt(status))
+        mockReadPayments.mockResolvedValue(walletRecord(TxStatus.Success))
+        const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+        await run(result)
+
+        expect(result.current.errorMessage).toBe(
+          "Your last transfer already went through",
+        )
+        expect(mockCreate).not.toHaveBeenCalled()
+        expect(mockPay).not.toHaveBeenCalled()
+        expect(await kept()).toBeNull()
+      })
+
+      it(`starts no other deposit while a kept one that reads ${read} is still being paid`, async () => {
+        keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+        mockReadDeposit.mockResolvedValue(depositAt(status))
+        mockReadPayments.mockResolvedValue(walletRecord(TxStatus.Pending))
+        const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+        await run(result)
+
+        expect(result.current.errorMessage).toBe(
+          "Your last transfer is still being confirmed",
+        )
+        expect(mockCreate).not.toHaveBeenCalled()
+        expect(await kept()).toMatchObject({ intentId: "intent-0" })
+      })
+    })
+
+    const unpaidCases = unlandedStatuses.flatMap((status) => [
+      { status, label: "no payment", record: walletRecord() },
+      {
+        status,
+        label: "only a payment received under its hash",
+        record: walletRecordOf(TxDirection.Receive, [TxStatus.Success]),
+      },
+      { status, label: "only a failed payment", record: walletRecord(TxStatus.Failure) },
+    ])
+    unpaidCases.forEach(({ status, label, record }) =>
+      it(`starts a new deposit once a kept one that reads ${status ?? "unknown"} has ${label}`, async () => {
+        keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+        mockReadDeposit.mockResolvedValue(depositAt(status))
+        mockReadPayments.mockResolvedValue(record)
         const { result } = renderHook(() => useCardTopUp({ onSuccess }))
 
         await run(result)
@@ -532,6 +653,112 @@ describe("useCardTopUp", () => {
         expect(onSuccess).toHaveBeenCalledTimes(1)
       }),
     )
+
+    const unreadableRecords = [
+      {
+        label: "the wallet can't be asked",
+        record: { data: undefined, error: new Error("offline") },
+      },
+      { label: "the wallet has no record to read", record: { data: { me: null } } },
+    ]
+    unreadableRecords.forEach(({ label, record }) =>
+      it(`moves nothing when ${label} about an expired kept deposit`, async () => {
+        keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+        mockReadDeposit.mockResolvedValue(
+          depositAt(CardCollateralDepositIntentStatus.Expired),
+        )
+        mockReadPayments.mockResolvedValue(record)
+        const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+        await run(result)
+
+        expect(result.current.errorMessage).toBe("Something went wrong")
+        expect(mockCreate).not.toHaveBeenCalled()
+        expect(await kept()).toMatchObject({ intentId: "intent-0" })
+      }),
+    )
+
+    it("reports a wallet answer without a record as such", async () => {
+      keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+      mockReadDeposit.mockResolvedValue(
+        depositAt(CardCollateralDepositIntentStatus.Expired),
+      )
+      mockReadPayments.mockResolvedValue({ data: { me: null } })
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result)
+
+      expect(mockRecordAppError).toHaveBeenCalledWith(
+        new Error("Card deposit payment without a wallet record"),
+      )
+    })
+
+    const unreadableInvoices = [
+      {
+        label: "the kept invoice can't be read for its payment",
+        unreadable: () =>
+          mockPaymentHashOf.mockImplementation(() => {
+            throw new Error("Invalid invoice")
+          }),
+      },
+      {
+        label: "the network the invoice is for isn't known yet",
+        unreadable: () => {
+          mockNetwork = undefined
+        },
+      },
+    ]
+    unreadableInvoices.forEach(({ label, unreadable }) =>
+      it(`moves nothing when ${label}`, async () => {
+        keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+        mockReadDeposit.mockResolvedValue(
+          depositAt(CardCollateralDepositIntentStatus.Expired),
+        )
+        unreadable()
+        const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+        await run(result)
+
+        expect(mockReadPayments).not.toHaveBeenCalled()
+        expect(mockCreate).not.toHaveBeenCalled()
+        expect(await kept()).toMatchObject({ intentId: "intent-0" })
+      }),
+    )
+
+    it("asks where a kept deposit stands before paying it from another wallet", async () => {
+      keep(keptAttempt())
+      mockReadDeposit.mockResolvedValue(
+        depositAt(CardCollateralDepositIntentStatus.Pending),
+      )
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      await run(result, { ...request, walletId: "usd-wallet-id" })
+
+      expect(mockReadDeposit).toHaveBeenCalled()
+      expect(mockPay).not.toHaveBeenCalled()
+      expect(mockCreate).not.toHaveBeenCalled()
+    })
+
+    it("still asks where a deposit kept days ago stands, never a second one", async () => {
+      keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+      const daysLater = Date.now() + 3 * 24 * 60 * 60 * 1000
+      const now = jest.spyOn(Date, "now").mockReturnValue(daysLater)
+      mockReadDeposit.mockResolvedValue(
+        depositAt(CardCollateralDepositIntentStatus.Expired),
+      )
+      mockReadPayments.mockResolvedValue(walletRecord(TxStatus.Success))
+      const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+      try {
+        await run(result)
+      } finally {
+        now.mockRestore()
+      }
+
+      expect(mockReadDeposit).toHaveBeenCalled()
+      expect(mockCreate).not.toHaveBeenCalled()
+      expect(result.current.errorMessage).toBe("Your last transfer already went through")
+    })
 
     it("moves nothing when blink-card can't say where the kept deposit stands", async () => {
       keep(keptAttempt({ amountSats: 10000 }))

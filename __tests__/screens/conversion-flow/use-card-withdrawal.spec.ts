@@ -96,9 +96,6 @@ const refusal = (code: string) =>
     graphQLErrors: [new GraphQLError("Refused", { extensions: { code } })],
   })
 
-/** What blink-card answers a key it holds for another amount with. */
-const keyTaken = () => refusal("INVALID_INPUT")
-
 /** What an earlier move left kept, as the screen or the app left it. */
 const keptAttempt = (
   overrides: Partial<CardWithdrawalAttempt> = {},
@@ -106,7 +103,6 @@ const keptAttempt = (
   idempotencyKey: "key-0",
   amountSats: 21420,
   isReceived: false,
-  recordedAtMs: Date.now(),
   ...overrides,
 })
 
@@ -444,7 +440,7 @@ describe("useCardWithdrawal", () => {
       expect(onSuccess).toHaveBeenCalledTimes(1)
     })
 
-    it("sends another amount under the kept key when the earlier one never arrived", async () => {
+    it("asks for an unanswered move exactly as it went out before another amount", async () => {
       keep(keptAttempt())
       const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
 
@@ -452,12 +448,31 @@ describe("useCardWithdrawal", () => {
         await result.current.execute({ amountSats: 5000 })
       })
 
-      expect(sentRequests()).toEqual([{ amountSats: 5000, idempotencyKey: "key-0" }])
-      expect(onSuccess).toHaveBeenCalledTimes(1)
+      expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
+      expect(result.current.errorMessage).toBe("Your last transfer already went through")
+      expect(onSuccess).not.toHaveBeenCalled()
       expect(await kept()).toBeNull()
     })
 
-    it("keeps another amount in review under the kept key", async () => {
+    it("moves another amount under a new key once the unanswered move was refused", async () => {
+      keep(keptAttempt())
+      mockWithdraw
+        .mockRejectedValueOnce(refusal("INSUFFICIENT_CARD_BALANCE"))
+        .mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
+      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
+
+      await act(async () => {
+        await result.current.execute({ amountSats: 5000 })
+      })
+
+      expect(sentRequests()).toEqual([
+        { amountSats: 21420, idempotencyKey: "key-0" },
+        { amountSats: 5000, idempotencyKey: "key-1" },
+      ])
+      expect(onSuccess).toHaveBeenCalledTimes(1)
+    })
+
+    it("keeps an unanswered move that blink-card left in review as received", async () => {
       keep(keptAttempt())
       mockWithdraw.mockResolvedValue(
         withdrawalAt(CardCollateralWithdrawalStatus.InReview),
@@ -468,52 +483,76 @@ describe("useCardWithdrawal", () => {
         await result.current.execute({ amountSats: 5000 })
       })
 
+      expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
+      expect(result.current.errorMessage).toBe("We're checking this transfer")
       expect(await kept()).toMatchObject({
         idempotencyKey: "key-0",
-        amountSats: 5000,
+        amountSats: 21420,
         isReceived: true,
       })
     })
 
-    it("reads the earlier withdrawal when blink-card holds the kept key for it", async () => {
+    it("keeps an unanswered move while asking for it again gets no answer", async () => {
       keep(keptAttempt())
-      mockWithdraw
-        .mockRejectedValueOnce(keyTaken())
-        .mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
+      mockWithdraw.mockRejectedValueOnce(new Error("Network request failed"))
       const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
 
       await act(async () => {
         await result.current.execute({ amountSats: 5000 })
       })
 
+      expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
+      expect(result.current.errorMessage).toBe("Network request failed")
+      expect(mockUuid).not.toHaveBeenCalled()
+      expect(await kept()).toEqual(keptAttempt())
+    })
+
+    it("keeps each move's own amount, so a lost answer after a change of amount is asked for as it went out", async () => {
+      keep(keptAttempt())
+      mockWithdraw
+        .mockRejectedValueOnce(refusal("INSUFFICIENT_CARD_BALANCE"))
+        .mockRejectedValueOnce(new Error("Network request failed"))
+        .mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
+      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
+
+      await act(async () => {
+        await result.current.execute({ amountSats: 5000 })
+      })
+      expect(await kept()).toEqual({
+        idempotencyKey: "key-1",
+        amountSats: 5000,
+        isReceived: false,
+      })
+
+      await act(async () => {
+        await result.current.execute({ amountSats: 7000 })
+      })
+
       expect(sentRequests()).toEqual([
-        { amountSats: 5000, idempotencyKey: "key-0" },
         { amountSats: 21420, idempotencyKey: "key-0" },
+        { amountSats: 5000, idempotencyKey: "key-1" },
+        { amountSats: 5000, idempotencyKey: "key-1" },
       ])
       expect(result.current.errorMessage).toBe("Your last transfer already went through")
       expect(onSuccess).not.toHaveBeenCalled()
     })
 
-    it("forgets a key blink-card holds for an amount nothing kept names", async () => {
+    it("still asks for a move kept days ago, never under a new key", async () => {
       keep(keptAttempt())
-      mockWithdraw.mockRejectedValueOnce(keyTaken())
+      const daysLater = Date.now() + 3 * 24 * 60 * 60 * 1000
+      const now = jest.spyOn(Date, "now").mockReturnValue(daysLater)
       const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
 
-      await run(result)
+      try {
+        await act(async () => {
+          await result.current.execute({ amountSats: 5000 })
+        })
+      } finally {
+        now.mockRestore()
+      }
 
-      expect(result.current.errorMessage).toBe("Something went wrong")
-      expect(await kept()).toBeNull()
-    })
-
-    it("forgets a key in review that blink-card holds for another amount", async () => {
-      keep(keptAttempt({ isReceived: true }))
-      mockWithdraw.mockRejectedValueOnce(keyTaken())
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
-
-      await run(result)
-
-      expect(result.current.errorMessage).toBe("Something went wrong")
-      expect(await kept()).toBeNull()
+      expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
+      expect(mockUuid).not.toHaveBeenCalled()
     })
 
     it("keeps a withdrawal in review when reading it comes back empty", async () => {
