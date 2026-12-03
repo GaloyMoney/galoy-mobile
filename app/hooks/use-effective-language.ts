@@ -5,7 +5,6 @@ import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { usePersistentStateContext } from "@app/store/persistent-state"
 import {
   chosenCustodialLanguage,
-  getPhoneLanguageSent,
   withoutPhoneLanguageSent,
 } from "@app/store/persistent-state/phone-language-sent"
 import {
@@ -13,6 +12,7 @@ import {
   withSelfCustodialLanguage,
 } from "@app/store/persistent-state/self-custodial-language"
 import { AccountType } from "@app/types/wallet"
+import { languageWrites } from "@app/utils/language-writes"
 
 import { useAccountRegistry } from "./use-account-registry"
 
@@ -37,10 +37,6 @@ export const useEffectiveLanguage = (): EffectiveLanguageReturn => {
     useUserUpdateLanguageMutation()
 
   const me = data?.me
-  const userId = me?.id
-  const hasPhoneLanguageSent = Boolean(
-    userId && getPhoneLanguageSent(persistentState, userId),
-  )
 
   const setLanguageSelfCustodial = useCallback(
     async (language: string) => {
@@ -49,16 +45,22 @@ export const useEffectiveLanguage = (): EffectiveLanguageReturn => {
     [updateState],
   )
 
+  /** A pick takes its turn with the phone-language sync and supersedes it. Once core
+   *  saved it, what was sent for the member no longer stands for Default, whether or not
+   *  anything was sent, and even if it's the same language. */
   const setLanguageCustodial = useCallback(
-    async (language: string) => {
-      const { data: result } = await updateLanguageMutation({
-        variables: { input: { language } },
-      })
-      const isSaved = result?.userUpdateLanguage.errors.length === 0
-      if (!isSaved || !userId || !hasPhoneLanguageSent) return
-      updateState((prev) => prev && withoutPhoneLanguageSent(prev, userId))
-    },
-    [updateLanguageMutation, updateState, userId, hasPhoneLanguageSent],
+    (language: string) =>
+      languageWrites.writePick(async () => {
+        const { data: result } = await updateLanguageMutation({
+          variables: { input: { language } },
+        })
+        const payload = result?.userUpdateLanguage
+        const isSaved = payload?.errors.length === 0
+        const pickedBy = isSaved ? payload?.user?.id : undefined
+        if (!pickedBy) return
+        updateState((prev) => prev && withoutPhoneLanguageSent(prev, pickedBy))
+      }),
+    [updateLanguageMutation, updateState],
   )
 
   if (isSelfCustodial) {
