@@ -1,5 +1,5 @@
 import React from "react"
-import { render } from "@testing-library/react-native"
+import { fireEvent, render } from "@testing-library/react-native"
 
 import { WalletCurrency } from "@app/graphql/generated"
 import { AmountInputScreen } from "@app/components/amount-input-screen/amount-input-screen"
@@ -82,10 +82,16 @@ jest.mock("@app/i18n/i18n-react", () => ({
 }))
 
 jest.mock("@app/components/amount-input-screen/amount-input-screen-ui", () => ({
-  AmountInputScreenUI: (props: Record<string, string | boolean | undefined>) => {
+  AmountInputScreenUI: (
+    props: Record<string, string | boolean | (() => void) | undefined>,
+  ) => {
     const ReactNative = jest.requireActual("react-native")
     return (
       <ReactNative.View testID="amount-input-screen-ui">
+        <ReactNative.Pressable
+          testID="toggle-currency"
+          onPress={props.onToggleCurrency as (() => void) | undefined}
+        />
         <ReactNative.Text testID="primary-code">
           {props.primaryCurrencyCode}
         </ReactNative.Text>
@@ -278,5 +284,61 @@ describe("AmountInputScreen", () => {
     expect(getByTestId("error-message").props.children).toBe(
       "Exceeds available balance: 100,000 SAT",
     )
+  })
+
+  describe("preferred currency", () => {
+    it("saves the swapped-to currency as soon as the currency is toggled", () => {
+      mockGetSecondaryAmount.mockReturnValue({
+        amount: 0,
+        currency: WalletCurrency.Btc,
+        currencyCode: "SAT",
+      })
+
+      const { getByTestId } = render(
+        <AmountInputScreen
+          walletCurrency={WalletCurrency.Btc}
+          convertMoneyAmount={mockConvertMoneyAmount}
+        />,
+      )
+      fireEvent.press(getByTestId("toggle-currency"))
+
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith(
+        expect.anything(),
+        "default",
+      )
+    })
+
+    it("saves the display currency when toggled back to it", () => {
+      mockPreferredCurrencyData.data = { preferredAmountCurrency: "default" }
+      mockGetSecondaryAmount.mockReturnValue({
+        amount: 0,
+        currency: "DisplayCurrency",
+        currencyCode: "USD",
+      })
+
+      const { getByTestId } = render(
+        <AmountInputScreen
+          walletCurrency={WalletCurrency.Btc}
+          convertMoneyAmount={mockConvertMoneyAmount}
+        />,
+      )
+      fireEvent.press(getByTestId("toggle-currency"))
+
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith(
+        expect.anything(),
+        "display",
+      )
+    })
+
+    it("saves nothing until the user toggles or sets an amount", () => {
+      render(
+        <AmountInputScreen
+          walletCurrency={WalletCurrency.Btc}
+          convertMoneyAmount={mockConvertMoneyAmount}
+        />,
+      )
+
+      expect(mockSavePreferredAmountCurrency).not.toHaveBeenCalled()
+    })
   })
 })

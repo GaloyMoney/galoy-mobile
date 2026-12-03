@@ -139,20 +139,27 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
     [currencyInfo],
   )
 
+  const savePreferredCurrency = (currency: WalletOrDisplayCurrency) =>
+    savePreferredAmountCurrency(
+      client,
+      currency === DisplayCurrency
+        ? PreferredAmountCurrency.Display
+        : PreferredAmountCurrency.Default,
+    )
+
+  /** The swap is saved as soon as it is made, as Send's keypad does, so the next keypad
+   *  opens in it even when this one is closed without setting an amount. */
   const onToggleCurrency =
     secondaryNewAmount &&
     (() => {
       setNumberPadAmount(secondaryNewAmount)
+      savePreferredCurrency(secondaryNewAmount.currency)
     })
 
   const onSetAmountPress =
     setAmount &&
     (() => {
-      const flag =
-        numberPadState.currency === DisplayCurrency
-          ? PreferredAmountCurrency.Display
-          : PreferredAmountCurrency.Default
-      savePreferredAmountCurrency(client, flag)
+      savePreferredCurrency(numberPadState.currency)
       setAmount(newPrimaryAmount)
     })
 
