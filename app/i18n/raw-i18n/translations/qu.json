@@ -3345,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink tarjeta pagana lista",
-      "effectiveDate": "Julio 1, 2026 manta puriq",
+      "effectiveDate": "{date} manta puriq",
       "sections": {
         "cardFees": "Tarjeta paganakuna",
         "transactionFees": "Ranti-rantikuy paganakuna",
@@ -3367,13 +3367,9 @@
           "title": "Hawa suyu ranti-rantikuy pagana",
           "subtitle": "Sapa ranti-rantikuypi USD dolarmanta huk qullqipi churasqa"
         },
-        "maximumOverdraft": {
-          "title": "Aswan hatun sobregiro",
-          "subtitle": "7 p'unchawpi kutichina"
-        },
-        "lateRepaymentFee": {
-          "title": "Qhipaman kutichiy pagana",
-          "subtitle": "Cobrakun sichus sobregiro mana 7 p'unchawpi kutichisqachu"
+        "noOverdraft": {
+          "title": "Sobregiroqa mana saqillasqachu",
+          "value": "Mana kanchu"
         }
       },
       "btcConversion": {
@@ -3381,16 +3377,12 @@
         "body": "Ranti-rantikuy BTC-ta USD-man tikrayta munaptin, tikray kunan pacha cambio precio-wan ruwakun, chaymi tikray costo-ta rikuchiq marga-ta churayta atin."
       },
       "feesUpdateNotice": {
-        "text": "Paganakunaqa mit'anmanta mit'anmanta musuqchakuyta atinku. Blink-qa 30 p'unchaw ñawpaqta willanqa ima pagana tikraypas ruwakunanpaq, kayman hina:",
+        "text": "Blink Orange nisqapa socio paganan, kanman chayqa, Blink-pam, manataq kay paganakuna listapichu. Tarjetapa paganankunaqa mit'anmanta mit'anmanta musuqchakuyta atinku, 30 p'unchaw ñawpaqta willaspa, kayman hina:",
         "linkText": "Tarjeta apaq rimanakuy"
       },
       "creditModeNotice": "Kredito ruway kunan mana purichkanchu. Sichus Kredito ruway purichisqa, chay interes precios, paganakuna, factura derechos willakuykuna qusqa kanqa ruway ñawpaqta.",
       "additionalDetails": {
         "title": "Paganakunamanta yapa willakuykuna",
-        "overdraft": {
-          "label": "Sobregiro",
-          "text": ". Wakin kutikunapi, huk ranti-rantikuy chaskisqa kanman tarjetayki qullqi ziro urapi urmananpaq. Aswan hatun sobregiro {maxOverdraft: string} kan. Sobregiro-ta 7 p'unchawpi kutichina tarjetayki qullqiman yapa qullqi apachispa."
-        },
         "foreignCurrency": {
           "label": "Hawa suyu qullqi",
           "text": ". Sichus hawa suyu qullqipi ranti-rantikuy ruwanki, tarjeta red-qa USD-man tikran kikin tikray procedimientos-wan. Ruway p'unchaw precio ranti-rantikuy p'unchawmanta huk kanman."
@@ -3483,6 +3475,7 @@
       "time": "Pacha",
       "transactionId": "ID",
       "cardUsed": "Tarjeta llamkasqa",
+      "cardUsedValue": "Blink tarjeta •••• {lastFour}",
       "paymentMethod": "Pagay ñan",
       "merchantInformation": "Ranqhaq willakuy",
       "merchant": "Ranqhaq",
@@ -3530,14 +3523,7 @@
       "title": "Yapaykuy qullqi walitaman",
       "addYourCard": "Tarjetaykita yapaykuy",
       "addYourCardDescription": "Blink tarjetaykita yapaykuy qullqi walitaman utqaylla pagaypaq",
-      "addTo": "Yapaykuy",
-      "Benefits": {
-        "title": "Qullqi walitap allin kayninkunan",
-        "contactless": "Mana llamiyspa pagay waranqa waranqa cheqaspi",
-        "security": "Aswan allin waqaychay biometrico nisqawan",
-        "noPhysicalCard": "Mana tarjetaykita apanaykichu tiyan",
-        "worksLocked": "Llamkan telefonoyki wisqasqa kaptinpas"
-      }
+      "addTo": "Yapaykuy"
     },
     "CardStatus": {
       "title": "Blink tarjeta",

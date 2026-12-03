@@ -3313,7 +3313,7 @@
         "cardFrozenSubtitle": "カードは一時的に無効になっています",
         "CardFeeSchedule": {
             "title": "Blink カード手数料スケジュール",
-            "effectiveDate": "2026年7月1日より有効",
+            "effectiveDate": "{date}より有効",
             "sections": {
                 "cardFees": "カード手数料",
                 "transactionFees": "取引手数料",
@@ -3335,13 +3335,9 @@
                     "title": "外貨取引手数料",
                     "subtitle": "米ドル以外の通貨での各取引に適用されます"
                 },
-                "maximumOverdraft": {
-                    "title": "最大当座貸越額",
-                    "subtitle": "7日以内に返済する必要があります"
-                },
-                "lateRepaymentFee": {
-                    "title": "延滞返済手数料",
-                    "subtitle": "当座貸越が7日以内に返済されない場合に請求されます"
+                "noOverdraft": {
+                    "title": "当座貸越は利用できません",
+                    "value": "該当なし"
                 }
             },
             "btcConversion": {
@@ -3349,16 +3345,12 @@
                 "body": "取引にBTCからUSDへの変換が必要な場合、変換は実勢為替レートで実行され、変換コストを反映したスプレッドが含まれる場合があります。"
             },
             "feesUpdateNotice": {
-                "text": "手数料は随時更新される場合があります。Blinkは、手数料の変更が有効になる少なくとも30日前に、次に従って通知します：",
+                "text": "Blink Orangeの会費（ある場合）はBlinkのものであり、この手数料表には含まれません。カードの手数料は、少なくとも30日前の通知により随時更新される場合があります。次に従います：",
                 "linkText": "カード会員規約"
             },
             "creditModeNotice": "クレジットモードは現在有効ではありません。クレジットモードが有効化された場合、適用される金利、手数料、および請求権に関する開示は、有効化の前に提供されます。",
             "additionalDetails": {
                 "title": "手数料の追加詳細",
-                "overdraft": {
-                    "label": "当座貸越",
-                    "text": "。特定の状況では、カード残高がゼロを下回る取引が承認される場合があります。最大当座貸越額は {maxOverdraft: string} です。7日以内に追加資金をカード残高に送金して当座貸越を返済する必要があります。"
-                },
                 "foreignCurrency": {
                     "label": "外貨",
                     "text": "。外貨で取引を行う場合、カードネットワークが独自の変換手順を使用してUSDに変換します。処理日のレートは取引日と異なる場合があります。"
@@ -3483,6 +3475,7 @@
             "time": "時間",
             "transactionId": "ID",
             "cardUsed": "使用カード",
+            "cardUsedValue": "Blink カード •••• {lastFour}",
             "paymentMethod": "支払い方法",
             "merchantInformation": "加盟店情報",
             "merchant": "加盟店",
@@ -3530,14 +3523,7 @@
             "title": "モバイルウォレットに追加",
             "addYourCard": "カードを追加",
             "addYourCardDescription": "Blink カードをモバイルウォレットに追加して迅速で安全な支払いを",
-            "addTo": "追加",
-            "Benefits": {
-                "title": "モバイルウォレットのメリット",
-                "contactless": "数百万の場所で非接触決済",
-                "security": "生体認証によるセキュリティ強化",
-                "noPhysicalCard": "物理カードを持ち歩く必要なし",
-                "worksLocked": "電話がロックされていても動作"
-            }
+            "addTo": "追加"
         },
         "CardStatus": {
             "title": "Blink カード",

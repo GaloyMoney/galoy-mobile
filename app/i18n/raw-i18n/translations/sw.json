@@ -3345,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Ratiba ya ada za Kadi ya Blink",
-      "effectiveDate": "Inatumika kuanzia tarehe 1 Julai 2026",
+      "effectiveDate": "Inatumika kuanzia {date}",
       "sections": {
         "cardFees": "Ada za kadi",
         "transactionFees": "Ada za muamala",
@@ -3367,13 +3367,9 @@
           "title": "Ada ya muamala wa kigeni",
           "subtitle": "Inatozwa kwa kila muamala kwa sarafu isiyokuwa dola za Marekani"
         },
-        "maximumOverdraft": {
-          "title": "Utumiaji zaidi wa juu",
-          "subtitle": "Lazima urejeshwe ndani ya siku 7"
-        },
-        "lateRepaymentFee": {
-          "title": "Ada ya kulipa kwa kuchelewa",
-          "subtitle": "Hutozwa iwapo utumiaji zaidi haujarejeshwa ndani ya siku 7"
+        "noOverdraft": {
+          "title": "Hakuna utumiaji zaidi unaoruhusiwa",
+          "value": "Haitumiki"
         }
       },
       "btcConversion": {
@@ -3381,16 +3377,12 @@
         "body": "Muamala unapohitaji ubadilishaji wa BTC kuwa USD, ubadilishaji hufanywa kwa kiwango cha ubadilishaji kinachotumika, ambacho kinaweza kujumuisha tofauti inayoakisi gharama ya ubadilishaji."
       },
       "feesUpdateNotice": {
-        "text": "Ada zinaweza kusasishwa mara kwa mara. Blink itatoa taarifa angalau siku 30 kabla ya mabadiliko yoyote ya ada kuanza kutumika, kulingana na",
+        "text": "Ada ya uanachama ya Blink Orange, ikiwa ipo, ni ya Blink na si sehemu ya jedwali hili. Ada za kadi zinaweza kusasishwa mara kwa mara kwa taarifa ya angalau siku 30, kulingana na",
         "linkText": "Mkataba wa Mwenye Kadi"
       },
       "creditModeNotice": "Hali ya Mkopo haiko hai kwa sasa. Iwapo Hali ya Mkopo itawashwa, viwango vya riba, ada, na ufichuzi wa haki za bili vinavyotumika vitatolewa kabla ya kuwashwa.",
       "additionalDetails": {
         "title": "Maelezo ya ziada ya ada",
-        "overdraft": {
-          "label": "Utumiaji zaidi",
-          "text": ". Katika mazingira fulani, muamala unaweza kuidhinishwa unaosababisha Salio la Kadi yako kushuka chini ya sifuri. Utumiaji zaidi wa juu ni {maxOverdraft: string}. Lazima urejeshe utumiaji zaidi ndani ya siku 7 kwa kuhamisha fedha za ziada kwenye Salio la Kadi yako."
-        },
         "foreignCurrency": {
           "label": "Sarafu ya kigeni",
           "text": ". Ukifanya muamala kwa sarafu ya kigeni, mtandao wa kadi huubadilisha kuwa USD kwa kutumia taratibu zake za ubadilishaji. Kiwango katika tarehe ya uchakataji kinaweza kutofautiana na tarehe ya muamala."
@@ -3483,6 +3475,7 @@
       "time": "Wakati",
       "transactionId": "ID",
       "cardUsed": "Kadi iliyotumika",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Njia ya malipo",
       "merchantInformation": "Taarifa za mfanyabiashara",
       "merchant": "Mfanyabiashara",
@@ -3530,14 +3523,7 @@
       "title": "Ongeza kwenye pochi ya simu",
       "addYourCard": "Ongeza kadi yako",
       "addYourCardDescription": "Ongeza Blink Card yako kwenye pochi ya simu kwa malipo ya haraka na salama",
-      "addTo": "Ongeza kwenye",
-      "Benefits": {
-        "title": "Faida za pochi ya simu",
-        "contactless": "Malipo bila kugusa katika mamilioni ya maeneo",
-        "security": "Usalama ulioboreshwa na uthibitishaji wa kibayometriki",
-        "noPhysicalCard": "Hakuna haja ya kubeba kadi yako halisi",
-        "worksLocked": "Inafanya kazi hata simu yako imefungwa"
-      }
+      "addTo": "Ongeza kwenye"
     },
     "CardStatus": {
       "title": "Blink Card",

@@ -3313,7 +3313,7 @@
         "cardFrozenSubtitle": "Die Karte ist vorübergehend deaktiviert",
         "CardFeeSchedule": {
             "title": "Blink Card-Gebührenübersicht",
-            "effectiveDate": "Gültig ab 1. Juli 2026",
+            "effectiveDate": "Gültig ab {date}",
             "sections": {
                 "cardFees": "Kartengebühren",
                 "transactionFees": "Transaktionsgebühren",
@@ -3335,13 +3335,9 @@
                     "title": "Auslandstransaktionsgebühr",
                     "subtitle": "Gilt für jede Transaktion in einer anderen Währung als US-Dollar"
                 },
-                "maximumOverdraft": {
-                    "title": "Maximale Überziehung",
-                    "subtitle": "Muss innerhalb von 7 Tagen zurückgezahlt werden"
-                },
-                "lateRepaymentFee": {
-                    "title": "Gebühr für verspätete Rückzahlung",
-                    "subtitle": "Wird erhoben, wenn die Überziehung nicht innerhalb von 7 Tagen zurückgezahlt wird"
+                "noOverdraft": {
+                    "title": "Keine Überziehung erlaubt",
+                    "value": "Entfällt"
                 }
             },
             "btcConversion": {
@@ -3349,16 +3345,12 @@
                 "body": "Wenn eine Transaktion die Umrechnung von BTC in USD erfordert, wird die Umrechnung zum aktuellen Wechselkurs durchgeführt, der einen Aufschlag enthalten kann, der die Umrechnungskosten widerspiegelt."
             },
             "feesUpdateNotice": {
-                "text": "Die Gebühren können von Zeit zu Zeit aktualisiert werden. Blink wird mindestens 30 Tage im Voraus benachrichtigen, bevor Gebührenänderungen in Kraft treten, gemäß der",
+                "text": "Die Mitgliedsgebühr von Blink Orange, falls vorhanden, gehört zu Blink und ist nicht Teil dieser Übersicht. Die Kartengebühren können von Zeit zu Zeit mit einer Frist von mindestens 30 Tagen aktualisiert werden, gemäß der",
                 "linkText": "Karteninhabervereinbarung"
             },
             "creditModeNotice": "Der Kreditmodus ist derzeit nicht aktiv. Wenn der Kreditmodus aktiviert wird, werden die geltenden Zinssätze, Gebühren und Offenlegungen zu Abrechnungsrechten vor der Aktivierung bereitgestellt.",
             "additionalDetails": {
                 "title": "Weitere Gebührendetails",
-                "overdraft": {
-                    "label": "Überziehung",
-                    "text": ". Unter bestimmten Umständen kann eine Transaktion genehmigt werden, die dazu führt, dass Ihr Kartenguthaben unter null fällt. Die maximale Überziehung beträgt {maxOverdraft: string}. Sie müssen die Überziehung innerhalb von 7 Tagen zurückzahlen, indem Sie zusätzliche Mittel auf Ihr Kartenguthaben überweisen."
-                },
                 "foreignCurrency": {
                     "label": "Fremdwährung",
                     "text": ". Wenn Sie eine Transaktion in einer Fremdwährung durchführen, rechnet das Kartennetzwerk sie mit seinen eigenen Umrechnungsverfahren in USD um. Der Kurs am Verarbeitungsdatum kann vom Transaktionsdatum abweichen."
@@ -3483,6 +3475,7 @@
             "time": "Zeit",
             "transactionId": "ID",
             "cardUsed": "Verwendete Karte",
+            "cardUsedValue": "Blink Card •••• {lastFour}",
             "paymentMethod": "Zahlungsmethode",
             "merchantInformation": "Händlerinformationen",
             "merchant": "Händler",
@@ -3530,14 +3523,7 @@
             "title": "Zur mobilen Geldbörse hinzufügen",
             "addYourCard": "Füge deine Karte hinzu",
             "addYourCardDescription": "Füge deine Blink Card zu deiner mobilen Geldbörse für schnelle und sichere Zahlungen hinzu",
-            "addTo": "Hinzufügen zu",
-            "Benefits": {
-                "title": "Vorteile der mobilen Geldbörse",
-                "contactless": "Kontaktlose Zahlungen an Millionen von Standorten",
-                "security": "Erhöhte Sicherheit mit biometrischer Authentifizierung",
-                "noPhysicalCard": "Keine physische Karte erforderlich",
-                "worksLocked": "Funktioniert auch bei gesperrtem Telefon"
-            }
+            "addTo": "Hinzufügen zu"
         },
         "CardStatus": {
             "title": "Blink Card",

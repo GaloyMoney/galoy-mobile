@@ -3345,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Sadzobník poplatkov karty Blink",
-      "effectiveDate": "Platné od 1. júla 2026",
+      "effectiveDate": "Platné od {date}",
       "sections": {
         "cardFees": "Poplatky za kartu",
         "transactionFees": "Transakčné poplatky",
@@ -3367,13 +3367,9 @@
           "title": "Poplatok za zahraničnú transakciu",
           "subtitle": "Účtuje sa za každú transakciu v inej mene ako americký dolár"
         },
-        "maximumOverdraft": {
-          "title": "Maximálne prečerpanie",
-          "subtitle": "Musí byť splatené do 7 dní"
-        },
-        "lateRepaymentFee": {
-          "title": "Poplatok za oneskorenú splátku",
-          "subtitle": "Účtuje sa, ak prečerpanie nie je splatené do 7 dní"
+        "noOverdraft": {
+          "title": "Prečerpanie nie je povolené",
+          "value": "N/A"
         }
       },
       "btcConversion": {
@@ -3381,16 +3377,12 @@
         "body": "Ak transakcia vyžaduje konverziu BTC na USD, konverzia sa vykonáva pri aktuálnom výmennom kurze, ktorý môže zahŕňať rozpätie odrážajúce náklady na konverziu."
       },
       "feesUpdateNotice": {
-        "text": "Poplatky sa môžu z času na čas aktualizovať. Blink poskytne oznámenie najmenej 30 dní vopred, než akékoľvek zmeny poplatkov nadobudnú účinnosť, v súlade so",
+        "text": "Členský poplatok Blink Orange, ak nejaký je, patrí spoločnosti Blink a nie je súčasťou tohto sadzobníka. Poplatky za kartu sa môžu z času na čas aktualizovať s oznámením najmenej 30 dní vopred, v súlade so",
         "linkText": "Zmluvou s držiteľom karty"
       },
       "creditModeNotice": "Kreditný režim momentálne nie je aktívny. Ak sa Kreditný režim aktivuje, príslušné úrokové sadzby, poplatky a informácie o fakturačných právach budú poskytnuté pred aktiváciou.",
       "additionalDetails": {
         "title": "Ďalšie podrobnosti o poplatkoch",
-        "overdraft": {
-          "label": "Prečerpanie",
-          "text": ". Za určitých okolností môže byť schválená transakcia, ktorá spôsobí pokles zostatku vašej karty pod nulu. Maximálne prečerpanie je {maxOverdraft: string}. Prečerpanie musíte splatiť do 7 dní prevodom ďalších prostriedkov na zostatok vašej karty."
-        },
         "foreignCurrency": {
           "label": "Cudzia mena",
           "text": ". Ak vykonáte transakciu v cudzej mene, karetná sieť ju prevedie na USD pomocou vlastných konverzných postupov. Kurz v deň spracovania sa môže líšiť od dátumu transakcie."
@@ -3483,6 +3475,7 @@
       "time": "Čas",
       "transactionId": "ID",
       "cardUsed": "Použitá karta",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Spôsob platby",
       "merchantInformation": "Informácie o obchodníkovi",
       "merchant": "Obchodník",
@@ -3530,14 +3523,7 @@
       "title": "Pridat do mobilnej penazenky",
       "addYourCard": "Pridajte svoju kartu",
       "addYourCardDescription": "Pridajte svoju Blink Card do mobilnej peňaženky pre rýchle a bezpečné platby",
-      "addTo": "Pridat do",
-      "Benefits": {
-        "title": "Vyhody mobilnej penazenky",
-        "contactless": "Bezkontaktne platby na milionoch miest",
-        "security": "Zvysena bezpecnost s biometrickou autentifikaciou",
-        "noPhysicalCard": "Nie je potrebne nosit fyzicku kartu",
-        "worksLocked": "Funguje aj pri zamknutom telefone"
-      }
+      "addTo": "Pridat do"
     },
     "CardStatus": {
       "title": "Blink Card",

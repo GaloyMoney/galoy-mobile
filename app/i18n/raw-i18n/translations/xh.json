@@ -3345,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Uludwe lweentlawulo zeKhadi leBlink",
-      "effectiveDate": "Iqala ngomhla woku-1 kuJulayi 2026",
+      "effectiveDate": "Iqala ukusebenza: {date}",
       "sections": {
         "cardFees": "Iintlawulo zekhadi",
         "transactionFees": "Iintlawulo zentengiselwano",
@@ -3367,13 +3367,9 @@
           "title": "Intlawulo yentengiselwano yangaphandle",
           "subtitle": "Isetyenziswa kuyo yonke intengiselwano ngemali engeyodola yaseMelika"
         },
-        "maximumOverdraft": {
-          "title": "Ukubhatala ngaphezulu okuphezulu",
-          "subtitle": "Kufuneka kubuyiselwe kwiintsuku ezi-7"
-        },
-        "lateRepaymentFee": {
-          "title": "Intlawulo yokubuyisela kade",
-          "subtitle": "Ihlawuliswa ukuba ukubhatala ngaphezulu akubuyiselwanga kwiintsuku ezi-7"
+        "noOverdraft": {
+          "title": "Akuvumelekanga ukubhatala ngaphezulu",
+          "value": "Akusebenzi"
         }
       },
       "btcConversion": {
@@ -3381,16 +3377,12 @@
         "body": "Xa intengiselwano ifuna uguqulo lweBTC ukuya kwiUSD, uguqulo lwenziwa ngezinga lotshintshiselwano elikhoyo, elinokuquka umahluko obonisa iindleko zoguqulo."
       },
       "feesUpdateNotice": {
-        "text": "Iintlawulo zinokuhlaziywa ngamaxesha athile. IBlink iya kwazisa ubuncinane iintsuku ezingama-30 ngaphambi kokuba naluphi na utshintsho lweentlawulo luqalise ukusebenza, ngokuvumelana",
+        "text": "Umrhumo wobulungu beBlink Orange, ukuba ukhona, ngoweBlink kwaye awuyonxalenye yolu luhlu. Iintlawulo zekhadi zinokuhlaziywa ngamaxesha athile ngesaziso seentsuku ezingama-30 ubuncinane, ngokuvumelana",
         "linkText": "neSivumelwano soMniniKhadi"
       },
       "creditModeNotice": "Imowudi yeKredithi ayisebenzi okwangoku. Ukuba iMowudi yeKredithi iyavulwa, amazinga enzala asebenzayo, iintlawulo, kunye nokuchazwa kwamalungelo okubhatala kuya kunikwa ngaphambi kokuvulwa.",
       "additionalDetails": {
         "title": "Iinkcukacha ezongezelelweyo zeentlawulo",
-        "overdraft": {
-          "label": "Ukubhatala ngaphezulu",
-          "text": ". Kwiimeko ezithile, intengiselwano inokuvunywa ebangela ukuba iBhalansi yeKhadi lakho ihle ngaphantsi kweqanda. Ukubhatala ngaphezulu okuphezulu yi-{maxOverdraft: string}. Kufuneka ubuyisele ukubhatala ngaphezulu kwiintsuku ezi-7 ngokudlulisela imali eyongezelelweyo kwiBhalansi yeKhadi lakho."
-        },
         "foreignCurrency": {
           "label": "Imali yangaphandle",
           "text": ". Ukuba wenza intengiselwano ngemali yangaphandle, uthungelwano lwekhadi luyiguqula ibe yiUSD lusebenzisa iinkqubo zalo zoguqulo. Izinga ngomhla wokuqhutywa linokwahluka kumhla wentengiselwano."
@@ -3483,6 +3475,7 @@
       "time": "Ixesha",
       "transactionId": "ID",
       "cardUsed": "Ikhadi elisetyenzisiweyo",
+      "cardUsedValue": "Ikhadi le-Blink •••• {lastFour}",
       "paymentMethod": "Indlela yokuhlawula",
       "merchantInformation": "Ulwazi lomrhwebi",
       "merchant": "Umrhwebi",
@@ -3530,14 +3523,7 @@
       "title": "Yongeza kwisipaji sefowuni",
       "addYourCard": "Yongeza ikhadi lakho",
       "addYourCardDescription": "Yongeza ikhadi lakho le-Blink kwisipaji sefowuni ukuze uhlawule ngokukhawuleza nangokukhuselekileyo",
-      "addTo": "Yongeza ku",
-      "Benefits": {
-        "title": "Iinzuzo zesipaji sefowuni",
-        "contactless": "Intlawulo engachukumisiyo kwizigidi zeendawo",
-        "security": "Ukhuseleko oluphuculweyo ngokuqinisekisa i-biometric",
-        "noPhysicalCard": "Akukho mfuneko yokuthwala ikhadi lakho lokwenyani",
-        "worksLocked": "Iyasebenza nokuba ifowuni yakho itshixiwe"
-      }
+      "addTo": "Yongeza ku"
     },
     "CardStatus": {
       "title": "Ikhadi le-Blink",

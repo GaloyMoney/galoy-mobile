@@ -3313,7 +3313,7 @@
         "cardFrozenSubtitle": "O cartão está temporariamente desativado",
         "CardFeeSchedule": {
             "title": "Tabela de tarifas do Cartão Blink",
-            "effectiveDate": "Em vigor a partir de 1 de julho de 2026",
+            "effectiveDate": "Em vigor a partir de {date}",
             "sections": {
                 "cardFees": "Tarifas do cartão",
                 "transactionFees": "Tarifas de transação",
@@ -3335,13 +3335,9 @@
                     "title": "Tarifa de transação estrangeira",
                     "subtitle": "Aplicada a cada transação em uma moeda diferente do dólar americano"
                 },
-                "maximumOverdraft": {
-                    "title": "Cheque especial máximo",
-                    "subtitle": "Deve ser reembolsado em até 7 dias"
-                },
-                "lateRepaymentFee": {
-                    "title": "Tarifa de reembolso atrasado",
-                    "subtitle": "Cobrada se o cheque especial não for reembolsado em até 7 dias"
+                "noOverdraft": {
+                    "title": "Cheque especial não permitido",
+                    "value": "N/A"
                 }
             },
             "btcConversion": {
@@ -3349,16 +3345,12 @@
                 "body": "Quando uma transação requer a conversão de BTC para USD, a conversão é executada pela taxa de câmbio vigente, que pode incluir um spread que reflete o custo da conversão."
             },
             "feesUpdateNotice": {
-                "text": "As tarifas podem ser atualizadas periodicamente. A Blink avisará com pelo menos 30 dias de antecedência antes que qualquer alteração de tarifas entre em vigor, de acordo com o",
+                "text": "A taxa de associação do Blink Orange, se houver, é da Blink e não faz parte desta tabela. As tarifas do cartão podem ser atualizadas periodicamente com pelo menos 30 dias de aviso prévio, de acordo com o",
                 "linkText": "Contrato do Titular do Cartão"
             },
             "creditModeNotice": "O Modo Crédito não está ativo no momento. Se o Modo Crédito for ativado, as taxas de juros, tarifas e divulgações de direitos de faturamento aplicáveis serão fornecidas antes da ativação.",
             "additionalDetails": {
                 "title": "Detalhes adicionais de tarifas",
-                "overdraft": {
-                    "label": "Cheque especial",
-                    "text": ". Em certas circunstâncias, uma transação pode ser aprovada que faça o saldo do seu Cartão cair abaixo de zero. O cheque especial máximo é de {maxOverdraft: string}. Você deve reembolsar o cheque especial em até 7 dias transferindo fundos adicionais para o saldo do seu Cartão."
-                },
                 "foreignCurrency": {
                     "label": "Moeda estrangeira",
                     "text": ". Se você fizer uma transação em moeda estrangeira, a rede do cartão a converte para USD usando seus próprios procedimentos de conversão. A taxa na data de processamento pode diferir da data da transação."
@@ -3483,6 +3475,7 @@
             "time": "Hora",
             "transactionId": "ID",
             "cardUsed": "Cartão usado",
+            "cardUsedValue": "Cartão Blink •••• {lastFour}",
             "paymentMethod": "Método de pagamento",
             "merchantInformation": "Informações do comerciante",
             "merchant": "Comerciante",
@@ -3530,14 +3523,7 @@
             "title": "Adicionar à carteira móvel",
             "addYourCard": "Adicione seu cartão",
             "addYourCardDescription": "Adicione seu Cartão Blink à sua carteira móvel para pagamentos rápidos e seguros",
-            "addTo": "Adicionar a",
-            "Benefits": {
-                "title": "Benefícios da carteira móvel",
-                "contactless": "Pagamentos sem contato em milhões de locais",
-                "security": "Segurança aprimorada com autenticação biométrica",
-                "noPhysicalCard": "Não precisa carregar seu cartão físico",
-                "worksLocked": "Funciona mesmo com o telefone bloqueado"
-            }
+            "addTo": "Adicionar a"
         },
         "CardStatus": {
             "title": "Cartão Blink",
