@@ -38,16 +38,10 @@ export type CardWithdrawal = {
 }
 
 const INSUFFICIENT_CARD_BALANCE = "INSUFFICIENT_CARD_BALANCE"
-/** What blink-card answers a key it already holds for another amount with. A fresh key
- *  and a positive amount give it no other reason to. */
-const INVALID_INPUT = "INVALID_INPUT"
 
-/** blink-card holds a withdrawal under the key for another amount. */
-const KEY_TAKEN = "KEY_TAKEN"
-
-/** How blink-card answered a withdrawal: its status, the key held for another amount, or
- *  nothing for an answer without a withdrawal. */
-type Answer = CardCollateralWithdrawalStatus | typeof KEY_TAKEN | undefined
+/** How blink-card answered a withdrawal: its status, or nothing for an answer without a
+ *  withdrawal. */
+type Answer = CardCollateralWithdrawalStatus | undefined
 
 /** On its way or already in the wallet: either way the move is done for the member. */
 const MOVED_STATUSES: ReadonlySet<Answer> = new Set([
@@ -62,11 +56,13 @@ const hasCode = (err: unknown, code: string): boolean =>
 /**
  * Moves sats from the Card Balance back to the member's Bitcoin wallet, sat for sat.
  *
- * Each move goes out under a key kept on the phone from before it's sent until it has a
- * clear answer, so leaving the screen or restarting the app doesn't lose it. A retry of
- * the same amount sends the same key, and blink-card returns the withdrawal it already
- * made instead of moving the sats twice. One left in review stays kept: the next move
- * first reads where it stands and doesn't start another while it's in review.
+ * Each move goes out under its own key, kept on the phone with its amount from before
+ * it's sent until blink-card answers for it, however long that takes, so leaving the
+ * screen or restarting the app doesn't lose it. A key only ever goes out with the amount
+ * it was kept with: a retry of that amount sends it again, and blink-card returns the
+ * withdrawal it already made instead of moving the sats twice. Any other move first asks
+ * for the kept one again, exactly as it went out, and goes out only once blink-card
+ * refused that one.
  */
 export const useCardWithdrawal = ({
   onSuccess,
@@ -85,8 +81,8 @@ export const useCardWithdrawal = ({
     haptics.error()
   }
 
-  /** A move left kept after its outcome is known is only read again on the next move, so
-   *  a removal that fails is reported and the move goes on. */
+  /** A move left kept after its outcome is known is only asked for again on the next
+   *  move, so a removal that fails is reported and the move goes on. */
   const forgetQuietly = async (ownerId: string) => {
     try {
       await forgetCardWithdrawalAttempt(ownerId)
@@ -95,8 +91,9 @@ export const useCardWithdrawal = ({
     }
   }
 
-  /** A refusal for the balance reads as REFUSED. A request without an answer throws. */
-  const ask = async (idempotencyKey: string, amountSats: number): Promise<Answer> => {
+  /** Asks for the kept move exactly as it went out. A refusal for the balance reads as
+   *  REFUSED; any other request without an answer throws, and the move stays kept. */
+  const ask = async ({ idempotencyKey, amountSats }: CardWithdrawalAttempt) => {
     try {
       const { data } = await withdraw({
         variables: { input: { amountSats, idempotencyKey } },
@@ -107,9 +104,20 @@ export const useCardWithdrawal = ({
       if (hasCode(err, INSUFFICIENT_CARD_BALANCE)) {
         return CardCollateralWithdrawalStatus.Refused
       }
-      if (hasCode(err, INVALID_INPUT)) return KEY_TAKEN
       throw err
     }
+  }
+
+  /** blink-card has the withdrawal either way, so the member is told even when it
+   *  couldn't be kept as received. */
+  const keepInReview = async (ownerId: string, attempt: CardWithdrawalAttempt) => {
+    try {
+      await saveCardWithdrawalAttempt(ownerId, { ...attempt, isReceived: true })
+    } catch (err) {
+      recordAppError(toError(err))
+    }
+    recordAppError(new Error("Card withdrawal in review"))
+    fail(LL.CardFlow.CardBalanceTransfer.inReview())
   }
 
   /** What this move's answer leaves: done, refused and forgotten, kept in review, or
@@ -131,40 +139,23 @@ export const useCardWithdrawal = ({
       return
     }
     if (answer === CardCollateralWithdrawalStatus.InReview) {
-      /** blink-card has the withdrawal either way, so the member is told even when it
-       *  couldn't be kept as received. */
-      try {
-        await saveCardWithdrawalAttempt(ownerId, { ...sent, isReceived: true })
-      } catch (err) {
-        recordAppError(toError(err))
-      }
-      recordAppError(new Error("Card withdrawal in review"))
-      fail(LL.CardFlow.CardBalanceTransfer.inReview())
+      await keepInReview(ownerId, sent)
       return
     }
-    /** The key is held for another amount, which nothing kept names: the earlier move
-     *  went out, and the next one starts over. */
-    if (answer === KEY_TAKEN) await forgetQuietly(ownerId)
     fail(LL.common.error())
   }
 
   /**
-   * Reads where a withdrawal left in review stands, asking for it again under its own key
-   * and amount, which moves nothing. Whether the move asked for now can go out: only once
-   * blink-card refused the earlier one. In review, or moved, the member is told and
-   * nothing more moves.
+   * Asks for the kept move again, exactly as it went out: blink-card returns it when it
+   * has it, and otherwise carries it out now, as the member asked then. Whether the move
+   * asked for now can go out: only once blink-card refused the kept one. Moved, the member
+   * is told; in review, it stays kept; and nothing more moves.
    */
-  const settleReceived = async (
-    ownerId: string,
-    kept: CardWithdrawalAttempt,
-  ): Promise<boolean> => {
-    const answer = await ask(kept.idempotencyKey, kept.amountSats)
-    if (answer === CardCollateralWithdrawalStatus.Refused) {
-      await forgetCardWithdrawalAttempt(ownerId)
-      return true
-    }
+  const settle = async (ownerId: string, kept: CardWithdrawalAttempt) => {
+    const answer = await ask(kept)
+    if (answer === CardCollateralWithdrawalStatus.Refused) return true
     if (answer === CardCollateralWithdrawalStatus.InReview) {
-      fail(LL.CardFlow.CardBalanceTransfer.inReview())
+      await keepInReview(ownerId, kept)
       return false
     }
     if (MOVED_STATUSES.has(answer)) {
@@ -172,54 +163,32 @@ export const useCardWithdrawal = ({
       fail(LL.CardFlow.CardBalanceTransfer.earlierTransferArrived())
       return false
     }
-    if (answer === KEY_TAKEN) await forgetQuietly(ownerId)
     fail(LL.common.error())
     return false
   }
 
-  /**
-   * A kept move without an answer and another amount: this move goes out under its key.
-   * Had the earlier one never reached blink-card, this one takes the key and goes out as
-   * asked. Had it, blink-card refuses the key for this amount, and the earlier one is read
-   * as left in review. Whether that's what happened: when not, this move is concluded.
-   */
-  const isEarlierReceived = async (
-    ownerId: string,
-    kept: CardWithdrawalAttempt,
-    amountSats: number,
-  ): Promise<boolean> => {
-    const answer = await ask(kept.idempotencyKey, amountSats)
-    if (answer !== KEY_TAKEN) {
-      await conclude(ownerId, { ...kept, amountSats }, answer)
-      return false
-    }
-    await saveCardWithdrawalAttempt(ownerId, { ...kept, isReceived: true })
-    return true
-  }
-
   const move = async (ownerId: string, amountSats: number) => {
-    let kept = await loadCardWithdrawalAttempt(ownerId)
+    const kept = await loadCardWithdrawalAttempt(ownerId)
 
-    const isOtherAmount = kept !== null && kept.amountSats !== amountSats
-    if (kept && !kept.isReceived && isOtherAmount) {
-      if (!(await isEarlierReceived(ownerId, kept, amountSats))) return
-      kept = { ...kept, isReceived: true }
+    /** The same amount after a lost answer is a retry. One left in review was answered,
+     *  so the same amount again is read as a new move. */
+    const isRetry = kept !== null && !kept.isReceived && kept.amountSats === amountSats
+    if (kept && isRetry) {
+      await conclude(ownerId, kept, await ask(kept))
+      return
     }
-    if (kept?.isReceived) {
-      if (!(await settleReceived(ownerId, kept))) return
-      kept = null
-    }
+    if (kept && !(await settle(ownerId, kept))) return
 
     /** Minted at the swipe, not while rendering: a throw from the native call is caught
-     *  and shown, where during render it would unmount the app. */
-    const sent: CardWithdrawalAttempt = kept ?? {
+     *  and shown, where during render it would unmount the app. Kept before it goes out,
+     *  replacing a kept move blink-card refused. */
+    const sent: CardWithdrawalAttempt = {
       idempotencyKey: Crypto.randomUUID(),
       amountSats,
       isReceived: false,
-      recordedAtMs: Date.now(),
     }
-    if (!kept) await saveCardWithdrawalAttempt(ownerId, sent)
-    await conclude(ownerId, sent, await ask(sent.idempotencyKey, amountSats))
+    await saveCardWithdrawalAttempt(ownerId, sent)
+    await conclude(ownerId, sent, await ask(sent))
   }
 
   const execute = async ({ amountSats }: { amountSats: number }) => {
