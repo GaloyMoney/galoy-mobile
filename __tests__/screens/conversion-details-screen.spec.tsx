@@ -33,6 +33,9 @@ import theme from "@app/rne-theme/theme"
 import { haptics } from "@app/utils/haptics"
 import { createCache } from "@app/graphql/cache"
 import { DisplayCurrency as DisplayCurrencyType } from "@app/types/amounts"
+import { WalletAmountRow } from "@app/components/wallet-selector"
+import { getLastTransferChoice } from "@app/store/persistent-state/last-transfer-choice"
+import { PersistentState } from "@app/store/persistent-state/state-migrations"
 import { withDeviceLocale } from "../helpers/device-locale"
 
 /**
@@ -68,15 +71,19 @@ jest.mock("@app/custodial/providers/restrictions", () => ({
   }),
 }))
 
+const basePersistentState = {
+  schemaVersion: 12,
+  galoyInstance: { id: "Main" },
+  galoyAuthToken: "",
+}
+const mockPersistentState = jest.fn((): Record<string, unknown> => basePersistentState)
+const mockUpdateState = jest.fn()
+
 jest.mock("@app/store/persistent-state", () => ({
   ...jest.requireActual("@app/store/persistent-state"),
   usePersistentStateContext: () => ({
-    persistentState: {
-      schemaVersion: 12,
-      galoyInstance: { id: "Main" },
-      galoyAuthToken: "",
-    },
-    updateState: jest.fn(),
+    persistentState: mockPersistentState(),
+    updateState: mockUpdateState,
     resetState: jest.fn(),
   }),
 }))
@@ -691,6 +698,7 @@ loadLocale("en")
 
 beforeEach(() => {
   jest.clearAllMocks()
+  mockPersistentState.mockReturnValue(basePersistentState)
   mockUseActiveWallet.mockReturnValue(defaultActiveWallet)
   mockUseNonCustodialConversionLimits.mockReturnValue(defaultLimits)
   mockUseSelfCustodialConversionGuard.mockReturnValue({
@@ -2674,5 +2682,126 @@ describe("Wallet toggle select haptic", () => {
     })
 
     expect(haptics.select).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("Last transfer choice", () => {
+  const withLastChoice = (choice: Record<string, unknown>) =>
+    mockPersistentState.mockReturnValue({
+      ...basePersistentState,
+      lastTransferChoiceByAccountId: { "custodial-default": choice },
+    })
+
+  /** Runs every update the screen sent through `updateState` against the opening state. */
+  const savedChoice = () =>
+    getLastTransferChoice(
+      mockUpdateState.mock.calls.reduce(
+        (state: PersistentState, [update]) => update(state) ?? state,
+        basePersistentState as PersistentState,
+      ),
+    )
+
+  const renderScreen = async (btcBalance: number, usdBalance: number) => {
+    const Wrapper = createTestWrapper(createGraphQLMocks({ btcBalance, usdBalance }))
+    const screen = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+    act(() => {
+      jest.advanceTimersByTime(100)
+    })
+    return screen
+  }
+
+  const rowCurrencies = (screen: ReturnType<typeof render>) =>
+    screen.UNSAFE_getAllByType(WalletAmountRow).map((row) => row.props.currency)
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    resetDrainConversionArmed()
+  })
+
+  it("saves the direction the user flips to", async () => {
+    const screen = await renderScreen(100000, 50000)
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("wallet-toggle-button"))
+    })
+    act(() => {
+      jest.advanceTimersByTime(200)
+    })
+
+    expect(savedChoice().fromCurrency).toBe(WalletCurrency.Usd)
+  })
+
+  it("opens from dollars when that was the last direction", async () => {
+    withLastChoice({ fromCurrency: WalletCurrency.Usd })
+
+    const screen = await renderScreen(100000, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
+  })
+
+  it("keeps BTC to USD when the last direction's source is empty", async () => {
+    withLastChoice({ fromCurrency: WalletCurrency.Usd })
+
+    const screen = await renderScreen(100000, 0)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, WalletCurrency.Usd])
+  })
+
+  it("lets a migration conversion open USD to BTC whatever the last direction", async () => {
+    withLastChoice({ fromCurrency: WalletCurrency.Btc })
+    armMigrationConversion()
+
+    const screen = await renderScreen(100000, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
+  })
+
+  it("saves the currency of the field the user taps", async () => {
+    const screen = await renderScreen(100000, 50000)
+    const [, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+
+    act(() => {
+      toRow.props.onOverlayPress()
+    })
+
+    expect(savedChoice().inputCurrency).toBe(WalletCurrency.Usd)
+  })
+
+  it("does not save the field it focuses by itself on open", async () => {
+    await renderScreen(100000, 50000)
+
+    expect(savedChoice().inputCurrency).toBeUndefined()
+  })
+
+  it("types into the field in the last-typed currency, wherever the direction put it", async () => {
+    withLastChoice({ inputCurrency: WalletCurrency.Usd })
+
+    const screen = await renderScreen(100000, 50000)
+
+    await act(async () => {
+      pressKeys(screen.getByTestId, ["0", ".", "0", "1"])
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+
+    const expectedSats = calculateExpectedSatsFromUsd(1)
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText("$0").props.value).toBe(formatUsdCents(1))
+      expect(screen.getByPlaceholderText("0 SAT").props.value).toBe(
+        withApprox(formatSats(expectedSats), true),
+      )
+    })
   })
 })
