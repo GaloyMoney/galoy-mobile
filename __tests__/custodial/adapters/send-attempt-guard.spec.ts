@@ -1,10 +1,15 @@
 import { ApolloClient } from "@apollo/client"
-import { createCustodialSendAttemptGuard } from "@app/custodial/adapters/send-attempt-guard"
+import {
+  createCustodialSendAttemptGuard,
+  createCustodialSendAttemptReconciler,
+} from "@app/custodial/adapters/send-attempt-guard"
 
 const mockGuardSendWith = jest.fn()
+const mockReconcileWith = jest.fn()
 
 jest.mock("@app/custodial/send-attempts/guard", () => ({
   guardSendWith: (deps: unknown) => mockGuardSendWith(deps),
+  reconcileWith: (deps: unknown) => mockReconcileWith(deps),
 }))
 
 const mockLookUp = jest.fn()
@@ -117,5 +122,28 @@ describe("createCustodialSendAttemptGuard", () => {
     mockGuardSendWith.mockReturnValueOnce(guard)
 
     expect(createCustodialSendAttemptGuard(client)).toBe(guard)
+  })
+})
+
+describe("createCustodialSendAttemptReconciler", () => {
+  const client = { name: "client" } as unknown as ApolloClient<object>
+
+  it("is the reconciler built on the guard's own reads, store and turns", async () => {
+    const reconciler = jest.fn()
+    mockReconcileWith.mockReturnValueOnce(reconciler)
+
+    expect(createCustodialSendAttemptReconciler(client)).toBe(reconciler)
+    const wired = mockReconcileWith.mock.calls.at(-1)[0]
+    const attempt = { idempotencyKey: "key-1" }
+    const run = jest.fn()
+    await wired.accountId()
+    await wired.lookUp(attempt)
+    wired.storeFor("account-1")
+    wired.turns("account-1\nuser:alice", "reconcile", run)
+
+    expect(mockReads.accountId).toHaveBeenCalledWith(client)
+    expect(mockLookUp).toHaveBeenCalledWith(client, attempt)
+    expect(mockStoreFor).toHaveBeenCalledWith("account-1")
+    expect(mockTurns).toHaveBeenCalledWith("account-1\nuser:alice", "reconcile", run)
   })
 })

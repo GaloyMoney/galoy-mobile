@@ -3,6 +3,7 @@ import {
   SEND_ATTEMPTS_READ_TIMEOUT_MS,
   SEND_ATTEMPTS_RETRY_DELAY_MS,
   SEND_ATTEMPTS_RETRY_MAX_DELAY_MS,
+  SEND_ATTEMPTS_SETTLE_TIMEOUT_MS,
   SEND_ATTEMPTS_WRITE_AHEAD_TIMEOUT_MS,
   SendAttemptStorage,
   sendAttemptStoreFor,
@@ -246,6 +247,65 @@ describe("sendAttemptStoreFor", () => {
 
     expect(store.get("to:kept")).toEqual(KEPT)
     expect(storage.save).not.toHaveBeenCalled()
+  })
+
+  it("answers a settle once its write is stored", async () => {
+    const write = deferred<undefined>()
+    const storage = storageWith({ save: jest.fn(() => write.promise) })
+    const store = sendAttemptStoreFor(nextAccount(), storage)
+    await store.isRead()
+    const done = jest.fn()
+
+    const settled = store.settle("to:kept", "kept-key").then(done)
+    await flush()
+    expect(storage.save).toHaveBeenCalledWith(expect.any(String), new Map())
+    expect(done).not.toHaveBeenCalled()
+
+    write.resolve(undefined)
+    await settled
+    expect(done).toHaveBeenCalled()
+  })
+
+  it("answers a settle whose write hangs once the wait is over", async () => {
+    jest.useFakeTimers({ doNotFake: ["setImmediate"] })
+    const save = jest.fn(() => new Promise<void>(noop))
+    const store = sendAttemptStoreFor(nextAccount(), storageWith({ save }))
+    await store.isRead()
+    const done = jest.fn()
+
+    store.settle("to:kept", "kept-key").then(done)
+    jest.advanceTimersByTime(SEND_ATTEMPTS_SETTLE_TIMEOUT_MS - 1)
+    await flush()
+    expect(done).not.toHaveBeenCalled()
+    jest.advanceTimersByTime(1)
+    await flush()
+
+    expect(done).toHaveBeenCalled()
+    expect(store.get("to:kept")).toBeUndefined()
+  })
+
+  it("answers a settle whose write fails, and tries it again", async () => {
+    jest.useFakeTimers({ doNotFake: ["setImmediate"] })
+    const save = jest
+      .fn()
+      .mockRejectedValueOnce(new Error("disk"))
+      .mockResolvedValue(undefined)
+    const store = sendAttemptStoreFor(nextAccount(), storageWith({ save }))
+    await store.isRead()
+
+    await store.settle("to:kept", "kept-key")
+    jest.advanceTimersByTime(SEND_ATTEMPTS_RETRY_DELAY_MS)
+    await flush()
+
+    expect(save).toHaveBeenCalledTimes(2)
+  })
+
+  it("lists every destination it holds an attempt for", async () => {
+    const store = sendAttemptStoreFor(nextAccount(), storageWith())
+    await store.isRead()
+    await store.writeAhead("to:new", NEW)
+
+    expect(store.destinations()).toEqual(["to:kept", "to:new"])
   })
 
   it("tries a failed write again, each time later, until one is stored", async () => {

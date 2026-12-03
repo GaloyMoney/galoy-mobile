@@ -76,3 +76,10 @@ export type GuardSendParams<R> = {
 
 /** Runs a send so that one whose outcome was lost can never be paid again by another. */
 export type SendAttemptGuard = <R>(params: GuardSendParams<R>) => Promise<GuardedSend<R>>
+
+/**
+ * Takes back each remembered attempt whose outcome the wallet's history now shows, so one
+ * whose payment landed can never be taken for a later send made on purpose. It never
+ * rejects: an attempt it can't look for stays for the next send to look for.
+ */
+export type SendAttemptReconciler = () => Promise<void>

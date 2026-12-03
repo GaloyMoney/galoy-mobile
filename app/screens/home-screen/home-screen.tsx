@@ -33,6 +33,7 @@ import {
 import { BalanceMode, useBalanceMode } from "@app/hooks/use-balance-mode"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { usePriceConversion } from "@app/hooks/use-price-conversion"
+import { useReconcileSendAttempts } from "@app/hooks/use-reconcile-send-attempts"
 import { CARD, toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
 import { StableTokenConvertToBtcModal } from "@app/screens/conversion-flow/stable-token-convert-to-btc-modal"
 import { TrialAccountLimitsModal } from "@app/components/upgrade-account-modal"
@@ -431,6 +432,9 @@ export const HomeScreen: React.FC = () => {
   const pendingIncomingTransactions =
     dataAuthed?.me?.defaultAccount?.pendingIncomingTransactions
   const transactionsEdges = dataAuthed?.me?.defaultAccount?.transactions?.edges
+  /** A lost send whose payment this list now shows is taken back, so it can never stand
+   *  in for a later send of the same amount made on purpose. */
+  useReconcileSendAttempts(transactionsEdges)
 
   /** Fetched once here and shared with the UnclaimedDepositBanner below, so the
    *  pending row and that banner can never disagree about the same deposits. */

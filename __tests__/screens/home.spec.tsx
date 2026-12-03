@@ -216,6 +216,11 @@ jest.mock("@app/config/feature-flags-context", () => {
 let mockIsAnonMode = false
 let mockIsTokenMissing = false
 
+const mockReconcileSendAttempts = jest.fn()
+jest.mock("@app/hooks/use-reconcile-send-attempts", () => ({
+  useReconcileSendAttempts: (shown: unknown) => mockReconcileSendAttempts(shown),
+}))
+
 jest.mock("@app/hooks/use-transfer-blocked", () => ({
   useTransferBlocked: () => mockTransferBlockedOverride,
   useTransferGated: () => mockIsAnonMode || mockTransferBlockedOverride,
@@ -1133,6 +1138,25 @@ describe("HomeScreen", () => {
     await flushEffects()
 
     expect(getByTestId("slide-up-handle")).toBeTruthy()
+  })
+
+  it("reconciles lost sends with the transactions it shows, once they are loaded", async () => {
+    currentMocks = generateHomeMock({
+      level: AccountLevel.One,
+      network: Network.Mainnet,
+      btcBalance: 0,
+      usdBalance: 0,
+    })
+
+    render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+
+    expect(mockReconcileSendAttempts).toHaveBeenCalledWith(undefined)
+    await waitFor(() => expect(mockReconcileSendAttempts).toHaveBeenLastCalledWith([]))
+    await flushEffects()
   })
 
   it("renders when the authed response is temporarily missing defaultAccount", async () => {
