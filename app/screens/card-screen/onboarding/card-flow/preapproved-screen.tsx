@@ -9,7 +9,7 @@ import { IconHero } from "@app/components/icon-hero"
 import { StepLayout } from "@app/components/step-layout"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { triggerHapticFeedback } from "@app/utils/helper"
+import { haptics } from "@app/utils/haptics"
 
 export const CardPreapprovedScreen: React.FC = () => {
   const styles = useStyles()
@@ -22,7 +22,7 @@ export const CardPreapprovedScreen: React.FC = () => {
 
   /** A small buzz along with the confetti, once per approval. */
   React.useEffect(() => {
-    triggerHapticFeedback("notificationSuccess")
+    haptics.success()
   }, [])
 
   /** Back to the Home under it: navigating would stack a second one on top. */
