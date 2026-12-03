@@ -14,6 +14,7 @@ import { useCardData } from "@app/hooks"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
 import { Delivery, EMPTY_ADDRESS } from "../types"
+import { isAddressValid } from "../utils"
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
   useLockCard,
@@ -76,6 +77,23 @@ export const ReplaceCardScreen: React.FC = () => {
     () => initialAddress ?? EMPTY_ADDRESS,
     [initialAddress],
   )
+  const hasRegisteredAddress = initialAddress !== null
+
+  /** A virtual card ships nothing, yet blink-card takes an address: the registered one. */
+  const isRegisteredAddressSent = isVirtualCard || state.useRegisteredAddress
+  const shippingAddress = isRegisteredAddressSent
+    ? registeredAddress
+    : state.customAddress
+  const isCustomAddressValid = useMemo(
+    () => isAddressValid(state.customAddress, { checkFullName: false }),
+    [state.customAddress],
+  )
+  /** The registered address only has to exist; a typed one has to pass the form's checks. */
+  const isShippingAddressReady = isRegisteredAddressSent
+    ? hasRegisteredAddress
+    : isCustomAddressValid
+  const isDeliveryContinueDisabled = !state.selectedDelivery || !isShippingAddressReady
+  const isSubmitDisabled = !isShippingAddressReady
 
   const handleReportIssueContinue = useCallback(async () => {
     if (!state.selectedIssue) return
@@ -93,12 +111,6 @@ export const ReplaceCardScreen: React.FC = () => {
 
   const handleSubmit = useCallback(async () => {
     if (!state.selectedIssue) return
-
-    /** A virtual card ships nothing, yet blink-card takes an address: the registered one. */
-    const isRegisteredAddressSent = isVirtualCard || state.useRegisteredAddress
-    const shippingAddress = isRegisteredAddressSent
-      ? registeredAddress
-      : state.customAddress
 
     const isRequested = await replaceCard({
       cardId,
@@ -132,10 +144,7 @@ export const ReplaceCardScreen: React.FC = () => {
     replaceCard,
     cardId,
     state.selectedIssue,
-    state.useRegisteredAddress,
-    state.customAddress,
-    isVirtualCard,
-    registeredAddress,
+    shippingAddress,
     phone,
     completeFlow,
     navigation,
@@ -167,7 +176,7 @@ export const ReplaceCardScreen: React.FC = () => {
             ? LL.common.continue()
             : LL.CardFlow.ReplaceCard.Delivery.chooseDeliverySpeed(),
           onButtonPress: goToNextStep,
-          isButtonDisabled: !state.selectedDelivery,
+          isButtonDisabled: isDeliveryContinueDisabled,
         }
       case Step.Confirm:
         return {
@@ -177,7 +186,7 @@ export const ReplaceCardScreen: React.FC = () => {
           subtitle: LL.CardFlow.ReplaceCard.Confirm.subtitle(),
           buttonLabel: LL.CardFlow.ReplaceCard.Confirm.submitRequest(),
           onButtonPress: handleSubmit,
-          isButtonDisabled: false,
+          isButtonDisabled: isSubmitDisabled,
         }
     }
   }, [
@@ -187,8 +196,10 @@ export const ReplaceCardScreen: React.FC = () => {
     handleReportIssueContinue,
     state.selectedIssue,
     state.selectedDelivery,
+    isDeliveryContinueDisabled,
     goToNextStep,
     handleSubmit,
+    isSubmitDisabled,
   ])
 
   const stepContent = useMemo((): React.ReactNode => {
@@ -205,7 +216,7 @@ export const ReplaceCardScreen: React.FC = () => {
           <DeliveryStep
             selectedDelivery={state.selectedDelivery}
             onSelectDelivery={setSelectedDelivery}
-            hasRegisteredAddress={initialAddress !== null}
+            hasRegisteredAddress={hasRegisteredAddress}
             registeredAddress={registeredAddress}
             useRegisteredAddress={state.useRegisteredAddress}
             onToggleUseRegisteredAddress={toggleUseRegisteredAddress}
@@ -229,7 +240,7 @@ export const ReplaceCardScreen: React.FC = () => {
     state,
     setSelectedIssue,
     setSelectedDelivery,
-    initialAddress,
+    hasRegisteredAddress,
     registeredAddress,
     toggleUseRegisteredAddress,
     setCustomAddress,
