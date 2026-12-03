@@ -55,6 +55,28 @@ jest.mock("@app/screens/card-screen/utils", () => ({
   ).mockAddressToLines,
 }))
 
+/** The form itself is covered by its own spec; here it only hands back a changed address. */
+jest.mock("@app/components/card-screen", () => {
+  const actual = jest.requireActual("@app/components/card-screen")
+  const { Pressable, Text: RNText } = jest.requireActual("react-native")
+  return {
+    ...actual,
+    ShippingAddressForm: ({
+      address,
+      onAddressChange,
+    }: {
+      address: Record<string, string>
+      onAddressChange: (address: Record<string, string>) => void
+    }) => (
+      <Pressable
+        onPress={() => onAddressChange({ ...address, line1: "500 Market Street" })}
+      >
+        <RNText>Type another address</RNText>
+      </Pressable>
+    ),
+  }
+})
+
 jest.mock("@app/utils/helper", () => ({
   isIos: false,
 }))
@@ -66,27 +88,37 @@ jest.mock("@app/hooks/use-card-data", () => ({
   useCardData: () => ({ card: { id: "card-123", cardType: "PHYSICAL" } }),
 }))
 
+const REGISTERED_ADDRESS = {
+  firstName: "Satoshi",
+  lastName: "Nakamoto",
+  line1: "123 Main Street",
+  line2: "Apt 4B",
+  city: "New York",
+  region: "NY",
+  postalCode: "10001",
+  countryCode: "US",
+}
+
+const PHONE = "+15555550123"
+
+const mockUseShippingAddressData = jest.fn()
+
 jest.mock("@app/screens/card-screen/card-shipping-address-screen/hooks", () => ({
-  useShippingAddressData: () => ({
-    initialAddress: {
-      firstName: "Satoshi",
-      lastName: "Nakamoto",
-      line1: "123 Main Street",
-      line2: "Apt 4B",
-      city: "New York",
-      region: "NY",
-      postalCode: "10001",
-      countryCode: "US",
-    },
-    loading: false,
-  }),
+  useShippingAddressData: () => mockUseShippingAddressData(),
 }))
+
+const mockUseReplaceCardFlow = jest.fn()
 
 jest.mock("@app/screens/card-screen/replace-card-screens/hooks", () => ({
   ...jest.requireActual("@app/screens/card-screen/replace-card-screens/hooks"),
   useReplaceCard: () => ({ replaceCard: mockCardReplace, loading: false }),
   useLockCard: () => ({ lockCard: mockLockCard, loading: false }),
+  useReplaceCardFlow: (...args: unknown[]) => mockUseReplaceCardFlow(...args),
 }))
+
+const { useReplaceCardFlow: actualUseReplaceCardFlow } = jest.requireActual(
+  "@app/screens/card-screen/replace-card-screens/hooks",
+)
 
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
@@ -115,12 +147,14 @@ describe("ReplaceCardScreen", () => {
     loadLocale("en")
     jest.clearAllMocks()
     mockAddListener.mockReturnValue(jest.fn())
-    mockCardReplace.mockResolvedValue({
-      id: "replacement-card",
-      lastFour: "4321",
-      cardType: "VIRTUAL",
-    })
+    mockCardReplace.mockResolvedValue(true)
     mockLockCard.mockResolvedValue(true)
+    mockUseReplaceCardFlow.mockImplementation(actualUseReplaceCardFlow)
+    mockUseShippingAddressData.mockReturnValue({
+      initialAddress: REGISTERED_ADDRESS,
+      phone: PHONE,
+      loading: false,
+    })
   })
 
   afterEach(async () => {
@@ -353,12 +387,6 @@ describe("ReplaceCardScreen", () => {
     })
 
     it("submits and navigates to status screen", async () => {
-      mockCardReplace.mockResolvedValueOnce({
-        id: "replacement-card",
-        lastFour: "4321",
-        cardType: "VIRTUAL",
-      })
-
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
@@ -373,7 +401,12 @@ describe("ReplaceCardScreen", () => {
         fireEvent.press(getByText("Submit request"))
       })
 
-      expect(mockCardReplace).toHaveBeenCalledWith("card-123")
+      expect(mockCardReplace).toHaveBeenCalledWith({
+        cardId: "card-123",
+        issue: "damaged",
+        shippingAddress: REGISTERED_ADDRESS,
+        phoneNumber: PHONE,
+      })
       expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", {
         title: "Your new card is on the way!",
         subtitle: "Order for delivery of your Blink Card has been submitted.",
@@ -381,13 +414,51 @@ describe("ReplaceCardScreen", () => {
         navigateTo: "cardDashboardScreen",
         iconName: "delivery",
         iconColor: expect.any(String),
-        lastFour: "4321",
-        cardId: "replacement-card",
+        showCard: false,
+        showAddToWallet: false,
       })
     })
 
+    it("ships to the address typed in once the registered one is unticked", async () => {
+      const { getByText } = render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(getByText("Damaged card"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Continue"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Standard delivery"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Use registered address as shipping address"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Type another address"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Continue"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Submit request"))
+      })
+
+      expect(mockCardReplace).toHaveBeenCalledWith(
+        expect.objectContaining({
+          shippingAddress: { ...REGISTERED_ADDRESS, line1: "500 Market Street" },
+        }),
+      )
+    })
+
     it("stays on screen when replace fails", async () => {
-      mockCardReplace.mockResolvedValueOnce(null)
+      mockCardReplace.mockResolvedValueOnce(false)
 
       const { getByText } = render(
         <ContextForScreen>
@@ -403,8 +474,29 @@ describe("ReplaceCardScreen", () => {
         fireEvent.press(getByText("Submit request"))
       })
 
-      expect(mockCardReplace).toHaveBeenCalledWith("card-123")
+      expect(mockCardReplace).toHaveBeenCalledTimes(1)
       expect(mockReplace).not.toHaveBeenCalled()
+    })
+
+    it("requests nothing while no issue is picked", async () => {
+      mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => ({
+        ...actualUseReplaceCardFlow(...args),
+        currentStep: "Confirm",
+      }))
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(getByText("Submit request"))
+      })
+
+      expect(mockCardReplace).not.toHaveBeenCalled()
     })
   })
 
@@ -445,6 +537,70 @@ describe("ReplaceCardScreen", () => {
 
       expect(queryByText("Delivery options")).toBeNull()
       expect(getByText("Confirm replacement")).toBeTruthy()
+    })
+
+    it("sends the registered address, as blink-card takes one even with nothing to ship", async () => {
+      const { getByText } = render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(getByText("Damaged card"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Continue"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Submit request"))
+      })
+
+      expect(mockCardReplace).toHaveBeenCalledWith({
+        cardId: "card-123",
+        issue: "damaged",
+        shippingAddress: REGISTERED_ADDRESS,
+        phoneNumber: PHONE,
+      })
+    })
+
+    /** The flow takes its first address while the registered one still loads. */
+    it("sends the registered address that arrived after the flow started", async () => {
+      mockUseShippingAddressData.mockReturnValueOnce({
+        initialAddress: null,
+        phone: "",
+        loading: true,
+      })
+
+      const { getByText, rerender } = render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      )
+
+      rerender(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(getByText("Damaged card"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Continue"))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Submit request"))
+      })
+
+      expect(mockCardReplace).toHaveBeenCalledWith(
+        expect.objectContaining({ shippingAddress: REGISTERED_ADDRESS }),
+      )
     })
   })
 })

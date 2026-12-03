@@ -44,7 +44,7 @@ export const ReplaceCardScreen: React.FC = () => {
   const { cardId } = route.params
 
   const { card, loading: cardLoading } = useCardData()
-  const { initialAddress, loading: addressLoading } = useShippingAddressData()
+  const { initialAddress, phone, loading: addressLoading } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
   const { lockCard, loading: lockLoading } = useLockCard()
 
@@ -92,8 +92,21 @@ export const ReplaceCardScreen: React.FC = () => {
   }, [state.selectedIssue, lockCard, cardId, goToNextStep])
 
   const handleSubmit = useCallback(async () => {
-    const result = await replaceCard(cardId)
-    if (!result) {
+    if (!state.selectedIssue) return
+
+    /** A virtual card ships nothing, yet blink-card takes an address: the registered one. */
+    const isRegisteredAddressSent = isVirtualCard || state.useRegisteredAddress
+    const shippingAddress = isRegisteredAddressSent
+      ? registeredAddress
+      : state.customAddress
+
+    const isRequested = await replaceCard({
+      cardId,
+      issue: state.selectedIssue,
+      shippingAddress,
+      phoneNumber: phone,
+    })
+    if (!isRequested) {
       if (state.selectedIssue !== Issue.Damaged) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
@@ -111,13 +124,19 @@ export const ReplaceCardScreen: React.FC = () => {
       navigateTo: "cardDashboardScreen",
       iconName: "delivery",
       iconColor: colors.success,
-      lastFour: result.lastFour,
-      cardId: result.id,
+      /** blink-card keeps the request and makes the new card later: none to show yet. */
+      showCard: false,
+      showAddToWallet: false,
     })
   }, [
     replaceCard,
     cardId,
     state.selectedIssue,
+    state.useRegisteredAddress,
+    state.customAddress,
+    isVirtualCard,
+    registeredAddress,
+    phone,
     completeFlow,
     navigation,
     LL,

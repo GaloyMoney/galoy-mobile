@@ -366,9 +366,6 @@ mutation cardPinUpdate($input: CardPinUpdateInput!) {
 mutation cardReplace($input: CardReplaceInput!) {
   cardReplace(input: $input) {
     id
-    lastFour
-    cardType
-    status
     __typename
   }
 }
