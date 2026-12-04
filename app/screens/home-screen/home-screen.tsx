@@ -369,13 +369,16 @@ export const HomeScreen: React.FC = () => {
    *  card to its own total. */
   const isCardQueryEnabled = isCardBackendAvailable && !isSelfCustodial
   const {
-    card: homeCard,
+    cards: homeCards,
     hasLoaded: hasCardDataLoaded,
     loading: cardDataLoading,
     error: cardDataError,
     refetch: refetchCardData,
   } = useCardData({ skip: !isCardQueryEnabled })
-  const showCardRow = homeCard !== undefined && isCardUsable(homeCard.status)
+  /** The newest card the member can pay with: a physical card ordered on top, still
+   *  waiting for its PIN, keeps the Card line and its way back into the activation. */
+  const homeCard = homeCards?.find(({ status }) => isCardUsable(status))
+  const showCardRow = homeCard !== undefined
   const {
     availableSats: cardBalanceSats,
     error: cardBalanceError,
