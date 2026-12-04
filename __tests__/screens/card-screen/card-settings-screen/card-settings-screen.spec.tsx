@@ -1,9 +1,11 @@
 import React from "react"
+import { it } from "@jest/globals"
 import { Alert, Linking } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { CardSettingsScreen } from "@app/screens/card-screen/card-settings-screen"
+import { CloseCardBlock } from "@app/screens/card-screen/card-settings-screen/hooks/use-close-card-account"
 import { ContextForScreen } from "../../helper"
 import { flushEffects } from "../../../helpers/flush-effects"
 
@@ -52,13 +54,20 @@ jest.mock("react-native-inappbrowser-reborn", () => ({
 const mockToggleCategory = jest.fn()
 const mockIsCategoryEnabled = jest.fn((category: string) => category === "Payments")
 const mockCloseCard = jest.fn()
-let mockCloseCardAccountReturn = {
+const mockShowCloseBlock = jest.fn()
+type CloseCardAccountReturn = {
+  closeCard: jest.Mock
+  loading: boolean
+  closeBlock: CloseCardBlock | undefined
+  showCloseBlock: jest.Mock
+}
+const closeCardAccountClear: CloseCardAccountReturn = {
   closeCard: mockCloseCard,
   loading: false,
-  hasPendingTransactions: false,
-  hasPositiveBalance: false,
-  balanceDisplay: "",
+  closeBlock: undefined,
+  showCloseBlock: mockShowCloseBlock,
 }
+let mockCloseCardAccountReturn = closeCardAccountClear
 jest.mock("@app/hooks/use-card-data", () => ({
   useCardData: () => ({
     card: { id: "card-123", lastFour: "1234", cardType: "PHYSICAL" },
@@ -102,13 +111,7 @@ describe("CardSettingsScreen", () => {
     loadLocale("en")
     jest.clearAllMocks()
     mockNavigate.mockClear()
-    mockCloseCardAccountReturn = {
-      closeCard: mockCloseCard,
-      loading: false,
-      hasPendingTransactions: false,
-      hasPositiveBalance: false,
-      balanceDisplay: "",
-    }
+    mockCloseCardAccountReturn = closeCardAccountClear
   })
 
   // The Switch and the ~300ms close-account modal animations run on real
@@ -551,6 +554,7 @@ describe("CardSettingsScreen", () => {
       })
 
       expect(alertSpy).not.toHaveBeenCalled()
+      expect(mockShowCloseBlock).not.toHaveBeenCalled()
       expect(
         getByText(
           "This action is permanent. Your Blink Card will be canceled and cannot be reactivated.",
@@ -560,14 +564,15 @@ describe("CardSettingsScreen", () => {
       alertSpy.mockRestore()
     })
 
-    it("shows alert when there are pending transactions", async () => {
-      mockCloseCardAccountReturn = {
-        ...mockCloseCardAccountReturn,
-        hasPendingTransactions: true,
-      }
-      const alertSpy = jest.spyOn(Alert, "alert")
+    it.each([
+      CloseCardBlock.BalanceUnknown,
+      CloseCardBlock.PendingTransactions,
+      CloseCardBlock.PositiveBalance,
+      CloseCardBlock.NegativeBalance,
+    ])("tells why the card cannot close, and opens no modal, when %s", async (block) => {
+      mockCloseCardAccountReturn = { ...closeCardAccountClear, closeBlock: block }
 
-      const { getByRole, getByText } = render(
+      const { getByRole, getByText, queryByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
@@ -580,42 +585,12 @@ describe("CardSettingsScreen", () => {
         fireEvent.press(getByText("Close card account"))
       })
 
-      expect(alertSpy).toHaveBeenCalledWith(
-        "Warning",
-        "You have pending transactions. Please wait until they are settled before closing your card.",
-      )
-
-      alertSpy.mockRestore()
-    })
-
-    it("shows balance warning alert when has positive balance", async () => {
-      mockCloseCardAccountReturn = {
-        ...mockCloseCardAccountReturn,
-        hasPositiveBalance: true,
-        balanceDisplay: "~$15.00",
-      }
-      const alertSpy = jest.spyOn(Alert, "alert")
-
-      const { getByRole, getByText } = render(
-        <ContextForScreen>
-          <CardSettingsScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-      await pressDangerZone(getByRole)
-
-      await act(async () => {
-        fireEvent.press(getByText("Close card account"))
-      })
-
-      expect(alertSpy).toHaveBeenCalledWith(
-        "Warning",
-        expect.stringContaining("~$15.00"),
-        expect.any(Array),
-      )
-
-      alertSpy.mockRestore()
+      expect(mockShowCloseBlock).toHaveBeenCalledWith(block)
+      expect(
+        queryByText(
+          "This action is permanent. Your Blink Card will be canceled and cannot be reactivated.",
+        ),
+      ).toBeNull()
     })
   })
 

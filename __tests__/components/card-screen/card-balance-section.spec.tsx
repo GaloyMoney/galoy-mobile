@@ -99,6 +99,28 @@ describe("CardBalanceSection", () => {
       expect(getByText("0 SAT")).toBeTruthy()
       expect(getByText("~ €0.00")).toBeTruthy()
     })
+
+    it("shows a loader, and no amount, while the balance is unknown", () => {
+      const { getByTestId, queryByText } = renderWithProviders(
+        <CardBalanceSection
+          {...defaultProps}
+          balancePrimary={undefined}
+          balanceSecondary={undefined}
+        />,
+      )
+
+      expect(getByTestId("card-balance-loading")).toBeTruthy()
+      expect(queryByText(/SAT|\$/)).toBeNull()
+      expect(queryByText("Add funds")).toBeTruthy()
+    })
+
+    it("shows no loader once the balance is known", () => {
+      const { queryByTestId } = renderWithProviders(
+        <CardBalanceSection {...defaultProps} />,
+      )
+
+      expect(queryByTestId("card-balance-loading")).toBeNull()
+    })
   })
 
   describe("interactions", () => {

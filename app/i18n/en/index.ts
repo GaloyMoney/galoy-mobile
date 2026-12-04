@@ -3649,7 +3649,9 @@ const en: BaseTranslation = {
       closeCardPendingTransactions:
         "You have pending transactions. Please wait until they are settled before closing your card.",
       closeCardBalanceWarning:
-        "Your card has a balance of {balance: string}. Please withdraw your funds before closing. Do you want to proceed anyway?",
+        "Your card has a balance of {balance: string}. Please withdraw your funds before closing.",
+      closeCardBalanceUnknown:
+        "We couldn't check your card balance. Please try again in a moment.",
       closeCardSuccessTitle: "Card Account Closed",
       closeCardSuccessSubtitle: "Your Blink Card has been permanently closed.",
       closeCardSuccessButton: "Back to Home",

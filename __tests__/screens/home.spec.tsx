@@ -297,6 +297,11 @@ const mockUseCardData = jest.fn((_options: { skip?: boolean }) => ({
   error: mockHomeCardError,
   refetch: mockRefetchCardData,
 }))
+const mockUseCardBalance = jest.fn((_options: { skip?: boolean }) => ({
+  availableSats: mockHomeCardBalanceSats,
+  error: mockHomeCardBalanceError,
+  refetch: mockRefetchCardBalance,
+}))
 const mockPresentRestrictedRegionModal = jest.fn()
 jest.mock("@app/components/restricted-region", () => ({
   useRestrictedRegion: () => ({
@@ -595,11 +600,7 @@ jest.mock("@app/hooks", () => {
       resetUpgradeModal: jest.fn(),
     }),
     useCardData: (options: { skip?: boolean }) => mockUseCardData(options),
-    useCardBalance: () => ({
-      availableSats: mockHomeCardBalanceSats,
-      error: mockHomeCardBalanceError,
-      refetch: mockRefetchCardBalance,
-    }),
+    useCardBalance: (options: { skip?: boolean }) => mockUseCardBalance(options),
     /** Lets a case run on another instance, since the card only exists on Staging. */
     useAppConfig: () => {
       const config = actual.useAppConfig()
@@ -2596,6 +2597,31 @@ describe("HomeScreen card account", () => {
       expect(mockRefetchCardData).not.toHaveBeenCalled()
       expect(mockRefetchCardBalance).not.toHaveBeenCalled()
     })
+  })
+
+  it("reads the member's collateral only once there is a usable card", async () => {
+    mockGaloyInstanceId = "Staging"
+    const { rerender } = renderHome()
+    await flushEffects()
+    expect(mockUseCardBalance).toHaveBeenLastCalledWith({ skip: true })
+
+    mockHomeCard = { id: "card-1", status: CardStatus.Canceled }
+    rerender(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    expect(mockUseCardBalance).toHaveBeenLastCalledWith({ skip: true })
+
+    mockHomeCard = { id: "card-1", status: CardStatus.Active }
+    rerender(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    expect(mockUseCardBalance).toHaveBeenLastCalledWith({ skip: false })
   })
 
   it("leaves a card that is not usable out of the accounts", async () => {

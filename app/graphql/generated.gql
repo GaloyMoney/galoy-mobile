@@ -341,6 +341,14 @@ mutation captchaRequestAuthCode($input: CaptchaRequestAuthCodeInput!) {
   }
 }
 
+mutation cardClose($input: CardUpdateInput!) {
+  cardUpdate(input: $input) {
+    id
+    status
+    __typename
+  }
+}
+
 mutation cardConsumerApplicationCreate($input: CardConsumerApplicationCreateInput!) {
   cardConsumerApplicationCreate(input: $input) {
     id
@@ -1430,11 +1438,10 @@ query cardApplicationStatus {
   }
 }
 
-query cardBalance($cardId: ID!) {
-  cardBalance(cardId: $cardId) {
-    available
-    pending
-    posted
+query cardCollateralBalance {
+  cardCollateralBalance {
+    availableSats
+    pendingSats
     __typename
   }
 }
