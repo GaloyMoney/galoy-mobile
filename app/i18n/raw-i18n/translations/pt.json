@@ -2359,6 +2359,13 @@
         "invoiceAlreadyPaid": "Esta fatura já foi paga",
         "somethingWentWrong": "Algo deu errado",
         "priceUpdated": "O preço mudou, então os valores foram atualizados. Confira antes de enviar.",
+        "priceMovedTitle": "O preço mudou",
+        "priceMovedBody": "O preço mudou, então nada foi enviado. Confira o novo valor e deslize de novo.",
+        "priceMovedAction": "Conferir o novo valor",
+        "unpaidConversionTitle": "O pagamento não foi concluído",
+        "unpaidConversionBody": "Nada foi enviado. Seus dólares agora são bitcoin na sua carteira de Bitcoin.",
+        "unpaidConversionConvertingBackBody": "Nada foi enviado. Seus dólares estão sendo convertidos de volta, menos alguns centavos.",
+        "convertToDollars": "Converter para dólares",
         "balanceUpdated": "O valor mudou depois que a taxa foi recalculada.",
         "feeUpdated": "A taxa mudou, então os valores foram atualizados.",
         "sendAllKeepsMoving": "Seu saldo continuou mudando, então nada foi enviado. Tente novamente em instantes.",
@@ -3295,7 +3302,7 @@
             "emptyTransactions": "Nenhuma transação ainda",
             "addFunds": "Adicionar fundos",
             "transactionsTitle": "Transações",
-            "title": "Cartão Visa",
+            "title": "Cartão Blink",
             "noCardAvailable": "Nenhum cartão disponível",
             "cardNotUsable": "Este cartão não está disponível para uso no momento",
             "cardUpdateError": "Não foi possível atualizar o status do cartão"
@@ -3306,7 +3313,7 @@
         "cardFrozenSubtitle": "O cartão está temporariamente desativado",
         "CardFeeSchedule": {
             "title": "Tabela de tarifas do Cartão Blink",
-            "effectiveDate": "Em vigor a partir de 1 de julho de 2026",
+            "effectiveDate": "Em vigor a partir de {date}",
             "sections": {
                 "cardFees": "Tarifas do cartão",
                 "transactionFees": "Tarifas de transação",
@@ -3315,8 +3322,7 @@
             "fees": {
                 "annualFee": {
                     "title": "Tarifa anual",
-                    "subtitle": "Isenta no primeiro ano a partir da data de emissão do Cartão",
-                    "value": "{amount: string} / ano"
+                    "subtitle": "O Cartão Blink não tem tarifa anual"
                 },
                 "cardReplacement": {
                     "title": "Substituição do cartão"
@@ -3329,13 +3335,9 @@
                     "title": "Tarifa de transação estrangeira",
                     "subtitle": "Aplicada a cada transação em uma moeda diferente do dólar americano"
                 },
-                "maximumOverdraft": {
-                    "title": "Cheque especial máximo",
-                    "subtitle": "Deve ser reembolsado em até 7 dias"
-                },
-                "lateRepaymentFee": {
-                    "title": "Tarifa de reembolso atrasado",
-                    "subtitle": "Cobrada se o cheque especial não for reembolsado em até 7 dias"
+                "noOverdraft": {
+                    "title": "Cheque especial não permitido",
+                    "value": "N/A"
                 }
             },
             "btcConversion": {
@@ -3343,16 +3345,12 @@
                 "body": "Quando uma transação requer a conversão de BTC para USD, a conversão é executada pela taxa de câmbio vigente, que pode incluir um spread que reflete o custo da conversão."
             },
             "feesUpdateNotice": {
-                "text": "As tarifas podem ser atualizadas periodicamente. A Blink avisará com pelo menos 30 dias de antecedência antes que qualquer alteração de tarifas entre em vigor, de acordo com o",
+                "text": "A taxa de associação do Blink Orange, se houver, é da Blink e não faz parte desta tabela. As tarifas do cartão podem ser atualizadas periodicamente com pelo menos 30 dias de aviso prévio, de acordo com o",
                 "linkText": "Contrato do Titular do Cartão"
             },
             "creditModeNotice": "O Modo Crédito não está ativo no momento. Se o Modo Crédito for ativado, as taxas de juros, tarifas e divulgações de direitos de faturamento aplicáveis serão fornecidas antes da ativação.",
             "additionalDetails": {
                 "title": "Detalhes adicionais de tarifas",
-                "overdraft": {
-                    "label": "Cheque especial",
-                    "text": ". Em certas circunstâncias, uma transação pode ser aprovada que faça o saldo do seu Cartão cair abaixo de zero. O cheque especial máximo é de {maxOverdraft: string}. Você deve reembolsar o cheque especial em até 7 dias transferindo fundos adicionais para o saldo do seu Cartão."
-                },
                 "foreignCurrency": {
                     "label": "Moeda estrangeira",
                     "text": ". Se você fizer uma transação em moeda estrangeira, a rede do cartão a converte para USD usando seus próprios procedimentos de conversão. A taxa na data de processamento pode diferir da data da transação."
@@ -3455,18 +3453,19 @@
             "termsAndConditions": "Termos e condições do cartão",
             "privacyPolicy": "Política de privacidade do cartão",
             "closeCardAccount": "Encerrar conta do cartão",
-            "closeCardAccountDescription": "Encerre permanentemente o seu cartão Visa",
+            "closeCardAccountDescription": "Encerre permanentemente o seu Cartão Blink",
             "addToAppleWallet": "Adicionar ao Apple Wallet",
             "notificationToggleError": "Falha ao atualizar as configurações de notificação",
-            "closeCardWarning": "Esta ação é permanente. Seu cartão Visa será cancelado e não poderá ser reativado.",
+            "closeCardWarning": "Esta ação é permanente. Seu Cartão Blink será cancelado e não poderá ser reativado.",
             "closeCardTypeClose": "Digite \"{close}\" para confirmar",
             "closeCardClose": "fechar",
             "closeCardFinalConfirmTitle": "Confirmação Final",
             "closeCardFinalConfirmMessage": "Tem certeza de que deseja encerrar sua conta de cartão? Isso não pode ser desfeito.",
             "closeCardPendingTransactions": "Você tem transações pendentes. Aguarde até que sejam liquidadas antes de fechar seu cartão.",
-            "closeCardBalanceWarning": "Seu cartão tem um saldo de {balance}. Retire seus fundos antes de fechar. Deseja continuar mesmo assim?",
+            "closeCardBalanceWarning": "Seu cartão tem um saldo de {balance}. Retire seus fundos antes de fechar.",
+            "closeCardBalanceUnknown": "Não conseguimos verificar o saldo do seu cartão. Tente novamente em instantes.",
             "closeCardSuccessTitle": "Conta do Cartão Encerrada",
-            "closeCardSuccessSubtitle": "Seu cartão Visa foi encerrado permanentemente.",
+            "closeCardSuccessSubtitle": "Seu Cartão Blink foi encerrado permanentemente.",
             "closeCardSuccessButton": "Voltar ao Início",
             "closeCardError": "Falha ao encerrar a conta do cartão. Entre em contato com o suporte."
         },
@@ -3477,7 +3476,25 @@
             "time": "Hora",
             "transactionId": "ID",
             "cardUsed": "Cartão usado",
+            "cardUsedValue": "Cartão Blink •••• {lastFour}",
             "paymentMethod": "Método de pagamento",
+            "PaymentMethods": {
+                "contactless": "Sem contato",
+                "chip": "Chip",
+                "swipe": "Tarja magnética",
+                "online": "Online",
+                "other": "Outro"
+            },
+            "declineReason": "Motivo da recusa",
+            "DeclineReasons": {
+                "insufficientFunds": "Saldo insuficiente",
+                "limitExceeded": "Limite do cartão atingido",
+                "incorrectPin": "PIN incorreto",
+                "cardExpired": "Cartão expirado",
+                "cardLocked": "Cartão congelado",
+                "suspectedFraud": "Suspeita de fraude",
+                "other": "Recusado pela rede do cartão"
+            },
             "merchantInformation": "Informações do comerciante",
             "merchant": "Comerciante",
             "category": "Categoria",
@@ -3497,7 +3514,7 @@
         },
         "PersonalDetails": {
             "title": "Dados pessoais",
-            "blinkVisaCardholder": "Titular do cartão Blink Visa",
+            "blinkCardholder": "Titular do Cartão Blink",
             "kycVerifiedInformation": "Informações KYC verificadas",
             "kycVerifiedDescription": "Seu nome, data de nascimento e endereço foram verificados através do nosso processo KYC. Você pode alterar as informações refazendo o processo KYC. Não garantimos aprovação.",
             "changeKycInformation": "Alterar informações KYC",
@@ -3523,21 +3540,14 @@
         "AddToMobileWallet": {
             "title": "Adicionar à carteira móvel",
             "addYourCard": "Adicione seu cartão",
-            "addYourCardDescription": "Adicione seu cartão Blink Visa à sua carteira móvel para pagamentos rápidos e seguros",
-            "addTo": "Adicionar a",
-            "Benefits": {
-                "title": "Benefícios da carteira móvel",
-                "contactless": "Pagamentos sem contato em milhões de locais",
-                "security": "Segurança aprimorada com autenticação biométrica",
-                "noPhysicalCard": "Não precisa carregar seu cartão físico",
-                "worksLocked": "Funciona mesmo com o telefone bloqueado"
-            }
+            "addYourCardDescription": "Adicione seu Cartão Blink à sua carteira móvel para pagamentos rápidos e seguros",
+            "addTo": "Adicionar a"
         },
         "CardStatus": {
-            "title": "Cartão Visa",
+            "title": "Cartão Blink",
             "CardApproved": {
                 "title": "Parabéns!",
-                "subtitle": "Seu cartão Blink Visa foi ativado.",
+                "subtitle": "Seu Cartão Blink foi ativado.",
                 "buttonLabel": "Solicitar cartão físico",
                 "buttonLabelDashboard": "Painel"
             },
@@ -3577,7 +3587,20 @@
             },
             "noPOBoxes": "Cartões não podem ser entregues em caixas postais",
             "signatureRequired": "Pode ser necessária assinatura na entrega",
-            "supportedRegions": "O endereço deve estar dentro das regiões de envio suportadas"
+            "supportedRegions": "O endereço deve estar dentro das regiões de envio suportadas",
+            "useKycAddress": "Usar o endereço KYC como endereço de entrega",
+            "kycAddress": "Endereço KYC",
+            "PrivacyTip": {
+                "title": "Dica de privacidade",
+                "description": "O cartão será enviado para este endereço em um envelope discreto. Para mais privacidade, você pode enviá-lo para um endereço diferente da sua casa."
+            }
+        },
+        "Delivery": {
+            "courier": "Entrega por transportadora",
+            "snailMail": "Entrega por correio comum",
+            "snailMailUnavailable": "Não é confiável o suficiente para oferecer",
+            "businessDays": "{day1}-{day2} dias úteis",
+            "free": "GRÁTIS"
         },
         "PinScreens": {
             "common": {
@@ -3640,14 +3663,7 @@
             },
             "Delivery": {
                 "title": "Escolha a velocidade de entrega",
-                "subtitle": "Selecione a rapidez com que deseja receber o seu novo cartão",
-                "standardDelivery": "Entrega padrão",
-                "expressDelivery": "Entrega expresso",
-                "businessDays": "{day1}-{day2} dias úteis",
-                "free": "GRÁTIS",
-                "shippingAddress": "Endereço de envio",
-                "useRegisteredAddress": "Usar endereço registado como endereço de envio",
-                "chooseDeliverySpeed": "Escolha a velocidade de entrega"
+                "subtitle": "Selecione a rapidez com que deseja receber o seu novo cartão"
             },
             "Confirm": {
                 "title": "Revise o seu pedido",
@@ -3658,22 +3674,13 @@
                 "deliveryTime": "Tempo de entrega",
                 "shippingCost": "Custo de entrega",
                 "importantInformation": "Informações importantes",
-                "DamagedInfo": {
-                    "bullet1": "O seu cartão atual permanecerá ativo até que o novo chegue",
-                    "bullet2": "O seu novo cartão terá um novo número de cartão",
-                    "bullet3": "Destrua o seu cartão danificado quando o novo chegar"
-                },
-                "LostStolenInfo": {
-                    "bullet1": "O seu cartão foi bloqueado para sua proteção",
-                    "bullet2": "O seu novo cartão terá um novo número de cartão",
-                    "bullet3": "O seu cartão antigo será cancelado permanentemente"
-                },
+                "samePin": "O seu novo cartão terá o mesmo PIN",
                 "submitRequest": "Enviar pedido"
             },
             "Status": {
                 "title": "O seu novo cartão está a caminho!",
                 "subtitle": "O pedido de entrega do seu cartão Blink foi enviado.",
-                "buttonLabel": "Painel"
+                "buttonLabel": "Voltar ao painel"
             },
             "errors": {
                 "lockFailed": "Falha ao bloquear seu cartão. Por favor, tente novamente.",
@@ -3689,25 +3696,7 @@
             },
             "Shipping": {
                 "title": "Peça o seu cartão físico",
-                "subtitle": "Receba o seu cartão Blink Visa no seu endereço.",
-                "registeredAddress": "Endereço registado",
-                "useRegisteredAddress": "Usar o endereço registado como endereço de envio",
-                "delivery": "Entrega",
-                "standardDelivery": "Entrega padrão",
-                "expressDelivery": "Entrega expressa",
-                "businessDays": "{day1}-{day2} dias úteis",
-                "free": "GRÁTIS",
-                "deliveryInformation": "Informações de entrega",
-                "bullet1": "Você receberá as informações de rastreamento por e-mail",
-                "bullet2": "Pode ser necessária assinatura na entrega",
-                "bullet3": "O cartão será enviado em embalagem discreta",
-                "bullet4": "Ative o seu cartão quando ele chegar",
-                "cardFeatures": "Características do cartão",
-                "feature1": "Tecnologia de pagamento por aproximação",
-                "feature2": "Chip EMV para maior segurança",
-                "feature3": "Faixa magnética para aceitação universal",
-                "feature4": "Seu nome em relevo no cartão",
-                "important": "Importante"
+                "delivery": "Entrega"
             },
             "Confirm": {
                 "title": "Confirme seu pedido",
@@ -3718,12 +3707,7 @@
                 "deliveryTime": "Tempo de entrega",
                 "shippingCost": "Custo de envio",
                 "shippingAddress": "Endereço de envio",
-                "placeOrder": "Fazer pedido",
-                "important": "Importante",
-                "bullet1": "Seu cartão virtual permanecerá ativo enquanto você espera o cartão físico",
-                "bullet2": "Você precisará ativar o cartão físico quando ele chegar",
-                "bullet3": "Ambos os cartões terão o mesmo número e detalhes",
-                "bullet4": "A morada de envio não pode ser alterada após a encomenda ser feita"
+                "placeOrder": "Fazer pedido"
             },
             "errors": {
                 "createFailed": "Falha ao solicitar seu cartão físico. Por favor, tente novamente."
@@ -3733,9 +3717,7 @@
             "kycHeaderTitle": "Verificação",
             "CardSubscription": {
                 "subscribeTitle": "Assinar",
-                "paymentTitle": "Pagamento",
                 "acceptButton": "Aceitar",
-                "payButton": "Continuar e Pagar",
                 "cardTitle": "Blink Orange",
                 "free": "Grátis",
                 "forNow": "por enquanto",
@@ -3745,20 +3727,11 @@
                     "memberBenefits": "Outros benefícios de membro"
                 },
                 "status": {
-                    "label": "Estado",
                     "specialOfferLabel": "Oferta especial",
-                    "paymentPending": "Pagamento Pendente",
                     "firstYearFree": "Primeiro ano grátis"
                 },
                 "renewalDate": {
                     "label": "Data de renovação"
-                },
-                "agreement": {
-                    "text": "Eu concordo com os",
-                    "termsOfService": "Termos de Serviço",
-                    "privacyPolicy": "Política de Privacidade",
-                    "cardholderAgreement": "Acordo do Titular do Cartão",
-                    "and": "e"
                 },
                 "feeSchedule": {
                     "text": "Revisei e concordo com a",
@@ -3814,12 +3787,6 @@
                     }
                 },
                 "buttonText": "Vamos lá"
-            },
-            "LoadingCard": {
-                "title": "Estamos trabalhando no seu cartão",
-                "subtitle": "Notificaremos você quando estiver pronto",
-                "codingBackend": "...programando o backend",
-                "buttonText": "Legal"
             },
             "PersonalInformation": {
                 "title": "Último passo",

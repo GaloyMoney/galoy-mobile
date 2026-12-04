@@ -3,7 +3,7 @@ import { useEffect } from "react"
 import { act, renderHook } from "@testing-library/react-native"
 import { useNavigation } from "@react-navigation/native"
 
-import { useHomeOnBackAfterSend } from "@app/screens/send-bitcoin-screen/hooks/use-home-on-back-after-send"
+import { useHomeOnBackWhileSending } from "@app/screens/send-bitcoin-screen/hooks/use-home-on-back-after-send"
 
 type BeforeRemove = (event: {
   data: { action: { type: string } }
@@ -36,22 +36,22 @@ const remove = (type: string) => {
   return preventDefault
 }
 
-describe("useHomeOnBackAfterSend", () => {
+describe("useHomeOnBackWhileSending", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockListeners.length = 0
   })
 
-  it("leaves back and the swipe alone before any send", () => {
-    renderHook(() => useHomeOnBackAfterSend(false))
+  it("leaves back and the swipe alone while no send is in flight", () => {
+    renderHook(() => useHomeOnBackWhileSending(false))
 
     expect(remove("GO_BACK")).not.toHaveBeenCalled()
     expect(mockSetOptions).not.toHaveBeenCalled()
   })
 
   BACKWARD_ACTIONS.forEach((type) => {
-    it(`sends ${type} Home after a send, never back to a screen that can pay again`, () => {
-      renderHook(() => useHomeOnBackAfterSend(true))
+    it(`sends ${type} Home while a send is in flight, never to a screen that builds it again`, () => {
+      renderHook(() => useHomeOnBackWhileSending(true))
 
       expect(remove(type)).toHaveBeenCalled()
       expect(mockDispatch).toHaveBeenCalledWith(
@@ -68,7 +68,7 @@ describe("useHomeOnBackAfterSend", () => {
   })
 
   it("lets the reset to the completed screen and the sheet's exits through", () => {
-    renderHook(() => useHomeOnBackAfterSend(true))
+    renderHook(() => useHomeOnBackWhileSending(true))
 
     for (const type of ["RESET", "POP_TO", "POP_TO_TOP"]) {
       expect(remove(type)).not.toHaveBeenCalled()
@@ -76,28 +76,28 @@ describe("useHomeOnBackAfterSend", () => {
     expect(mockDispatch).not.toHaveBeenCalled()
   })
 
-  it("takes over back from the first attempt on", () => {
+  it("takes over back as soon as a send goes out", () => {
     const { rerender } = renderHook(
-      ({ hasAttemptedSend }: { hasAttemptedSend: boolean }) =>
-        useHomeOnBackAfterSend(hasAttemptedSend),
-      { initialProps: { hasAttemptedSend: false } },
+      ({ isSendInFlight }: { isSendInFlight: boolean }) =>
+        useHomeOnBackWhileSending(isSendInFlight),
+      { initialProps: { isSendInFlight: false } },
     )
     expect(remove("GO_BACK")).not.toHaveBeenCalled()
 
-    rerender({ hasAttemptedSend: true })
+    rerender({ isSendInFlight: true })
 
     expect(remove("GO_BACK")).toHaveBeenCalled()
   })
 
-  it("gives back and the swipe back when an attempt that went nowhere is forgotten", () => {
+  it("gives back and the swipe back once the send has an outcome", () => {
     const { rerender } = renderHook(
-      ({ hasAttemptedSend }: { hasAttemptedSend: boolean }) =>
-        useHomeOnBackAfterSend(hasAttemptedSend),
-      { initialProps: { hasAttemptedSend: true } },
+      ({ isSendInFlight }: { isSendInFlight: boolean }) =>
+        useHomeOnBackWhileSending(isSendInFlight),
+      { initialProps: { isSendInFlight: true } },
     )
     expect(mockSetOptions).toHaveBeenLastCalledWith({ gestureEnabled: false })
 
-    rerender({ hasAttemptedSend: false })
+    rerender({ isSendInFlight: false })
 
     expect(remove("GO_BACK")).not.toHaveBeenCalled()
     expect(mockDispatch).not.toHaveBeenCalled()
@@ -111,7 +111,7 @@ describe("useHomeOnBackAfterSend", () => {
       useEffect(() => {
         if (isSettled) navigation.setOptions({ gestureEnabled: false })
       }, [isSettled, navigation])
-      useHomeOnBackAfterSend(!isSettled)
+      useHomeOnBackWhileSending(!isSettled)
     }
     const { rerender } = renderHook(
       ({ isSettled }: { isSettled: boolean }) => useReviewHolds(isSettled),

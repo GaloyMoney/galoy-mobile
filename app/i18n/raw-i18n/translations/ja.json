@@ -2359,6 +2359,13 @@
         "invoiceAlreadyPaid": "このインボイスは既に支払い済みです",
         "somethingWentWrong": "エラーが発生しました",
         "priceUpdated": "価格が変動したため、金額を更新しました。送金前にご確認ください。",
+        "priceMovedTitle": "価格が変わりました",
+        "priceMovedBody": "価格が変わったため、何も送信されませんでした。新しい金額を確認して、もう一度スライドしてください。",
+        "priceMovedAction": "新しい金額を確認",
+        "unpaidConversionTitle": "支払いが完了しませんでした",
+        "unpaidConversionBody": "何も送信されませんでした。ドルはビットコインとしてビットコインウォレットに入っています。",
+        "unpaidConversionConvertingBackBody": "何も送信されませんでした。ドルは数セント差し引かれて元に戻されています。",
+        "convertToDollars": "ドルに変換",
         "balanceUpdated": "手数料の再計算により金額が変わりました。",
         "feeUpdated": "手数料が変動したため、金額を更新しました。",
         "sendAllKeepsMoving": "残高が変動し続けたため、送金されませんでした。しばらくしてからもう一度お試しください。",
@@ -3295,7 +3302,7 @@
             "emptyTransactions": "取引はまだありません",
             "addFunds": "入金",
             "transactionsTitle": "取引",
-            "title": "Visaカード",
+            "title": "Blink カード",
             "noCardAvailable": "利用可能なカードがありません",
             "cardNotUsable": "このカードは現在使用できません",
             "cardUpdateError": "カードステータスを更新できませんでした"
@@ -3306,7 +3313,7 @@
         "cardFrozenSubtitle": "カードは一時的に無効になっています",
         "CardFeeSchedule": {
             "title": "Blink カード手数料スケジュール",
-            "effectiveDate": "2026年7月1日より有効",
+            "effectiveDate": "{date}より有効",
             "sections": {
                 "cardFees": "カード手数料",
                 "transactionFees": "取引手数料",
@@ -3315,8 +3322,7 @@
             "fees": {
                 "annualFee": {
                     "title": "年会費",
-                    "subtitle": "カード発行日から最初の1年間は免除",
-                    "value": "{amount: string} / 年"
+                    "subtitle": "Blink カードに年会費はかかりません"
                 },
                 "cardReplacement": {
                     "title": "カード再発行"
@@ -3329,13 +3335,9 @@
                     "title": "外貨取引手数料",
                     "subtitle": "米ドル以外の通貨での各取引に適用されます"
                 },
-                "maximumOverdraft": {
-                    "title": "最大当座貸越額",
-                    "subtitle": "7日以内に返済する必要があります"
-                },
-                "lateRepaymentFee": {
-                    "title": "延滞返済手数料",
-                    "subtitle": "当座貸越が7日以内に返済されない場合に請求されます"
+                "noOverdraft": {
+                    "title": "当座貸越は利用できません",
+                    "value": "該当なし"
                 }
             },
             "btcConversion": {
@@ -3343,16 +3345,12 @@
                 "body": "取引にBTCからUSDへの変換が必要な場合、変換は実勢為替レートで実行され、変換コストを反映したスプレッドが含まれる場合があります。"
             },
             "feesUpdateNotice": {
-                "text": "手数料は随時更新される場合があります。Blinkは、手数料の変更が有効になる少なくとも30日前に、次に従って通知します：",
+                "text": "Blink Orangeの会費（ある場合）はBlinkのものであり、この手数料表には含まれません。カードの手数料は、少なくとも30日前の通知により随時更新される場合があります。次に従います：",
                 "linkText": "カード会員規約"
             },
             "creditModeNotice": "クレジットモードは現在有効ではありません。クレジットモードが有効化された場合、適用される金利、手数料、および請求権に関する開示は、有効化の前に提供されます。",
             "additionalDetails": {
                 "title": "手数料の追加詳細",
-                "overdraft": {
-                    "label": "当座貸越",
-                    "text": "。特定の状況では、カード残高がゼロを下回る取引が承認される場合があります。最大当座貸越額は {maxOverdraft: string} です。7日以内に追加資金をカード残高に送金して当座貸越を返済する必要があります。"
-                },
                 "foreignCurrency": {
                     "label": "外貨",
                     "text": "。外貨で取引を行う場合、カードネットワークが独自の変換手順を使用してUSDに変換します。処理日のレートは取引日と異なる場合があります。"
@@ -3455,18 +3453,19 @@
             "termsAndConditions": "カード利用規約",
             "privacyPolicy": "カードプライバシーポリシー",
             "closeCardAccount": "カードアカウントを閉じる",
-            "closeCardAccountDescription": "Visaカードを永久に閉じる",
+            "closeCardAccountDescription": "Blink カードを永久に閉じる",
             "addToAppleWallet": "Apple Walletに追加",
             "notificationToggleError": "通知設定の更新に失敗しました",
-            "closeCardWarning": "この操作は取り消せません。Visaカードはキャンセルされ、再有効化できません。",
+            "closeCardWarning": "この操作は取り消せません。Blink カードはキャンセルされ、再有効化できません。",
             "closeCardTypeClose": "確認のために「{close}」と入力してください",
             "closeCardClose": "閉じる",
             "closeCardFinalConfirmTitle": "最終確認",
             "closeCardFinalConfirmMessage": "カードアカウントを閉鎖してもよろしいですか？この操作は元に戻せません。",
             "closeCardPendingTransactions": "保留中の取引があります。カードを閉鎖する前に決済が完了するまでお待ちください。",
-            "closeCardBalanceWarning": "カードに{balance}の残高があります。閉鎖前に資金を引き出してください。それでも続行しますか？",
+            "closeCardBalanceWarning": "カードに{balance}の残高があります。閉鎖前に資金を引き出してください。",
+            "closeCardBalanceUnknown": "カードの残高を確認できませんでした。しばらくしてからもう一度お試しください。",
             "closeCardSuccessTitle": "カードアカウント閉鎖完了",
-            "closeCardSuccessSubtitle": "Visaカードは永久に閉鎖されました。",
+            "closeCardSuccessSubtitle": "Blink カードは永久に閉鎖されました。",
             "closeCardSuccessButton": "ホームに戻る",
             "closeCardError": "カードアカウントの閉鎖に失敗しました。サポートにお問い合わせください。"
         },
@@ -3477,7 +3476,25 @@
             "time": "時間",
             "transactionId": "ID",
             "cardUsed": "使用カード",
+            "cardUsedValue": "Blink カード •••• {lastFour}",
             "paymentMethod": "支払い方法",
+            "PaymentMethods": {
+                "contactless": "タッチ決済",
+                "chip": "ICチップ",
+                "swipe": "磁気ストライプ",
+                "online": "オンライン",
+                "other": "その他"
+            },
+            "declineReason": "拒否の理由",
+            "DeclineReasons": {
+                "insufficientFunds": "残高不足",
+                "limitExceeded": "カードの利用限度額に到達",
+                "incorrectPin": "PINが正しくありません",
+                "cardExpired": "カードの有効期限切れ",
+                "cardLocked": "カードは凍結中です",
+                "suspectedFraud": "不正利用の疑い",
+                "other": "カードネットワークにより拒否されました"
+            },
             "merchantInformation": "加盟店情報",
             "merchant": "加盟店",
             "category": "カテゴリ",
@@ -3497,7 +3514,7 @@
         },
         "PersonalDetails": {
             "title": "個人情報",
-            "blinkVisaCardholder": "Blink Visaカード保有者",
+            "blinkCardholder": "Blink カード保有者",
             "kycVerifiedInformation": "KYC認証済み情報",
             "kycVerifiedDescription": "お名前、生年月日、住所はKYCプロセスで認証されています。KYCプロセスを再度行うことで情報を変更できます。承認は保証されません。",
             "changeKycInformation": "KYC情報を変更",
@@ -3523,21 +3540,14 @@
         "AddToMobileWallet": {
             "title": "モバイルウォレットに追加",
             "addYourCard": "カードを追加",
-            "addYourCardDescription": "Blink Visaカードをモバイルウォレットに追加して迅速で安全な支払いを",
-            "addTo": "追加",
-            "Benefits": {
-                "title": "モバイルウォレットのメリット",
-                "contactless": "数百万の場所で非接触決済",
-                "security": "生体認証によるセキュリティ強化",
-                "noPhysicalCard": "物理カードを持ち歩く必要なし",
-                "worksLocked": "電話がロックされていても動作"
-            }
+            "addYourCardDescription": "Blink カードをモバイルウォレットに追加して迅速で安全な支払いを",
+            "addTo": "追加"
         },
         "CardStatus": {
-            "title": "Visaカード",
+            "title": "Blink カード",
             "CardApproved": {
                 "title": "おめでとうございます！",
-                "subtitle": "Blink Visaカードが有効化されました。",
+                "subtitle": "Blink カードが有効化されました。",
                 "buttonLabel": "物理カードを注文",
                 "buttonLabelDashboard": "ダッシュボード"
             },
@@ -3577,7 +3587,20 @@
             },
             "noPOBoxes": "私書箱には配達できません",
             "signatureRequired": "配達時に署名が必要な場合があります",
-            "supportedRegions": "配送対応地域内の住所である必要があります"
+            "supportedRegions": "配送対応地域内の住所である必要があります",
+            "useKycAddress": "KYCの住所を配送先住所として使用",
+            "kycAddress": "KYCの住所",
+            "PrivacyTip": {
+                "title": "プライバシーのヒント",
+                "description": "カードは目立たない封筒でこの住所に送られます。プライバシーを守るため、ご自宅以外の住所に送ることもご検討ください。"
+            }
+        },
+        "Delivery": {
+            "courier": "宅配便",
+            "snailMail": "普通郵便",
+            "snailMailUnavailable": "信頼性が低いため対応していません",
+            "businessDays": "{day1}-{day2} 営業日",
+            "free": "無料"
         },
         "PinScreens": {
             "common": {
@@ -3640,14 +3663,7 @@
             },
             "Delivery": {
                 "title": "配送速度を選択",
-                "subtitle": "新しいカードをどのくらい早く受け取りたいかを選択してください",
-                "standardDelivery": "通常配送",
-                "expressDelivery": "速達配送",
-                "businessDays": "{day1}〜{day2}営業日",
-                "free": "無料",
-                "shippingAddress": "配送先住所",
-                "useRegisteredAddress": "登録住所を配送先住所として使用",
-                "chooseDeliverySpeed": "配送速度を選択"
+                "subtitle": "新しいカードをどのくらい早く受け取りたいかを選択してください"
             },
             "Confirm": {
                 "title": "リクエストを確認",
@@ -3658,22 +3674,13 @@
                 "deliveryTime": "配達時間",
                 "shippingCost": "配送料",
                 "importantInformation": "重要な情報",
-                "DamagedInfo": {
-                    "bullet1": "現在のカードは新しいカードが届くまでアクティブなままです",
-                    "bullet2": "新しいカードには新しいカード番号が付きます",
-                    "bullet3": "新しいカードが届いたら破損したカードを破棄してください"
-                },
-                "LostStolenInfo": {
-                    "bullet1": "お客様の保護のためカードがロックされました",
-                    "bullet2": "新しいカードには新しいカード番号が付きます",
-                    "bullet3": "古いカードは永久にキャンセルされます"
-                },
+                "samePin": "新しいカードのPINは変わりません",
                 "submitRequest": "リクエストを送信"
             },
             "Status": {
                 "title": "新しいカードが届きます！",
                 "subtitle": "Blinkカードの配送注文が送信されました。",
-                "buttonLabel": "ダッシュボード"
+                "buttonLabel": "ダッシュボードに戻る"
             },
             "errors": {
                 "lockFailed": "カードのロックに失敗しました。もう一度お試しください。",
@@ -3689,25 +3696,7 @@
             },
             "Shipping": {
                 "title": "物理カードを注文",
-                "subtitle": "Blink Visaカードを住所へお届けします。",
-                "registeredAddress": "登録済み住所",
-                "useRegisteredAddress": "登録済み住所を配送先住所として使用",
-                "delivery": "配送",
-                "standardDelivery": "通常配送",
-                "expressDelivery": "速達配送",
-                "businessDays": "{day1}-{day2} 営業日",
-                "free": "無料",
-                "deliveryInformation": "配送情報",
-                "bullet1": "追跡情報はメールで届きます",
-                "bullet2": "配達時に署名が必要になる場合があります",
-                "bullet3": "カードは目立たない梱包で発送されます",
-                "bullet4": "到着したらカードを有効化してください",
-                "cardFeatures": "カードの機能",
-                "feature1": "タッチ決済技術",
-                "feature2": "セキュリティ強化のためのEMVチップ",
-                "feature3": "世界中で使える磁気ストライプ",
-                "feature4": "カードに名前がエンボス加工されます",
-                "important": "重要"
+                "delivery": "配送"
             },
             "Confirm": {
                 "title": "注文を確認",
@@ -3718,12 +3707,7 @@
                 "deliveryTime": "配送時間",
                 "shippingCost": "送料",
                 "shippingAddress": "配送先住所",
-                "placeOrder": "注文する",
-                "important": "重要",
-                "bullet1": "物理カードを待っている間もバーチャルカードは有効です",
-                "bullet2": "物理カードが届いたら有効化が必要です",
-                "bullet3": "両方のカードは同じカード番号と詳細になります",
-                "bullet4": "注文後に配送先住所を変更することはできません"
+                "placeOrder": "注文する"
             },
             "errors": {
                 "createFailed": "物理カードの注文に失敗しました。もう一度お試しください。"
@@ -3733,9 +3717,7 @@
             "kycHeaderTitle": "本人確認",
             "CardSubscription": {
                 "subscribeTitle": "購読",
-                "paymentTitle": "お支払い",
                 "acceptButton": "承諾",
-                "payButton": "続行して支払う",
                 "cardTitle": "Blink Orange",
                 "free": "無料",
                 "forNow": "現時点では",
@@ -3745,20 +3727,11 @@
                     "memberBenefits": "その他のメンバー特典"
                 },
                 "status": {
-                    "label": "ステータス",
                     "specialOfferLabel": "特別オファー",
-                    "paymentPending": "支払い保留中",
                     "firstYearFree": "初年度無料"
                 },
                 "renewalDate": {
                     "label": "更新日"
-                },
-                "agreement": {
-                    "text": "以下に同意します",
-                    "termsOfService": "利用規約",
-                    "privacyPolicy": "プライバシーポリシー",
-                    "cardholderAgreement": "カード会員契約",
-                    "and": "および"
                 },
                 "feeSchedule": {
                     "text": "以下を確認し、同意します：",
@@ -3814,12 +3787,6 @@
                     }
                 },
                 "buttonText": "始めましょう"
-            },
-            "LoadingCard": {
-                "title": "カードを準備中です",
-                "subtitle": "準備ができましたらお知らせします",
-                "codingBackend": "...バックエンドをコーディング中",
-                "buttonText": "了解"
             },
             "PersonalInformation": {
                 "title": "最終ステップ",

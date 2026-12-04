@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Овај рачун је већ плаћен",
     "somethingWentWrong": "Нешто је пошло наопако",
     "priceUpdated": "Цена се променила, па су износи ажурирани. Проверите их пре слања.",
+    "priceMovedTitle": "Цена се променила",
+    "priceMovedBody": "Цена се променила, па ништа није послато. Провери нови износ и превуци поново.",
+    "priceMovedAction": "Провери нови износ",
+    "unpaidConversionTitle": "Плаћање није прошло",
+    "unpaidConversionBody": "Ништа није послато. Твоји долари су сада биткоин у твом Bitcoin новчанику.",
+    "unpaidConversionConvertingBackBody": "Ништа није послато. Твоји долари се враћају назад, умањено за неколико центи.",
+    "convertToDollars": "Претвори у доларе",
     "balanceUpdated": "Износ се променио након поновног обрачуна накнаде.",
     "feeUpdated": "Накнада се променила, па су износи ажурирани.",
     "sendAllKeepsMoving": "Ваше стање се стално мењало, па ништа није послато. Покушајте поново за тренутак.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Još nema transakcija",
       "addFunds": "Dodaj sredstva",
       "transactionsTitle": "Transakcije",
-      "title": "Visa kartica",
+      "title": "Blink Card",
       "noCardAvailable": "Нема доступних картица",
       "cardNotUsable": "Ова картица тренутно није доступна за коришћење",
       "cardUpdateError": "Није могуће ажурирати статус картице"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Распоред накнада Blink картице",
-      "effectiveDate": "Важи од 1. јула 2026.",
+      "effectiveDate": "Важи од {date}",
       "sections": {
         "cardFees": "Накнаде за картицу",
         "transactionFees": "Накнаде за трансакције",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Годишња накнада",
-          "subtitle": "Ослобођена прве године од датума издавања картице",
-          "value": "{amount: string} / годишње"
+          "subtitle": "Blink Card нема годишњу накнаду"
         },
         "cardReplacement": {
           "title": "Замена картице"
@@ -3361,13 +3367,9 @@
           "title": "Накнада за инострану трансакцију",
           "subtitle": "Примењује се на сваку трансакцију у валути различитој од америчког долара"
         },
-        "maximumOverdraft": {
-          "title": "Максимално прекорачење",
-          "subtitle": "Мора се вратити у року од 7 дана"
-        },
-        "lateRepaymentFee": {
-          "title": "Накнада за закаснело враћање",
-          "subtitle": "Наплаћује се ако се прекорачење не врати у року од 7 дана"
+        "noOverdraft": {
+          "title": "Прекорачење није дозвољено",
+          "value": "Н/П"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Када трансакција захтева конверзију BTC у USD, конверзија се извршава по важећем курсу, који може укључивати маржу која одражава трошак конверзије."
       },
       "feesUpdateNotice": {
-        "text": "Накнаде се с времена на време могу ажурирати. Blink ће обавестити најмање 30 дана унапред пре него што било која промена накнада ступи на снагу, у складу са",
+        "text": "Чланарина за Blink Orange, ако постоји, припада Blink-у и није део овог ценовника. Накнаде за картицу се с времена на време могу ажурирати уз обавештење најмање 30 дана унапред, у складу са",
         "linkText": "Уговором о коришћењу картице"
       },
       "creditModeNotice": "Кредитни режим тренутно није активан. Ако се Кредитни режим активира, важеће каматне стопе, накнаде и обелодањивања права наплате биће достављени пре активације.",
       "additionalDetails": {
         "title": "Додатни детаљи о накнадама",
-        "overdraft": {
-          "label": "Прекорачење",
-          "text": ". У одређеним околностима може се одобрити трансакција која доводи до тога да стање ваше картице падне испод нуле. Максимално прекорачење је {maxOverdraft: string}. Прекорачење морате вратити у року од 7 дана преносом додатних средстава на стање ваше картице."
-        },
         "foreignCurrency": {
           "label": "Страна валута",
           "text": ". Ако извршите трансакцију у страној валути, мрежа картице је конвертује у USD користећи сопствене процедуре конверзије. Курс на датум обраде може се разликовати од датума трансакције."
@@ -3455,18 +3453,19 @@
       "termsAndConditions": "Услови и одредбе картице",
       "privacyPolicy": "Политика приватности картице",
       "closeCardAccount": "Затвори налог картице",
-      "closeCardAccountDescription": "Трајно затворите своју Visa картицу",
+      "closeCardAccountDescription": "Трајно затворите своју Blink Card",
       "addToAppleWallet": "Додај у Apple Wallet",
       "notificationToggleError": "Ажурирање подешавања обавештења није успело",
-      "closeCardWarning": "Ова радња је трајна. Ваша Visa картица ће бити отказана и не може се поново активирати.",
+      "closeCardWarning": "Ова радња је трајна. Ваша Blink Card ће бити отказана и не може се поново активирати.",
       "closeCardTypeClose": "Унесите \"{close}\" за потврду",
       "closeCardClose": "затвори",
       "closeCardFinalConfirmTitle": "Завршна потврда",
       "closeCardFinalConfirmMessage": "Да ли сте сигурни да желите да затворите налог картице? Ово се не може поништити.",
       "closeCardPendingTransactions": "Имате трансакције на чекању. Сачекајте да се обраде пре затварања картице.",
-      "closeCardBalanceWarning": "Ваша картица има стање од {balance}. Повуците средства пре затварања. Да ли желите да наставите?",
+      "closeCardBalanceWarning": "Ваша картица има стање од {balance}. Повуците средства пре затварања.",
+      "closeCardBalanceUnknown": "Нисмо могли да проверимо стање ваше картице. Покушајте поново за тренутак.",
       "closeCardSuccessTitle": "Налог картице затворен",
-      "closeCardSuccessSubtitle": "Ваша Visa картица је трајно затворена.",
+      "closeCardSuccessSubtitle": "Ваша Blink Card је трајно затворена.",
       "closeCardSuccessButton": "Назад на почетну",
       "closeCardError": "Затварање налога картице није успело. Контактирајте подршку."
     },
@@ -3477,7 +3476,25 @@
       "time": "Време",
       "transactionId": "ID",
       "cardUsed": "Коришћена картица",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Начин плаћања",
+      "PaymentMethods": {
+        "contactless": "Бесконтактно",
+        "chip": "Чип",
+        "swipe": "Магнетна трака",
+        "online": "Онлајн",
+        "other": "Остало"
+      },
+      "declineReason": "Разлог одбијања",
+      "DeclineReasons": {
+        "insufficientFunds": "Недовољно средстава",
+        "limitExceeded": "Достигнут лимит картице",
+        "incorrectPin": "Погрешан PIN",
+        "cardExpired": "Картица је истекла",
+        "cardLocked": "Картица је замрзнута",
+        "suspectedFraud": "Сумња на превару",
+        "other": "Одбијено од стране мреже картице"
+      },
       "merchantInformation": "Информације о трговцу",
       "merchant": "Трговац",
       "category": "Категорија",
@@ -3497,7 +3514,7 @@
     },
     "PersonalDetails": {
       "title": "Лични подаци",
-      "blinkVisaCardholder": "Власник Blink Visa картице",
+      "blinkCardholder": "Власник картице Blink Card",
       "kycVerifiedInformation": "KYC верификоване информације",
       "kycVerifiedDescription": "Ваше име, датум рођења и адреса су верификовани кроз наш KYC процес. Можете променити информације поновним KYC процесом. Не гарантујемо одобрење.",
       "changeKycInformation": "Промени KYC информације",
@@ -3523,21 +3540,14 @@
     "AddToMobileWallet": {
       "title": "Dodaj u mobilni novcanik",
       "addYourCard": "Dodajte svoju karticu",
-      "addYourCardDescription": "Dodajte svoju Blink Visa karticu u mobilni novcanik za brza i sigurna placanja",
-      "addTo": "Dodaj u",
-      "Benefits": {
-        "title": "Prednosti mobilnog novcanika",
-        "contactless": "Beskontaktna placanja na milionima lokacija",
-        "security": "Poboljsana sigurnost sa biometrijskom autentifikacijom",
-        "noPhysicalCard": "Nije potrebno nositi fizicku karticu",
-        "worksLocked": "Radi cak i kada je telefon zakljucan"
-      }
+      "addYourCardDescription": "Додајте своју Blink Card у мобилни новчаник за брза и сигурна плаћања",
+      "addTo": "Dodaj u"
     },
     "CardStatus": {
-      "title": "Visa картица",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Честитамо!",
-        "subtitle": "Ваша Blink Visa картица је активирана.",
+        "subtitle": "Ваша Blink Card је активирана.",
         "buttonLabel": "Наручи физичку картицу",
         "buttonLabelDashboard": "Контролна табла"
       },
@@ -3577,7 +3587,20 @@
       "importantDescription": "Молимо проверите да је ваша адреса тачна и потпуна.",
       "noPOBoxes": "Картице се не могу доставити на поштанске сандучиће",
       "signatureRequired": "Потпис може бити потребан при достави",
-      "supportedRegions": "Адреса мора бити унутар подржаних региона за испоруку"
+      "supportedRegions": "Адреса мора бити унутар подржаних региона за испоруку",
+      "useKycAddress": "Користи KYC адресу као адресу за доставу",
+      "kycAddress": "KYC адреса",
+      "PrivacyTip": {
+        "title": "Савет о приватности",
+        "description": "Картица ће бити послата на ову адресу у дискретној коверти. За већу приватност, можда ћете желети да је пошаљете на адресу која није ваш дом."
+      }
+    },
+    "Delivery": {
+      "courier": "Достава курирском службом",
+      "snailMail": "Достава обичном поштом",
+      "snailMailUnavailable": "Превише непоуздано да бисмо га нудили",
+      "businessDays": "{day1}-{day2} радних дана",
+      "free": "БЕСПЛАТНО"
     },
     "PinScreens": {
       "common": {
@@ -3639,14 +3662,7 @@
       },
       "Delivery": {
         "title": "Изаберите брзину доставе",
-        "subtitle": "Изаберите колико брзо желите да примите нову картицу",
-        "standardDelivery": "Стандардна достава",
-        "expressDelivery": "Експресна достава",
-        "businessDays": "{day1}-{day2} радних дана",
-        "free": "БЕСПЛАТНО",
-        "shippingAddress": "Адреса за доставу",
-        "useRegisteredAddress": "Користи регистровану адресу као адресу за доставу",
-        "chooseDeliverySpeed": "Изаберите брзину испоруке"
+        "subtitle": "Изаберите колико брзо желите да примите нову картицу"
       },
       "Confirm": {
         "title": "Прегледајте свој захтев",
@@ -3655,24 +3671,15 @@
         "delivery": "Достава",
         "submitRequest": "Пошаљи захтев",
         "importantInformation": "Важне информације",
+        "samePin": "Ваша нова картица ће имати исти PIN",
         "issueType": "Разлог",
         "deliveryTime": "Време испоруке",
-        "shippingCost": "Трошак доставе",
-        "DamagedInfo": {
-          "bullet1": "Ваша тренутна картица ће остати активна док нова не стигне",
-          "bullet2": "Ваша нова картица ће имати нови број картице",
-          "bullet3": "Уништите своју оштећену картицу када стигне нова"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Ваша картица је закључана за вашу заштиту",
-          "bullet2": "Ваша нова картица ће имати нови број картице",
-          "bullet3": "Ваша стара картица биће трајно отказана"
-        }
+        "shippingCost": "Трошак доставе"
       },
       "Status": {
         "title": "Ваша нова картица је на путу!",
         "subtitle": "Поруџбина за испоруку ваше Blink картице је послата.",
-        "buttonLabel": "Контролна табла"
+        "buttonLabel": "Назад на контролну таблу"
       },
       "title": "Замени картицу",
       "errors": {
@@ -3689,25 +3696,7 @@
       },
       "Shipping": {
         "title": "Наручите своју физичку картицу",
-        "subtitle": "Нека вам Blink Visa картица буде достављена на адресу.",
-        "registeredAddress": "Регистрована адреса",
-        "useRegisteredAddress": "Користи регистровану адресу као адресу за испоруку",
-        "delivery": "Испорука",
-        "standardDelivery": "Стандардна испорука",
-        "expressDelivery": "Експресна испорука",
-        "businessDays": "{day1}-{day2} радних дана",
-        "free": "БЕСПЛАТНО",
-        "deliveryInformation": "Информације о испоруци",
-        "bullet1": "Подаци о праћењу стижу путем е‑поште",
-        "bullet2": "При испоруци може бити потребан потпис",
-        "bullet3": "Картица ће бити послата у дискретној амбалажи",
-        "bullet4": "Активирајте картицу када стигне",
-        "cardFeatures": "Карактеристике картице",
-        "feature1": "Технологија бесконтактног плаћања",
-        "feature2": "EMV чип за побољшану безбедност",
-        "feature3": "Магнетна трака за универзално прихватање",
-        "feature4": "Ваше име је рељефно утиснуто на картици",
-        "important": "Важно"
+        "delivery": "Испорука"
       },
       "Confirm": {
         "title": "Потврдите поруџбину",
@@ -3718,12 +3707,7 @@
         "deliveryTime": "Време испоруке",
         "shippingCost": "Трошак испоруке",
         "shippingAddress": "Адреса за испоруку",
-        "placeOrder": "Пошаљи поруџбину",
-        "important": "Важно",
-        "bullet1": "Ваша виртуелна картица остаје активна док чекате физичку картицу",
-        "bullet2": "Физичку картицу треба да активирате када стигне",
-        "bullet3": "Обе картице ће имати исти број и податке",
-        "bullet4": "Адреса за испоруку не може се променити након што је наруџбина послата"
+        "placeOrder": "Пошаљи поруџбину"
       },
       "errors": {
         "createFailed": "Наруџбина ваше физичке картице није успела. Молимо покушајте поново."
@@ -3733,9 +3717,7 @@
       "kycHeaderTitle": "Верификација",
       "CardSubscription": {
         "subscribeTitle": "Претплатити се",
-        "paymentTitle": "Плаћање",
         "acceptButton": "Прихвати",
-        "payButton": "Настави и Плати",
         "cardTitle": "Blink Orange",
         "free": "Бесплатно",
         "forNow": "за сада",
@@ -3745,20 +3727,11 @@
           "memberBenefits": "Остале чланске погодности"
         },
         "status": {
-          "label": "Статус",
           "specialOfferLabel": "Посебна понуда",
-          "paymentPending": "Плаћање на Чекању",
           "firstYearFree": "Прва година бесплатно"
         },
         "renewalDate": {
           "label": "Датум обнове"
-        },
-        "agreement": {
-          "text": "Прихватам",
-          "termsOfService": "Услове коришћења",
-          "privacyPolicy": "Политику приватности",
-          "cardholderAgreement": "Уговор власника картице",
-          "and": "и"
         },
         "feeSchedule": {
           "text": "Прегледао сам и слажем се са",
@@ -3814,12 +3787,6 @@
           }
         },
         "buttonText": "Хајде"
-      },
-      "LoadingCard": {
-        "title": "Радимо на вашој картици",
-        "subtitle": "Обавестићемо вас кад буде готова",
-        "codingBackend": "...кодирамо бекенд",
-        "buttonText": "Одлично"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

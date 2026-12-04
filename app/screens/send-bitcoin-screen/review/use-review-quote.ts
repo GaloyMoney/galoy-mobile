@@ -29,18 +29,24 @@ export const useReviewQuote = (paymentDetail: PaymentDetail<WalletCurrency>) => 
   const [quoteRound, setQuoteRound] = useState(0)
   const fee = useFee(paymentDetail.getFee, quoteRound)
 
+  /** `quiet` when the screen tells the sender itself, as a dollar send's sheet does. */
   const requote = useCallback(
-    ({ reason = "price" }: { reason?: RequoteReason } = {}) => {
-      toastShow({
-        message: (translations) => {
-          const copy = translations.SendBitcoinConfirmationScreen
-          if (reason === "balance") return copy.balanceUpdated()
-          if (reason === "fee") return copy.feeUpdated()
-          return copy.priceUpdated()
-        },
-        LL,
-        type: "warning",
-      })
+    ({
+      reason = "price",
+      quiet = false,
+    }: { reason?: RequoteReason; quiet?: boolean } = {}) => {
+      if (!quiet) {
+        toastShow({
+          message: (translations) => {
+            const copy = translations.SendBitcoinConfirmationScreen
+            if (reason === "balance") return copy.balanceUpdated()
+            if (reason === "fee") return copy.feeUpdated()
+            return copy.priceUpdated()
+          },
+          LL,
+          type: "warning",
+        })
+      }
       setQuoteRound((round) => round + 1)
     },
     [LL],

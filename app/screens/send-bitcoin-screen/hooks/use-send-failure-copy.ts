@@ -8,6 +8,7 @@ import {
 } from "@app/self-custodial/sdk-error"
 import { logBreadcrumb } from "@app/utils/error-reporting"
 
+import { SendAttemptRefusal } from "../send-attempt"
 import { useSendAllErrorCopy } from "../send-all-error"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "../use-send-payment"
 
@@ -29,6 +30,31 @@ const OUTCOME_CODES: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * Why a custodial send the guard held back did not go out, in the words the
+ * self-custodial sends already use for the same cases.
+ */
+const useRefusalCopy = () => {
+  const { LL } = useI18nContext()
+  return useCallback(
+    (raw: string | undefined): string | undefined => {
+      switch (raw) {
+        case SendAttemptRefusal.EarlierPaymentFound:
+          return LL.SelfCustodialError.earlierPaymentFound()
+        case SendAttemptRefusal.MayStillLand:
+          return LL.SendBitcoinConfirmationScreen.paymentMayStillLand()
+        case SendAttemptRefusal.HistoryUnreadable:
+          return LL.SelfCustodialError.outcomeUnknown()
+        case SendAttemptRefusal.NotStarted:
+          return LL.SendBitcoinConfirmationScreen.somethingWentWrong()
+        default:
+          return undefined
+      }
+    },
+    [LL],
+  )
+}
+
+/**
  * The fixed copy for a send that failed. Server text is never shown: it goes to the logs.
  * A classified failure raised before the send names its cause, as does a custodial
  * send-all refused by its code. Any other one may have sent, unless the backend answered
@@ -38,12 +64,15 @@ export const useSendFailureCopy = () => {
   const { LL } = useI18nContext()
   const translateSdkError = useTranslateSdkError()
   const sendAllErrorCopy = useSendAllErrorCopy()
+  const refusalCopy = useRefusalCopy()
 
   return useCallback(
     (raw: string | undefined, { mayHaveSent = false } = {}) => {
       logBreadcrumb(`[send] failed: ${raw}`)
       const sendAllCopy = sendAllErrorCopy(raw)
       if (sendAllCopy) return sendAllCopy
+      const refusal = refusalCopy(raw)
+      if (refusal) return refusal
       if (raw && OUTCOME_CODES.has(raw)) {
         return (
           translateSdkError(raw) || LL.SendBitcoinConfirmationScreen.somethingWentWrong()
@@ -59,6 +88,6 @@ export const useSendFailureCopy = () => {
         ? LL.SendBitcoinConfirmationScreen.paymentMayStillLand()
         : LL.SendBitcoinConfirmationScreen.somethingWentWrong()
     },
-    [LL, translateSdkError, sendAllErrorCopy],
+    [LL, translateSdkError, sendAllErrorCopy, refusalCopy],
   )
 }

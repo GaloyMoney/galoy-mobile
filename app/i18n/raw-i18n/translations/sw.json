@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Laini ya malipo imekwisha kulipiwa",
     "somethingWentWrong": "Kitu kimeenda vibaya",
     "priceUpdated": "Bei imebadilika, kwa hivyo kiasi kimesasishwa. Kikague kabla ya kutuma.",
+    "priceMovedTitle": "Bei imebadilika",
+    "priceMovedBody": "Bei imebadilika, kwa hiyo hakuna kilichotumwa. Angalia kiasi kipya kisha telezesha tena.",
+    "priceMovedAction": "Angalia kiasi kipya",
+    "unpaidConversionTitle": "Malipo hayakufanikiwa",
+    "unpaidConversionBody": "Hakuna kilichotumwa. Dola zako sasa ni bitcoin kwenye pochi yako ya Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Hakuna kilichotumwa. Dola zako zinarudishwa, ukiondoa senti chache.",
+    "convertToDollars": "Badilisha kuwa dola",
     "balanceUpdated": "Kiasi kimebadilika baada ya ada kukokotolewa upya.",
     "feeUpdated": "Ada imebadilika, kwa hivyo kiasi kimesasishwa.",
     "sendAllKeepsMoving": "Baki lako liliendelea kubadilika, kwa hivyo hakuna kilichotumwa. Jaribu tena baada ya muda mfupi.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Hakuna miamala bado",
       "addFunds": "Ongeza fedha",
       "transactionsTitle": "Miamala",
-      "title": "Kadi ya Visa",
+      "title": "Blink Card",
       "noCardAvailable": "Hakuna kadi zinazopatikana",
       "cardNotUsable": "Kadi hii haipatikani kwa matumizi kwa sasa",
       "cardUpdateError": "Imeshindwa kusasisha hali ya kadi"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Ratiba ya ada za Kadi ya Blink",
-      "effectiveDate": "Inatumika kuanzia tarehe 1 Julai 2026",
+      "effectiveDate": "Inatumika kuanzia {date}",
       "sections": {
         "cardFees": "Ada za kadi",
         "transactionFees": "Ada za muamala",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Ada ya mwaka",
-          "subtitle": "Imesamehewa mwaka wa kwanza kuanzia tarehe ya kutolewa kwa Kadi",
-          "value": "{amount: string} / mwaka"
+          "subtitle": "Blink Card haina ada ya mwaka"
         },
         "cardReplacement": {
           "title": "Kubadilisha kadi"
@@ -3361,13 +3367,9 @@
           "title": "Ada ya muamala wa kigeni",
           "subtitle": "Inatozwa kwa kila muamala kwa sarafu isiyokuwa dola za Marekani"
         },
-        "maximumOverdraft": {
-          "title": "Utumiaji zaidi wa juu",
-          "subtitle": "Lazima urejeshwe ndani ya siku 7"
-        },
-        "lateRepaymentFee": {
-          "title": "Ada ya kulipa kwa kuchelewa",
-          "subtitle": "Hutozwa iwapo utumiaji zaidi haujarejeshwa ndani ya siku 7"
+        "noOverdraft": {
+          "title": "Hakuna utumiaji zaidi unaoruhusiwa",
+          "value": "Haitumiki"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Muamala unapohitaji ubadilishaji wa BTC kuwa USD, ubadilishaji hufanywa kwa kiwango cha ubadilishaji kinachotumika, ambacho kinaweza kujumuisha tofauti inayoakisi gharama ya ubadilishaji."
       },
       "feesUpdateNotice": {
-        "text": "Ada zinaweza kusasishwa mara kwa mara. Blink itatoa taarifa angalau siku 30 kabla ya mabadiliko yoyote ya ada kuanza kutumika, kulingana na",
+        "text": "Ada ya uanachama ya Blink Orange, ikiwa ipo, ni ya Blink na si sehemu ya jedwali hili. Ada za kadi zinaweza kusasishwa mara kwa mara kwa taarifa ya angalau siku 30, kulingana na",
         "linkText": "Mkataba wa Mwenye Kadi"
       },
       "creditModeNotice": "Hali ya Mkopo haiko hai kwa sasa. Iwapo Hali ya Mkopo itawashwa, viwango vya riba, ada, na ufichuzi wa haki za bili vinavyotumika vitatolewa kabla ya kuwashwa.",
       "additionalDetails": {
         "title": "Maelezo ya ziada ya ada",
-        "overdraft": {
-          "label": "Utumiaji zaidi",
-          "text": ". Katika mazingira fulani, muamala unaweza kuidhinishwa unaosababisha Salio la Kadi yako kushuka chini ya sifuri. Utumiaji zaidi wa juu ni {maxOverdraft: string}. Lazima urejeshe utumiaji zaidi ndani ya siku 7 kwa kuhamisha fedha za ziada kwenye Salio la Kadi yako."
-        },
         "foreignCurrency": {
           "label": "Sarafu ya kigeni",
           "text": ". Ukifanya muamala kwa sarafu ya kigeni, mtandao wa kadi huubadilisha kuwa USD kwa kutumia taratibu zake za ubadilishaji. Kiwango katika tarehe ya uchakataji kinaweza kutofautiana na tarehe ya muamala."
@@ -3455,18 +3453,19 @@
       "termsAndConditions": "Masharti na vigezo vya kadi",
       "privacyPolicy": "Sera ya faragha ya kadi",
       "closeCardAccount": "Funga akaunti ya kadi",
-      "closeCardAccountDescription": "Funga kadi yako ya Visa kabisa",
+      "closeCardAccountDescription": "Funga Blink Card yako kabisa",
       "addToAppleWallet": "Ongeza kwenye Apple Wallet",
       "notificationToggleError": "Imeshindwa kusasisha mipangilio ya arifa",
-      "closeCardWarning": "Kitendo hiki ni cha kudumu. Kadi yako ya Visa itafutwa na haiwezi kuamilishwa tena.",
+      "closeCardWarning": "Kitendo hiki ni cha kudumu. Blink Card yako itafutwa na haiwezi kuamilishwa tena.",
       "closeCardTypeClose": "Tafadhali andika \"{close}\" kuthibitisha",
       "closeCardClose": "funga",
       "closeCardFinalConfirmTitle": "Uthibitisho wa Mwisho",
       "closeCardFinalConfirmMessage": "Je, una uhakika unataka kufunga akaunti yako ya kadi? Hii haiwezi kutenduliwa.",
       "closeCardPendingTransactions": "Una miamala inayosubiri. Tafadhali subiri hadi ikamilike kabla ya kufunga kadi yako.",
-      "closeCardBalanceWarning": "Kadi yako ina salio la {balance}. Tafadhali ondoa fedha zako kabla ya kufunga. Je, unataka kuendelea hata hivyo?",
+      "closeCardBalanceWarning": "Kadi yako ina salio la {balance}. Tafadhali ondoa fedha zako kabla ya kufunga.",
+      "closeCardBalanceUnknown": "Hatukuweza kuangalia salio la kadi yako. Tafadhali jaribu tena baada ya muda mfupi.",
       "closeCardSuccessTitle": "Akaunti ya Kadi Imefungwa",
-      "closeCardSuccessSubtitle": "Kadi yako ya Visa imefungwa kabisa.",
+      "closeCardSuccessSubtitle": "Blink Card yako imefungwa kabisa.",
       "closeCardSuccessButton": "Rudi Nyumbani",
       "closeCardError": "Imeshindwa kufunga akaunti ya kadi. Tafadhali wasiliana na msaada."
     },
@@ -3477,7 +3476,25 @@
       "time": "Wakati",
       "transactionId": "ID",
       "cardUsed": "Kadi iliyotumika",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Njia ya malipo",
+      "PaymentMethods": {
+        "contactless": "Bila kugusa",
+        "chip": "Chipu",
+        "swipe": "Kutelezesha kadi",
+        "online": "Mtandaoni",
+        "other": "Nyingine"
+      },
+      "declineReason": "Sababu ya kukataliwa",
+      "DeclineReasons": {
+        "insufficientFunds": "Salio halitoshi",
+        "limitExceeded": "Kikomo cha kadi kimefikiwa",
+        "incorrectPin": "PIN si sahihi",
+        "cardExpired": "Muda wa kadi umeisha",
+        "cardLocked": "Kadi imesimamishwa",
+        "suspectedFraud": "Inashukiwa kuwa ulaghai",
+        "other": "Imekataliwa na mtandao wa kadi"
+      },
       "merchantInformation": "Taarifa za mfanyabiashara",
       "merchant": "Mfanyabiashara",
       "category": "Kategoria",
@@ -3497,7 +3514,7 @@
     },
     "PersonalDetails": {
       "title": "Maelezo binafsi",
-      "blinkVisaCardholder": "Mmiliki wa Kadi ya Blink Visa",
+      "blinkCardholder": "Mmiliki wa Blink Card",
       "kycVerifiedInformation": "Maelezo ya KYC yaliyothibitishwa",
       "kycVerifiedDescription": "Jina lako, tarehe ya kuzaliwa na anwani yako yamethibitishwa kupitia mchakato wetu wa KYC. Unaweza kubadilisha maelezo kwa kurudia mchakato wa KYC. Hatuhakikishi idhini.",
       "changeKycInformation": "Badilisha maelezo ya KYC",
@@ -3523,21 +3540,14 @@
     "AddToMobileWallet": {
       "title": "Ongeza kwenye pochi ya simu",
       "addYourCard": "Ongeza kadi yako",
-      "addYourCardDescription": "Ongeza kadi yako ya Blink Visa kwenye pochi ya simu kwa malipo ya haraka na salama",
-      "addTo": "Ongeza kwenye",
-      "Benefits": {
-        "title": "Faida za pochi ya simu",
-        "contactless": "Malipo bila kugusa katika mamilioni ya maeneo",
-        "security": "Usalama ulioboreshwa na uthibitishaji wa kibayometriki",
-        "noPhysicalCard": "Hakuna haja ya kubeba kadi yako halisi",
-        "worksLocked": "Inafanya kazi hata simu yako imefungwa"
-      }
+      "addYourCardDescription": "Ongeza Blink Card yako kwenye pochi ya simu kwa malipo ya haraka na salama",
+      "addTo": "Ongeza kwenye"
     },
     "CardStatus": {
-      "title": "Kadi ya Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Hongera!",
-        "subtitle": "Kadi yako ya Blink Visa imeamilishwa.",
+        "subtitle": "Blink Card yako imeamilishwa.",
         "buttonLabel": "Agiza kadi halisi",
         "buttonLabelDashboard": "Dashibodi"
       },
@@ -3577,7 +3587,20 @@
       "importantDescription": "Tafadhali hakikisha anwani yako ni sahihi na kamili.",
       "noPOBoxes": "Kadi haziwezi kupelekwa kwa sanduku la posta",
       "signatureRequired": "Sahihi inaweza kuhitajika wakati wa utoaji",
-      "supportedRegions": "Anwani lazima iwe ndani ya maeneo yanayoungwa mkono ya usafirishaji"
+      "supportedRegions": "Anwani lazima iwe ndani ya maeneo yanayoungwa mkono ya usafirishaji",
+      "useKycAddress": "Tumia anwani ya KYC kama anwani ya usafirishaji",
+      "kycAddress": "Anwani ya KYC",
+      "PrivacyTip": {
+        "title": "Kidokezo cha faragha",
+        "description": "Kadi itatumwa kwa anwani hii ndani ya bahasha isiyovutia macho. Kwa faragha zaidi, unaweza kuituma kwa anwani tofauti na nyumbani kwako."
+      }
+    },
+    "Delivery": {
+      "courier": "Usafirishaji kwa mjumbe",
+      "snailMail": "Usafirishaji kwa posta ya kawaida",
+      "snailMailUnavailable": "Si ya kuaminika vya kutosha kutolewa",
+      "businessDays": "{day1}-{day2} siku za kazi",
+      "free": "BURE"
     },
     "PinScreens": {
       "common": {
@@ -3639,14 +3662,7 @@
       },
       "Delivery": {
         "title": "Chagua kasi ya utoaji",
-        "subtitle": "Chagua haraka gani unataka kupokea kadi yako mpya",
-        "standardDelivery": "Utoaji wa kawaida",
-        "expressDelivery": "Utoaji wa haraka",
-        "businessDays": "Siku {day1}-{day2} za kazi",
-        "free": "BURE",
-        "shippingAddress": "Anwani ya usafirishaji",
-        "useRegisteredAddress": "Tumia anwani iliyosajiliwa kama anwani ya usafirishaji",
-        "chooseDeliverySpeed": "Chagua kasi ya uwasilishaji"
+        "subtitle": "Chagua haraka gani unataka kupokea kadi yako mpya"
       },
       "Confirm": {
         "title": "Kagua ombi lako",
@@ -3655,24 +3671,15 @@
         "delivery": "Utoaji",
         "submitRequest": "Wasilisha ombi",
         "importantInformation": "Taarifa muhimu",
+        "samePin": "Kadi yako mpya itakuwa na PIN ile ile",
         "issueType": "Sababu",
         "deliveryTime": "Muda wa uwasilishaji",
-        "shippingCost": "Gharama ya utoaji",
-        "DamagedInfo": {
-          "bullet1": "Kadi yako ya sasa itaendelea kutumika hadi mpya ifike",
-          "bullet2": "Kadi yako mpya itakuwa na nambari mpya ya kadi",
-          "bullet3": "Haribu kadi yako iliyoharibika wakati mpya inafika"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Kadi yako imefungwa kwa ulinzi wako",
-          "bullet2": "Kadi yako mpya itakuwa na nambari mpya ya kadi",
-          "bullet3": "Kadi yako ya zamani itafutwa kabisa"
-        }
+        "shippingCost": "Gharama ya utoaji"
       },
       "Status": {
         "title": "Kadi yako mpya iko njiani!",
         "subtitle": "Agizo la uwasilishaji wa kadi yako ya Blink limewasilishwa.",
-        "buttonLabel": "Dashibodi"
+        "buttonLabel": "Rudi kwenye dashibodi"
       },
       "title": "Badilisha kadi",
       "errors": {
@@ -3689,25 +3696,7 @@
       },
       "Shipping": {
         "title": "Agiza kadi yako ya kimwili",
-        "subtitle": "Pokea kadi yako ya Blink Visa ikipelekwa kwenye anwani yako.",
-        "registeredAddress": "Anwani iliyosajiliwa",
-        "useRegisteredAddress": "Tumia anwani iliyosajiliwa kama anwani ya usafirishaji",
-        "delivery": "Uwasilishaji",
-        "standardDelivery": "Uwasilishaji wa kawaida",
-        "expressDelivery": "Uwasilishaji wa haraka",
-        "businessDays": "{day1}-{day2} siku za kazi",
-        "free": "BURE",
-        "deliveryInformation": "Taarifa za uwasilishaji",
-        "bullet1": "Utapokea taarifa za ufuatiliaji kwa barua pepe",
-        "bullet2": "Huenda saini ikahitajika wakati wa uwasilishaji",
-        "bullet3": "Kadi itatumwa katika kifungashio kisichoonekana",
-        "bullet4": "Iwashe kadi yako inapowasili",
-        "cardFeatures": "Vipengele vya kadi",
-        "feature1": "Teknolojia ya malipo bila kugusa",
-        "feature2": "Chip ya EMV kwa usalama ulioimarishwa",
-        "feature3": "Mkanda wa sumaku kwa kukubalika kwa wote",
-        "feature4": "Jina lako limechongwa kwenye kadi",
-        "important": "Muhimu"
+        "delivery": "Uwasilishaji"
       },
       "Confirm": {
         "title": "Thibitisha agizo lako",
@@ -3718,12 +3707,7 @@
         "deliveryTime": "Muda wa uwasilishaji",
         "shippingCost": "Gharama ya usafirishaji",
         "shippingAddress": "Anwani ya usafirishaji",
-        "placeOrder": "Weka agizo",
-        "important": "Muhimu",
-        "bullet1": "Kadi yako ya mtandaoni itaendelea kuwa hai unapongoja kadi ya kimwili",
-        "bullet2": "Utahitaji kuwasha kadi yako ya kimwili inapowasili",
-        "bullet3": "Kadi zote mbili zitakuwa na namba na maelezo yale yale",
-        "bullet4": "Anwani ya usafirishaji haiwezi kubadilishwa baada ya agizo kutolewa"
+        "placeOrder": "Weka agizo"
       },
       "errors": {
         "createFailed": "Imeshindikana kuagiza kadi yako halisi. Tafadhali jaribu tena."
@@ -3733,9 +3717,7 @@
       "kycHeaderTitle": "Uthibitishaji",
       "CardSubscription": {
         "subscribeTitle": "Jiandikishe",
-        "paymentTitle": "Malipo",
         "acceptButton": "Kubali",
-        "payButton": "Endelea na Kulipa",
         "cardTitle": "Blink Orange",
         "free": "Bure",
         "forNow": "kwa sasa",
@@ -3745,20 +3727,11 @@
           "memberBenefits": "Manufaa mengine ya uanachama"
         },
         "status": {
-          "label": "Hali",
           "specialOfferLabel": "Ofa maalum",
-          "paymentPending": "Malipo Yanasubiri",
           "firstYearFree": "Mwaka wa kwanza bure"
         },
         "renewalDate": {
           "label": "Tarehe ya kuhuisha"
-        },
-        "agreement": {
-          "text": "Ninakubali",
-          "termsOfService": "Masharti ya Huduma",
-          "privacyPolicy": "Sera ya Faragha",
-          "cardholderAgreement": "Mkataba wa Mmiliki wa Kadi",
-          "and": "na"
         },
         "feeSchedule": {
           "text": "Nimekagua na ninakubali",
@@ -3814,12 +3787,6 @@
           }
         },
         "buttonText": "Twende"
-      },
-      "LoadingCard": {
-        "title": "Tunafanya kazi kwenye kadi yako",
-        "subtitle": "Tutakuarifu inapokuwa tayari",
-        "codingBackend": "...kuandika msimbo wa nyuma",
-        "buttonText": "Vizuri"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

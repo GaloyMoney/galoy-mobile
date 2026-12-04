@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Bu fatura zaten ödenmiştir",
     "somethingWentWrong": "Bir şeyler ters gitti",
     "priceUpdated": "Fiyat değişti, bu yüzden tutarlar güncellendi. Göndermeden önce kontrol edin.",
+    "priceMovedTitle": "Fiyat değişti",
+    "priceMovedBody": "Fiyat değişti, bu yüzden hiçbir şey gönderilmedi. Yeni tutarı kontrol et ve tekrar kaydır.",
+    "priceMovedAction": "Yeni tutarı kontrol et",
+    "unpaidConversionTitle": "Ödeme gerçekleşmedi",
+    "unpaidConversionBody": "Hiçbir şey gönderilmedi. Dolarların artık Bitcoin cüzdanında bitcoin olarak duruyor.",
+    "unpaidConversionConvertingBackBody": "Hiçbir şey gönderilmedi. Dolarların geri çevriliyor, birkaç sent eksiğiyle.",
+    "convertToDollars": "Dolara çevir",
     "balanceUpdated": "Ücret yeniden hesaplandıktan sonra tutar değişti.",
     "feeUpdated": "Ücret değişti, bu yüzden tutarlar güncellendi.",
     "sendAllKeepsMoving": "Bakiyeniz değişmeye devam etti, bu yüzden hiçbir şey gönderilmedi. Biraz sonra tekrar deneyin.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Henüz işlem yok",
       "addFunds": "Para ekle",
       "transactionsTitle": "İşlemler",
-      "title": "Visa Kartı",
+      "title": "Blink Kartı",
       "noCardAvailable": "Kullanılabilir kart yok",
       "cardNotUsable": "Bu kart şu anda kullanım için uygun değil",
       "cardUpdateError": "Kart durumu güncellenemedi"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink Kart ücret çizelgesi",
-      "effectiveDate": "1 Temmuz 2026 tarihinden itibaren geçerlidir",
+      "effectiveDate": "{date} tarihinden itibaren geçerlidir",
       "sections": {
         "cardFees": "Kart ücretleri",
         "transactionFees": "İşlem ücretleri",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Yıllık ücret",
-          "subtitle": "Kartın verildiği tarihten itibaren ilk yıl için muaf",
-          "value": "{amount: string} / yıl"
+          "subtitle": "Blink Kart için yıllık ücret alınmaz"
         },
         "cardReplacement": {
           "title": "Kart değişimi"
@@ -3361,13 +3367,9 @@
           "title": "Yurt dışı işlem ücreti",
           "subtitle": "ABD doları dışındaki bir para biriminde yapılan her işleme uygulanır"
         },
-        "maximumOverdraft": {
-          "title": "Maksimum ek hesap",
-          "subtitle": "7 gün içinde geri ödenmelidir"
-        },
-        "lateRepaymentFee": {
-          "title": "Geç ödeme ücreti",
-          "subtitle": "Ek hesap 7 gün içinde geri ödenmezse tahsil edilir"
+        "noOverdraft": {
+          "title": "Ek hesaba izin verilmez",
+          "value": "Yok"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Bir işlem BTC'nin USD'ye dönüştürülmesini gerektirdiğinde, dönüşüm geçerli döviz kuru üzerinden gerçekleştirilir ve bu, dönüşüm maliyetini yansıtan bir spread içerebilir."
       },
       "feesUpdateNotice": {
-        "text": "Ücretler zaman zaman güncellenebilir. Blink, herhangi bir ücret değişikliği yürürlüğe girmeden önce en az 30 gün önceden bildirimde bulunacaktır;",
+        "text": "Blink Orange üyelik ücreti, varsa, Blink'e aittir ve bu tarifenin bir parçası değildir. Kart ücretleri, en az 30 gün önceden bildirimde bulunularak zaman zaman güncellenebilir;",
         "linkText": "Kart Sahibi Sözleşmesi"
       },
       "creditModeNotice": "Kredi Modu şu anda etkin değil. Kredi Modu etkinleştirilirse, geçerli faiz oranları, ücretler ve faturalandırma hakları açıklamaları etkinleştirmeden önce sağlanacaktır.",
       "additionalDetails": {
         "title": "Ek ücret ayrıntıları",
-        "overdraft": {
-          "label": "Ek hesap",
-          "text": ". Belirli durumlarda, Kart Bakiyenizin sıfırın altına düşmesine neden olan bir işlem onaylanabilir. Maksimum ek hesap {maxOverdraft: string}'dur. Ek hesabı, Kart Bakiyenize ek fon aktararak 7 gün içinde geri ödemelisiniz."
-        },
         "foreignCurrency": {
           "label": "Yabancı para birimi",
           "text": ". Yabancı bir para biriminde işlem yaparsanız, kart ağı kendi dönüşüm prosedürlerini kullanarak bunu USD'ye dönüştürür. İşlem tarihindeki kur, işlem tarihinden farklı olabilir."
@@ -3455,18 +3453,19 @@
       "termsAndConditions": "Kart şartları ve koşulları",
       "privacyPolicy": "Kart gizlilik politikası",
       "closeCardAccount": "Kart hesabını kapat",
-      "closeCardAccountDescription": "Visa kartınızı kalıcı olarak kapatın",
+      "closeCardAccountDescription": "Blink kartınızı kalıcı olarak kapatın",
       "addToAppleWallet": "Apple Wallet'a ekle",
       "notificationToggleError": "Bildirim ayarları güncellenemedi",
-      "closeCardWarning": "Bu işlem kalıcıdır. Visa kartınız iptal edilecek ve yeniden etkinleştirilemez.",
+      "closeCardWarning": "Bu işlem kalıcıdır. Blink kartınız iptal edilecek ve yeniden etkinleştirilemez.",
       "closeCardTypeClose": "Onaylamak için lütfen \"{close}\" yazın",
       "closeCardClose": "kapat",
       "closeCardFinalConfirmTitle": "Son Onay",
       "closeCardFinalConfirmMessage": "Kart hesabınızı kapatmak istediğinizden emin misiniz? Bu geri alınamaz.",
       "closeCardPendingTransactions": "Bekleyen işlemleriniz var. Kartınızı kapatmadan önce lütfen bunların tamamlanmasını bekleyin.",
-      "closeCardBalanceWarning": "Kartınızda {balance} bakiye var. Lütfen kapatmadan önce paranızı çekin. Yine de devam etmek istiyor musunuz?",
+      "closeCardBalanceWarning": "Kartınızda {balance} bakiye var. Lütfen kapatmadan önce paranızı çekin.",
+      "closeCardBalanceUnknown": "Kartınızın bakiyesini kontrol edemedik. Lütfen biraz sonra tekrar deneyin.",
       "closeCardSuccessTitle": "Kart Hesabı Kapatıldı",
-      "closeCardSuccessSubtitle": "Visa kartınız kalıcı olarak kapatıldı.",
+      "closeCardSuccessSubtitle": "Blink kartınız kalıcı olarak kapatıldı.",
       "closeCardSuccessButton": "Ana Sayfaya Dön",
       "closeCardError": "Kart hesabı kapatılamadı. Lütfen destek ile iletişime geçin."
     },
@@ -3477,7 +3476,25 @@
       "time": "Zaman",
       "transactionId": "ID",
       "cardUsed": "Kullanılan kart",
+      "cardUsedValue": "Blink Kartı •••• {lastFour}",
       "paymentMethod": "Ödeme yöntemi",
+      "PaymentMethods": {
+        "contactless": "Temassız",
+        "chip": "Çip",
+        "swipe": "Manyetik şerit",
+        "online": "Çevrim içi",
+        "other": "Diğer"
+      },
+      "declineReason": "Ret nedeni",
+      "DeclineReasons": {
+        "insufficientFunds": "Yetersiz bakiye",
+        "limitExceeded": "Kart limitine ulaşıldı",
+        "incorrectPin": "Yanlış PIN",
+        "cardExpired": "Kartın süresi doldu",
+        "cardLocked": "Kart donduruldu",
+        "suspectedFraud": "Dolandırıcılık şüphesi",
+        "other": "Kart ağı tarafından reddedildi"
+      },
       "merchantInformation": "Satıcı bilgileri",
       "merchant": "Satıcı",
       "category": "Kategori",
@@ -3497,7 +3514,7 @@
     },
     "PersonalDetails": {
       "title": "Kişisel bilgiler",
-      "blinkVisaCardholder": "Blink Visa Kart Sahibi",
+      "blinkCardholder": "Blink Kart Sahibi",
       "kycVerifiedInformation": "KYC doğrulanmış bilgiler",
       "kycVerifiedDescription": "Adınız, doğum tarihiniz ve adresiniz KYC sürecimiz aracılığıyla doğrulanmıştır. KYC sürecini tekrarlayarak bilgileri değiştirebilirsiniz. Onay garantisi vermiyoruz.",
       "changeKycInformation": "KYC bilgilerini değiştir",
@@ -3523,21 +3540,14 @@
     "AddToMobileWallet": {
       "title": "Mobil cuzdana ekle",
       "addYourCard": "Kartinizi ekleyin",
-      "addYourCardDescription": "Hizli ve guvenli odemeler icin Blink Visa kartinizi mobil cuzdaniniza ekleyin",
-      "addTo": "Ekle",
-      "Benefits": {
-        "title": "Mobil cuzdanin avantajlari",
-        "contactless": "Milyonlarca konumda temassiz odeme",
-        "security": "Biyometrik kimlik dogrulama ile gelistirilmis guvenlik",
-        "noPhysicalCard": "Fiziksel kartinizi tasimaniza gerek yok",
-        "worksLocked": "Telefonunuz kilitliyken bile calisir"
-      }
+      "addYourCardDescription": "Hızlı ve güvenli ödemeler için Blink kartınızı mobil cüzdanınıza ekleyin",
+      "addTo": "Ekle"
     },
     "CardStatus": {
-      "title": "Visa Kartı",
+      "title": "Blink Kartı",
       "CardApproved": {
         "title": "Tebrikler!",
-        "subtitle": "Blink Visa kartınız etkinleştirildi.",
+        "subtitle": "Blink kartınız etkinleştirildi.",
         "buttonLabel": "Fiziksel kart sipariş et",
         "buttonLabelDashboard": "Gösterge Paneli"
       },
@@ -3577,7 +3587,20 @@
       "importantDescription": "Lütfen adresinizin doğru ve eksiksiz olduğundan emin olun.",
       "noPOBoxes": "Kartlar posta kutularına teslim edilemez",
       "signatureRequired": "Teslimatta imza gerekebilir",
-      "supportedRegions": "Adres desteklenen gönderi bölgeleri içinde olmalıdır"
+      "supportedRegions": "Adres desteklenen gönderi bölgeleri içinde olmalıdır",
+      "useKycAddress": "KYC adresini teslimat adresi olarak kullan",
+      "kycAddress": "KYC adresi",
+      "PrivacyTip": {
+        "title": "Gizlilik ipucu",
+        "description": "Kart bu adrese dikkat çekmeyen bir zarfla gönderilecek. Daha fazla gizlilik için evinizden farklı bir adrese göndermek isteyebilirsiniz."
+      }
+    },
+    "Delivery": {
+      "courier": "Kurye ile teslimat",
+      "snailMail": "Normal posta ile teslimat",
+      "snailMailUnavailable": "Desteklenemeyecek kadar güvenilmez",
+      "businessDays": "{day1}-{day2} iş günü",
+      "free": "ÜCRETSİZ"
     },
     "PinScreens": {
       "common": {
@@ -3639,14 +3662,7 @@
       },
       "Delivery": {
         "title": "Teslimat hızınızı seçin",
-        "subtitle": "Yeni kartınızı ne kadar hızlı almak istediğinizi seçin",
-        "standardDelivery": "Standart teslimat",
-        "expressDelivery": "Ekspres teslimat",
-        "businessDays": "{day1}-{day2} iş günü",
-        "free": "ÜCRETSİZ",
-        "shippingAddress": "Teslimat adresi",
-        "useRegisteredAddress": "Kayıtlı adresi teslimat adresi olarak kullan",
-        "chooseDeliverySpeed": "Teslimat hızını seçin"
+        "subtitle": "Yeni kartınızı ne kadar hızlı almak istediğinizi seçin"
       },
       "Confirm": {
         "title": "Talebinizi gözden geçirin",
@@ -3655,24 +3671,15 @@
         "delivery": "Teslimat",
         "submitRequest": "Talebi gönder",
         "importantInformation": "Önemli bilgiler",
+        "samePin": "Yeni kartınız aynı PIN'e sahip olacak",
         "issueType": "Neden",
         "deliveryTime": "Teslimat süresi",
-        "shippingCost": "Teslimat ücreti",
-        "DamagedInfo": {
-          "bullet1": "Mevcut kartınız yenisi gelene kadar aktif kalacak",
-          "bullet2": "Yeni kartınız yeni bir kart numarasına sahip olacak",
-          "bullet3": "Yenisi geldiğinde hasarlı kartınızı imha edin"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Kartınız korumanız için kilitlendi",
-          "bullet2": "Yeni kartınız yeni bir kart numarasına sahip olacak",
-          "bullet3": "Eski kartınız kalıcı olarak iptal edilecek"
-        }
+        "shippingCost": "Teslimat ücreti"
       },
       "Status": {
         "title": "Yeni kartınız yolda!",
         "subtitle": "Blink kartınızın teslimat siparişi gönderildi.",
-        "buttonLabel": "Gösterge Paneli"
+        "buttonLabel": "Gösterge Paneline dön"
       },
       "title": "Kartı değiştir",
       "errors": {
@@ -3689,25 +3696,7 @@
       },
       "Shipping": {
         "title": "Fiziksel kartını sipariş et",
-        "subtitle": "Blink Visa kartını adresine teslim al.",
-        "registeredAddress": "Kayıtlı adres",
-        "useRegisteredAddress": "Kayıtlı adresi kargo adresi olarak kullan",
-        "delivery": "Teslimat",
-        "standardDelivery": "Standart teslimat",
-        "expressDelivery": "Ekspres teslimat",
-        "businessDays": "{day1}-{day2} iş günü",
-        "free": "ÜCRETSİZ",
-        "deliveryInformation": "Teslimat bilgileri",
-        "bullet1": "Takip bilgilerini e-posta ile alacaksın",
-        "bullet2": "Teslimatta imza gerekebilir",
-        "bullet3": "Kart gizli bir ambalajda gönderilecektir",
-        "bullet4": "Kartın geldiğinde etkinleştir",
-        "cardFeatures": "Kart özellikleri",
-        "feature1": "Temassız ödeme teknolojisi",
-        "feature2": "Gelişmiş güvenlik için EMV çipi",
-        "feature3": "Evrensel kabul için manyetik şerit",
-        "feature4": "İsmin kartın üzerinde kabartmalı",
-        "important": "Önemli"
+        "delivery": "Teslimat"
       },
       "Confirm": {
         "title": "Siparişini onayla",
@@ -3718,12 +3707,7 @@
         "deliveryTime": "Teslimat süresi",
         "shippingCost": "Kargo ücreti",
         "shippingAddress": "Kargo adresi",
-        "placeOrder": "Sipariş ver",
-        "important": "Önemli",
-        "bullet1": "Fiziksel kartı beklerken sanal kartın aktif kalacak",
-        "bullet2": "Fiziksel kartın geldiğinde etkinleştirmen gerekecek",
-        "bullet3": "Her iki kart da aynı kart numarası ve detaylara sahip olacak",
-        "bullet4": "Kargo adresi sipariş verildikten sonra değiştirilemez"
+        "placeOrder": "Sipariş ver"
       },
       "errors": {
         "createFailed": "Fiziksel kartınız sipariş edilemedi. Lütfen tekrar deneyin."
@@ -3733,9 +3717,7 @@
       "kycHeaderTitle": "Doğrulama",
       "CardSubscription": {
         "subscribeTitle": "Abone Ol",
-        "paymentTitle": "Ödeme",
         "acceptButton": "Kabul Et",
-        "payButton": "Devam Et ve Öde",
         "cardTitle": "Blink Orange",
         "free": "Ücretsiz",
         "forNow": "şimdilik",
@@ -3745,20 +3727,11 @@
           "memberBenefits": "Diğer üyelik avantajları"
         },
         "status": {
-          "label": "Durum",
           "specialOfferLabel": "Özel teklif",
-          "paymentPending": "Ödeme Bekliyor",
           "firstYearFree": "İlk yıl ücretsiz"
         },
         "renewalDate": {
           "label": "Yenileme tarihi"
-        },
-        "agreement": {
-          "text": "Kabul ediyorum",
-          "termsOfService": "Hizmet Şartları",
-          "privacyPolicy": "Gizlilik Politikası",
-          "cardholderAgreement": "Kart Sahibi Sözleşmesi",
-          "and": "ve"
         },
         "feeSchedule": {
           "text": "İnceledim ve şunu kabul ediyorum:",
@@ -3814,12 +3787,6 @@
           }
         },
         "buttonText": "Hadi başlayalım"
-      },
-      "LoadingCard": {
-        "title": "Kartınız üzerinde çalışıyoruz",
-        "subtitle": "Hazır olduğunda size bildireceğiz",
-        "codingBackend": "...backend kodlanıyor",
-        "buttonText": "Güzel"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

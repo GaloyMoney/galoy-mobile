@@ -79,6 +79,19 @@ const noRetryOperations = [
   // One application per account: a resend after a lost answer is refused even when the
   // first attempt went through.
   "cardConsumerApplicationCreate",
+
+  // A card order that landed is refused as already in progress for a few minutes, and
+  // after that a resend orders a second card.
+  "cardCreate",
+
+  // One open replacement per card: a resend after a lost answer is refused when its
+  // address differs from the first attempt's, and it carries no idempotency key.
+  "cardReplace",
+
+  // Closing a card follows a Card Balance read of zero, so a resend would cancel it on that
+  // old read. Freezing and locking, as cardUpdate, keep their retries: setting the same
+  // status again is harmless.
+  "cardClose",
 ]
 
 const IDEMPOTENCY_KEY_HEADER = "x-idempotency-key"

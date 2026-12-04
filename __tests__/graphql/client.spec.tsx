@@ -66,6 +66,10 @@ jest.mock("@app/graphql/generated", () => ({ useRealtimePriceQuery: jest.fn() })
 jest.mock("@app/hooks/use-effective-language", () => ({
   useEffectiveLanguage: () => ({ language: "en" }),
 }))
+const mockUsePhoneLanguageSync = jest.fn()
+jest.mock("@app/hooks/use-phone-language-sync", () => ({
+  usePhoneLanguageSync: () => mockUsePhoneLanguageSync(),
+}))
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({ locale: "en", setLocale: jest.fn() }),
 }))
@@ -202,5 +206,23 @@ describe("GaloyClient cache persistence", () => {
     unmount()
 
     expect(mockBuilds[0].retire).toHaveBeenCalled()
+  })
+})
+
+describe("GaloyClient language", () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear()
+    mockToken = ""
+    mockBuilds.length = 0
+    jest.spyOn(console, "log").mockImplementation(() => undefined)
+  })
+
+  afterEach(() => jest.restoreAllMocks())
+
+  it("keeps core's copy of the phone's language in step while it shows the app", async () => {
+    const { findByText } = renderClient()
+
+    expect(await findByText("app")).toBeTruthy()
+    expect(mockUsePhoneLanguageSync).toHaveBeenCalled()
   })
 })

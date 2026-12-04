@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Deze factuur is al betaald",
     "somethingWentWrong": "Er is iets misgegaan",
     "priceUpdated": "De prijs is veranderd, dus de bedragen zijn bijgewerkt. Controleer ze voordat je verzendt.",
+    "priceMovedTitle": "De prijs is veranderd",
+    "priceMovedBody": "De prijs is veranderd, dus er is niets verzonden. Controleer het nieuwe bedrag en schuif opnieuw.",
+    "priceMovedAction": "Nieuw bedrag controleren",
+    "unpaidConversionTitle": "De betaling is niet gelukt",
+    "unpaidConversionBody": "Er is niets verzonden. Je dollars zijn nu bitcoin in je Bitcoin-wallet.",
+    "unpaidConversionConvertingBackBody": "Er is niets verzonden. Je dollars worden teruggewisseld, min een paar cent.",
+    "convertToDollars": "Omzetten naar dollars",
     "balanceUpdated": "Het bedrag is gewijzigd nadat de kosten opnieuw zijn berekend.",
     "feeUpdated": "De kosten zijn veranderd, dus de bedragen zijn bijgewerkt.",
     "sendAllKeepsMoving": "Je saldo bleef veranderen, dus er is niets verzonden. Probeer het zo opnieuw.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Nog geen transacties",
       "addFunds": "Tegoed toevoegen",
       "transactionsTitle": "Transacties",
-      "title": "Visa-kaart",
+      "title": "Blink Card",
       "noCardAvailable": "Geen kaarten beschikbaar",
       "cardNotUsable": "Deze kaart is momenteel niet beschikbaar voor gebruik",
       "cardUpdateError": "Kon kaartstatus niet bijwerken"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink Card-tariefoverzicht",
-      "effectiveDate": "Van kracht vanaf 1 juli 2026",
+      "effectiveDate": "Van kracht vanaf {date}",
       "sections": {
         "cardFees": "Kaartkosten",
         "transactionFees": "Transactiekosten",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Jaarlijkse kosten",
-          "subtitle": "Kwijtgescholden voor het eerste jaar vanaf de uitgiftedatum van de kaart",
-          "value": "{amount: string} / jaar"
+          "subtitle": "Aan de Blink Card zijn geen jaarlijkse kosten verbonden"
         },
         "cardReplacement": {
           "title": "Kaartvervanging"
@@ -3361,13 +3367,9 @@
           "title": "Buitenlandse transactiekosten",
           "subtitle": "Van toepassing op elke transactie in een andere valuta dan de Amerikaanse dollar"
         },
-        "maximumOverdraft": {
-          "title": "Maximale roodstand",
-          "subtitle": "Moet binnen 7 dagen worden terugbetaald"
-        },
-        "lateRepaymentFee": {
-          "title": "Kosten voor late terugbetaling",
-          "subtitle": "In rekening gebracht als de roodstand niet binnen 7 dagen wordt terugbetaald"
+        "noOverdraft": {
+          "title": "Geen roodstand toegestaan",
+          "value": "N.v.t."
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Wanneer een transactie conversie van BTC naar USD vereist, wordt de conversie uitgevoerd tegen de geldende wisselkoers, die een marge kan bevatten die de conversiekosten weerspiegelt."
       },
       "feesUpdateNotice": {
-        "text": "Kosten kunnen van tijd tot tijd worden bijgewerkt. Blink geeft ten minste 30 dagen van tevoren kennis voordat eventuele kostenwijzigingen van kracht worden, in overeenstemming met de",
+        "text": "Het lidmaatschapsgeld van Blink Orange, indien van toepassing, is van Blink en maakt geen deel uit van dit overzicht. Kaartkosten kunnen van tijd tot tijd worden bijgewerkt met ten minste 30 dagen vooraankondiging, in overeenstemming met de",
         "linkText": "Kaarthouderovereenkomst"
       },
       "creditModeNotice": "Kredietmodus is momenteel niet actief. Als Kredietmodus wordt geactiveerd, worden de toepasselijke rentetarieven, kosten en openbaarmakingen van factureringsrechten vóór activering verstrekt.",
       "additionalDetails": {
         "title": "Aanvullende kostendetails",
-        "overdraft": {
-          "label": "Roodstand",
-          "text": ". In bepaalde omstandigheden kan een transactie worden goedgekeurd waardoor uw kaartsaldo onder nul komt. De maximale roodstand is {maxOverdraft: string}. U moet de roodstand binnen 7 dagen terugbetalen door extra geld naar uw kaartsaldo over te maken."
-        },
         "foreignCurrency": {
           "label": "Vreemde valuta",
           "text": ". Als u een transactie in een vreemde valuta uitvoert, converteert het kaartnetwerk deze naar USD met zijn eigen conversieprocedures. De koers op de verwerkingsdatum kan afwijken van de transactiedatum."
@@ -3455,18 +3453,19 @@
       "termsAndConditions": "Kaartvoorwaarden",
       "privacyPolicy": "Privacybeleid kaart",
       "closeCardAccount": "Kaartaccount sluiten",
-      "closeCardAccountDescription": "Sluit uw Visa-kaart permanent",
+      "closeCardAccountDescription": "Sluit uw Blink Card permanent",
       "addToAppleWallet": "Toevoegen aan Apple Wallet",
       "notificationToggleError": "Kan meldingsinstellingen niet bijwerken",
-      "closeCardWarning": "Deze actie is permanent. Je Visa-kaart wordt geannuleerd en kan niet opnieuw worden geactiveerd.",
+      "closeCardWarning": "Deze actie is permanent. Je Blink Card wordt geannuleerd en kan niet opnieuw worden geactiveerd.",
       "closeCardTypeClose": "Typ \"{close}\" om te bevestigen",
       "closeCardClose": "sluiten",
       "closeCardFinalConfirmTitle": "Laatste Bevestiging",
       "closeCardFinalConfirmMessage": "Weet je zeker dat je je kaartaccount wilt sluiten? Dit kan niet ongedaan worden gemaakt.",
       "closeCardPendingTransactions": "Je hebt openstaande transacties. Wacht tot deze zijn verwerkt voordat je je kaart sluit.",
-      "closeCardBalanceWarning": "Je kaart heeft een saldo van {balance}. Neem je geld op voordat je sluit. Wil je toch doorgaan?",
+      "closeCardBalanceWarning": "Je kaart heeft een saldo van {balance}. Neem je geld op voordat je sluit.",
+      "closeCardBalanceUnknown": "We konden het saldo van je kaart niet controleren. Probeer het zo meteen opnieuw.",
       "closeCardSuccessTitle": "Kaartaccount Gesloten",
-      "closeCardSuccessSubtitle": "Je Visa-kaart is permanent gesloten.",
+      "closeCardSuccessSubtitle": "Je Blink Card is permanent gesloten.",
       "closeCardSuccessButton": "Terug naar Home",
       "closeCardError": "Kan kaartaccount niet sluiten. Neem contact op met ondersteuning."
     },
@@ -3477,7 +3476,25 @@
       "time": "Tijd",
       "transactionId": "ID",
       "cardUsed": "Gebruikte kaart",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Betaalmethode",
+      "PaymentMethods": {
+        "contactless": "Contactloos",
+        "chip": "Chip",
+        "swipe": "Magneetstrip",
+        "online": "Online",
+        "other": "Overig"
+      },
+      "declineReason": "Reden van weigering",
+      "DeclineReasons": {
+        "insufficientFunds": "Onvoldoende saldo",
+        "limitExceeded": "Kaartlimiet bereikt",
+        "incorrectPin": "Onjuiste pincode",
+        "cardExpired": "Kaart verlopen",
+        "cardLocked": "Kaart bevroren",
+        "suspectedFraud": "Vermoedelijke fraude",
+        "other": "Geweigerd door het kaartnetwerk"
+      },
       "merchantInformation": "Handelaarinformatie",
       "merchant": "Handelaar",
       "category": "Categorie",
@@ -3497,7 +3514,7 @@
     },
     "PersonalDetails": {
       "title": "Persoonlijke gegevens",
-      "blinkVisaCardholder": "Blink Visa-kaarthouder",
+      "blinkCardholder": "Blink Card-houder",
       "kycVerifiedInformation": "KYC-geverifieerde informatie",
       "kycVerifiedDescription": "Uw naam, geboortedatum en adres zijn geverifieerd via ons KYC-proces. U kunt de informatie wijzigen door het KYC-proces opnieuw te doorlopen. We garanderen geen goedkeuring.",
       "changeKycInformation": "KYC-informatie wijzigen",
@@ -3523,21 +3540,14 @@
     "AddToMobileWallet": {
       "title": "Toevoegen aan mobiele portemonnee",
       "addYourCard": "Voeg je kaart toe",
-      "addYourCardDescription": "Voeg je Blink Visa-kaart toe aan je mobiele portemonnee voor snelle en veilige betalingen",
-      "addTo": "Toevoegen aan",
-      "Benefits": {
-        "title": "Voordelen van mobiele portemonnee",
-        "contactless": "Contactloze betalingen op miljoenen locaties",
-        "security": "Verbeterde beveiliging met biometrische authenticatie",
-        "noPhysicalCard": "Geen fysieke kaart nodig",
-        "worksLocked": "Werkt zelfs wanneer je telefoon vergrendeld is"
-      }
+      "addYourCardDescription": "Voeg je Blink Card toe aan je mobiele portemonnee voor snelle en veilige betalingen",
+      "addTo": "Toevoegen aan"
     },
     "CardStatus": {
-      "title": "Visa-kaart",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Gefeliciteerd!",
-        "subtitle": "Je Blink Visa-kaart is geactiveerd.",
+        "subtitle": "Je Blink Card is geactiveerd.",
         "buttonLabel": "Fysieke kaart bestellen",
         "buttonLabelDashboard": "Overzicht"
       },
@@ -3577,7 +3587,20 @@
       "importantDescription": "Zorg ervoor dat uw adres nauwkeurig en volledig is.",
       "noPOBoxes": "Kaarten kunnen niet worden bezorgd bij postbussen",
       "signatureRequired": "Bij bezorging kan een handtekening vereist zijn",
-      "supportedRegions": "Het adres moet binnen de ondersteunde verzendregio's liggen"
+      "supportedRegions": "Het adres moet binnen de ondersteunde verzendregio's liggen",
+      "useKycAddress": "KYC-adres gebruiken als verzendadres",
+      "kycAddress": "KYC-adres",
+      "PrivacyTip": {
+        "title": "Privacytip",
+        "description": "De kaart wordt in een neutrale envelop naar dit adres gestuurd. Voor meer privacy kun je hem naar een ander adres dan je huis laten sturen."
+      }
+    },
+    "Delivery": {
+      "courier": "Bezorging per koerier",
+      "snailMail": "Bezorging per gewone post",
+      "snailMailUnavailable": "Te onbetrouwbaar om aan te bieden",
+      "businessDays": "{day1}-{day2} werkdagen",
+      "free": "GRATIS"
     },
     "PinScreens": {
       "common": {
@@ -3639,14 +3662,7 @@
       },
       "Delivery": {
         "title": "Kies je bezorgsnelheid",
-        "subtitle": "Selecteer hoe snel je je nieuwe kaart wilt ontvangen",
-        "standardDelivery": "Standaardbezorging",
-        "expressDelivery": "Expresbezorging",
-        "businessDays": "{day1}-{day2} werkdagen",
-        "free": "GRATIS",
-        "shippingAddress": "Verzendadres",
-        "useRegisteredAddress": "Gebruik geregistreerd adres als verzendadres",
-        "chooseDeliverySpeed": "Kies bezorgsnelheid"
+        "subtitle": "Selecteer hoe snel je je nieuwe kaart wilt ontvangen"
       },
       "Confirm": {
         "title": "Controleer je aanvraag",
@@ -3655,24 +3671,15 @@
         "delivery": "Bezorging",
         "submitRequest": "Aanvraag indienen",
         "importantInformation": "Belangrijke informatie",
+        "samePin": "Je nieuwe kaart heeft dezelfde pincode",
         "issueType": "Reden",
         "deliveryTime": "Levertijd",
-        "shippingCost": "Bezorgkosten",
-        "DamagedInfo": {
-          "bullet1": "Je huidige kaart blijft actief totdat de nieuwe aankomt",
-          "bullet2": "Je nieuwe kaart krijgt een nieuw kaartnummer",
-          "bullet3": "Vernietig je beschadigde kaart wanneer de nieuwe aankomt"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Je kaart is vergrendeld voor je bescherming",
-          "bullet2": "Je nieuwe kaart krijgt een nieuw kaartnummer",
-          "bullet3": "Je oude kaart wordt permanent geannuleerd"
-        }
+        "shippingCost": "Bezorgkosten"
       },
       "Status": {
         "title": "Je nieuwe kaart is onderweg!",
         "subtitle": "Bestelling voor levering van je Blink-kaart is ingediend.",
-        "buttonLabel": "Dashboard"
+        "buttonLabel": "Terug naar dashboard"
       },
       "title": "Kaart vervangen",
       "errors": {
@@ -3689,25 +3696,7 @@
       },
       "Shipping": {
         "title": "Bestel je fysieke kaart",
-        "subtitle": "Ontvang je Blink Visa-kaart op je adres.",
-        "registeredAddress": "Geregistreerd adres",
-        "useRegisteredAddress": "Gebruik geregistreerd adres als verzendadres",
-        "delivery": "Levering",
-        "standardDelivery": "Standaardlevering",
-        "expressDelivery": "Expresslevering",
-        "businessDays": "{day1}-{day2} werkdagen",
-        "free": "GRATIS",
-        "deliveryInformation": "Leveringsinformatie",
-        "bullet1": "Je ontvangt trackinginformatie per e-mail",
-        "bullet2": "Bij levering kan een handtekening vereist zijn",
-        "bullet3": "De kaart wordt in een discrete verpakking verzonden",
-        "bullet4": "Activeer je kaart zodra deze aankomt",
-        "cardFeatures": "Kaartkenmerken",
-        "feature1": "Contactloze betaaltechnologie",
-        "feature2": "EMV-chip voor verbeterde beveiliging",
-        "feature3": "Magneetstrip voor universele acceptatie",
-        "feature4": "Je naam in reliëf op de kaart",
-        "important": "Belangrijk"
+        "delivery": "Levering"
       },
       "Confirm": {
         "title": "Bevestig je bestelling",
@@ -3718,12 +3707,7 @@
         "deliveryTime": "Levertijd",
         "shippingCost": "Verzendkosten",
         "shippingAddress": "Verzendadres",
-        "placeOrder": "Bestelling plaatsen",
-        "important": "Belangrijk",
-        "bullet1": "Je virtuele kaart blijft actief terwijl je op de fysieke kaart wacht",
-        "bullet2": "Je moet je fysieke kaart activeren zodra deze aankomt",
-        "bullet3": "Beide kaarten hebben hetzelfde kaartnummer en dezelfde gegevens",
-        "bullet4": "Het verzendadres kan niet worden gewijzigd nadat de bestelling is geplaatst"
+        "placeOrder": "Bestelling plaatsen"
       },
       "errors": {
         "createFailed": "Het bestellen van je fysieke kaart is mislukt. Probeer het opnieuw."
@@ -3733,9 +3717,7 @@
       "kycHeaderTitle": "Verificatie",
       "CardSubscription": {
         "subscribeTitle": "Abonneren",
-        "paymentTitle": "Betaling",
         "acceptButton": "Accepteren",
-        "payButton": "Doorgaan en Betalen",
         "cardTitle": "Blink Orange",
         "free": "Gratis",
         "forNow": "voorlopig",
@@ -3745,20 +3727,11 @@
           "memberBenefits": "Andere ledenvoordelen"
         },
         "status": {
-          "label": "Status",
           "specialOfferLabel": "Speciale aanbieding",
-          "paymentPending": "Betaling in Afwachting",
           "firstYearFree": "Eerste jaar gratis"
         },
         "renewalDate": {
           "label": "Verlengingsdatum"
-        },
-        "agreement": {
-          "text": "Ik ga akkoord met de",
-          "termsOfService": "Servicevoorwaarden",
-          "privacyPolicy": "Privacybeleid",
-          "cardholderAgreement": "Kaarthouderovereenkomst",
-          "and": "en"
         },
         "feeSchedule": {
           "text": "Ik heb beoordeeld en ga akkoord met het",
@@ -3814,12 +3787,6 @@
           }
         },
         "buttonText": "Laten we gaan"
-      },
-      "LoadingCard": {
-        "title": "We werken aan je kaart",
-        "subtitle": "We laten je weten zodra het klaar is",
-        "codingBackend": "...backend coderen",
-        "buttonText": "Mooi"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
