@@ -278,6 +278,7 @@
     "types-ramda": "0.29.4",
     "ejs": "3.1.9",
     "elliptic": "^6.6.1",
+    "secp256k1": "^4.0.4",
     "fast-xml-parser": "^5.3.5",
     "form-data": "^4.0.6",
     "pbkdf2": "^3.1.3",
