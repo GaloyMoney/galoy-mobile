@@ -545,6 +545,18 @@ describe("useCardActivation's steps", () => {
       expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", orderPlaced)
     })
 
+    it("replaces the order with the confirmation once the activation is complete", async () => {
+      answerWith(dataWith({ setupCompletedAt: "2026-11-20T10:00:00Z" }))
+      const { result } = renderHook(() => useCardActivation())
+
+      await act(async () => {
+        await result.current.showOrderPlaced(orderPlaced)
+      })
+
+      expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", orderPlaced)
+      expect(mockDispatch).not.toHaveBeenCalled()
+    })
+
     it("waits for the first read before showing the confirmation", async () => {
       answerWith(undefined, true)
       const { result, rerender } = renderHook(() => useCardActivation())

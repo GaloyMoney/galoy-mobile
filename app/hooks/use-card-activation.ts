@@ -91,8 +91,9 @@ type MoveOnOptions = {
 }
 
 /** An activation read and not finished yet: the member is in the flow. */
-const isUnderway = (facts: CardActivationFacts | undefined): boolean =>
-  facts !== undefined && !facts.isSetupComplete
+const isUnderway = (
+  facts: CardActivationFacts | undefined,
+): facts is CardActivationFacts => facts !== undefined && !facts.isSetupComplete
 
 /** The facts of a member whose activation has started, read from the cards it counts:
  *  a failed order or a canceled card would hold the member on a PIN no card can take. */
@@ -267,13 +268,14 @@ export const useCardActivation = ({
     [readSettled, navigation, showPlace],
   )
 
-  /** The confirmation of a physical card ordered during the flow, shown on the way to
-   *  the PIN the new card still needs. */
+  /** The confirmation of a physical card ordered, once the activation has been read:
+   *  during the flow, on the way to the PIN the new card still needs; outside it, in
+   *  place of the order. */
   const showOrderPlaced = useCallback(
     async (params: OrderPlacedParams) => {
       const readFacts = await readSettled()
       if (!navigation.isFocused()) return
-      if (!readFacts) {
+      if (!isUnderway(readFacts)) {
         navigation.replace("cardStatusScreen", params)
         return
       }
