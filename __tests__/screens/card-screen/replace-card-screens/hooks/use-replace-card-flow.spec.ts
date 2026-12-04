@@ -117,6 +117,57 @@ describe("useReplaceCardFlow", () => {
     })
   })
 
+  describe("registered address that arrives late", () => {
+    const otherAddress: ShippingAddress = { ...mockAddress, line1: "1 Other Street" }
+
+    const renderLoadingFlow = () =>
+      renderHook(
+        ({ initialAddress }: { initialAddress: ShippingAddress | null }) =>
+          useReplaceCardFlow({ isVirtualCard: false, initialAddress }),
+        { initialProps: { initialAddress: null as ShippingAddress | null } },
+      )
+
+    it("takes it as the address to ship to", () => {
+      const { result, rerender } = renderLoadingFlow()
+
+      rerender({ initialAddress: mockAddress })
+
+      expect(result.current.state.useRegisteredAddress).toBe(true)
+      expect(result.current.state.customAddress).toEqual(mockAddress)
+    })
+
+    it("takes it only once", () => {
+      const { result, rerender } = renderLoadingFlow()
+
+      rerender({ initialAddress: mockAddress })
+      rerender({ initialAddress: otherAddress })
+
+      expect(result.current.state.customAddress).toEqual(mockAddress)
+    })
+
+    it("keeps an address the member typed before it arrived", () => {
+      const typed: ShippingAddress = { ...emptyAddress, line1: "500 Market Street" }
+      const { result, rerender } = renderLoadingFlow()
+
+      act(() => result.current.setCustomAddress(typed))
+      rerender({ initialAddress: mockAddress })
+
+      expect(result.current.state.useRegisteredAddress).toBe(false)
+      expect(result.current.state.customAddress).toEqual(typed)
+    })
+
+    it("keeps the member's choice of the checkbox before it arrived", () => {
+      const { result, rerender } = renderLoadingFlow()
+
+      act(() => result.current.toggleUseRegisteredAddress())
+      act(() => result.current.toggleUseRegisteredAddress())
+      rerender({ initialAddress: mockAddress })
+
+      expect(result.current.state.useRegisteredAddress).toBe(false)
+      expect(result.current.state.customAddress).toEqual(emptyAddress)
+    })
+  })
+
   describe("setSelectedIssue", () => {
     it("sets lost issue", () => {
       const { result } = renderPhysicalFlow()
