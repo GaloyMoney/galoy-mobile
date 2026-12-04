@@ -51,7 +51,8 @@ export const formatPaymentMethod = (
       return LL.swipe()
     case CardPaymentMethod.Online:
       return LL.online()
-    case CardPaymentMethod.Other:
+    /** Other, and a method blink-card adds before the app knows it. */
+    default:
       return LL.other()
   }
 }

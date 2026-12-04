@@ -139,6 +139,11 @@ describe("card-display utils", () => {
     ])("words %s", (method, label) => {
       expect(formatPaymentMethod(method, LL)).toBe(label)
     })
+
+    /** blink-card can add a method before the app knows it. */
+    it("reads a method it doesn't know as Other", () => {
+      expect(formatPaymentMethod("NFC_RING" as CardPaymentMethod, LL)).toBe("Other")
+    })
   })
 
   describe("formatDeclineReason", () => {
