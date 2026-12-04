@@ -4,6 +4,7 @@ import {
   WalletAddResult,
   WalletEligibility,
   type FetchCardProvisioningData,
+  type IsAskerInFront,
   type WalletCard,
 } from "../types"
 import { deviceWalletFor } from "./device-wallets"
@@ -12,9 +13,6 @@ import { getMeaWalletSdk } from "./meawallet-sdk"
 /** Records with blink-card that the wallet holds the card; throws when it is not
  *  recorded. */
 export type ConfirmWalletAdd = (cardId: string) => Promise<void>
-
-/** Whether the screen that asked for a wallet add is still in front with that card. */
-type IsAskerInFront = () => boolean
 
 /** What a wallet add asks of the app: blink-card's wallet data for the card, its record
  *  of the add, and whether the screen that asked is still in front. */
@@ -95,10 +93,8 @@ const provisionCard = async (
   const sdk = await getMeaWalletSdk()
   if (!sdk) throw new Error("This build carries no device wallet SDK")
   const data = await fetchData(card.cardId)
-  /** A card switched, or a screen left, while the SDK and the data loaded opens no wallet
-   *  sheet over whatever is in front now, and records nothing. */
-  if (!isAskerInFront()) return WalletAddResult.Stale
-  const result = await deviceWalletFor(sdk).add(card, data)
+  /** A stale add opened no sheet, so it records nothing either. */
+  const result = await deviceWalletFor(sdk).add(card, data, isAskerInFront)
   if (result !== WalletAddResult.Added) return result
   return recordCardInWallet(card.cardId, confirm)
 }

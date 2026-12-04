@@ -292,7 +292,6 @@ describe("addCardToWallet once the screen that asked is no longer in front", () 
     pending.resolve(provisioning)
 
     await expect(add).resolves.toBe(WalletAddResult.Stale)
-    expect(sdk.applePay.initializeOemTokenization).not.toHaveBeenCalled()
     expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
     expect(mockConfirm).not.toHaveBeenCalled()
   })

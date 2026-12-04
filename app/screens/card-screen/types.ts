@@ -96,9 +96,17 @@ export type CardProvisioningData = {
 
 export type FetchCardProvisioningData = (cardId: string) => Promise<CardProvisioningData>
 
+/** Whether a screen that asked for a wallet add is still in front with that card. */
+export type IsAskerInFront = () => boolean
+
 /** A wallet on the device that can take the card: Apple Pay on iOS, Google Pay on
- *  Android. */
+ *  Android. Its sheet opens only while a screen that asked for it is still in front,
+ *  which it checks right before showing the sheet, and otherwise the add is stale. */
 export type DeviceWallet = {
   eligibility: (card: WalletCard) => Promise<WalletEligibility>
-  add: (card: WalletCard, data: CardProvisioningData) => Promise<WalletAddResult>
+  add: (
+    card: WalletCard,
+    data: CardProvisioningData,
+    isAskerInFront: IsAskerInFront,
+  ) => Promise<WalletAddResult>
 }

@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import { renderHook, act } from "@testing-library/react-native"
 
 import { useAddToWallet } from "@app/screens/card-screen/hooks/use-add-to-wallet"
@@ -781,15 +782,15 @@ describe("useAddToWallet for a card Google is still provisioning", () => {
     const cardId = newHeldCardId()
 
     const { result } = await renderWithCard(cardId)
-    expect(result.current.isWalletPending).toBe(true)
+    expect(result.current.isWalletSettling).toBe(true)
     await waitForRecheck()
-    expect(result.current.isWalletPending).toBe(true)
+    expect(result.current.isWalletSettling).toBe(true)
     expect(mockConfirmCardInWallet).not.toHaveBeenCalled()
     await waitForRecheck()
     await waitForRecheck()
 
     expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(3)
-    expect(result.current.isWalletPending).toBe(false)
+    expect(result.current.isWalletSettling).toBe(false)
     expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1)
     expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
       { cardId, lastFour: "4242" },
@@ -806,8 +807,38 @@ describe("useAddToWallet for a card Google is still provisioning", () => {
     expect(result.current.canAddToWallet).toBe(false)
     await waitForRecheck()
 
-    expect(result.current.isWalletPending).toBe(false)
+    expect(result.current.isWalletSettling).toBe(false)
     expect(result.current.canAddToWallet).toBe(true)
+  })
+
+  /** A failed check is no news about a token Google is still provisioning. */
+  it("keeps watching through a failed check, and records the card once it lands", async () => {
+    mockCheckWalletEligibility
+      .mockResolvedValueOnce(WalletEligibility.Error)
+      .mockResolvedValue(WalletEligibility.AlreadyHeld)
+    const cardId = newHeldCardId()
+
+    const { result } = await renderWithCard(cardId)
+    await waitForRecheck()
+    expect(result.current.isWalletSettling).toBe(true)
+    expect(result.current.canAddToWallet).toBe(false)
+    await waitForRecheck()
+
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1)
+    expect(mockAddCardToWallet).not.toHaveBeenCalled()
+    expect(result.current.isWalletSettling).toBe(false)
+  })
+
+  it("is never pushed to the wallet while it is watched", async () => {
+    const { result } = await renderWithCard()
+
+    let answer: WalletAddResult | undefined = WalletAddResult.Added
+    await act(async () => {
+      answer = await result.current.addToWallet()
+    })
+
+    expect(answer).toBeUndefined()
+    expect(mockAddCardToWallet).not.toHaveBeenCalled()
   })
 
   it("waits while the screen is not in front, and looks again once it is", async () => {
@@ -833,6 +864,24 @@ describe("useAddToWallet for a card Google is still provisioning", () => {
     expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(1)
   })
 
+  it("stops watching a card switched out, even when its last check answers late", async () => {
+    const lateCheck = deferred<WalletEligibility>()
+    mockCheckWalletEligibility
+      .mockReturnValueOnce(lateCheck.promise)
+      .mockResolvedValue(WalletEligibility.Eligible)
+    const { rerender } = await renderWithCard("card-1")
+    await waitForRecheck()
+    rerender({ id: "card-2", digits: "4242" })
+    await act(async () => {
+      lateCheck.resolve(WalletEligibility.Pending)
+    })
+
+    await waitForRecheck()
+    await waitForRecheck()
+
+    expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(3)
+  })
+
   it("keeps a late answer for a card switched out off the card switched in", async () => {
     const lateCheck = deferred<WalletEligibility>()
     mockCheckWalletEligibility
@@ -850,5 +899,162 @@ describe("useAddToWallet for a card Google is still provisioning", () => {
 
     expect(result.current.canAddToWallet).toBe(true)
     expect(mockConfirmCardInWallet).not.toHaveBeenCalled()
+  })
+})
+
+/** Where the card stands is still being worked out: nothing that moves the member on
+ *  should go ahead of it. */
+describe("useAddToWallet while where the card stands is settling", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockIsFocused = true
+    mockCheckWalletEligibility.mockReset().mockResolvedValue(WalletEligibility.Eligible)
+    mockConfirmCardInWallet.mockReset().mockResolvedValue(WalletAddResult.Added)
+  })
+
+  it("is settling while the wallet is first asked, and stays so for a token Google is still provisioning", async () => {
+    const firstCheck = deferred<WalletEligibility>()
+    mockCheckWalletEligibility.mockReturnValueOnce(firstCheck.promise)
+
+    const { result } = await renderWithCard()
+    expect(result.current.isWalletSettling).toBe(true)
+    await act(async () => {
+      firstCheck.resolve(WalletEligibility.Pending)
+    })
+
+    expect(result.current.isWalletSettling).toBe(true)
+    expect(result.current.canAddToWallet).toBe(false)
+  })
+
+  it("is not settling without a card to ask about", async () => {
+    const { result } = renderHook(() => useAddToWallet(undefined, undefined))
+    await act(async () => {})
+
+    expect(result.current.isWalletSettling).toBe(false)
+  })
+
+  it("is settling until blink-card answers the record of a card already held", async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld)
+    const record = deferred<WalletAddResult>()
+    mockConfirmCardInWallet.mockReturnValueOnce(record.promise)
+
+    const { result } = await renderWithCard(newHeldCardId())
+    expect(result.current.isWalletSettling).toBe(true)
+    await act(async () => {
+      record.resolve(WalletAddResult.Unconfirmed)
+    })
+
+    expect(result.current.isWalletSettling).toBe(false)
+    expect(result.current.canAddToWallet).toBe(true)
+  })
+
+  it("leaves the record owed when the add it joined fails", async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld)
+    mockConfirmCardInWallet.mockRejectedValueOnce(new Error("provisioning unavailable"))
+
+    const { result } = await renderWithCard(newHeldCardId())
+
+    expect(result.current.isWalletSettling).toBe(false)
+    expect(result.current.canAddToWallet).toBe(true)
+    expect(mockToastShow).toHaveBeenCalledTimes(1)
+  })
+
+  it("is settling while an add runs", async () => {
+    const pendingAdd = deferred<WalletAddResult>()
+    mockAddCardToWallet.mockReturnValueOnce(pendingAdd.promise)
+    const { result } = await renderWithCard()
+
+    let press: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+    await act(async () => {
+      press = result.current.addToWallet()
+    })
+    expect(result.current.isWalletSettling).toBe(true)
+    await act(async () => {
+      pendingAdd.resolve(WalletAddResult.Added)
+      await press
+    })
+
+    expect(result.current.isWalletSettling).toBe(false)
+  })
+
+  it.each([
+    WalletEligibility.Eligible,
+    WalletEligibility.Error,
+    WalletEligibility.Unavailable,
+  ])("is settled once the wallet answers %s", async (answer) => {
+    mockCheckWalletEligibility.mockResolvedValue(answer)
+
+    const { result } = await renderWithCard()
+
+    expect(result.current.isWalletSettling).toBe(false)
+  })
+})
+
+/** A sheet closed without the card can leave a token behind, as when the member leaves
+ *  Google's identity check, so the wallet is asked again before another add. */
+describe("useAddToWallet once the wallet's sheet closes without the card", () => {
+  const closeTheSheet = async () => {
+    mockAddCardToWallet.mockResolvedValueOnce(WalletAddResult.Cancelled)
+    const hook = await renderWithCard()
+    let answer: WalletAddResult | undefined
+    await act(async () => {
+      answer = await hook.result.current.addToWallet()
+    })
+    return { ...hook, answer }
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockIsFocused = true
+    mockCheckWalletEligibility
+      .mockReset()
+      .mockResolvedValueOnce(WalletEligibility.Eligible)
+    mockConfirmCardInWallet.mockReset().mockResolvedValue(WalletAddResult.Added)
+  })
+
+  it("asks the wallet again, and offers the card again when it can still take it", async () => {
+    mockCheckWalletEligibility.mockResolvedValueOnce(WalletEligibility.Eligible)
+
+    const { result, answer } = await closeTheSheet()
+
+    expect(answer).toBe(WalletAddResult.Cancelled)
+    expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(2)
+    expect(result.current.canAddToWallet).toBe(true)
+    expect(result.current.isWalletSettling).toBe(false)
+  })
+
+  it("watches a token left behind instead of pushing the card again", async () => {
+    mockCheckWalletEligibility.mockResolvedValueOnce(WalletEligibility.Pending)
+
+    const { result } = await closeTheSheet()
+    await act(async () => {
+      await result.current.addToWallet()
+    })
+
+    expect(mockAddCardToWallet).toHaveBeenCalledTimes(1)
+    expect(result.current.canAddToWallet).toBe(false)
+    expect(result.current.isWalletSettling).toBe(true)
+  })
+
+  it("keeps the second answer off a card switched in meanwhile", async () => {
+    const secondCheck = deferred<WalletEligibility>()
+    mockCheckWalletEligibility
+      .mockReturnValueOnce(secondCheck.promise)
+      .mockResolvedValueOnce(WalletEligibility.Unavailable)
+    mockAddCardToWallet.mockResolvedValueOnce(WalletAddResult.Cancelled)
+    const { result, rerender } = await renderWithCard("card-1")
+    let press: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+    await act(async () => {
+      press = result.current.addToWallet()
+    })
+
+    rerender({ id: "card-2", digits: "4242" })
+    await act(async () => {
+      secondCheck.resolve(WalletEligibility.Eligible)
+      await press
+    })
+
+    expect(result.current.isWalletUnavailable).toBe(true)
+    expect(result.current.canAddToWallet).toBe(false)
   })
 })

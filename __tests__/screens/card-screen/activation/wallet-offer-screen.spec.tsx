@@ -57,13 +57,13 @@ jest.mock("@app/hooks/use-card-activation", () => ({
 type WalletState = {
   canAddToWallet: boolean
   isWalletUnavailable: boolean
-  isWalletPending: boolean
+  isWalletSettling: boolean
   isAdding: boolean
 }
 const walletReady: WalletState = {
   canAddToWallet: true,
   isWalletUnavailable: false,
-  isWalletPending: false,
+  isWalletSettling: false,
   isAdding: false,
 }
 let mockWallet: WalletState = walletReady
@@ -228,21 +228,12 @@ describe("CardWalletOfferScreen", () => {
     expect(getByText("Skip for now")).toBeTruthy()
   })
 
-  it("keeps the offer while the wallet is still checking", async () => {
-    mockWallet = { ...walletReady, canAddToWallet: false }
-
-    const { getByText, queryByLabelText } = await renderScreen()
-
-    expect(mockMoveOn).not.toHaveBeenCalled()
-    expect(queryByLabelText("Add to Apple Wallet")).toBeNull()
-    expect(getByText("Skip for now")).toBeTruthy()
-  })
-
-  /** Google still provisioning the card is the wallet's add still running, so the member
-   *  waits for it rather than skipping past a card that may land in the wallet. */
-  describe("a card Google is still provisioning", () => {
+  /** While the wallet is asked about the card, while Google is still provisioning it, or
+   *  while its record is under way, the member waits rather than skipping past a card
+   *  that may land in the wallet. */
+  describe("while where the card stands is settling", () => {
     beforeEach(() => {
-      mockWallet = { ...walletReady, canAddToWallet: false, isWalletPending: true }
+      mockWallet = { ...walletReady, canAddToWallet: false, isWalletSettling: true }
     })
 
     it("holds Skip and offers no add, without passing over the offer", async () => {

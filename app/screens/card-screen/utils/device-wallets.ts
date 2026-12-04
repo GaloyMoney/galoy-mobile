@@ -75,10 +75,13 @@ const appleWallet = (sdk: MeaWalletSdk): DeviceWallet => ({
       await sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix(card.lastFour)
     return canAddThisCard ? WalletEligibility.Eligible : WalletEligibility.AlreadyHeld
   },
-  add: async (_card, data) => {
+  add: async (_card, data, isAskerInFront) => {
     const tokenization = await sdk.applePay.initializeOemTokenization(
       sdk.cardWithSecret(data.processorCardId, data.cardSecret),
     )
+    /** A card switched, or a screen left, while Apple prepared the pass opens no sheet
+     *  over whatever is in front now. */
+    if (!isAskerInFront()) return WalletAddResult.Stale
     try {
       /** Whatever activation state the pass comes back in, Apple Pay now holds it. */
       await sdk.applePay.showAddPaymentPassView(tokenization)
@@ -104,7 +107,10 @@ const googleWallet = (sdk: MeaWalletSdk): DeviceWallet => ({
     if (isTokenPending) return WalletEligibility.Pending
     return WalletEligibility.Eligible
   },
-  add: async (_card, data) => {
+  add: async (_card, data, isAskerInFront) => {
+    /** A card switched, or a screen left, while the data loaded opens no sheet over
+     *  whatever is in front now. */
+    if (!isAskerInFront()) return WalletAddResult.Stale
     /** Rain may have no address for the cardholder, and then the wallet gets none. */
     const address = data.address ? toGooglePayAddress(data.address) : undefined
     try {

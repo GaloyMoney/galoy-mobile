@@ -11,6 +11,10 @@ import { deviceWalletFor } from "@app/screens/card-screen/utils/device-wallets"
 import type { MeaWalletSdk } from "@app/screens/card-screen/utils/meawallet-sdk"
 
 const card = { cardId: "card-1", lastFour: "4242" }
+/** The screen that asked for the add, still in front with the card. */
+const inFront = () => true
+/** The screen that asked for the add, no longer in front with the card. */
+const leftBehind = () => false
 const cardData = { type: "SECRET" }
 const tokenization = { tokenizationReceipt: "receipt-1" }
 
@@ -124,7 +128,7 @@ describe("deviceWalletFor on iOS", () => {
   it("adds the card through Apple's sheet as Rain's processor knows it", async () => {
     const sdk = fakeSdk()
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).resolves.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).resolves.toBe(
       WalletAddResult.Added,
     )
     expect(sdk.cardWithSecret).toHaveBeenCalledWith("processor-1", "secret-1")
@@ -132,12 +136,36 @@ describe("deviceWalletFor on iOS", () => {
     expect(sdk.applePay.showAddPaymentPassView).toHaveBeenCalledWith(tokenization)
   })
 
+  it("opens no sheet once the screen that asked has moved on while Apple prepared the pass", async () => {
+    const sdk = fakeSdk()
+
+    await expect(deviceWalletFor(sdk).add(card, provisioning, leftBehind)).resolves.toBe(
+      WalletAddResult.Stale,
+    )
+    expect(sdk.applePay.initializeOemTokenization).toHaveBeenCalledTimes(1)
+    expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
+  })
+
+  it("asks whether the screen is in front only once Apple's pass is prepared", async () => {
+    const sdk = fakeSdk()
+    let isInFront = true
+    sdk.applePay.initializeOemTokenization.mockImplementation(async () => {
+      isInFront = false
+      return tokenization
+    })
+
+    await expect(
+      deviceWalletFor(sdk).add(card, provisioning, () => isInFront),
+    ).resolves.toBe(WalletAddResult.Stale)
+    expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
+  })
+
   /** A pass that still has to activate is in Apple Pay all the same. */
   it("counts a pass that still has to activate as added", async () => {
     const sdk = fakeSdk()
     sdk.applePay.showAddPaymentPassView.mockResolvedValue("REQUIRES_ACTIVATION")
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).resolves.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).resolves.toBe(
       WalletAddResult.Added,
     )
   })
@@ -148,7 +176,7 @@ describe("deviceWalletFor on iOS", () => {
       appleError("PKAddPaymentPassErrorDomain", "1"),
     )
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).resolves.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).resolves.toBe(
       WalletAddResult.Cancelled,
     )
   })
@@ -159,7 +187,7 @@ describe("deviceWalletFor on iOS", () => {
       appleError("PKAddPaymentPassErrorDomain", "2"),
     )
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).resolves.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).resolves.toBe(
       WalletAddResult.Cancelled,
     )
   })
@@ -175,7 +203,7 @@ describe("deviceWalletFor on iOS", () => {
       ),
     )
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).resolves.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).resolves.toBe(
       WalletAddResult.Cancelled,
     )
   })
@@ -189,7 +217,9 @@ describe("deviceWalletFor on iOS", () => {
     )
     sdk.applePay.showAddPaymentPassView.mockRejectedValue(wrapped)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(wrapped)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      wrapped,
+    )
   })
 
   it("fails on Apple's unsupported error rather than calling it a cancel", async () => {
@@ -197,7 +227,9 @@ describe("deviceWalletFor on iOS", () => {
     const unsupported = appleError("PKAddPaymentPassErrorDomain", "0")
     sdk.applePay.showAddPaymentPassView.mockRejectedValue(unsupported)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(unsupported)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      unsupported,
+    )
   })
 
   /** The SDK has codes of its own, and code 1 there is not a cancel. */
@@ -206,7 +238,9 @@ describe("deviceWalletFor on iOS", () => {
     const sdkError = appleError("com.meawallet.mpp", "1")
     sdk.applePay.showAddPaymentPassView.mockRejectedValue(sdkError)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(sdkError)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      sdkError,
+    )
   })
 
   it("fails on an error that carries no code", async () => {
@@ -214,14 +248,18 @@ describe("deviceWalletFor on iOS", () => {
     const noCode = new Error("Error Domain=PKAddPaymentPassErrorDomain Code=1")
     sdk.applePay.showAddPaymentPassView.mockRejectedValue(noCode)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(noCode)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      noCode,
+    )
   })
 
   it("fails on a rejection that is not an error", async () => {
     const sdk = fakeSdk()
     sdk.applePay.showAddPaymentPassView.mockRejectedValue("dismissed")
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe("dismissed")
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      "dismissed",
+    )
   })
 
   it("never shows the sheet when the card cannot be prepared for Apple Pay", async () => {
@@ -229,7 +267,9 @@ describe("deviceWalletFor on iOS", () => {
     const refused = new Error("card secret refused")
     sdk.applePay.initializeOemTokenization.mockRejectedValue(refused)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(refused)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      refused,
+    )
     expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
   })
 })
@@ -317,10 +357,19 @@ describe("deviceWalletFor on Android", () => {
     )
   })
 
+  it("pushes nothing once the screen that asked has moved on", async () => {
+    const sdk = fakeSdk()
+
+    await expect(deviceWalletFor(sdk).add(card, provisioning, leftBehind)).resolves.toBe(
+      WalletAddResult.Stale,
+    )
+    expect(sdk.googlePay.push).not.toHaveBeenCalled()
+  })
+
   it("pushes the card to Google Pay with its secret, name and address", async () => {
     const sdk = fakeSdk()
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).resolves.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).resolves.toBe(
       WalletAddResult.Added,
     )
     expect(sdk.cardWithSecret).toHaveBeenCalledWith("processor-1", "secret-1")
@@ -341,10 +390,14 @@ describe("deviceWalletFor on Android", () => {
     async (line2) => {
       const sdk = fakeSdk()
 
-      await deviceWalletFor(sdk).add(card, {
-        ...provisioning,
-        address: { ...cardholderAddress, line2 },
-      })
+      await deviceWalletFor(sdk).add(
+        card,
+        {
+          ...provisioning,
+          address: { ...cardholderAddress, line2 },
+        },
+        inFront,
+      )
 
       const [, , address] = sdk.googlePay.push.mock.calls[0]
       expect(address?.address2).toBeUndefined()
@@ -355,7 +408,7 @@ describe("deviceWalletFor on Android", () => {
   it("pushes the card with no address when Rain has none for the cardholder", async () => {
     const sdk = fakeSdk()
 
-    await deviceWalletFor(sdk).add(card, { ...provisioning, address: undefined })
+    await deviceWalletFor(sdk).add(card, { ...provisioning, address: undefined }, inFront)
 
     expect(sdk.googlePay.push).toHaveBeenCalledWith(
       cardData,
@@ -367,10 +420,14 @@ describe("deviceWalletFor on Android", () => {
   it("leaves the phone out when Rain has none for the cardholder", async () => {
     const sdk = fakeSdk()
 
-    await deviceWalletFor(sdk).add(card, {
-      ...provisioning,
-      address: { ...cardholderAddress, phoneNumber: undefined },
-    })
+    await deviceWalletFor(sdk).add(
+      card,
+      {
+        ...provisioning,
+        address: { ...cardholderAddress, phoneNumber: undefined },
+      },
+      inFront,
+    )
 
     const [, , address] = sdk.googlePay.push.mock.calls[0]
     expect(address?.phoneNumber).toBeUndefined()
@@ -383,7 +440,7 @@ describe("deviceWalletFor on Android", () => {
       googleError("OPERATION_CANCELLED_BY_USER", "Operation cancelled by user."),
     )
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).resolves.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).resolves.toBe(
       WalletAddResult.Cancelled,
     )
   })
@@ -393,7 +450,9 @@ describe("deviceWalletFor on Android", () => {
     const refused = googleError("GOOGLE_PAY_ERROR", "Failed to push token")
     sdk.googlePay.push.mockRejectedValue(refused)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(refused)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      refused,
+    )
   })
 
   /** The wrapper's own cancel code, from an intent the system dropped, is not the user
@@ -403,7 +462,9 @@ describe("deviceWalletFor on Android", () => {
     const dropped = googleError("PENDING_INTENT_CANCELLED", "PendingIntent was cancelled")
     sdk.googlePay.push.mockRejectedValue(dropped)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(dropped)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      dropped,
+    )
   })
 
   it("fails on an error that carries no code", async () => {
@@ -411,14 +472,16 @@ describe("deviceWalletFor on Android", () => {
     const noCode = new Error("Operation cancelled by user.")
     sdk.googlePay.push.mockRejectedValue(noCode)
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(noCode)
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
+      noCode,
+    )
   })
 
   it("fails on a rejection that is not an error", async () => {
     const sdk = fakeSdk()
     sdk.googlePay.push.mockRejectedValue("OPERATION_CANCELLED_BY_USER")
 
-    await expect(deviceWalletFor(sdk).add(card, provisioning)).rejects.toBe(
+    await expect(deviceWalletFor(sdk).add(card, provisioning, inFront)).rejects.toBe(
       "OPERATION_CANCELLED_BY_USER",
     )
   })

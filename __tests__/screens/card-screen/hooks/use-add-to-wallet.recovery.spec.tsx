@@ -1,4 +1,6 @@
 import React, { PropsWithChildren } from "react"
+import { Platform } from "react-native"
+import { describe } from "@jest/globals"
 import { act, renderHook } from "@testing-library/react-native"
 
 import { useAddToWallet } from "@app/screens/card-screen/hooks/use-add-to-wallet"
@@ -103,10 +105,10 @@ const movableScreen = (focus: { isFocused: boolean }) => {
   return Screen
 }
 
-/** blink-card's wallet data for the card, answered by hand to keep an add under way. */
-const deferredProvisioning = () => {
-  let resolve: (data: CardProvisioningData) => void = () => undefined
-  const promise = new Promise<CardProvisioningData>((settle) => {
+/** A step of the add answered by hand, to keep the add under way. */
+const deferred = <T,>() => {
+  let resolve: (value: T) => void = () => undefined
+  const promise = new Promise<T>((settle) => {
     resolve = settle
   })
   return { promise, resolve }
@@ -170,10 +172,29 @@ describe("useAddToWallet with the wallet and blink-card behind it", () => {
     expect(answers).toEqual([WalletAddResult.Added, WalletAddResult.Stale])
   })
 
-  describe("a screen that moves on while blink-card sends the card's wallet data", () => {
-    const pressAddAndHoldData = async () => {
-      const data = deferredProvisioning()
-      mockFetchCardProvisioningData.mockReturnValueOnce(data.promise)
+  /** Each wait before the wallet's sheet, held by hand while the screen moves on. */
+  const heldSteps = [
+    {
+      step: "blink-card sends the card's wallet data",
+      hold: () => {
+        const data = deferred<CardProvisioningData>()
+        mockFetchCardProvisioningData.mockReturnValueOnce(data.promise)
+        return () => data.resolve(provisioning)
+      },
+    },
+    {
+      step: "Apple prepares the pass",
+      hold: () => {
+        const pass = deferred<{ tokenizationReceipt: string }>()
+        sdk.applePay.initializeOemTokenization.mockReturnValueOnce(pass.promise)
+        return () => pass.resolve({ tokenizationReceipt: "r" })
+      },
+    },
+  ]
+
+  describe.each(heldSteps)("a screen that moves on while $step", ({ hold }) => {
+    const pressAddAndHold = async () => {
+      const release = hold()
       const focus = { isFocused: true }
       const hook = renderHook(({ id }: { id: string }) => useAddToWallet(id, "4242"), {
         initialProps: { id: "card-moved-on" },
@@ -184,51 +205,120 @@ describe("useAddToWallet with the wallet and blink-card behind it", () => {
       await act(async () => {
         press = hook.result.current.addToWallet()
       })
-      const sendData = async () => {
+      const finishStep = async () => {
         let answer: WalletAddResult | undefined
         await act(async () => {
-          data.resolve(provisioning)
+          release()
           answer = await press
         })
         return answer
       }
-      return { ...hook, focus, sendData }
+      return { ...hook, focus, finishStep }
     }
 
     const expectNoSheetAndNoRecord = () => {
-      expect(mockFetchCardProvisioningData).toHaveBeenCalledTimes(1)
       expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
       expect(mockConfirmMutation).not.toHaveBeenCalled()
     }
 
     it("opens no wallet sheet once the screen is left", async () => {
-      const { focus, sendData } = await pressAddAndHoldData()
+      const { focus, finishStep } = await pressAddAndHold()
       focus.isFocused = false
 
-      const answer = await sendData()
+      const answer = await finishStep()
 
       expect(answer).toBe(WalletAddResult.Stale)
       expectNoSheetAndNoRecord()
     })
 
     it("opens no wallet sheet once the screen is gone", async () => {
-      const { unmount, sendData } = await pressAddAndHoldData()
+      const { unmount, finishStep } = await pressAddAndHold()
       unmount()
 
-      await sendData()
+      await finishStep()
 
       expectNoSheetAndNoRecord()
     })
 
     it("opens no wallet sheet once another card is switched in", async () => {
-      const { rerender, result, sendData } = await pressAddAndHoldData()
+      const { rerender, result, finishStep } = await pressAddAndHold()
       rerender({ id: "card-switched-in" })
       await act(async () => {})
 
-      await sendData()
+      await finishStep()
 
       expectNoSheetAndNoRecord()
       expect(result.current.canAddToWallet).toBe(true)
     })
+  })
+})
+
+/** Google Wallet on an Android phone, whose sheet the member closes once. */
+const fakeGoogleSdk = (tokensOnPhone: () => readonly { tokenState: string }[]) => {
+  const sdk = {
+    applePay: {
+      canAddPaymentPass: jest.fn(),
+      canAddPaymentPassWithPrimaryAccountNumberSuffix: jest.fn(),
+      initializeOemTokenization: jest.fn(),
+      showAddPaymentPassView: jest.fn(),
+    },
+    googlePay: {
+      isWalletAvailable: jest.fn().mockResolvedValue(true),
+      checkWalletForCardSuffix: jest.fn(async () => tokensOnPhone()),
+      push: jest.fn(),
+    },
+    cardWithSecret: jest.fn().mockReturnValue({ type: "SECRET" }),
+  }
+  return sdk satisfies MeaWalletSdk
+}
+
+describe("useAddToWallet with Google Wallet behind it", () => {
+  const originalOs = Platform.OS
+  const runOn = (os: typeof Platform.OS) => {
+    Object.defineProperty(Platform, "OS", { get: () => os, configurable: true })
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.useFakeTimers()
+    runOn("android")
+    mockFetchCardProvisioningData.mockResolvedValue(provisioning)
+    mockConfirmMutation.mockResolvedValue(recorded)
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    runOn(originalOs)
+  })
+
+  it("watches the token a closed sheet left behind, and records it once it lands, pushing once", async () => {
+    let tokens: { tokenState: string }[] = []
+    const sdk = fakeGoogleSdk(() => tokens)
+    sdk.googlePay.push.mockImplementation(async () => {
+      tokens = [{ tokenState: "TOKEN_STATE_PENDING" }]
+      throw Object.assign(new Error("closed"), { code: "OPERATION_CANCELLED_BY_USER" })
+    })
+    mockGetMeaWalletSdk.mockResolvedValue(sdk)
+    const screen = await mountScreen("card-google")
+
+    await act(async () => {
+      await screen.result.current.addToWallet()
+    })
+    expect(screen.result.current.canAddToWallet).toBe(false)
+    expect(screen.result.current.isWalletSettling).toBe(true)
+    await act(async () => {
+      await screen.result.current.addToWallet()
+    })
+    expect(sdk.googlePay.push).toHaveBeenCalledTimes(1)
+
+    tokens = [{ tokenState: "TOKEN_STATE_ACTIVE" }]
+    await act(async () => {
+      jest.advanceTimersByTime(3000)
+    })
+
+    expect(mockConfirmMutation).toHaveBeenCalledTimes(1)
+    expect(sdk.googlePay.push).toHaveBeenCalledTimes(1)
+    expect(screen.result.current.isWalletSettling).toBe(false)
+    expect(screen.result.current.canAddToWallet).toBe(false)
   })
 })
