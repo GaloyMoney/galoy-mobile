@@ -3569,7 +3569,20 @@
       "importantDescription": "Ujistěte se, že vaše adresa je přesná a úplná.",
       "noPOBoxes": "Karty nelze doručit na poštovní schránky",
       "signatureRequired": "Při doručení může být vyžadován podpis",
-      "supportedRegions": "Adresa musí být v podporovaných oblastech doručení"
+      "supportedRegions": "Adresa musí být v podporovaných oblastech doručení",
+      "useKycAddress": "Použít adresu z KYC jako doručovací adresu",
+      "kycAddress": "Adresa z KYC",
+      "PrivacyTip": {
+        "title": "Tip pro soukromí",
+        "description": "Karta bude odeslána na tuto adresu v nenápadné obálce. Pro větší soukromí ji můžete nechat poslat na jinou adresu, než je váš domov."
+      }
+    },
+    "Delivery": {
+      "courier": "Doručení kurýrem",
+      "snailMail": "Doručení běžnou poštou",
+      "snailMailUnavailable": "Příliš nespolehlivé, než abychom ho nabízeli",
+      "businessDays": "{day1}-{day2} pracovních dnů",
+      "free": "ZDARMA"
     },
     "PinScreens": {
       "common": {
@@ -3631,14 +3644,7 @@
       },
       "Delivery": {
         "title": "Vyberte rychlost doručení",
-        "subtitle": "Vyberte, jak rychle chcete obdržet novou kartu",
-        "standardDelivery": "Standardní doručení",
-        "expressDelivery": "Expresní doručení",
-        "businessDays": "{day1}-{day2} pracovních dnů",
-        "free": "ZDARMA",
-        "shippingAddress": "Doručovací adresa",
-        "useRegisteredAddress": "Použít registrovanou adresu jako doručovací",
-        "chooseDeliverySpeed": "Zvolte rychlost doručení"
+        "subtitle": "Vyberte, jak rychle chcete obdržet novou kartu"
       },
       "Confirm": {
         "title": "Zkontrolujte svou žádost",
@@ -3647,24 +3653,15 @@
         "delivery": "Doručení",
         "submitRequest": "Odeslat žádost",
         "importantInformation": "Důležité informace",
+        "samePin": "Vaše nová karta bude mít stejný PIN",
         "issueType": "Důvod",
         "deliveryTime": "Doba doručení",
-        "shippingCost": "Cena doručení",
-        "DamagedInfo": {
-          "bullet1": "Vaše současná karta zůstane aktivní, dokud nedorazí nová",
-          "bullet2": "Vaše nová karta bude mít nové číslo karty",
-          "bullet3": "Zničte svou poškozenou kartu, když dorazí nová"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Vaše karta byla uzamčena pro vaši ochranu",
-          "bullet2": "Vaše nová karta bude mít nové číslo karty",
-          "bullet3": "Vaše stará karta bude trvale zrušena"
-        }
+        "shippingCost": "Cena doručení"
       },
       "Status": {
         "title": "Vaše nová karta je na cestě!",
         "subtitle": "Objednávka doručení vaší karty Blink byla odeslána.",
-        "buttonLabel": "Přehled"
+        "buttonLabel": "Zpět na přehled"
       },
       "title": "Vyměnit kartu",
       "errors": {
@@ -3681,24 +3678,7 @@
       },
       "Shipping": {
         "title": "Objednejte si fyzickou kartu",
-        "registeredAddress": "Registrovaná adresa",
-        "useRegisteredAddress": "Použít registrovanou adresu jako doručovací adresu",
-        "delivery": "Doručení",
-        "standardDelivery": "Standardní doručení",
-        "expressDelivery": "Expresní doručení",
-        "businessDays": "{day1}-{day2} pracovních dnů",
-        "free": "ZDARMA",
-        "deliveryInformation": "Informace o doručení",
-        "bullet1": "Informace o sledování obdržíte e‑mailem",
-        "bullet2": "Při doručení může být vyžadován podpis",
-        "bullet3": "Karta bude odeslána v diskrétním balení",
-        "bullet4": "Aktivujte kartu, až dorazí",
-        "cardFeatures": "Vlastnosti karty",
-        "feature1": "Technologie bezkontaktních plateb",
-        "feature2": "EMV čip pro vyšší bezpečnost",
-        "feature3": "Magnetický proužek pro univerzální akceptaci",
-        "feature4": "Vaše jméno vyražené na kartě",
-        "important": "Důležité"
+        "delivery": "Doručení"
       },
       "Confirm": {
         "title": "Potvrďte objednávku",
@@ -3709,12 +3689,7 @@
         "deliveryTime": "Doba doručení",
         "shippingCost": "Cena dopravy",
         "shippingAddress": "Doručovací adresa",
-        "placeOrder": "Odeslat objednávku",
-        "important": "Důležité",
-        "bullet1": "Virtuální karta zůstane aktivní, zatímco budete čekat na fyzickou kartu",
-        "bullet2": "Po doručení budete muset fyzickou kartu aktivovat",
-        "bullet3": "Obě karty budou mít stejné číslo a údaje",
-        "bullet4": "Doručovací adresu nelze po zadání objednávky změnit"
+        "placeOrder": "Odeslat objednávku"
       },
       "errors": {
         "createFailed": "Nepodařilo se objednat vaši fyzickou kartu. Zkuste to prosím znovu."

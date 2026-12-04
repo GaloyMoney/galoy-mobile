@@ -3569,7 +3569,20 @@
       "importantDescription": "Sørg for at din adresse er nøjagtig og komplet.",
       "noPOBoxes": "Kort kan ikke leveres til postbokse",
       "signatureRequired": "Underskrift kan være påkrævet ved levering",
-      "supportedRegions": "Adressen skal være inden for understøttede leveringsområder"
+      "supportedRegions": "Adressen skal være inden for understøttede leveringsområder",
+      "useKycAddress": "Brug KYC-adressen som leveringsadresse",
+      "kycAddress": "KYC-adresse",
+      "PrivacyTip": {
+        "title": "Privatlivstip",
+        "description": "Kortet sendes til denne adresse i en diskret kuvert. For mere privatliv kan du sende det til en anden adresse end dit hjem."
+      }
+    },
+    "Delivery": {
+      "courier": "Kurerlevering",
+      "snailMail": "Levering med almindelig post",
+      "snailMailUnavailable": "For upålidelig til at blive tilbudt",
+      "businessDays": "{day1}-{day2} hverdage",
+      "free": "GRATIS"
     },
     "PinScreens": {
       "common": {
@@ -3631,14 +3644,7 @@
       },
       "Delivery": {
         "title": "Vælg din leveringshastighed",
-        "subtitle": "Vælg hvor hurtigt du vil modtage dit nye kort",
-        "standardDelivery": "Standardlevering",
-        "expressDelivery": "Ekspreslevering",
-        "businessDays": "{day1}-{day2} hverdage",
-        "free": "GRATIS",
-        "shippingAddress": "Leveringsadresse",
-        "useRegisteredAddress": "Brug registreret adresse som leveringsadresse",
-        "chooseDeliverySpeed": "Vælg leveringshastighed"
+        "subtitle": "Vælg hvor hurtigt du vil modtage dit nye kort"
       },
       "Confirm": {
         "title": "Gennemgå din anmodning",
@@ -3647,24 +3653,15 @@
         "delivery": "Levering",
         "submitRequest": "Indsend anmodning",
         "importantInformation": "Vigtig information",
+        "samePin": "Dit nye kort får den samme pinkode",
         "issueType": "Årsag",
         "deliveryTime": "Leveringstid",
-        "shippingCost": "Leveringsomkostninger",
-        "DamagedInfo": {
-          "bullet1": "Dit nuværende kort forbliver aktivt, indtil det nye ankommer",
-          "bullet2": "Dit nye kort vil have et nyt kortnummer",
-          "bullet3": "Destruér dit beskadigede kort, når det nye ankommer"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Dit kort er blevet låst for din beskyttelse",
-          "bullet2": "Dit nye kort vil have et nyt kortnummer",
-          "bullet3": "Dit gamle kort vil blive permanent annulleret"
-        }
+        "shippingCost": "Leveringsomkostninger"
       },
       "Status": {
         "title": "Dit nye kort er på vej!",
         "subtitle": "Ordre til levering af dit Blink-kort er blevet indsendt.",
-        "buttonLabel": "Oversigt"
+        "buttonLabel": "Tilbage til oversigten"
       },
       "title": "Erstat kort",
       "errors": {
@@ -3681,24 +3678,7 @@
       },
       "Shipping": {
         "title": "Bestil dit fysiske kort",
-        "registeredAddress": "Registreret adresse",
-        "useRegisteredAddress": "Brug registreret adresse som leveringsadresse",
-        "delivery": "Levering",
-        "standardDelivery": "Standardlevering",
-        "expressDelivery": "Ekspreslevering",
-        "businessDays": "{day1}-{day2} hverdage",
-        "free": "GRATIS",
-        "deliveryInformation": "Leveringsoplysninger",
-        "bullet1": "Du modtager sporingsoplysninger via e-mail",
-        "bullet2": "Der kan kræves underskrift ved levering",
-        "bullet3": "Kortet sendes i diskret emballage",
-        "bullet4": "Aktivér dit kort, når det ankommer",
-        "cardFeatures": "Kortfunktioner",
-        "feature1": "Kontaktløs betalingsteknologi",
-        "feature2": "EMV-chip for øget sikkerhed",
-        "feature3": "Magnetstribe til universel accept",
-        "feature4": "Dit navn præget på kortet",
-        "important": "Vigtigt"
+        "delivery": "Levering"
       },
       "Confirm": {
         "title": "Bekræft din bestilling",
@@ -3709,12 +3689,7 @@
         "deliveryTime": "Leveringstid",
         "shippingCost": "Forsendelsesomkostninger",
         "shippingAddress": "Leveringsadresse",
-        "placeOrder": "Afgiv bestilling",
-        "important": "Vigtigt",
-        "bullet1": "Dit virtuelle kort forbliver aktivt, mens du venter på det fysiske kort",
-        "bullet2": "Du skal aktivere dit fysiske kort, når det ankommer",
-        "bullet3": "Begge kort vil have samme kortnummer og oplysninger",
-        "bullet4": "Leveringsadressen kan ikke ændres, efter ordren er afgivet"
+        "placeOrder": "Afgiv bestilling"
       },
       "errors": {
         "createFailed": "Det lykkedes ikke at bestille dit fysiske kort. Prøv venligst igen."

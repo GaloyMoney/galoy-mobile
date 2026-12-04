@@ -3569,7 +3569,20 @@
             },
             "noPOBoxes": "Le carte non possono essere consegnate alle caselle postali",
             "signatureRequired": "Potrebbe essere richiesta la firma alla consegna",
-            "supportedRegions": "L'indirizzo deve essere all'interno delle regioni di spedizione supportate"
+            "supportedRegions": "L'indirizzo deve essere all'interno delle regioni di spedizione supportate",
+            "useKycAddress": "Usa l'indirizzo KYC come indirizzo di spedizione",
+            "kycAddress": "Indirizzo KYC",
+            "PrivacyTip": {
+                "title": "Consiglio sulla privacy",
+                "description": "La carta verrà spedita a questo indirizzo in una busta anonima. Per una maggiore privacy, puoi farla spedire a un indirizzo diverso da casa tua."
+            }
+        },
+        "Delivery": {
+            "courier": "Consegna tramite corriere",
+            "snailMail": "Consegna per posta ordinaria",
+            "snailMailUnavailable": "Troppo inaffidabile per essere offerto",
+            "businessDays": "{day1}-{day2} giorni lavorativi",
+            "free": "GRATIS"
         },
         "PinScreens": {
             "common": {
@@ -3632,14 +3645,7 @@
             },
             "Delivery": {
                 "title": "Scegli la velocità di consegna",
-                "subtitle": "Seleziona quanto velocemente desideri ricevere la tua nuova carta",
-                "standardDelivery": "Consegna standard",
-                "expressDelivery": "Consegna express",
-                "businessDays": "{day1}-{day2} giorni lavorativi",
-                "free": "GRATIS",
-                "shippingAddress": "Indirizzo di spedizione",
-                "useRegisteredAddress": "Usa l'indirizzo registrato come indirizzo di spedizione",
-                "chooseDeliverySpeed": "Scegli la velocità di consegna"
+                "subtitle": "Seleziona quanto velocemente desideri ricevere la tua nuova carta"
             },
             "Confirm": {
                 "title": "Rivedi la tua richiesta",
@@ -3650,22 +3656,13 @@
                 "deliveryTime": "Tempo di consegna",
                 "shippingCost": "Costo di consegna",
                 "importantInformation": "Informazioni importanti",
-                "DamagedInfo": {
-                    "bullet1": "La tua carta attuale rimarrà attiva fino all'arrivo della nuova",
-                    "bullet2": "La tua nuova carta avrà un nuovo numero di carta",
-                    "bullet3": "Distruggi la tua carta danneggiata quando arriva la nuova"
-                },
-                "LostStolenInfo": {
-                    "bullet1": "La tua carta è stata bloccata per la tua protezione",
-                    "bullet2": "La tua nuova carta avrà un nuovo numero di carta",
-                    "bullet3": "La tua vecchia carta verrà cancellata permanentemente"
-                },
+                "samePin": "La tua nuova carta avrà lo stesso PIN",
                 "submitRequest": "Invia richiesta"
             },
             "Status": {
                 "title": "La tua nuova carta è in arrivo!",
                 "subtitle": "L'ordine per la consegna della tua carta Blink è stato inviato.",
-                "buttonLabel": "Dashboard"
+                "buttonLabel": "Torna alla dashboard"
             },
             "errors": {
                 "lockFailed": "Impossibile bloccare la tua carta. Per favore riprova.",
@@ -3681,24 +3678,7 @@
             },
             "Shipping": {
                 "title": "Ordina la tua carta fisica",
-                "registeredAddress": "Indirizzo registrato",
-                "useRegisteredAddress": "Usa l'indirizzo registrato come indirizzo di spedizione",
-                "delivery": "Consegna",
-                "standardDelivery": "Consegna standard",
-                "expressDelivery": "Consegna espressa",
-                "businessDays": "{day1}-{day2} giorni lavorativi",
-                "free": "GRATIS",
-                "deliveryInformation": "Informazioni sulla consegna",
-                "bullet1": "Riceverai le informazioni di tracciamento via email",
-                "bullet2": "Potrebbe essere richiesta una firma alla consegna",
-                "bullet3": "La carta verrà spedita in un imballaggio discreto",
-                "bullet4": "Attiva la tua carta quando arriva",
-                "cardFeatures": "Caratteristiche della carta",
-                "feature1": "Tecnologia di pagamento contactless",
-                "feature2": "Chip EMV per una sicurezza migliorata",
-                "feature3": "Banda magnetica per accettazione universale",
-                "feature4": "Il tuo nome in rilievo sulla carta",
-                "important": "Importante"
+                "delivery": "Consegna"
             },
             "Confirm": {
                 "title": "Conferma il tuo ordine",
@@ -3709,12 +3689,7 @@
                 "deliveryTime": "Tempi di consegna",
                 "shippingCost": "Costo di spedizione",
                 "shippingAddress": "Indirizzo di spedizione",
-                "placeOrder": "Effettua ordine",
-                "important": "Importante",
-                "bullet1": "La tua carta virtuale rimarrà attiva mentre aspetti la carta fisica",
-                "bullet2": "Dovrai attivare la tua carta fisica quando arriva",
-                "bullet3": "Entrambe le carte avranno lo stesso numero e gli stessi dettagli",
-                "bullet4": "L'indirizzo di spedizione non può essere modificato dopo l'ordine"
+                "placeOrder": "Effettua ordine"
             },
             "errors": {
                 "createFailed": "Impossibile ordinare la tua carta fisica. Per favore riprova."
