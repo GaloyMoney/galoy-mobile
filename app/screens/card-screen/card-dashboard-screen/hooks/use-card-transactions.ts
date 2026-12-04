@@ -14,17 +14,8 @@ gql`
       edges {
         cursor
         node {
-          id
-          amount
-          currency
-          merchantName
-          merchantCategory
-          enrichedMerchantCategory
-          merchantCategoryCode
-          merchantCity
-          merchantCountry
-          status
-          createdAt
+          ...CardTransactionDetails
+          ...CardTransactionEnrichment
           cardId
         }
       }

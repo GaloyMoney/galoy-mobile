@@ -29,6 +29,15 @@ fragment CardTransactionDetails on CardTransaction {
   __typename
 }
 
+fragment CardTransactionEnrichment on CardTransaction {
+  satsAmount
+  btcRate
+  cardLastFour
+  paymentMethod
+  declineReason
+  __typename
+}
+
 fragment SendAttemptTransaction on Transaction {
   id
   status
@@ -1458,6 +1467,22 @@ query cardHolder($cardId: ID!) {
   }
 }
 
+query cardHolderKyc($cardId: ID!) {
+  cardHolder(cardId: $cardId) {
+    dateOfBirth
+    address {
+      line1
+      line2
+      city
+      region
+      postalCode
+      countryCode
+      __typename
+    }
+    __typename
+  }
+}
+
 query cardKycStatus {
   me {
     id
@@ -1486,6 +1511,8 @@ query cardSecretsEncrypted($cardId: ID!, $sessionId: String!) {
       data
       __typename
     }
+    expirationMonth
+    expirationYear
     __typename
   }
 }
@@ -1513,17 +1540,8 @@ query cardTransactionsPaginated($cardId: ID!, $first: Int!, $after: String) {
     edges {
       cursor
       node {
-        id
-        amount
-        currency
-        merchantName
-        merchantCategory
-        enrichedMerchantCategory
-        merchantCategoryCode
-        merchantCity
-        merchantCountry
-        status
-        createdAt
+        ...CardTransactionDetails
+        ...CardTransactionEnrichment
         cardId
         __typename
       }

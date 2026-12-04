@@ -32,6 +32,7 @@ type PersonalDetailsReturn = {
   email: string
   phone: string
   shippingAddress: null
+  cardId: string | undefined
   loading: boolean
   error: Error | undefined
 }
@@ -44,11 +45,50 @@ const defaultMockData: PersonalDetailsReturn = {
   email: "john@example.com",
   phone: "+1 (999) 888-7777",
   shippingAddress: null,
+  cardId: "card-1",
   loading: false,
   error: undefined,
 }
 
 let mockPersonalDetailsReturn: PersonalDetailsReturn = { ...defaultMockData }
+
+const kycAddress = {
+  line1: "123 Main St",
+  line2: null,
+  city: "Miami",
+  region: "FL",
+  postalCode: "33101",
+  countryCode: "US",
+}
+
+type CardHolderKycReturn = {
+  dateOfBirth: string | null
+  address: typeof kycAddress | null
+  loading: boolean
+  hasFailed: boolean
+  retry: () => void
+}
+
+const mockRetryKyc = jest.fn()
+const answeredKyc = (): CardHolderKycReturn => ({
+  dateOfBirth: "1971-01-03",
+  address: kycAddress,
+  loading: false,
+  hasFailed: false,
+  retry: mockRetryKyc,
+})
+
+let mockCardHolderKycReturn: CardHolderKycReturn = answeredKyc()
+const mockUseCardHolderKyc = jest.fn(
+  (_cardId: string | undefined) => mockCardHolderKycReturn,
+)
+
+jest.mock(
+  "@app/screens/card-screen/card-personal-details-screen/hooks/use-card-holder-kyc",
+  () => ({
+    useCardHolderKyc: (cardId: string | undefined) => mockUseCardHolderKyc(cardId),
+  }),
+)
 
 jest.mock(
   "@app/screens/card-screen/card-personal-details-screen/hooks/use-personal-details-data",
@@ -62,6 +102,7 @@ describe("CardPersonalDetailsScreen", () => {
     loadLocale("en")
     jest.clearAllMocks()
     mockPersonalDetailsReturn = { ...defaultMockData }
+    mockCardHolderKycReturn = answeredKyc()
   })
 
   describe("rendering", () => {
@@ -515,6 +556,87 @@ describe("CardPersonalDetailsScreen", () => {
       await act(async () => {})
 
       expect(getByText("Contact Support")).toBeTruthy()
+    })
+  })
+
+  /** What the issuer verified at KYC, read from the cardholder of the card on file. */
+  describe("KYC details", () => {
+    const renderScreen = async () => {
+      const screen = render(
+        <ContextForScreen>
+          <CardPersonalDetailsScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+      return screen
+    }
+
+    it("asks for the cardholder of the card on file", async () => {
+      await renderScreen()
+
+      expect(mockUseCardHolderKyc).toHaveBeenCalledWith("card-1")
+    })
+
+    it("shows the date of birth the issuer keeps", async () => {
+      const { getByText } = await renderScreen()
+
+      expect(getByText("Date of birth")).toBeTruthy()
+      expect(getByText("1971-01-03")).toBeTruthy()
+    })
+
+    it("shows the registered address the issuer keeps", async () => {
+      const { getByText } = await renderScreen()
+
+      expect(getByText("Registered address")).toBeTruthy()
+      expect(getByText("123 Main St")).toBeTruthy()
+      expect(getByText("Miami, FL, 33101")).toBeTruthy()
+      expect(getByText("United States")).toBeTruthy()
+    })
+
+    it("leaves both out when the issuer keeps neither", async () => {
+      mockCardHolderKycReturn = { ...answeredKyc(), dateOfBirth: null, address: null }
+
+      const { queryByText, queryByTestId } = await renderScreen()
+
+      expect(queryByText("Date of birth")).toBeNull()
+      expect(queryByText("Registered address")).toBeNull()
+      expect(queryByTestId("kyc-details-loading")).toBeNull()
+      expect(queryByText("Try Again")).toBeNull()
+    })
+
+    it("shows a loader, not an empty answer, while the issuer answers", async () => {
+      mockCardHolderKycReturn = {
+        ...answeredKyc(),
+        dateOfBirth: null,
+        address: null,
+        loading: true,
+      }
+
+      const { getByTestId, queryByText } = await renderScreen()
+
+      expect(getByTestId("kyc-details-loading")).toBeTruthy()
+      expect(queryByText("Try Again")).toBeNull()
+      expect(queryByText("Date of birth")).toBeNull()
+    })
+
+    it("shows the failure, with a retry, when the request fails", async () => {
+      mockCardHolderKycReturn = {
+        ...answeredKyc(),
+        dateOfBirth: null,
+        address: null,
+        hasFailed: true,
+      }
+
+      const { getByText, queryByTestId } = await renderScreen()
+
+      expect(getByText("Unexpected error occurred")).toBeTruthy()
+      expect(queryByTestId("kyc-details-loading")).toBeNull()
+
+      await act(async () => {
+        fireEvent.press(getByText("Try Again"))
+      })
+
+      expect(mockRetryKyc).toHaveBeenCalledTimes(1)
     })
   })
 
