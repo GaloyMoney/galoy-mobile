@@ -2,7 +2,6 @@ import { useActiveWallet } from "@app/hooks/use-active-wallet"
 import { useCardBalance } from "@app/hooks/use-card-balance"
 import { useCardData } from "@app/hooks/use-card-data"
 import { useIsCardBackendAvailable } from "@app/hooks/use-is-card-backend-available"
-import { isCardUsable } from "@app/utils/card-activation"
 
 export type TransferCard = {
   id: string
@@ -20,8 +19,9 @@ export const useTransferCard = () => {
   const { isSelfCustodial } = useActiveWallet()
   const isCardQueryEnabled = isCardBackendAvailable && !isSelfCustodial
 
-  const { card, hasLoaded, error } = useCardData({ skip: !isCardQueryEnabled })
-  const usableCard = card && isCardUsable(card.status) ? card : undefined
+  /** The newest card the member can pay with, as on Home: a physical card ordered on top,
+   *  still waiting for its PIN, keeps the card already in use in the Transfer. */
+  const { usableCard, hasLoaded, error } = useCardData({ skip: !isCardQueryEnabled })
   const { availableSats } = useCardBalance({ skip: !usableCard })
 
   const hasLookupFailed = error !== undefined
