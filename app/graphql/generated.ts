@@ -4119,6 +4119,13 @@ export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string, readonly phoneNumber: string } | null }> } } | null };
 
+export type CardCloseMutationVariables = Exact<{
+  input: CardUpdateInput;
+}>;
+
+
+export type CardCloseMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly status: CardStatus } };
+
 export type CardTransactionDetailsFragment = { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory?: string | null, readonly enrichedMerchantCategory?: string | null, readonly merchantCategoryCode?: string | null, readonly merchantCity?: string | null, readonly merchantCountry?: string | null, readonly status: TransactionStatus, readonly createdAt: string };
 
 export type CardEncryptionPublicKeyQueryVariables = Exact<{ [key: string]: never; }>;
@@ -7701,6 +7708,40 @@ export type PersonalDetailsQueryHookResult = ReturnType<typeof usePersonalDetail
 export type PersonalDetailsLazyQueryHookResult = ReturnType<typeof usePersonalDetailsLazyQuery>;
 export type PersonalDetailsSuspenseQueryHookResult = ReturnType<typeof usePersonalDetailsSuspenseQuery>;
 export type PersonalDetailsQueryResult = Apollo.QueryResult<PersonalDetailsQuery, PersonalDetailsQueryVariables>;
+export const CardCloseDocument = gql`
+    mutation cardClose($input: CardUpdateInput!) {
+  cardUpdate(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type CardCloseMutationFn = Apollo.MutationFunction<CardCloseMutation, CardCloseMutationVariables>;
+
+/**
+ * __useCardCloseMutation__
+ *
+ * To run a mutation, you first call `useCardCloseMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardCloseMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardCloseMutation, { data, loading, error }] = useCardCloseMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardCloseMutation(baseOptions?: Apollo.MutationHookOptions<CardCloseMutation, CardCloseMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardCloseMutation, CardCloseMutationVariables>(CardCloseDocument, options);
+      }
+export type CardCloseMutationHookResult = ReturnType<typeof useCardCloseMutation>;
+export type CardCloseMutationResult = Apollo.MutationResult<CardCloseMutation>;
+export type CardCloseMutationOptions = Apollo.BaseMutationOptions<CardCloseMutation, CardCloseMutationVariables>;
 export const CardEncryptionPublicKeyDocument = gql`
     query cardEncryptionPublicKey {
   cardEncryptionPublicKey

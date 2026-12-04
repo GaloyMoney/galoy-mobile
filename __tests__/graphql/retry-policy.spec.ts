@@ -32,7 +32,8 @@ const MIGRATION_OPERATIONS = [
  *  the login method additions it guards. A card limit removal that landed leaves nothing
  *  for a resend to remove, and a card application that landed refuses a second one. A card
  *  order that landed is refused as in progress, then a resend orders a second card, and a
- *  card can hold only one open replacement request. */
+ *  card can hold only one open replacement request. A card close follows a zero balance
+ *  read, which a resend would act on after it went stale. */
 const IRREVERSIBLE_OPERATIONS = [
   ...MIGRATION_OPERATIONS,
   "accountDelete",
@@ -44,6 +45,7 @@ const IRREVERSIBLE_OPERATIONS = [
   "cardConsumerApplicationCreate",
   "cardCreate",
   "cardReplace",
+  "cardClose",
 ]
 
 /**
@@ -91,6 +93,10 @@ describe("shouldRetryOperation", () => {
 
   it("does not resend a new on-chain address request, which mints one per landing", () => {
     expect(shouldRetryOperation(networkError, "onChainAddressCreate")).toBe(false)
+  })
+
+  it("retries freezing or locking a card, which sets the same status again harmlessly", () => {
+    expect(shouldRetryOperation(networkError, "cardUpdate")).toBe(true)
   })
 
   it("does not retry an on-chain send-all", () => {

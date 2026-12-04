@@ -7,7 +7,7 @@ import {
   useCloseCardAccount,
 } from "@app/screens/card-screen/card-settings-screen/hooks"
 
-const mockCardUpdateMutation = jest.fn()
+const mockCardCloseMutation = jest.fn()
 const mockToastShow = jest.fn()
 const mockReplace = jest.fn()
 const mockUseCardData = jest.fn()
@@ -18,7 +18,7 @@ jest.mock("@app/hooks/use-card-data", () => ({
 
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
-  useCardUpdateMutation: () => [mockCardUpdateMutation, { loading: false }],
+  useCardCloseMutation: () => [mockCardCloseMutation, { loading: false }],
 }))
 
 type CardBalanceState = {
@@ -109,9 +109,19 @@ describe("useCloseCardAccount", () => {
         CloseCardBlock.PendingTransactions,
       ],
       [
+        "holding a pending refund",
+        { availableSats: 0, pendingSats: -2500 },
+        CloseCardBlock.PendingTransactions,
+      ],
+      [
         "holding funds",
         { availableSats: 50000, pendingSats: 0 },
         CloseCardBlock.PositiveBalance,
+      ],
+      [
+        "owing the collateral",
+        { availableSats: -2000, pendingSats: 0 },
+        CloseCardBlock.NegativeBalance,
       ],
       ["reading zero with nothing pending", emptyBalance, undefined],
     ])("with a balance %s is %s", (_, balance, block) => {
@@ -128,6 +138,7 @@ describe("useCloseCardAccount", () => {
       [CloseCardBlock.BalanceUnknown, "Balance unknown"],
       [CloseCardBlock.PendingTransactions, "Payments pending"],
       [CloseCardBlock.PositiveBalance, "Balance of ~50000 sats"],
+      [CloseCardBlock.NegativeBalance, "Failed to close card account"],
     ])("tells the member why for %s", (block, message) => {
       mockCardBalance = { availableSats: 50000, pendingSats: 0 }
 
@@ -154,6 +165,11 @@ describe("useCloseCardAccount", () => {
     it.each<[string, CardBalanceState, string]>([
       ["funds arrived", { availableSats: 7000, pendingSats: 0 }, "Balance of ~7000 sats"],
       ["a payment started", { availableSats: 0, pendingSats: 300 }, "Payments pending"],
+      [
+        "a payment left it owing",
+        { availableSats: -2000, pendingSats: 0 },
+        "Failed to close card account",
+      ],
       ["the answer has no balance", {}, "Balance unknown"],
     ])("and does not cancel when %s", async (_, latest, message) => {
       answerRefetch(latest)
@@ -165,7 +181,7 @@ describe("useCloseCardAccount", () => {
 
       expect(mockRefetchBalance).toHaveBeenCalledTimes(1)
       expect(alertSpy).toHaveBeenCalledWith("Warning", message)
-      expect(mockCardUpdateMutation).not.toHaveBeenCalled()
+      expect(mockCardCloseMutation).not.toHaveBeenCalled()
     })
 
     it("and does not cancel when the balance cannot be read", async () => {
@@ -177,7 +193,7 @@ describe("useCloseCardAccount", () => {
       })
 
       expect(alertSpy).toHaveBeenCalledWith("Warning", "Balance unknown")
-      expect(mockCardUpdateMutation).not.toHaveBeenCalled()
+      expect(mockCardCloseMutation).not.toHaveBeenCalled()
     })
 
     it("and does not cancel when the answer has no data", async () => {
@@ -189,7 +205,7 @@ describe("useCloseCardAccount", () => {
       })
 
       expect(alertSpy).toHaveBeenCalledWith("Warning", "Balance unknown")
-      expect(mockCardUpdateMutation).not.toHaveBeenCalled()
+      expect(mockCardCloseMutation).not.toHaveBeenCalled()
     })
 
     it("is loading while it reads, and a second tap meanwhile does not read again", async () => {
@@ -199,7 +215,7 @@ describe("useCloseCardAccount", () => {
           answer = resolve
         }),
       )
-      mockCardUpdateMutation.mockResolvedValue({
+      mockCardCloseMutation.mockResolvedValue({
         data: { cardUpdate: { id: "card-123", status: CardStatus.Canceled } },
       })
 
@@ -216,16 +232,30 @@ describe("useCloseCardAccount", () => {
         await result.current.closeCard()
       })
       expect(mockRefetchBalance).toHaveBeenCalledTimes(1)
-      expect(mockToastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "Failed to close card account" }),
-      )
+      expect(mockToastShow).not.toHaveBeenCalled()
 
       await act(async () => {
         answer({ data: { cardCollateralBalance: emptyBalance } })
         await first
       })
       expect(result.current.loading).toBe(false)
-      expect(mockCardUpdateMutation).toHaveBeenCalledTimes(1)
+      expect(mockCardCloseMutation).toHaveBeenCalledTimes(1)
+    })
+
+    it("closes once when two taps start before either settles", async () => {
+      mockCardCloseMutation.mockResolvedValue({
+        data: { cardUpdate: { id: "card-123", status: CardStatus.Canceled } },
+      })
+
+      const { result } = renderHook(() => useCloseCardAccount())
+      const { closeCard } = result.current
+      await act(async () => {
+        await Promise.all([closeCard(), closeCard()])
+      })
+
+      expect(mockRefetchBalance).toHaveBeenCalledTimes(1)
+      expect(mockCardCloseMutation).toHaveBeenCalledTimes(1)
+      expect(mockReplace).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -247,11 +277,11 @@ describe("useCloseCardAccount", () => {
       await result.current.closeCard()
     })
 
-    expect(mockCardUpdateMutation).not.toHaveBeenCalled()
+    expect(mockCardCloseMutation).not.toHaveBeenCalled()
   })
 
-  it("calls cardUpdateMutation with correct variables", async () => {
-    mockCardUpdateMutation.mockResolvedValue({
+  it("calls cardCloseMutation with correct variables", async () => {
+    mockCardCloseMutation.mockResolvedValue({
       data: { cardUpdate: { id: "card-123", status: CardStatus.Canceled } },
     })
 
@@ -261,13 +291,13 @@ describe("useCloseCardAccount", () => {
       await result.current.closeCard()
     })
 
-    expect(mockCardUpdateMutation).toHaveBeenCalledWith({
+    expect(mockCardCloseMutation).toHaveBeenCalledWith({
       variables: { input: { cardId: "card-123", status: CardStatus.Canceled } },
     })
   })
 
   it("navigates to cardStatusScreen on success", async () => {
-    mockCardUpdateMutation.mockResolvedValue({
+    mockCardCloseMutation.mockResolvedValue({
       data: { cardUpdate: { id: "card-123", status: CardStatus.Canceled } },
     })
 
@@ -290,7 +320,7 @@ describe("useCloseCardAccount", () => {
   })
 
   it("shows toast on GraphQL errors", async () => {
-    mockCardUpdateMutation.mockResolvedValue({
+    mockCardCloseMutation.mockResolvedValue({
       data: null,
       errors: [{ message: "Card not found" }],
     })
@@ -308,7 +338,7 @@ describe("useCloseCardAccount", () => {
   })
 
   it("shows warning toast when cardUpdate returns null", async () => {
-    mockCardUpdateMutation.mockResolvedValue({
+    mockCardCloseMutation.mockResolvedValue({
       data: { cardUpdate: null },
     })
 
@@ -328,7 +358,7 @@ describe("useCloseCardAccount", () => {
   })
 
   it("shows toast on thrown error", async () => {
-    mockCardUpdateMutation.mockRejectedValue(new Error("Network failure"))
+    mockCardCloseMutation.mockRejectedValue(new Error("Network failure"))
 
     const { result } = renderHook(() => useCloseCardAccount())
 

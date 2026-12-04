@@ -568,6 +568,7 @@ describe("CardSettingsScreen", () => {
       CloseCardBlock.BalanceUnknown,
       CloseCardBlock.PendingTransactions,
       CloseCardBlock.PositiveBalance,
+      CloseCardBlock.NegativeBalance,
     ])("tells why the card cannot close, and opens no modal, when %s", async (block) => {
       mockCloseCardAccountReturn = { ...closeCardAccountClear, closeBlock: block }
 
