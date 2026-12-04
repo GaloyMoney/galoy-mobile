@@ -26,7 +26,7 @@ import { ActiveWalletStatus } from "@app/types/wallet"
 import * as InitialAccessibilityFocus from "@app/hooks/use-initial-accessibility-focus"
 import { INITIAL_FOCUS_DELAY_MS } from "@app/hooks/use-initial-accessibility-focus"
 import { ConvertAmountAdjustment } from "@app/types/payment"
-import { PreferredAmountCurrency } from "@app/graphql/client-only-query"
+import { PreferredAmountCurrency } from "@app/store/persistent-state/preferred-amount-currency"
 import { PayoutSpeed, WalletCurrency } from "@app/graphql/generated"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "@app/screens/send-bitcoin-screen/use-send-payment"
 import { SendAttemptRefusal } from "@app/screens/send-bitcoin-screen/send-attempt"
@@ -133,13 +133,15 @@ jest.mock("@app/hooks/use-effective-display-currency", () => ({
  *  display currency. */
 const mockPreferredAmountCurrency: { current?: string } = {}
 
+jest.mock("@app/hooks/use-preferred-amount-currency", () => ({
+  usePreferredAmountCurrency: () => ({
+    preferredAmountCurrency: mockPreferredAmountCurrency.current,
+    savePreferredAmountCurrency: jest.fn(),
+  }),
+}))
+
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
-  usePreferredAmountCurrencyQuery: () => ({
-    data: mockPreferredAmountCurrency.current
-      ? { preferredAmountCurrency: mockPreferredAmountCurrency.current }
-      : undefined,
-  }),
   useSendBitcoinConfirmationScreenQuery: jest.fn(() => ({
     data: {
       me: {

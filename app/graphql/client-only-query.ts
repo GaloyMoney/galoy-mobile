@@ -18,8 +18,6 @@ import {
   UpgradeModalLastShownAtQuery,
   DeviceSessionCountDocument,
   DeviceSessionCountQuery,
-  PreferredAmountCurrencyDocument,
-  PreferredAmountCurrencyQuery,
   TxLastSeenDocument,
   TxLastSeenQuery,
   WalletCurrency,
@@ -66,6 +64,9 @@ export default gql`
     deviceSessionCount @client
   }
 
+  # Legacy read-only source for the keypad currency, which now lives in PersistentState.
+  # Kept so usePreferredAmountCurrency can still read a choice an older build left here;
+  # removable after a couple of releases.
   query preferredAmountCurrency {
     preferredAmountCurrency @client
   }
@@ -171,28 +172,6 @@ export const setUpgradeModalLastShownAt = (
       },
     })
     return isoDatetime
-  } catch {
-    return null
-  }
-}
-
-export const PreferredAmountCurrency = {
-  Display: "display",
-  Default: "default",
-} as const
-export type PreferredAmountCurrency =
-  (typeof PreferredAmountCurrency)[keyof typeof PreferredAmountCurrency]
-
-export const savePreferredAmountCurrency = (
-  client: ApolloClient<unknown>,
-  currency: PreferredAmountCurrency,
-): PreferredAmountCurrency | null => {
-  try {
-    client.writeQuery<PreferredAmountCurrencyQuery>({
-      query: PreferredAmountCurrencyDocument,
-      data: { __typename: "Query", preferredAmountCurrency: currency },
-    })
-    return currency
   } catch {
     return null
   }
