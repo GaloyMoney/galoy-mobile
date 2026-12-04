@@ -32,8 +32,14 @@ type CreateCardParams = {
   shippingAddress: ShippingAddressInput
 }
 
+/** The cards and the activation are read again once the order lands, so Home and the
+ *  flow see the new card instead of offering the order once more. */
+const REFETCH_AFTER_ORDER = ["card", "cardActivation"]
+
 export const useCreateCard = () => {
-  const [cardCreateMutation, { loading }] = useCardCreateMutation()
+  const [cardCreateMutation, { loading }] = useCardCreateMutation({
+    refetchQueries: REFETCH_AFTER_ORDER,
+  })
   const { LL } = useI18nContext()
 
   const createCard = useCallback(
