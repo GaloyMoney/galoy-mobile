@@ -2489,7 +2489,8 @@
       "acceptFee": "Prihvati naknadu"
     },
     "copiedDestination": "Odredište kopirano u međuspremnik",
-    "pendingPayment": "Plaćanje je poslano, ali još nije potvrđeno.\n\nMoguće je da plaćanje neće biti potvrđeno, u tom slučaju sredstva će biti vraćena na vaš račun.",
+    "pendingTitle": "Transakcija na čekanju",
+    "pendingBody": "Pričekaj trenutak, uskoro bi trebala proći.",
     "copySuccessMessage": "Kopiraj poruku o uspjehu u međuspremnik",
     "openSuccessUrl": "Otvori URL uspjeha u pregledniku",
     "copySecretMessage": "Kopiraj tajnu poruku u međuspremnik",

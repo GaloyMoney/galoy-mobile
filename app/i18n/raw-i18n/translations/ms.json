@@ -2489,7 +2489,8 @@
       "acceptFee": "Terima cas"
     },
     "copiedDestination": "Destinasi telah disalin ke clipboard",
-    "pendingPayment": "Bayaran telah dihantar, tetapi belum disahkan lagi.\n\nKemungkinan bayaran tidak akan disahkan, dan dalam kes itu dana akan dikembalikan ke akaun anda.",
+    "pendingTitle": "Transaksi sedang menunggu",
+    "pendingBody": "Tunggu sebentar, ia sepatutnya berjaya tidak lama lagi.",
     "copySuccessMessage": "Salin mesej berjaya ke clipboard",
     "openSuccessUrl": "Buka URL kejayaan dalam pelayar",
     "copySecretMessage": "Salin mesej rahsia ke clipboard",

@@ -2489,7 +2489,8 @@
       "acceptFee": "Accepta la comissió"
     },
     "copiedDestination": "Destinació copiada al porta-retalls",
-    "pendingPayment": "El pagament s'ha enviat, però encara no s'ha confirmat.\n\nÉs possible que el pagament no es confirmi, en aquest cas els fons es retornaran al teu compte.",
+    "pendingTitle": "Transacció pendent",
+    "pendingBody": "Dona-li un moment, s'hauria de completar aviat.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Open success URL in browser",
     "copySecretMessage": "Copy secret message to clipboard",

@@ -222,6 +222,19 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     [navigation],
   )
 
+  const resetToPending = React.useCallback(
+    () =>
+      navigation.dispatch((state) => {
+        const routes = [{ name: "Primary" }, { name: "sendBitcoinPending" }]
+        return CommonActions.reset({
+          ...state,
+          routes,
+          index: routes.length - 1,
+        })
+      }),
+    [navigation],
+  )
+
   const handleOpenReceipt = React.useCallback(() => {
     if (sentReceiptRef.current) resetToCompleted(sentReceiptRef.current)
   }, [resetToCompleted])
@@ -413,8 +426,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
       if (usedAmountSlider) markAmountSliderLearned()
       /** A payment that landed plays Sent in place and holds there until the sender opens
-       *  the receipt or closes; the receipt then skips its own success icon. Pending keeps
-       *  today's screen until its design lands. */
+       *  the receipt or closes; the receipt then skips its own success icon. */
       if (isSuccess) {
         haptics.success()
         saveContact()
@@ -436,13 +448,23 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         return
       }
 
-      /** Pending: no success haptic, no Sent, and no reset once the sender has left. */
-      if (isMountedRef.current || isRouteLive()) resetToCompleted(params)
+      /** Pending is not a success: no success haptic, no Sent, and no reset once the
+       *  sender has left. A send queued for the mempool keeps the receipt's countdown; any
+       *  other pending send is a Lightning payment slower than it should be, and gets the
+       *  pending screen, which shows no receipt for a payment that may still fail. */
+      if (isMountedRef.current || isRouteLive()) {
+        if (params.arrivalAtMempoolEstimate) {
+          resetToCompleted(params)
+        } else {
+          resetToPending()
+        }
+      }
       saveContact()
     },
     [
       playSent,
       resetToCompleted,
+      resetToPending,
       holdSettledSend,
       isRouteLive,
       usedAmountSlider,

@@ -2489,7 +2489,8 @@
             "acceptFee": "Aceitar taxa"
         },
         "copiedDestination": "Copiado destino para a área de transferência",
-        "pendingPayment": "O pagamento foi enviado, mas ainda não foi confirmado.\n\nÉ possível que o pagamento não seja confirmado, caso em que os fundos serão devolvidos à sua conta.",
+        "pendingTitle": "Transação pendente",
+        "pendingBody": "Aguarde um momento, deve ser concluída em breve.",
         "copySuccessMessage": "Copy success message to clipboard",
         "openSuccessUrl": "Abrir URL de sucesso no navegador",
         "copySecretMessage": "Copiar mensagem secreta para a área de transferência",

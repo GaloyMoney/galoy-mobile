@@ -2489,7 +2489,8 @@
       "acceptFee": "Chấp nhận phí"
     },
     "copiedDestination": "Đã sao chép địa chỉ đích vào bộ nhớ tạm",
-    "pendingPayment": "Khoản thanh toán đã được gửi nhưng chưa được xác nhận.\n\nCó thể khoản thanh toán sẽ không được xác nhận, trong trường hợp đó tiền sẽ được trả lại tài khoản của bạn.",
+    "pendingTitle": "Giao dịch đang chờ",
+    "pendingBody": "Vui lòng đợi một chút, giao dịch sẽ sớm hoàn tất.",
     "copySuccessMessage": "Sao chép tin nhắn thành công vào bộ nhớ tạm",
     "openSuccessUrl": "Mở URL thành công trong trình duyệt",
     "copySecretMessage": "Sao chép tin nhắn bí mật vào bộ nhớ tạm",

@@ -2489,7 +2489,8 @@
             "acceptFee": "Aceptar tarifa"
         },
         "copiedDestination": "Destino copiado al portapapeles",
-        "pendingPayment": "El pago ha sido enviado, pero aún no se ha confirmado.\n\nEs posible que el pago no se confirme, en cuyo caso los fondos se devolverán a su cuenta.\nBETA",
+        "pendingTitle": "Transacción pendiente",
+        "pendingBody": "Dale un momento, debería completarse pronto.",
         "copySuccessMessage": "Copiar mensaje de éxito al portapapeles",
         "openSuccessUrl": "Abrir URL de éxito en el navegador",
         "copySecretMessage": "Copiar mensaje secreto al portapapeles",

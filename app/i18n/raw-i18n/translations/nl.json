@@ -2489,7 +2489,8 @@
       "acceptFee": "Accepteer kosten"
     },
     "copiedDestination": "Bestemming naar het klembord gekopieerd",
-    "pendingPayment": "De betaling is verzonden, maar nog niet bevestigd.\n\nHet is mogelijk dat de betaling niet wordt bevestigd, in dat geval worden de fondsen teruggestort naar je account.",
+    "pendingTitle": "Transactie in behandeling",
+    "pendingBody": "Even geduld, hij zou snel moeten doorkomen.",
     "copySuccessMessage": "Succesbericht naar het klembord kopiëren",
     "openSuccessUrl": "Succes-URL openen in browser",
     "copySecretMessage": "Geheim bericht naar het klembord kopiëren",

@@ -137,17 +137,6 @@ const queuedRoute = {
 
 const Queued = () => <MockedScreen route={queuedRoute} />
 
-const pendingRoute = {
-  key: "sendBitcoinCompleted",
-  name: "sendBitcoinCompleted",
-  params: {
-    status: "PENDING",
-    arrivalAtMempoolEstimate: undefined,
-  },
-} as const
-
-const Pending = () => <MockedScreen route={pendingRoute} />
-
 const SuccessAction = ({
   route,
 }: {
@@ -369,27 +358,18 @@ describe("SendBitcoinCompletedScreen", () => {
     expect(within(queuedTextElement).getByTestId("QUEUED")).toBeTruthy()
   })
 
-  it("renders the Pending state correctly", async () => {
+  /** Any other pending send goes to the pending screen (blink-wip#2127), so the receipt
+   *  no longer has a warning state of its own. */
+  it("shows a pending send queued for the mempool as queued, never as a warning", async () => {
     render(
       <ContextForScreen>
-        <Pending />
+        <Queued />
       </ContextForScreen>,
     )
 
-    const pendingTextElement = await waitFor(() => screen.findByTestId("Success Text"))
-    expect(within(pendingTextElement).getByTestId("PENDING")).toBeTruthy()
-  })
-
-  it("tints the Pending icon with the warning token", async () => {
-    render(
-      <ContextForScreen>
-        <Pending />
-      </ContextForScreen>,
-    )
-
-    const icon = await screen.findByTestId("icon-warning")
-    expect(icon.props.color).toBe(light.warning)
-    expect(icon.props.color).not.toBe(light.staticBrandOrange)
+    await screen.findByTestId("icon-payment-pending")
+    expect(screen.queryByTestId("icon-warning")).toBeNull()
+    expect(screen.queryByTestId("PENDING")).toBeNull()
   })
 
   it("render successAction - LUD 09 - message", async () => {

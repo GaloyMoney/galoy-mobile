@@ -179,6 +179,7 @@ export type RootStackParamList = {
     /** Review already played Sent, so the receipt opens straight away. */
     hasShownSuccess?: boolean
   }
+  sendBitcoinPending: undefined
   setLightningAddress: { onboarding?: boolean }
   language: undefined
   currency: undefined

@@ -2489,7 +2489,8 @@
       "acceptFee": "Comisiónta chaskiy"
     },
     "copiedDestination": "Mayman rinanta clipboard nisqaman churasqa",
-    "pendingPayment": "Pagota apachisqaña, ichaqa manaraq chiqapchasqachu.\n\nPagoqa mana chiqapchakuyta atinmanchu, chaypiqa qullqiqa cuentaykiman kutinqa.",
+    "pendingTitle": "Transacción suyachkan",
+    "pendingBody": "Huk ratuta suyay, qayllaqa tukukunqam.",
     "copySuccessMessage": "Allin willakuyta clipboard nisqaman churay",
     "openSuccessUrl": "Allin URL nisqata navegador kichaypi kichay",
     "copySecretMessage": "Pakasqa willakuyta clipboard nisqaman churay",

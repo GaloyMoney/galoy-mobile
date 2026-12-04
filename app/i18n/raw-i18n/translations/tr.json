@@ -2489,7 +2489,8 @@
       "acceptFee": "Ücreti kabul et"
     },
     "copiedDestination": "Hedefi panoya kopyalama",
-    "pendingPayment": "Ödeme gönderildi, ancak henüz onaylanmadı.\n\nÖdemenin onaylanmaması mümkündür, bu durumda para hesabınıza iade edilecektir.",
+    "pendingTitle": "İşlem beklemede",
+    "pendingBody": "Biraz bekle, yakında tamamlanmalı.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Open success URL in browser",
     "copySecretMessage": "Copy secret message to clipboard",

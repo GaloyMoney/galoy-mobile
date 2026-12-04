@@ -847,7 +847,19 @@ describe("SendBitcoinConfirmationScreen", () => {
       expect(navigationDispatchMock).toHaveBeenCalled()
     })
 
-    it("goes straight to the receipt, with no Sent on review", async () => {
+    const resetRoutes = () => {
+      const reducer = navigationDispatchMock.mock.calls
+        .map(([action]) => action)
+        .find((action) => typeof action === "function")
+      if (!reducer) throw new Error("no reset was dispatched")
+      return (
+        reducer({ key: "root", index: 2, routes: [] }) as {
+          payload: { routes: Array<{ name: string; params?: unknown }> }
+        }
+      ).payload.routes
+    }
+
+    it("goes straight to the pending screen over Home, with no Sent and no receipt", async () => {
       await sendPending()
 
       expect(
@@ -858,6 +870,43 @@ describe("SendBitcoinConfirmationScreen", () => {
           .destination,
       )
       expect(navigationDispatchMock).toHaveBeenCalledTimes(1)
+      expect(resetRoutes().map(({ name }) => name)).toEqual([
+        "Primary",
+        "sendBitcoinPending",
+      ])
+    })
+
+    it("keeps the receipt's mempool countdown for a send queued for the mempool", async () => {
+      const { createLnurlPaymentDetails } = PaymentDetailsLightning
+      sendPaymentMock.mockResolvedValueOnce({
+        status: "PENDING",
+        extraInfo: { arrivalAtMempoolEstimate: 1_700_000_000 },
+      })
+
+      render(
+        <ContextForScreen>
+          <LightningLnURL
+            route={{
+              key: "sendBitcoinConfirmationScreen",
+              name: "sendBitcoinConfirmation",
+              params: {
+                paymentDetail: createLnurlPaymentDetails(defaultLightningParams),
+              },
+            }}
+          />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {
+        fireEvent.press(screen.getByTestId("slider"))
+      })
+
+      const routes = resetRoutes()
+      expect(routes.map(({ name }) => name)).toEqual(["Primary", "sendBitcoinCompleted"])
+      expect(routes[1].params).toMatchObject({
+        status: "PENDING",
+        arrivalAtMempoolEstimate: 1_700_000_000,
+      })
     })
 
     it("still reaches its outcome when saving the contact fails", async () => {
@@ -4963,7 +5012,7 @@ describe("a settled self-custodial send under the offline gate", () => {
     expect(saveLnAddressContactMock).toHaveBeenCalledTimes(1)
   })
 
-  it("opens the pending receipt when the gate dropped review before pending", async () => {
+  it("opens the pending screen when the gate dropped review before pending", async () => {
     const { view, answer } = await renderLnurlInFlight()
     useActiveWalletMock.mockReturnValue(selfCustodialWallet(ActiveWalletStatus.Offline))
     view.rerender(
@@ -4983,10 +5032,7 @@ describe("a settled self-custodial send under the offline gate", () => {
     const reset = reducer({ key: "root", index: 2, routes: [] }) as {
       payload: { routes: Array<{ name: string; params?: { status?: string } }> }
     }
-    expect(reset.payload.routes[1]).toMatchObject({
-      name: "sendBitcoinCompleted",
-      params: { status: "PENDING" },
-    })
+    expect(reset.payload.routes[1]).toMatchObject({ name: "sendBitcoinPending" })
   })
 
   it("keeps Sent when the wallet goes offline during a screen-reader hold", async () => {

@@ -2489,7 +2489,8 @@
       "acceptFee": "Acceptă taxa"
     },
     "copiedDestination": "Destinație copiată în clipboard",
-    "pendingPayment": "Plata a fost trimisă, dar nu s-a confirmată încă.\n\nEste posibil ca plata să nu se confirme, caz în care fondurile vor fi returnate în contul dvs.",
+    "pendingTitle": "Tranzacție în așteptare",
+    "pendingBody": "Mai așteaptă puțin, ar trebui să se finalizeze în curând.",
     "copySuccessMessage": "Mesajul a fost copiat cu succes.",
     "openSuccessUrl": "URL-ul a fost copiat cu succes în browser.",
     "copySecretMessage": "Copiază mesajul secret în clipboard.",

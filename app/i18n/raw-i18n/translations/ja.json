@@ -2489,7 +2489,8 @@
             "acceptFee": "手数料を承認"
         },
         "copiedDestination": "送信先をクリップボードにコピーしました",
-        "pendingPayment": "支払いは送信されましたが、まだ確認されていません。\n\n支払いが確認されない場合、資金はアカウントに返金されます。",
+        "pendingTitle": "取引保留中",
+        "pendingBody": "少々お待ちください。まもなく完了するはずです。",
         "copySuccessMessage": "メッセージをクリップボードにコピー",
         "openSuccessUrl": "ブラウザで成功URLを開く",
         "copySecretMessage": "シークレットメッセージをクリップボードにコピー",
