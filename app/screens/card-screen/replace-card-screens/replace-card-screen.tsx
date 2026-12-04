@@ -11,6 +11,7 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toastShow } from "@app/utils/toast"
 
 import { useCardData } from "@app/hooks"
+import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
 import { Delivery, EMPTY_ADDRESS } from "../types"
@@ -44,12 +45,14 @@ export const ReplaceCardScreen: React.FC = () => {
   const route = useRoute<RouteProp<RootStackParamList, "replaceCardScreen">>()
   const { cardId } = route.params
 
-  const { card, loading: cardLoading } = useCardData()
+  const { card, cards, loading: cardLoading } = useCardData()
   const { initialAddress, phone, loading: addressLoading } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
   const { lockCard, loading: lockLoading } = useLockCard()
 
-  const isVirtualCard = card?.cardType === CardType.Virtual
+  /** The card being replaced, which need not be the account's first one. */
+  const replacedCard = cards?.find(({ id }) => id === cardId) ?? card
+  const isVirtualCard = replacedCard?.cardType === CardType.Virtual
 
   const {
     currentStep,
@@ -158,6 +161,13 @@ export const ReplaceCardScreen: React.FC = () => {
     colors.success,
   ])
 
+  /** A second tap can land before the loading state disables the button. */
+  const { run: runSubmitOnce } = useInFlightGuard()
+  const submitOnce = useCallback(
+    () => runSubmitOnce(handleSubmit),
+    [runSubmitOnce, handleSubmit],
+  )
+
   const loading = replaceLoading || lockLoading
 
   const stepConfig = useMemo((): StepConfig => {
@@ -191,7 +201,7 @@ export const ReplaceCardScreen: React.FC = () => {
           title: LL.CardFlow.ReplaceCard.Confirm.title(),
           subtitle: LL.CardFlow.ReplaceCard.Confirm.subtitle(),
           buttonLabel: LL.CardFlow.ReplaceCard.Confirm.submitRequest(),
-          onButtonPress: handleSubmit,
+          onButtonPress: submitOnce,
           isButtonDisabled: isSubmitDisabled,
         }
     }
@@ -204,7 +214,7 @@ export const ReplaceCardScreen: React.FC = () => {
     state.selectedDelivery,
     isDeliveryContinueDisabled,
     goToNextStep,
-    handleSubmit,
+    submitOnce,
     isSubmitDisabled,
   ])
 
