@@ -1,3 +1,12 @@
+fragment CardActivationOnAccount on ConsumerAccount {
+  cardActivation {
+    step
+    setupCompletedAt
+    __typename
+  }
+  __typename
+}
+
 fragment CardSpendingControls on Card {
   id
   spendingLimits {

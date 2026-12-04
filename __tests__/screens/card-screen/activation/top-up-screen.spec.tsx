@@ -68,6 +68,22 @@ describe("CardTopUpScreen", () => {
     expect(mockComplete).toHaveBeenCalledTimes(1)
   })
 
+  it("keeps the skip off until the activation has been read", async () => {
+    mockUseCardActivation.mockReturnValue({
+      complete: mockComplete,
+      isCompleting: false,
+      isWaiting: true,
+    })
+    const { getByText } = await renderScreen()
+
+    await act(async () => {
+      fireEvent.press(getByText("Skip top-up"))
+    })
+
+    expect(getByText("Skip top-up")).toBeDisabled()
+    expect(mockComplete).not.toHaveBeenCalled()
+  })
+
   it("shows the completion running instead of the skip", async () => {
     mockUseCardActivation.mockReturnValue({ complete: mockComplete, isCompleting: true })
     const { queryByText } = await renderScreen()

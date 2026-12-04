@@ -40,6 +40,8 @@ jest.mock("@react-navigation/native", () => {
 const COMPLETED_AT = "2026-11-30T00:00:00Z"
 /** The step update answers well after the completion, as a slow network can. */
 const STEP_UPDATE_DELAY_MS = 150
+/** So does a read of the activation sent before the completion. */
+const READ_DELAY_MS = 150
 
 const activationOf = (step: CardActivationStep, setupCompletedAt: string | null) => ({
   __typename: "CardActivation" as const,
@@ -96,14 +98,19 @@ const completion: MockedResponse = {
   },
 }
 
-const Wrapper = ({ children }: PropsWithChildren) => (
-  <MockedProvider
-    mocks={[activationQuery, lateStepUpdate, completion]}
-    cache={createCache()}
-  >
-    {children}
-  </MockedProvider>
-)
+/** The same read, sent before the completion by another screen, answering after it. */
+const lateActivationQuery: MockedResponse = { ...activationQuery, delay: READ_DELAY_MS }
+
+const wrapperWith = (mocks: MockedResponse[]) => {
+  const MockedApollo = ({ children }: PropsWithChildren) => (
+    <MockedProvider mocks={mocks} cache={createCache()}>
+      {children}
+    </MockedProvider>
+  )
+  return MockedApollo
+}
+
+const Wrapper = wrapperWith([activationQuery, lateStepUpdate, completion])
 
 const waitPast = (ms: number) =>
   act(
@@ -131,5 +138,32 @@ describe("useCardActivation on the Apollo cache", () => {
     expect(result.current.isComplete).toBe(true)
     expect(result.current.isPending).toBe(false)
     expect(result.current.place).toBe("DONE")
+  })
+
+  it("stays complete when an older read of the activation answers after the completion", async () => {
+    const { result, rerender } = renderHook(
+      ({ isOtherScreenOpen }: { isOtherScreenOpen: boolean }) => ({
+        topUp: useCardActivation(),
+        other: useCardActivation({ skip: !isOtherScreenOpen }),
+      }),
+      {
+        wrapper: wrapperWith([activationQuery, lateActivationQuery, completion]),
+        initialProps: { isOtherScreenOpen: false },
+      },
+    )
+    await waitFor(() => expect(result.current.topUp.isPending).toBe(true))
+
+    rerender({ isOtherScreenOpen: true })
+    await act(async () => {
+      await result.current.topUp.complete()
+    })
+    expect(result.current.topUp.isComplete).toBe(true)
+
+    await waitPast(READ_DELAY_MS * 2)
+
+    expect(result.current.other.isComplete).toBe(true)
+    expect(result.current.topUp.isComplete).toBe(true)
+    expect(result.current.topUp.isPending).toBe(false)
+    expect(result.current.topUp.place).toBe("DONE")
   })
 })

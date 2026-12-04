@@ -4,6 +4,7 @@ import { CommonActions, useFocusEffect, useNavigation } from "@react-navigation/
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 import {
+  CardActivationOnAccountFragmentDoc,
   CardActivationQuery,
   CardActivationStep,
   CardType,
@@ -23,6 +24,7 @@ import {
   activationPlace,
   activationScreen,
   isStepDone,
+  routesPastFlow,
   routesTo,
   stepAfter,
 } from "@app/utils/card-activation"
@@ -60,6 +62,13 @@ gql`
 
   mutation cardActivationComplete {
     cardActivationComplete {
+      step
+      setupCompletedAt
+    }
+  }
+
+  fragment CardActivationOnAccount on ConsumerAccount {
+    cardActivation {
       step
       setupCompletedAt
     }
@@ -122,22 +131,15 @@ export const useCardActivation = ({
   const isPending = isActivationKnown && !isComplete
   const isWaiting = loading && data === undefined
 
-  /** A completed activation stays complete, as blink-card keeps it: a step update that
-   *  answers after the completion, still without its date, must not reopen it here. */
+  /** Written through the cache's own merge for the account's activation, which keeps a
+   *  completed one complete whichever answer lands after it. */
   const writeActivation = useCallback(
     (cache: ApolloCache<object>, activation: Activation) => {
       if (!account) return
-      cache.modify({
+      cache.writeFragment({
         id: cache.identify({ __typename: account.__typename, id: account.id }),
-        fields: {
-          cardActivation: (existing, { readField }) => {
-            const isCompleteInCache = Boolean(
-              existing && readField("setupCompletedAt", existing),
-            )
-            const wouldReopen = isCompleteInCache && !activation.setupCompletedAt
-            return wouldReopen ? existing : activation
-          },
-        },
+        fragment: CardActivationOnAccountFragmentDoc,
+        data: { __typename: account.__typename, cardActivation: activation },
       })
     },
     [account],
@@ -155,18 +157,23 @@ export const useCardActivation = ({
       },
     })
 
-  const show = useCallback(
-    (route: FlowRoute, routePlace: ActivationPlace, routeFacts: CardActivationFacts) => {
+  const resetStack = useCallback(
+    (stackFor: (routes: readonly FlowRoute[]) => FlowRoute[]) => {
       navigation.dispatch((state) => {
-        const routes = routesTo<FlowRoute>(state.routes, {
-          route,
-          place: routePlace,
-          facts: routeFacts,
-        })
+        const routes = stackFor(state.routes)
         return CommonActions.reset({ ...state, routes, index: routes.length - 1 })
       })
     },
     [navigation],
+  )
+
+  const show = useCallback(
+    (route: FlowRoute, routePlace: ActivationPlace, routeFacts: CardActivationFacts) => {
+      resetStack((routes) =>
+        routesTo(routes, { route, place: routePlace, facts: routeFacts }),
+      )
+    },
+    [resetStack],
   )
 
   const showPlace = useCallback(
@@ -226,7 +233,8 @@ export const useCardActivation = ({
   )
 
   /** One completion at a time: a second tap before the first answers would land the
-   *  member on the dashboard twice. */
+   *  member on the dashboard twice. Every flow screen goes once it is done, whether the
+   *  activation had been read yet or not. */
   const complete = useCallback(
     () =>
       run(async () => {
@@ -237,13 +245,11 @@ export const useCardActivation = ({
           toastShow({ message, LL })
           return
         }
-        if (!facts) {
-          navigation.replace("cardDashboardScreen")
-          return
-        }
-        showPlace(ACTIVATION_DONE, facts)
+        resetStack((routes) =>
+          routesPastFlow(routes, { name: activationScreen(ACTIVATION_DONE) }),
+        )
       }),
-    [run, completeActivation, facts, navigation, showPlace, LL],
+    [run, completeActivation, resetStack, LL],
   )
 
   const hasStepOnScreen = step !== undefined

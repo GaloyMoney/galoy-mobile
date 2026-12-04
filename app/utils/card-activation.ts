@@ -134,6 +134,20 @@ type FlowDestination<Route extends StackRoute> = {
   facts: CardActivationFacts
 }
 
+/** Where the flow's screens on top of the stack start. */
+const flowStartOf = (routes: readonly StackRoute[]): number => {
+  let flowStart = routes.length
+  while (flowStart > 0 && isFlowScreen(routes[flowStart - 1].name)) flowStart -= 1
+  return flowStart
+}
+
+/** The stack that shows `route` once the activation is done: every flow screen on top
+ *  goes, so going back never reopens a step. It needs no facts. */
+export const routesPastFlow = <Route extends StackRoute>(
+  routes: readonly Route[],
+  route: Route,
+): Route[] => [...routes.slice(0, flowStartOf(routes)), route]
+
 /**
  * The stack that shows `route` to a member at `place`. The flow's screens on top give
  * way to it: a step screen stays only while its step is still open and comes before
@@ -145,12 +159,10 @@ export const routesTo = <Route extends StackRoute>(
   routes: readonly Route[],
   { route, place, facts }: FlowDestination<Route>,
 ): Route[] => {
-  let flowStart = routes.length
-  while (flowStart > 0 && isFlowScreen(routes[flowStart - 1].name)) flowStart -= 1
+  if (place === ACTIVATION_DONE) return routesPastFlow(routes, route)
 
+  const flowStart = flowStartOf(routes)
   const underFlow = routes.slice(0, flowStart)
-  if (place === ACTIVATION_DONE) return [...underFlow, route]
-
   const openSteps = routes.slice(flowStart).filter(({ name }) => {
     const step = SCREEN_STEP[name]
     if (step === undefined) return false

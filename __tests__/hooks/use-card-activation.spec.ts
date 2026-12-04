@@ -1,7 +1,13 @@
+import { it } from "@jest/globals"
 import { act, renderHook } from "@testing-library/react-native"
 import { NavigationState } from "@react-navigation/native"
 
-import { CardActivationStep, CardStatus, CardType } from "@app/graphql/generated"
+import {
+  CardActivationOnAccountFragmentDoc,
+  CardActivationStep,
+  CardStatus,
+  CardType,
+} from "@app/graphql/generated"
 import { useCardActivation } from "@app/hooks/use-card-activation"
 import { activationScreen } from "@app/utils/card-activation"
 
@@ -77,7 +83,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
 
 type FakeCache = {
   identify: jest.Mock
-  modify: jest.Mock
+  writeFragment: jest.Mock
 }
 
 type CardRow = {
@@ -160,7 +166,7 @@ const routeNamesOf = (action: ResetAction) =>
 
 const fakeCache = (): FakeCache => ({
   identify: jest.fn(() => "ConsumerAccount:acct-1"),
-  modify: jest.fn(),
+  writeFragment: jest.fn(),
 })
 
 describe("useCardActivation", () => {
@@ -481,16 +487,29 @@ describe("useCardActivation", () => {
       })
     })
 
-    it("opens the dashboard with the activation unknown", async () => {
-      answerWith(undefined)
-      const { result } = renderHook(() => useCardActivation())
+    it.each([
+      ["not read yet", true],
+      ["unknown", false],
+    ])(
+      "leaves no flow screen behind the dashboard with the activation %s",
+      async (_, isReading) => {
+        answerWith(undefined, isReading)
+        const { result } = renderHook(() => useCardActivation())
 
-      await act(async () => {
-        await result.current.complete()
-      })
+        await act(async () => {
+          await result.current.complete()
+        })
 
-      expect(mockReplace).toHaveBeenCalledWith("cardDashboardScreen")
-    })
+        const action = resetOn([
+          "Primary",
+          "cardOnboardingApprovedScreen",
+          "cardActivationOrderOfferScreen",
+          "cardActivationTopUpScreen",
+        ])
+        expect(routeNamesOf(action)).toEqual(["Primary", "cardDashboardScreen"])
+        expect(mockReplace).not.toHaveBeenCalled()
+      },
+    )
 
     it("completes once while a completion is out", async () => {
       answerWith(
@@ -527,10 +546,6 @@ describe("useCardActivation", () => {
   })
 
   describe("the activation in the cache", () => {
-    /** What Apollo hands a field modifier: here, reading a field of the stored value. */
-    const modifierDetails = {
-      readField: (field: string, from?: Record<string, unknown>) => from?.[field],
-    }
     const activation = {
       __typename: "CardActivation" as const,
       step: CardActivationStep.Pin,
@@ -550,12 +565,11 @@ describe("useCardActivation", () => {
         __typename: "ConsumerAccount",
         id: "acct-1",
       })
-      expect(cache.modify).toHaveBeenCalledWith({
+      expect(cache.writeFragment).toHaveBeenCalledWith({
         id: "ConsumerAccount:acct-1",
-        fields: { cardActivation: expect.any(Function) },
+        fragment: CardActivationOnAccountFragmentDoc,
+        data: { __typename: "ConsumerAccount", cardActivation: activation },
       })
-      const { fields } = cache.modify.mock.calls[0][0]
-      expect(fields.cardActivation(undefined, modifierDetails)).toBe(activation)
     })
 
     it("writes the answer of the completion onto the member's account", () => {
@@ -566,22 +580,11 @@ describe("useCardActivation", () => {
 
       mockCompleteOptions?.update(cache, { data: { cardActivationComplete: completed } })
 
-      const { fields } = cache.modify.mock.calls[0][0]
-      expect(fields.cardActivation(activation, modifierDetails)).toBe(completed)
-    })
-
-    it("keeps a completed activation when an older step update answers after it", () => {
-      answerWith(dataWith())
-      renderHook(() => useCardActivation())
-      const cache = fakeCache()
-      const completed = { ...activation, setupCompletedAt: "2026-11-24T00:00:00Z" }
-
-      mockStepUpdateOptions?.update(cache, {
-        data: { cardActivationStepUpdate: activation },
-      })
-
-      const { fields } = cache.modify.mock.calls[0][0]
-      expect(fields.cardActivation(completed, modifierDetails)).toBe(completed)
+      expect(cache.writeFragment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: { __typename: "ConsumerAccount", cardActivation: completed },
+        }),
+      )
     })
 
     it("writes nothing without an answer or an account", () => {
@@ -595,7 +598,7 @@ describe("useCardActivation", () => {
         data: { cardActivationStepUpdate: activation },
       })
 
-      expect(cache.modify).not.toHaveBeenCalled()
+      expect(cache.writeFragment).not.toHaveBeenCalled()
     })
   })
 

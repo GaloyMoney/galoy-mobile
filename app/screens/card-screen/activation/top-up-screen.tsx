@@ -31,7 +31,9 @@ export const CardTopUpScreen: React.FC = () => {
     theme: { colors },
   } = useTheme()
   const { LL } = useI18nContext()
-  const { complete, isCompleting } = useCardActivation({
+  /** Skipping waits for the activation's first read, so the flow is completed from a
+   *  step that is known. */
+  const { complete, isCompleting, isWaiting } = useCardActivation({
     step: CardActivationStep.TopUp,
   })
 
@@ -49,6 +51,7 @@ export const CardTopUpScreen: React.FC = () => {
             title={LL.CardFlow.Activation.TopUp.skip()}
             onPress={complete}
             loading={isCompleting}
+            disabled={isWaiting}
           />
         </>
       }
