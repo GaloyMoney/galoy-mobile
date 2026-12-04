@@ -1,4 +1,4 @@
-import React, { useMemo } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import { TouchableOpacity, View } from "react-native"
 import { makeStyles, useTheme, Text } from "@rn-vui/themed"
 import { PanGestureHandler, ScrollView } from "react-native-gesture-handler"
@@ -53,6 +53,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const toCurrency = settlementCurrencyOf(toBalance)
   const isCardTopUp = toBalance === CARD
   const isCardWithdrawal = fromBalance === CARD
+  const isCardMove = isCardTopUp || isCardWithdrawal
   /** Sats into or out of a bitcoin Card Balance move as they are, so the amount on the
    *  other side is exact rather than an estimate (design 160). */
   const isSameCurrency = fromCurrency === toCurrency
@@ -126,6 +127,20 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const cardTopUp = useCardTopUp({ onSuccess: navigateToSuccess })
   const cardWithdrawal = useCardWithdrawal({ onSuccess: navigateToSuccess })
 
+  /** A card move's sats, priced once when the confirmation opens. A retry after a lost
+   *  answer then goes out with the same sats, so it pays the same invoice or asks for the
+   *  same withdrawal instead of reading as a new move when the price has moved. */
+  const [cardMoveSats, setCardMoveSats] = useState<number>()
+  const isCardMovePriced = cardMoveSats !== undefined
+  /** A price that can't convert the amount yet gives no sats, and the next one is tried. */
+  useEffect(() => {
+    if (!isCardMove || isCardMovePriced || !convertMoneyAmount) return
+    const sats = convertMoneyAmount(moneyAmount, WalletCurrency.Btc).amount
+    const isPriceable = Number.isFinite(sats)
+    if (isPriceable) setCardMoveSats(sats)
+  }, [isCardMove, isCardMovePriced, convertMoneyAmount, moneyAmount])
+  const isCardMovePricing = isCardMove && !isCardMovePriced
+
   const activeConversion = (() => {
     if (isSelfCustodial) return nonCustodialConversion
     if (isCardTopUp) return cardTopUp
@@ -151,8 +166,11 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const fromWallet = walletOf(fromCurrency)
   const toWallet = walletOf(toCurrency)
 
-  const fromAmount = convertMoneyAmount(moneyAmount, fromCurrency)
-  const toAmount = convertMoneyAmount(moneyAmount, toCurrency)
+  /** A card move goes out in the sats priced on open, any other move in the amount
+   *  entered. */
+  const movedAmount = isCardMovePriced ? toBtcMoneyAmount(cardMoveSats) : moneyAmount
+  const fromAmount = convertMoneyAmount(movedAmount, fromCurrency)
+  const toAmount = convertMoneyAmount(movedAmount, toCurrency)
 
   const balanceLabels: Record<TransferBalance, string> = {
     [WalletCurrency.Btc]: LL.common.bitcoin(),
@@ -162,7 +180,13 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const fromWalletLabel = balanceLabels[fromBalance]
   const toWalletLabel = balanceLabels[toBalance]
 
-  const fromWalletBalanceFormatted = formatMoneyAmount({ moneyAmount: fromAmount })
+  /** A top-up from the Dollar wallet fixes the sats, and the wallet pays them at its own
+   *  rate, so the dollars it takes are an estimate. */
+  const isFromAmountApproximate = isCardTopUp && !isSameCurrency
+  const fromWalletBalanceFormatted = formatMoneyAmount({
+    moneyAmount: fromAmount,
+    isApproximate: isFromAmountApproximate,
+  })
   const fromSatsFormatted =
     fromCurrency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd
       ? null
@@ -171,7 +195,9 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           isApproximate: true,
         })
 
-  const isToAmountApproximate = !isSameCurrency
+  /** The sats a top-up of the card buys are fixed, so they are exact like any sats moved
+   *  as they are. */
+  const isToAmountApproximate = !isSameCurrency && !isCardTopUp
   const toWalletBalanceFormatted = formatMoneyAmount({
     moneyAmount: toAmount,
     isApproximate: isToAmountApproximate,
@@ -185,6 +211,15 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
         isApproximate: true,
       })
     : null
+
+  /** The estimate on screen: the receiving side, or the dollars a top-up of the card
+   *  takes. */
+  const isEstimateShown = isToAmountApproximate || isFromAmountApproximate
+  const estimateCurrency = isFromAmountApproximate ? fromCurrency : toCurrency
+  const isBitcoinEstimate = estimateCurrency === WalletCurrency.Btc
+  const estimateInfo = isBitcoinEstimate
+    ? LL.ConversionConfirmationScreen.infoBitcoin()
+    : LL.ConversionConfirmationScreen.infoDollar()
 
   const payWallet = async () => {
     if (isSelfCustodial) {
@@ -219,7 +254,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     !nonCustodialConversion.canExecute &&
     !nonCustodialConversion.hasQuoteError
 
-  const isSliderDisabled = isLoading || isSelfCustodialQuotePending
+  const isSliderDisabled = isLoading || isSelfCustodialQuotePending || isCardMovePricing
 
   return (
     <Screen>
@@ -279,13 +314,9 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
             hasError={nonCustodialConversion.hasQuoteError}
           />
         )}
-        {isToAmountApproximate && (
+        {isEstimateShown && (
           <View style={styles.infoContainer}>
-            <Text style={styles.conversionInfoFieldTitle}>
-              {toCurrency === WalletCurrency.Btc
-                ? LL.ConversionConfirmationScreen.infoBitcoin()
-                : LL.ConversionConfirmationScreen.infoDollar()}
-            </Text>
+            <Text style={styles.conversionInfoFieldTitle}>{estimateInfo}</Text>
           </View>
         )}
         {visibleErrorMessage && (

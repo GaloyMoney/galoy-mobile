@@ -933,7 +933,9 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
       },
     }) as const
 
-  const renderWith = (route: ReturnType<typeof routeFor>) =>
+  const renderWith = (
+    route: React.ComponentProps<typeof ConversionConfirmationScreen>["route"],
+  ) =>
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
@@ -994,7 +996,8 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
   it("tops the card up from the Dollar wallet with the sats the amount buys", async () => {
     renderWith(routeFor("USD", "CARD"))
 
-    expect(screen.getByText(LL.ConversionConfirmationScreen.infoBitcoin())).toBeTruthy()
+    expect(screen.getByText(LL.ConversionConfirmationScreen.infoDollar())).toBeTruthy()
+    expect(screen.queryByText(LL.ConversionConfirmationScreen.infoBitcoin())).toBeNull()
     fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
@@ -1009,6 +1012,153 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
         walletId: "usd-wallet-id",
         amountSats: 21420,
       })
+    })
+  })
+
+  it("marks the dollars a top-up takes as the estimate, and its sats as exact", () => {
+    const marksEstimates = ({
+      moneyAmount,
+      isApproximate,
+    }: {
+      moneyAmount: { amount: number; currency?: string }
+      isApproximate?: boolean
+    }) => `${isApproximate ? "~ " : ""}${moneyAmount.currency} ${moneyAmount.amount}`
+    displayCurrencyMock.mockImplementation(() => ({
+      displayCurrency: "USD",
+      formatMoneyAmount: marksEstimates,
+      moneyAmountToDisplayCurrencyString: marksEstimates,
+    }))
+    renderWith(routeFor("USD", "CARD"))
+
+    expect(screen.getByText("~ USD 21420")).toBeTruthy()
+    expect(screen.getByText("BTC 21420")).toBeTruthy()
+  })
+
+  describe("when the price moves while the confirmation is open", () => {
+    const plainPriceConversion = priceConversionMock.getMockImplementation()
+    let satsPerCent = 10
+
+    beforeEach(() => {
+      satsPerCent = 10
+      priceConversionMock.mockImplementation(() => ({
+        convertMoneyAmount: (
+          moneyAmount: { amount: number; currency: string; currencyCode?: string },
+          toCurrency: WalletCurrency,
+        ) => {
+          const isCentsToSats =
+            moneyAmount.currency === WalletCurrency.Usd &&
+            toCurrency === WalletCurrency.Btc
+          const amount = isCentsToSats
+            ? moneyAmount.amount * satsPerCent
+            : moneyAmount.amount
+          return { amount, currency: toCurrency, currencyCode: toCurrency }
+        },
+        displayCurrency: "USD",
+        toDisplayMoneyAmount: () => ({ amount: 1, currency: "USD" }),
+        usdPerSat: "0.00000001",
+      }))
+    })
+
+    afterEach(() => {
+      if (plainPriceConversion)
+        priceConversionMock.mockImplementation(plainPriceConversion)
+    })
+
+    const dollarRoute = (toBalance: "CARD" | "BTC", fromBalance: "USD" | "CARD") =>
+      ({
+        key: "conversionConfirmation",
+        name: "conversionConfirmation",
+        params: {
+          fromBalance,
+          toBalance,
+          moneyAmount: {
+            amount: 500,
+            currency: WalletCurrency.Usd,
+            currencyCode: WalletCurrency.Usd,
+          },
+        },
+      }) as const
+
+    const swipe = (fromWallet: string, toWallet: string) =>
+      fireEvent.press(
+        screen.getByText(
+          LL.ConversionConfirmationScreen.transferButtonText({ fromWallet, toWallet }),
+        ),
+      )
+
+    it("retries a top-up with the sats priced when it opened", async () => {
+      const route = dollarRoute("CARD", "USD")
+      renderWith(route)
+      swipe(LL.common.dollar(), LL.common.card())
+      await waitFor(() => {
+        expect(mockCardTopUpExecute).toHaveBeenCalledTimes(1)
+      })
+
+      satsPerCent = 12
+      screen.rerender(
+        <ContextForScreen>
+          <ConversionConfirmationScreen route={route} />
+        </ContextForScreen>,
+      )
+      swipe(LL.common.dollar(), LL.common.card())
+
+      await waitFor(() => {
+        expect(mockCardTopUpExecute).toHaveBeenCalledTimes(2)
+      })
+      expect(mockCardTopUpExecute).toHaveBeenNthCalledWith(1, {
+        walletId: "usd-wallet-id",
+        amountSats: 5000,
+      })
+      expect(mockCardTopUpExecute).toHaveBeenNthCalledWith(2, {
+        walletId: "usd-wallet-id",
+        amountSats: 5000,
+      })
+    })
+
+    it("waits for a price that converts the amount before the move can go out", async () => {
+      satsPerCent = NaN
+      const route = dollarRoute("CARD", "USD")
+      renderWith(route)
+      swipe(LL.common.dollar(), LL.common.card())
+      expect(mockCardTopUpExecute).not.toHaveBeenCalled()
+
+      satsPerCent = 10
+      screen.rerender(
+        <ContextForScreen>
+          <ConversionConfirmationScreen route={route} />
+        </ContextForScreen>,
+      )
+      swipe(LL.common.dollar(), LL.common.card())
+
+      await waitFor(() => {
+        expect(mockCardTopUpExecute).toHaveBeenCalledWith({
+          walletId: "usd-wallet-id",
+          amountSats: 5000,
+        })
+      })
+    })
+
+    it("retries a move off the card with the sats priced when it opened", async () => {
+      const route = dollarRoute("BTC", "CARD")
+      renderWith(route)
+      swipe(LL.common.card(), LL.common.bitcoin())
+      await waitFor(() => {
+        expect(mockCardWithdrawalExecute).toHaveBeenCalledTimes(1)
+      })
+
+      satsPerCent = 12
+      screen.rerender(
+        <ContextForScreen>
+          <ConversionConfirmationScreen route={route} />
+        </ContextForScreen>,
+      )
+      swipe(LL.common.card(), LL.common.bitcoin())
+
+      await waitFor(() => {
+        expect(mockCardWithdrawalExecute).toHaveBeenCalledTimes(2)
+      })
+      expect(mockCardWithdrawalExecute).toHaveBeenNthCalledWith(1, { amountSats: 5000 })
+      expect(mockCardWithdrawalExecute).toHaveBeenNthCalledWith(2, { amountSats: 5000 })
     })
   })
 
