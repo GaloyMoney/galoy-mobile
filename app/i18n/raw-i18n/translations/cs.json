@@ -2489,7 +2489,7 @@
       "acceptFee": "Přijmout poplatek"
     },
     "copiedDestination": "Cíl zkopírován do schránky",
-    "pendingTitle": "Transakce čeká na vyřízení",
+    "pendingTitle": "Transakce čeká na potvrzení",
     "pendingBody": "Chvíli strpení, brzy by měla projít.",
     "copySuccessMessage": "Zkopírovat zprávu o úspěchu do schránky",
     "openSuccessUrl": "Otevřít URL úspěchu v prohlížeči",

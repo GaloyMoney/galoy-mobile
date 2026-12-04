@@ -2489,7 +2489,7 @@
       "acceptFee": "Prijať poplatok"
     },
     "copiedDestination": "Cieľ bol skopírovaný do schránky",
-    "pendingTitle": "Transakcia čaká na spracovanie",
+    "pendingTitle": "Transakcia čaká na potvrdenie",
     "pendingBody": "Chvíľu strpenia, čoskoro by mala prejsť.",
     "copySuccessMessage": "Skopírovať správu do schránky",
     "openSuccessUrl": "Otvoriť URL adresu v prehliadači",
