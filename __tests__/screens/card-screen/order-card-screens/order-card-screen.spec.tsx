@@ -428,6 +428,45 @@ describe("OrderCardScreen", () => {
       expect(mockUseCardActivation).toHaveBeenCalledWith(undefined)
     })
 
+    it("places the order once while the confirmation waits for the activation's first read", async () => {
+      let showConfirmation: () => void = () => undefined
+      mockShowOrderPlaced.mockReturnValue(
+        new Promise<void>((resolve) => {
+          showConfirmation = resolve
+        }),
+      )
+      mockUseCardActivation.mockReturnValue({
+        isPending: false,
+        isWaiting: true,
+        showOrderPlaced: mockShowOrderPlaced,
+      })
+      const { getByText, getByRole } = render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+      await advanceToStep2(getByText)
+      const placeOrder = getByRole("button", { name: "Place order" })
+
+      await act(async () => {
+        fireEvent.press(placeOrder)
+        fireEvent.press(placeOrder)
+      })
+      expect(placeOrder).toBeDisabled()
+      await act(async () => {
+        fireEvent.press(placeOrder)
+      })
+
+      expect(mockCreateCard).toHaveBeenCalledTimes(1)
+      expect(mockShowOrderPlaced).toHaveBeenCalledTimes(1)
+
+      await act(async () => {
+        showConfirmation()
+      })
+    })
+
     it("does not navigate when createCard fails", async () => {
       mockCreateCard.mockResolvedValue(null)
 
