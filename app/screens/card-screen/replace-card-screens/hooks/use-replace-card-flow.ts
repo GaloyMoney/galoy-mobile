@@ -69,6 +69,19 @@ export const useReplaceCardFlow = ({
     initialAddress ?? EMPTY_ADDRESS,
   )
   const isCompleteRef = useRef(false)
+  /** True once the flow holds the registered address or the member made a choice. */
+  const isAddressChosenRef = useRef(initialAddress !== null)
+
+  /** The registered address can arrive after the first render, while the screen still
+   *  loads: the flow takes it then, once, unless the member already chose. */
+  useEffect(() => {
+    if (isAddressChosenRef.current) return
+    if (!initialAddress) return
+
+    isAddressChosenRef.current = true
+    setUseRegisteredAddress(true)
+    setCustomAddress(initialAddress)
+  }, [initialAddress])
 
   const currentStep = stepOrder[currentStepIndex]
   const stepNumber = currentStepIndex + 1
@@ -85,7 +98,13 @@ export const useReplaceCardFlow = ({
   }, [currentStepIndex])
 
   const toggleUseRegisteredAddress = useCallback(() => {
+    isAddressChosenRef.current = true
     setUseRegisteredAddress((prev) => !prev)
+  }, [])
+
+  const updateCustomAddress = useCallback((address: ShippingAddress) => {
+    isAddressChosenRef.current = true
+    setCustomAddress(address)
   }, [])
 
   const completeFlow = useCallback(() => {
@@ -116,7 +135,7 @@ export const useReplaceCardFlow = ({
     setSelectedIssue,
     setSelectedDelivery,
     toggleUseRegisteredAddress,
-    setCustomAddress,
+    setCustomAddress: updateCustomAddress,
     goToNextStep,
     completeFlow,
   }

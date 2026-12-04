@@ -11,9 +11,11 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toastShow } from "@app/utils/toast"
 
 import { useCardData } from "@app/hooks"
+import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
 import { Delivery, EMPTY_ADDRESS } from "../types"
+import { isAddressValid } from "../utils"
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
   useLockCard,
@@ -43,12 +45,14 @@ export const ReplaceCardScreen: React.FC = () => {
   const route = useRoute<RouteProp<RootStackParamList, "replaceCardScreen">>()
   const { cardId } = route.params
 
-  const { card, loading: cardLoading } = useCardData()
-  const { initialAddress, loading: addressLoading } = useShippingAddressData()
+  const { card, cards, loading: cardLoading } = useCardData()
+  const { initialAddress, phone, loading: addressLoading } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
   const { lockCard, loading: lockLoading } = useLockCard()
 
-  const isVirtualCard = card?.cardType === CardType.Virtual
+  /** The card being replaced, which need not be the account's first one. */
+  const replacedCard = cards?.find(({ id }) => id === cardId) ?? card
+  const isVirtualCard = replacedCard?.cardType === CardType.Virtual
 
   const {
     currentStep,
@@ -76,6 +80,26 @@ export const ReplaceCardScreen: React.FC = () => {
     () => initialAddress ?? EMPTY_ADDRESS,
     [initialAddress],
   )
+  const hasRegisteredAddress = initialAddress !== null
+
+  /** A virtual card ships nothing, yet blink-card takes an address: the registered one. */
+  const isRegisteredAddressSent = isVirtualCard || state.useRegisteredAddress
+  const shippingAddress = isRegisteredAddressSent
+    ? registeredAddress
+    : state.customAddress
+  const isCustomAddressValid = useMemo(
+    () => isAddressValid(state.customAddress, { checkFullName: false }),
+    [state.customAddress],
+  )
+  /** The registered address only has to exist; a typed one has to pass the form's checks. */
+  const isShippingAddressReady = isRegisteredAddressSent
+    ? hasRegisteredAddress
+    : isCustomAddressValid
+  const hasPhoneNumber = phone !== ""
+  /** Everything the request sends: the address and the courier's phone. */
+  const isRequestReady = isShippingAddressReady && hasPhoneNumber
+  const isDeliveryContinueDisabled = !state.selectedDelivery || !isRequestReady
+  const isSubmitDisabled = !isRequestReady
 
   const handleReportIssueContinue = useCallback(async () => {
     if (!state.selectedIssue) return
@@ -92,8 +116,17 @@ export const ReplaceCardScreen: React.FC = () => {
   }, [state.selectedIssue, lockCard, cardId, goToNextStep])
 
   const handleSubmit = useCallback(async () => {
-    const result = await replaceCard(cardId)
-    if (!result) {
+    if (!state.selectedIssue) return
+    /** Fails closed on the same check that enables the buttons. */
+    if (!isRequestReady) return
+
+    const isRequested = await replaceCard({
+      cardId,
+      issue: state.selectedIssue,
+      shippingAddress,
+      phoneNumber: phone,
+    })
+    if (!isRequested) {
       if (state.selectedIssue !== Issue.Damaged) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
@@ -111,18 +144,29 @@ export const ReplaceCardScreen: React.FC = () => {
       navigateTo: "cardDashboardScreen",
       iconName: "delivery",
       iconColor: colors.success,
-      lastFour: result.lastFour,
-      cardId: result.id,
+      /** blink-card keeps the request and makes the new card later: none to show yet. */
+      showCard: false,
+      showAddToWallet: false,
     })
   }, [
     replaceCard,
     cardId,
     state.selectedIssue,
+    isRequestReady,
+    shippingAddress,
+    phone,
     completeFlow,
     navigation,
     LL,
     colors.success,
   ])
+
+  /** A second tap can land before the loading state disables the button. */
+  const { run: runSubmitOnce } = useInFlightGuard()
+  const submitOnce = useCallback(
+    () => runSubmitOnce(handleSubmit),
+    [runSubmitOnce, handleSubmit],
+  )
 
   const loading = replaceLoading || lockLoading
 
@@ -148,7 +192,7 @@ export const ReplaceCardScreen: React.FC = () => {
             ? LL.common.continue()
             : LL.CardFlow.ReplaceCard.Delivery.chooseDeliverySpeed(),
           onButtonPress: goToNextStep,
-          isButtonDisabled: !state.selectedDelivery,
+          isButtonDisabled: isDeliveryContinueDisabled,
         }
       case Step.Confirm:
         return {
@@ -157,8 +201,8 @@ export const ReplaceCardScreen: React.FC = () => {
           title: LL.CardFlow.ReplaceCard.Confirm.title(),
           subtitle: LL.CardFlow.ReplaceCard.Confirm.subtitle(),
           buttonLabel: LL.CardFlow.ReplaceCard.Confirm.submitRequest(),
-          onButtonPress: handleSubmit,
-          isButtonDisabled: false,
+          onButtonPress: submitOnce,
+          isButtonDisabled: isSubmitDisabled,
         }
     }
   }, [
@@ -168,8 +212,10 @@ export const ReplaceCardScreen: React.FC = () => {
     handleReportIssueContinue,
     state.selectedIssue,
     state.selectedDelivery,
+    isDeliveryContinueDisabled,
     goToNextStep,
-    handleSubmit,
+    submitOnce,
+    isSubmitDisabled,
   ])
 
   const stepContent = useMemo((): React.ReactNode => {
@@ -186,7 +232,7 @@ export const ReplaceCardScreen: React.FC = () => {
           <DeliveryStep
             selectedDelivery={state.selectedDelivery}
             onSelectDelivery={setSelectedDelivery}
-            hasRegisteredAddress={initialAddress !== null}
+            hasRegisteredAddress={hasRegisteredAddress}
             registeredAddress={registeredAddress}
             useRegisteredAddress={state.useRegisteredAddress}
             onToggleUseRegisteredAddress={toggleUseRegisteredAddress}
@@ -210,7 +256,7 @@ export const ReplaceCardScreen: React.FC = () => {
     state,
     setSelectedIssue,
     setSelectedDelivery,
-    initialAddress,
+    hasRegisteredAddress,
     registeredAddress,
     toggleUseRegisteredAddress,
     setCustomAddress,

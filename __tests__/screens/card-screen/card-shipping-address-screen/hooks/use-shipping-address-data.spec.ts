@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import { renderHook } from "@testing-library/react-hooks"
 
 import { useShippingAddressData } from "@app/screens/card-screen/card-shipping-address-screen/hooks/use-shipping-address-data"
@@ -121,6 +122,67 @@ describe("useShippingAddressData", () => {
     expect(result.current.initialAddress?.firstName).toBe("")
     expect(result.current.initialAddress?.lastName).toBe("")
     expect(result.current.initialAddress?.line2).toBe("")
+  })
+
+  describe("phone", () => {
+    const withPhones = ({
+      accountPhone,
+      shippingAddress,
+    }: {
+      accountPhone: string | null
+      shippingAddress: typeof mockShippingAddress | null
+    }) => ({
+      me: {
+        ...mockData.me,
+        phone: accountPhone,
+        defaultAccount: {
+          ...mockData.me.defaultAccount,
+          cards: [{ id: "card-1", shippingAddress }],
+        },
+      },
+    })
+
+    it("is the account's phone", () => {
+      mockUsePersonalDetailsQuery.mockReturnValue({
+        data: withPhones({
+          accountPhone: "+15555550100",
+          shippingAddress: mockShippingAddress,
+        }),
+        loading: false,
+        error: undefined,
+      })
+
+      const { result } = renderHook(() => useShippingAddressData())
+
+      expect(result.current.phone).toBe("+15555550100")
+    })
+
+    it.each([null, ""])(
+      "falls back to the phone the card last shipped with when the account's is %p",
+      (accountPhone) => {
+        mockUsePersonalDetailsQuery.mockReturnValue({
+          data: withPhones({ accountPhone, shippingAddress: mockShippingAddress }),
+          loading: false,
+          error: undefined,
+        })
+
+        const { result } = renderHook(() => useShippingAddressData())
+
+        expect(result.current.phone).toBe("+1234567890")
+      },
+    )
+
+    it("is empty when neither the account nor the card has one", () => {
+      mockUsePersonalDetailsQuery.mockReturnValue({
+        data: withPhones({ accountPhone: null, shippingAddress: null }),
+        loading: false,
+        error: undefined,
+      })
+
+      const { result } = renderHook(() => useShippingAddressData())
+
+      expect(result.current.phone).toBe("")
+    })
   })
 
   it("returns null when no shipping address exists", () => {

@@ -32,6 +32,7 @@ gql`
               postalCode
               country
               countryCode
+              phoneNumber
             }
           }
         }
