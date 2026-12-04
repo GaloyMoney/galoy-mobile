@@ -365,6 +365,10 @@ type PersistentState_24 = Omit<PersistentState_23, "schemaVersion"> & {
   // device, since it is about the person; a logout resets it with the rest of the state.
   // Optional and unset reads as "not yet", so it needs no schema bump.
   hasLearnedAmountSlider?: boolean
+  // The phone's language the app sent core for each member on Default, by core user id,
+  // so core holding it still reads as Default rather than as a pick. Optional and unset
+  // reads as "nothing sent", so it needs no schema bump.
+  phoneLanguageSentByUserId?: Record<string, string>
 }
 
 const migrate24ToCurrent = (state: PersistentState_24): Promise<PersistentState> =>
