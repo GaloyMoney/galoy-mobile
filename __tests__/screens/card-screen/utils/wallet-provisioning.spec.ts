@@ -23,6 +23,14 @@ const fetchProvisioningData = (cardId: string) => mockFetchProvisioningData(card
 const mockConfirm = jest.fn()
 const confirm = (cardId: string) => mockConfirm(cardId)
 
+/** An add asked for by a screen, which says whether it is still in front with the card. */
+const askedBy = (isAskerInFront: () => boolean) => ({
+  fetchData: fetchProvisioningData,
+  confirm,
+  isAskerInFront,
+})
+const askedInFront = askedBy(() => true)
+
 const mockGetMeaWalletSdk = jest.fn()
 jest.mock("@app/screens/card-screen/utils/meawallet-sdk", () => ({
   getMeaWalletSdk: () => mockGetMeaWalletSdk(),
@@ -129,9 +137,7 @@ describe("addCardToWallet", () => {
   it("records the card with blink-card once the wallet takes it", async () => {
     mockGetMeaWalletSdk.mockResolvedValue(fakeSdk())
 
-    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
-      WalletAddResult.Added,
-    )
+    await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Added)
     expect(mockConfirm).toHaveBeenCalledWith("card-1")
   })
 
@@ -145,7 +151,7 @@ describe("addCardToWallet", () => {
     )
     mockGetMeaWalletSdk.mockResolvedValue(sdk)
 
-    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
+    await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
       WalletAddResult.Cancelled,
     )
     expect(mockConfirm).not.toHaveBeenCalled()
@@ -155,7 +161,7 @@ describe("addCardToWallet", () => {
     mockGetMeaWalletSdk.mockResolvedValue(fakeSdk())
     mockConfirm.mockRejectedValue(new Error("blink-card unreachable"))
 
-    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
+    await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
       WalletAddResult.Unconfirmed,
     )
     expect(mockRecordAppError).toHaveBeenCalledWith(new Error("blink-card unreachable"))
@@ -165,9 +171,7 @@ describe("addCardToWallet", () => {
     const sdk = fakeSdk()
     mockGetMeaWalletSdk.mockResolvedValue(sdk)
 
-    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
-      WalletAddResult.Added,
-    )
+    await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Added)
     expect(mockFetchProvisioningData).toHaveBeenCalledWith("card-1")
     expect(sdk.cardWithSecret).toHaveBeenCalledWith("processor-1", "secret-1")
     expect(mockRecordAppError).not.toHaveBeenCalled()
@@ -176,7 +180,7 @@ describe("addCardToWallet", () => {
   it("fails and reports when the build carries no device wallet SDK", async () => {
     mockGetMeaWalletSdk.mockResolvedValue(null)
 
-    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).rejects.toThrow(
+    await expect(addCardToWallet(card, askedInFront)).rejects.toThrow(
       "This build carries no device wallet SDK",
     )
     expect(mockFetchProvisioningData).not.toHaveBeenCalled()
@@ -189,7 +193,7 @@ describe("addCardToWallet", () => {
     mockGetMeaWalletSdk.mockResolvedValue(fakeSdk())
     mockFetchProvisioningData.mockRejectedValue(new Error("provisioning unavailable"))
 
-    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).rejects.toThrow(
+    await expect(addCardToWallet(card, askedInFront)).rejects.toThrow(
       "provisioning unavailable",
     )
     expect(mockRecordAppError).toHaveBeenCalledTimes(1)
@@ -204,8 +208,8 @@ describe("addCardToWallet", () => {
       const pending = deferredProvisioning()
       mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
 
-      const first = addCardToWallet(card, fetchProvisioningData, confirm)
-      const second = addCardToWallet(card, fetchProvisioningData, confirm)
+      const first = addCardToWallet(card, askedInFront)
+      const second = addCardToWallet(card, askedInFront)
       pending.resolve(provisioning)
 
       await expect(Promise.all([first, second])).resolves.toEqual([
@@ -220,8 +224,8 @@ describe("addCardToWallet", () => {
       const pending = deferredProvisioning()
       mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
 
-      const first = addCardToWallet(card, fetchProvisioningData, confirm)
-      const second = addCardToWallet(card, fetchProvisioningData, confirm)
+      const first = addCardToWallet(card, askedInFront)
+      const second = addCardToWallet(card, askedInFront)
       expect(second).toBe(first)
 
       pending.reject(new Error("provisioning unavailable"))
@@ -233,20 +237,20 @@ describe("addCardToWallet", () => {
       const pending = deferredProvisioning()
       mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
 
-      const first = addCardToWallet(card, fetchProvisioningData, confirm)
-      await expect(
-        addCardToWallet(otherCard, fetchProvisioningData, confirm),
-      ).resolves.toBe(WalletAddResult.Busy)
+      const first = addCardToWallet(card, askedInFront)
+      await expect(addCardToWallet(otherCard, askedInFront)).resolves.toBe(
+        WalletAddResult.Busy,
+      )
 
       pending.resolve(provisioning)
       await expect(first).resolves.toBe(WalletAddResult.Added)
     })
 
     it("starts a new add once the previous one settles", async () => {
-      const first = addCardToWallet(card, fetchProvisioningData, confirm)
+      const first = addCardToWallet(card, askedInFront)
       await expect(first).resolves.toBe(WalletAddResult.Added)
 
-      const second = addCardToWallet(otherCard, fetchProvisioningData, confirm)
+      const second = addCardToWallet(otherCard, askedInFront)
 
       expect(second).not.toBe(first)
       await expect(second).resolves.toBe(WalletAddResult.Added)
@@ -256,13 +260,87 @@ describe("addCardToWallet", () => {
       mockFetchProvisioningData.mockRejectedValueOnce(
         new Error("provisioning unavailable"),
       )
-      const first = addCardToWallet(card, fetchProvisioningData, confirm)
+      const first = addCardToWallet(card, askedInFront)
       await expect(first).rejects.toThrow()
 
-      await expect(
-        addCardToWallet(otherCard, fetchProvisioningData, confirm),
-      ).resolves.toBe(WalletAddResult.Added)
+      await expect(addCardToWallet(otherCard, askedInFront)).resolves.toBe(
+        WalletAddResult.Added,
+      )
     })
+  })
+})
+
+describe("addCardToWallet once the screen that asked is no longer in front", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockFetchProvisioningData.mockResolvedValue(provisioning)
+    mockConfirm.mockResolvedValue(undefined)
+  })
+
+  it("opens no wallet sheet and records nothing", async () => {
+    const sdk = fakeSdk()
+    mockGetMeaWalletSdk.mockResolvedValue(sdk)
+    const pending = deferredProvisioning()
+    mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
+    let isInFront = true
+
+    const add = addCardToWallet(
+      card,
+      askedBy(() => isInFront),
+    )
+    isInFront = false
+    pending.resolve(provisioning)
+
+    await expect(add).resolves.toBe(WalletAddResult.Stale)
+    expect(sdk.applePay.initializeOemTokenization).not.toHaveBeenCalled()
+    expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
+    expect(mockConfirm).not.toHaveBeenCalled()
+  })
+
+  it("still opens the sheet for another screen that joined and is in front", async () => {
+    const sdk = fakeSdk()
+    mockGetMeaWalletSdk.mockResolvedValue(sdk)
+    const pending = deferredProvisioning()
+    mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
+    let isFirstInFront = true
+
+    const first = addCardToWallet(
+      card,
+      askedBy(() => isFirstInFront),
+    )
+    const second = addCardToWallet(card, askedInFront)
+    isFirstInFront = false
+    pending.resolve(provisioning)
+
+    await expect(Promise.all([first, second])).resolves.toEqual([
+      WalletAddResult.Added,
+      WalletAddResult.Added,
+    ])
+    expect(sdk.applePay.showAddPaymentPassView).toHaveBeenCalledTimes(1)
+    expect(mockConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  it("is not kept coming by a record that joined it", async () => {
+    const sdk = fakeSdk()
+    mockGetMeaWalletSdk.mockResolvedValue(sdk)
+    const pending = deferredProvisioning()
+    mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
+    let isInFront = true
+
+    const add = addCardToWallet(
+      card,
+      askedBy(() => isInFront),
+    )
+    const record = confirmCardInWallet(card, confirm)
+    isInFront = false
+    pending.resolve(provisioning)
+
+    await expect(Promise.all([add, record])).resolves.toEqual([
+      WalletAddResult.Stale,
+      WalletAddResult.Stale,
+    ])
+    expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
+    expect(mockConfirm).not.toHaveBeenCalled()
   })
 })
 
@@ -296,7 +374,7 @@ describe("confirmCardInWallet", () => {
     const pending = deferredProvisioning()
     mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
 
-    const add = addCardToWallet(card, fetchProvisioningData, confirm)
+    const add = addCardToWallet(card, askedInFront)
     const record = confirmCardInWallet(card, confirm)
     pending.resolve(provisioning)
 
@@ -310,7 +388,7 @@ describe("confirmCardInWallet", () => {
     const pending = deferredProvisioning()
     mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
 
-    const add = addCardToWallet(otherCard, fetchProvisioningData, confirm)
+    const add = addCardToWallet(otherCard, askedInFront)
 
     await expect(confirmCardInWallet(card, confirm)).resolves.toBe(WalletAddResult.Busy)
     pending.resolve(provisioning)

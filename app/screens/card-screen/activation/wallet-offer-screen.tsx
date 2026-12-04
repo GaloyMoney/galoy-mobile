@@ -19,11 +19,13 @@ export const CardWalletOfferScreen: React.FC = () => {
   const { isPending, moveOn } = useCardActivation({
     step: CardActivationStep.OfferOtherWay,
   })
-  const { canAddToWallet, isWalletUnavailable, isAdding, addToWallet } = useAddToWallet(
-    card?.id,
-    card?.lastFour,
-  )
+  const { canAddToWallet, isWalletUnavailable, isWalletPending, isAdding, addToWallet } =
+    useAddToWallet(card?.id, card?.lastFour)
   const hasPassedOverRef = useRef(false)
+  /** A card Google is still provisioning is an add the wallet is still running: Skip
+   *  waits for it, so a card that lands in the wallet is recorded before the member goes
+   *  on, and one that does not comes back to the offer. */
+  const isWalletAddRunning = isAdding || isWalletPending
 
   /** A phone whose wallet cannot take the card has nothing to offer here, so the member
    *  goes on as if they had skipped it. Only once the activation is read: moving on
@@ -62,7 +64,7 @@ export const CardWalletOfferScreen: React.FC = () => {
       isFrozen={isFrozen}
       showAddToWallet={canAddToWallet}
       onAddToWallet={handleAddToWallet}
-      isAddingToWallet={isAdding}
+      isAddingToWallet={isWalletAddRunning}
     />
   )
 }

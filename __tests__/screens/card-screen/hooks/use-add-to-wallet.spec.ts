@@ -32,8 +32,10 @@ jest.mock("@app/screens/card-screen/utils/wallet-provisioning", () => ({
 }))
 
 let mockIsFocused = true
+/** One navigation object per screen, as react-navigation keeps it across draws. */
+const mockNavigation = { isFocused: () => mockIsFocused }
 jest.mock("@react-navigation/native", () => ({
-  useNavigation: () => ({ isFocused: () => mockIsFocused }),
+  useNavigation: () => mockNavigation,
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -257,6 +259,21 @@ describe("useAddToWallet", () => {
       expect(result.current.canAddToWallet).toBe(false)
     })
 
+    it("keeps the record retry when the add it joined came too late to open", async () => {
+      mockConfirmCardInWallet
+        .mockResolvedValueOnce(WalletAddResult.Unconfirmed)
+        .mockResolvedValueOnce(WalletAddResult.Stale)
+      const { result } = await renderWithCard(newHeldCardId())
+      await act(async () => {})
+
+      await act(async () => {
+        await result.current.addToWallet()
+      })
+
+      expect(mockAddCardToWallet).not.toHaveBeenCalled()
+      expect(result.current.canAddToWallet).toBe(true)
+    })
+
     it("keeps a failed record's error off a screen the user moved on from", async () => {
       mockIsFocused = false
       mockConfirmCardInWallet.mockResolvedValueOnce(WalletAddResult.Unconfirmed)
@@ -315,8 +332,11 @@ describe("useAddToWallet", () => {
 
       expect(mockAddCardToWallet).toHaveBeenCalledWith(
         { cardId: "card-1", lastFour: "4242" },
-        expect.any(Function),
-        expect.any(Function),
+        {
+          fetchData: expect.any(Function),
+          confirm: expect.any(Function),
+          isAskerInFront: expect.any(Function),
+        },
       )
       expect(answer).toBe(WalletAddResult.Added)
       expect(result.current.canAddToWallet).toBe(false)
@@ -385,6 +405,40 @@ describe("useAddToWallet", () => {
       expect(result.current.isAdding).toBe(false)
     })
 
+    describe("the wallet sheet", () => {
+      const pressAdd = async (hook: Awaited<ReturnType<typeof renderWithCard>>) => {
+        mockAddCardToWallet.mockResolvedValue(WalletAddResult.Added)
+        await act(async () => {
+          await hook.result.current.addToWallet()
+        })
+        const [, { isAskerInFront }] = mockAddCardToWallet.mock.calls[0]
+        return isAskerInFront as () => boolean
+      }
+
+      it("may open while the screen is in front, and not once it is left or gone", async () => {
+        const hook = await renderWithCard()
+        const isAskerInFront = await pressAdd(hook)
+
+        expect(isAskerInFront()).toBe(true)
+        mockIsFocused = false
+        expect(isAskerInFront()).toBe(false)
+        mockIsFocused = true
+        expect(isAskerInFront()).toBe(true)
+        hook.unmount()
+        expect(isAskerInFront()).toBe(false)
+      })
+
+      it("may not open once another card is switched in", async () => {
+        const hook = await renderWithCard("card-1")
+        const isAskerInFront = await pressAdd(hook)
+
+        hook.rerender({ id: "card-2", digits: "4242" })
+        await act(async () => {})
+
+        expect(isAskerInFront()).toBe(false)
+      })
+    })
+
     it("does nothing without a card", async () => {
       const { result } = renderHook(() => useAddToWallet(undefined, undefined))
       await act(async () => {})
@@ -404,7 +458,7 @@ describe("useAddToWallet", () => {
       await act(async () => {
         await result.current.addToWallet()
       })
-      const [, fetchData] = mockAddCardToWallet.mock.calls[0]
+      const [, { fetchData }] = mockAddCardToWallet.mock.calls[0]
       fetchData("card-1")
 
       expect(mockFetchCardProvisioningData).toHaveBeenCalledWith(mockClient, "card-1")
@@ -418,7 +472,7 @@ describe("useAddToWallet", () => {
       await act(async () => {
         await result.current.addToWallet()
       })
-      const [, , confirm] = mockAddCardToWallet.mock.calls[0]
+      const [, { confirm }] = mockAddCardToWallet.mock.calls[0]
       return confirm as (cardId: string) => Promise<void>
     }
 
@@ -693,5 +747,108 @@ describe("useAddToWallet", () => {
       expect(mockToastShow).not.toHaveBeenCalled()
       expect(result.current.isAdding).toBe(false)
     })
+  })
+})
+
+/** Google settles a token it is still provisioning on its own, so the wallet is looked
+ *  at again while the screen is in front, and the card is recorded once it lands. */
+describe("useAddToWallet for a card Google is still provisioning", () => {
+  const RECHECK_MS = 3000
+  const waitForRecheck = async () => {
+    await act(async () => {
+      jest.advanceTimersByTime(RECHECK_MS)
+    })
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.useFakeTimers()
+    mockIsFocused = true
+    mockCheckWalletEligibility
+      .mockReset()
+      .mockResolvedValueOnce(WalletEligibility.Pending)
+    mockConfirmCardInWallet.mockResolvedValue(WalletAddResult.Added)
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("says so, and records the card once it lands, never adding it", async () => {
+    mockCheckWalletEligibility
+      .mockResolvedValueOnce(WalletEligibility.Pending)
+      .mockResolvedValue(WalletEligibility.AlreadyHeld)
+    const cardId = newHeldCardId()
+
+    const { result } = await renderWithCard(cardId)
+    expect(result.current.isWalletPending).toBe(true)
+    await waitForRecheck()
+    expect(result.current.isWalletPending).toBe(true)
+    expect(mockConfirmCardInWallet).not.toHaveBeenCalled()
+    await waitForRecheck()
+    await waitForRecheck()
+
+    expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(3)
+    expect(result.current.isWalletPending).toBe(false)
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1)
+    expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
+      { cardId, lastFour: "4242" },
+      expect.any(Function),
+    )
+    expect(mockAddCardToWallet).not.toHaveBeenCalled()
+    expect(result.current.canAddToWallet).toBe(false)
+  })
+
+  it("offers the add once Google drops the token", async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Eligible)
+
+    const { result } = await renderWithCard()
+    expect(result.current.canAddToWallet).toBe(false)
+    await waitForRecheck()
+
+    expect(result.current.isWalletPending).toBe(false)
+    expect(result.current.canAddToWallet).toBe(true)
+  })
+
+  it("waits while the screen is not in front, and looks again once it is", async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Eligible)
+    const { result } = await renderWithCard()
+    mockIsFocused = false
+
+    await waitForRecheck()
+    expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(1)
+
+    mockIsFocused = true
+    await waitForRecheck()
+    expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(2)
+    expect(result.current.canAddToWallet).toBe(true)
+  })
+
+  it("stops looking once the screen is gone", async () => {
+    const { unmount } = await renderWithCard()
+    unmount()
+
+    await waitForRecheck()
+
+    expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a late answer for a card switched out off the card switched in", async () => {
+    const lateCheck = deferred<WalletEligibility>()
+    mockCheckWalletEligibility
+      .mockReturnValueOnce(lateCheck.promise)
+      .mockResolvedValueOnce(WalletEligibility.Eligible)
+    const { result, rerender } = await renderWithCard("card-1")
+    await waitForRecheck()
+
+    rerender({ id: "card-2", digits: "4242" })
+    await act(async () => {})
+    expect(result.current.canAddToWallet).toBe(true)
+    await act(async () => {
+      lateCheck.resolve(WalletEligibility.AlreadyHeld)
+    })
+
+    expect(result.current.canAddToWallet).toBe(true)
+    expect(mockConfirmCardInWallet).not.toHaveBeenCalled()
   })
 })

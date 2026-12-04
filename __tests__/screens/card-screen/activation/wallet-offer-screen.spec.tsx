@@ -57,11 +57,13 @@ jest.mock("@app/hooks/use-card-activation", () => ({
 type WalletState = {
   canAddToWallet: boolean
   isWalletUnavailable: boolean
+  isWalletPending: boolean
   isAdding: boolean
 }
 const walletReady: WalletState = {
   canAddToWallet: true,
   isWalletUnavailable: false,
+  isWalletPending: false,
   isAdding: false,
 }
 let mockWallet: WalletState = walletReady
@@ -182,7 +184,7 @@ describe("CardWalletOfferScreen", () => {
 
   describe("a phone whose wallet cannot take the card", () => {
     beforeEach(() => {
-      mockWallet = { canAddToWallet: false, isWalletUnavailable: true, isAdding: false }
+      mockWallet = { ...walletReady, canAddToWallet: false, isWalletUnavailable: true }
     })
 
     it("passes over the offer, as if the member skipped it", async () => {
@@ -217,7 +219,7 @@ describe("CardWalletOfferScreen", () => {
   /** A failed wallet check says nothing about the wallet, so the member gets the button
    *  to try again, or skips the offer themselves. */
   it("keeps the offer, and the way to try again, after a failed wallet check", async () => {
-    mockWallet = { canAddToWallet: true, isWalletUnavailable: false, isAdding: false }
+    mockWallet = walletReady
 
     const { getByText, getByLabelText } = await renderScreen()
 
@@ -227,13 +229,48 @@ describe("CardWalletOfferScreen", () => {
   })
 
   it("keeps the offer while the wallet is still checking", async () => {
-    mockWallet = { canAddToWallet: false, isWalletUnavailable: false, isAdding: false }
+    mockWallet = { ...walletReady, canAddToWallet: false }
 
     const { getByText, queryByLabelText } = await renderScreen()
 
     expect(mockMoveOn).not.toHaveBeenCalled()
     expect(queryByLabelText("Add to Apple Wallet")).toBeNull()
     expect(getByText("Skip for now")).toBeTruthy()
+  })
+
+  /** Google still provisioning the card is the wallet's add still running, so the member
+   *  waits for it rather than skipping past a card that may land in the wallet. */
+  describe("a card Google is still provisioning", () => {
+    beforeEach(() => {
+      mockWallet = { ...walletReady, canAddToWallet: false, isWalletPending: true }
+    })
+
+    it("holds Skip and offers no add, without passing over the offer", async () => {
+      const { getByText, queryByLabelText } = await renderScreen()
+
+      await act(async () => {
+        fireEvent.press(getByText("Skip for now"))
+      })
+
+      expect(queryByLabelText("Add to Apple Wallet")).toBeNull()
+      expect(mockMoveOn).not.toHaveBeenCalled()
+    })
+
+    it("gives Skip back once the wallet settles", async () => {
+      const screen = await renderScreen()
+
+      mockWallet = { ...walletReady, canAddToWallet: false }
+      screen.rerender(
+        <ContextForScreen>
+          <CardWalletOfferScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {
+        fireEvent.press(screen.getByText("Skip for now"))
+      })
+
+      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay)
+    })
   })
 
   it("draws no frozen card while the card is still loading", async () => {

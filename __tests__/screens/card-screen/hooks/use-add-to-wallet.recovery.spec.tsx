@@ -93,6 +93,25 @@ const screenWith = (isFocused: boolean) => {
   return Screen
 }
 
+/** A screen whose focus the test moves while an add is under way. */
+const movableScreen = (focus: { isFocused: boolean }) => {
+  const Screen = ({ children }: PropsWithChildren) => (
+    <mockNavigationContext.Provider value={{ isFocused: () => focus.isFocused }}>
+      {children}
+    </mockNavigationContext.Provider>
+  )
+  return Screen
+}
+
+/** blink-card's wallet data for the card, answered by hand to keep an add under way. */
+const deferredProvisioning = () => {
+  let resolve: (data: CardProvisioningData) => void = () => undefined
+  const promise = new Promise<CardProvisioningData>((settle) => {
+    resolve = settle
+  })
+  return { promise, resolve }
+}
+
 const mountScreen = async (cardId: string, isFocused = true) => {
   const hook = renderHook(() => useAddToWallet(cardId, "4242"), {
     wrapper: screenWith(isFocused),
@@ -149,5 +168,67 @@ describe("useAddToWallet with the wallet and blink-card behind it", () => {
     expect(sdk.applePay.showAddPaymentPassView).toHaveBeenCalledTimes(1)
     expect(mockConfirmMutation).toHaveBeenCalledTimes(1)
     expect(answers).toEqual([WalletAddResult.Added, WalletAddResult.Stale])
+  })
+
+  describe("a screen that moves on while blink-card sends the card's wallet data", () => {
+    const pressAddAndHoldData = async () => {
+      const data = deferredProvisioning()
+      mockFetchCardProvisioningData.mockReturnValueOnce(data.promise)
+      const focus = { isFocused: true }
+      const hook = renderHook(({ id }: { id: string }) => useAddToWallet(id, "4242"), {
+        initialProps: { id: "card-moved-on" },
+        wrapper: movableScreen(focus),
+      })
+      await act(async () => {})
+      let press: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+      await act(async () => {
+        press = hook.result.current.addToWallet()
+      })
+      const sendData = async () => {
+        let answer: WalletAddResult | undefined
+        await act(async () => {
+          data.resolve(provisioning)
+          answer = await press
+        })
+        return answer
+      }
+      return { ...hook, focus, sendData }
+    }
+
+    const expectNoSheetAndNoRecord = () => {
+      expect(mockFetchCardProvisioningData).toHaveBeenCalledTimes(1)
+      expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled()
+      expect(mockConfirmMutation).not.toHaveBeenCalled()
+    }
+
+    it("opens no wallet sheet once the screen is left", async () => {
+      const { focus, sendData } = await pressAddAndHoldData()
+      focus.isFocused = false
+
+      const answer = await sendData()
+
+      expect(answer).toBe(WalletAddResult.Stale)
+      expectNoSheetAndNoRecord()
+    })
+
+    it("opens no wallet sheet once the screen is gone", async () => {
+      const { unmount, sendData } = await pressAddAndHoldData()
+      unmount()
+
+      await sendData()
+
+      expectNoSheetAndNoRecord()
+    })
+
+    it("opens no wallet sheet once another card is switched in", async () => {
+      const { rerender, result, sendData } = await pressAddAndHoldData()
+      rerender({ id: "card-switched-in" })
+      await act(async () => {})
+
+      await sendData()
+
+      expectNoSheetAndNoRecord()
+      expect(result.current.canAddToWallet).toBe(true)
+    })
   })
 })

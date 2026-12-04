@@ -13,6 +13,17 @@ import { getMeaWalletSdk } from "./meawallet-sdk"
  *  recorded. */
 export type ConfirmWalletAdd = (cardId: string) => Promise<void>
 
+/** Whether the screen that asked for a wallet add is still in front with that card. */
+type IsAskerInFront = () => boolean
+
+/** What a wallet add asks of the app: blink-card's wallet data for the card, its record
+ *  of the add, and whether the screen that asked is still in front. */
+type WalletAddCallbacks = {
+  fetchData: FetchCardProvisioningData
+  confirm: ConfirmWalletAdd
+  isAskerInFront: IsAskerInFront
+}
+
 /**
  * Boundary with the device wallet (Apple Pay on iOS, Google Pay on Android), backed by
  * the MeaWallet SDK. A build without the SDK has no wallet to offer.
@@ -28,6 +39,7 @@ export const checkWalletEligibility = async (
 type PendingWork = {
   cardId: string
   result: Promise<WalletAddResult>
+  askers: IsAskerInFront[]
 }
 
 /** The device shows one wallet sheet at a time, whichever screen asks for it: work for
@@ -37,13 +49,19 @@ let pendingWork: PendingWork | undefined
 
 const joinOrStart = (
   cardId: string,
-  work: () => Promise<WalletAddResult>,
+  isAskerInFront: IsAskerInFront,
+  work: (isAnyAskerInFront: IsAskerInFront) => Promise<WalletAddResult>,
 ): Promise<WalletAddResult> => {
-  if (pendingWork?.cardId === cardId) return pendingWork.result
+  if (pendingWork?.cardId === cardId) {
+    pendingWork.askers.push(isAskerInFront)
+    return pendingWork.result
+  }
   if (pendingWork) return Promise.resolve(WalletAddResult.Busy)
 
+  const askers = [isAskerInFront]
+  const isAnyAskerInFront = () => askers.some((isInFront) => isInFront())
   /** Reported here, once, since every screen that joined it gets the same failure. */
-  const result = work()
+  const result = work(isAnyAskerInFront)
     .catch((err) => {
       recordAppError(toError(err))
       throw err
@@ -51,7 +69,7 @@ const joinOrStart = (
     .finally(() => {
       pendingWork = undefined
     })
-  pendingWork = { cardId, result }
+  pendingWork = { cardId, result, askers }
   return result
 }
 
@@ -72,28 +90,35 @@ const recordCardInWallet = async (
 
 const provisionCard = async (
   card: WalletCard,
-  fetchData: FetchCardProvisioningData,
-  confirm: ConfirmWalletAdd,
+  { fetchData, confirm, isAskerInFront }: WalletAddCallbacks,
 ): Promise<WalletAddResult> => {
   const sdk = await getMeaWalletSdk()
   if (!sdk) throw new Error("This build carries no device wallet SDK")
   const data = await fetchData(card.cardId)
+  /** A card switched, or a screen left, while the SDK and the data loaded opens no wallet
+   *  sheet over whatever is in front now, and records nothing. */
+  if (!isAskerInFront()) return WalletAddResult.Stale
   const result = await deviceWalletFor(sdk).add(card, data)
   if (result !== WalletAddResult.Added) return result
   return recordCardInWallet(card.cardId, confirm)
 }
 
-/** Pushes the card to the wallet, then records it with blink-card. */
+/** Pushes the card to the wallet, then records it with blink-card. The wallet sheet only
+ *  opens while a screen that asked for it is still in front with the card. */
 export const addCardToWallet = (
   card: WalletCard,
-  fetchData: FetchCardProvisioningData,
-  confirm: ConfirmWalletAdd,
+  { isAskerInFront, ...callbacks }: WalletAddCallbacks,
 ): Promise<WalletAddResult> =>
-  joinOrStart(card.cardId, () => provisionCard(card, fetchData, confirm))
+  joinOrStart(card.cardId, isAskerInFront, (isAnyAskerInFront) =>
+    provisionCard(card, { ...callbacks, isAskerInFront: isAnyAskerInFront }),
+  )
+
+/** A record asks for no wallet sheet, so one that joins an add never keeps it coming. */
+const asksForNoSheet: IsAskerInFront = () => false
 
 /** Records a card the wallet already holds, without pushing it to the wallet again. */
 export const confirmCardInWallet = (
   card: WalletCard,
   confirm: ConfirmWalletAdd,
 ): Promise<WalletAddResult> =>
-  joinOrStart(card.cardId, () => recordCardInWallet(card.cardId, confirm))
+  joinOrStart(card.cardId, asksForNoSheet, () => recordCardInWallet(card.cardId, confirm))

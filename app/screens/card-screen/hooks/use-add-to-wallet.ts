@@ -30,6 +30,9 @@ gql`
  *  next screen, or the next start, tries once more. */
 const recordedHeldCardIds = new Set<string>()
 
+/** How often a card Google is still provisioning is looked at again. */
+const PENDING_WALLET_RECHECK_MS = 3000
+
 export const useAddToWallet = (
   cardId: string | undefined,
   lastFour: string | undefined,
@@ -71,6 +74,12 @@ export const useAddToWallet = (
     (card: WalletCard) => isMounted() && shownCardRef.current === card,
     [isMounted],
   )
+  /** The card is shown on the screen the member is looking at, the only place a wallet
+   *  sheet for it may open. */
+  const isCardInFront = useCallback(
+    (card: WalletCard) => isCardShown(card) && navigation.isFocused(),
+    [isCardShown, navigation],
+  )
 
   const confirmWalletAdd = useCallback(
     async (id: string) => {
@@ -110,6 +119,41 @@ export const useAddToWallet = (
     }
   }, [walletCard, checkEligibility])
 
+  const isWalletPending = eligibility === WalletEligibility.Pending
+
+  /** A token Google is still provisioning settles on its own, so the wallet is looked at
+   *  again while the screen is in front: a token that comes to hold the card is recorded,
+   *  once, as a card already held, and one that fails offers the add. */
+  useEffect(() => {
+    if (!isWalletPending || !walletCard) return undefined
+
+    let isCurrent = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const lookAgainLater = () => {
+      timer = setTimeout(lookAgain, PENDING_WALLET_RECHECK_MS)
+    }
+    const lookAgain = async () => {
+      if (!navigation.isFocused()) {
+        lookAgainLater()
+        return
+      }
+      const answer = await checkEligibility(walletCard)
+      if (!isCurrent) return
+      const isStillPending = answer === WalletEligibility.Pending
+      if (isStillPending) {
+        lookAgainLater()
+        return
+      }
+      setWalletCheck({ card: walletCard, eligibility: answer })
+    }
+    lookAgainLater()
+
+    return () => {
+      isCurrent = false
+      clearTimeout(timer)
+    }
+  }, [isWalletPending, walletCard, checkEligibility, navigation])
+
   /** A card the wallet already holds, as after an add whose record failed, possibly
    *  before a restart, is recorded rather than pushed to the wallet again. A record that
    *  does not land leaves the button to try only the record again, as after an add. */
@@ -144,26 +188,30 @@ export const useAddToWallet = (
   const runWalletAdd = useCallback(
     async (card: WalletCard): Promise<WalletAddResult | undefined> => {
       if (isUnconfirmed) return confirmCardInWallet(card, confirmWalletAdd)
-      if (eligibility !== WalletEligibility.Error) {
-        return addCardToWallet(card, fetchProvisioningData, confirmWalletAdd)
+      /** The wallet sheet opens only while this card is still the one in front, which the
+       *  add checks once its data is in, right before the sheet. */
+      const isAskerInFront = () => isCardInFront(card)
+      const callbacks = {
+        fetchData: fetchProvisioningData,
+        confirm: confirmWalletAdd,
+        isAskerInFront,
       }
+      if (eligibility !== WalletEligibility.Error) return addCardToWallet(card, callbacks)
       const answer = await checkEligibility(card)
-      const isStillShown = isCardShown(card)
-      if (isStillShown) setWalletCheck({ card, eligibility: answer })
+      if (isCardShown(card)) setWalletCheck({ card, eligibility: answer })
       if (answer === WalletEligibility.Error) throw new Error("The wallet check failed")
       if (answer !== WalletEligibility.Eligible) return undefined
-      /** A card switched, or a screen left, while the wallet answered opens no wallet
-       *  sheet: it would add a card that is no longer the one in front. */
-      const isStillInFront = isStillShown && navigation.isFocused()
-      if (!isStillInFront) return WalletAddResult.Stale
-      return addCardToWallet(card, fetchProvisioningData, confirmWalletAdd)
+      /** A card switched, or a screen left, while the wallet answered does not even ask
+       *  blink-card for the card's wallet data. */
+      if (!isAskerInFront()) return WalletAddResult.Stale
+      return addCardToWallet(card, callbacks)
     },
     [
       isUnconfirmed,
       eligibility,
       checkEligibility,
       isCardShown,
-      navigation,
+      isCardInFront,
       fetchProvisioningData,
       confirmWalletAdd,
     ],
@@ -177,17 +225,19 @@ export const useAddToWallet = (
      *  mid-add gets a stale answer, so it never moves the member on from elsewhere. */
     return run(async () => {
       const isStillShown = () => isCardShown(walletCard)
-      const isStillInFront = () => isStillShown() && navigation.isFocused()
+      const isStillInFront = () => isCardInFront(walletCard)
       setIsAdding(true)
       try {
         const result = await runWalletAdd(walletCard)
         const isCardAdded = result === WalletAddResult.Added
         const isCardUnconfirmed = result === WalletAddResult.Unconfirmed
         if (isCardAdded) recordedHeldCardIds.add(walletCard.cardId)
-        /** A wallet busy with another card did nothing here, so a record still owed keeps
-         *  its button. */
+        /** A wallet busy with another card, or an add that came too late to open its
+         *  sheet, did nothing here, so a record still owed keeps its button. */
         const isBusy = result === WalletAddResult.Busy
-        const shouldUpdateState = isStillShown() && !isBusy
+        const isStale = result === WalletAddResult.Stale
+        const isWalletUntouched = isBusy || isStale
+        const shouldUpdateState = isStillShown() && !isWalletUntouched
         if (shouldUpdateState) {
           setIsAdded(isCardAdded)
           setIsUnconfirmed(isCardUnconfirmed)
@@ -205,7 +255,7 @@ export const useAddToWallet = (
         if (isMounted()) setIsAdding(false)
       }
     })
-  }, [walletCard, run, isCardShown, isMounted, runWalletAdd, navigation, LL])
+  }, [walletCard, run, isCardShown, isCardInFront, isMounted, runWalletAdd, LL])
 
   /** The button stays for a card the wallet can take, after a check that failed, and for
    *  an add blink-card has not recorded yet; a card already held is recorded, not added. */
@@ -216,5 +266,5 @@ export const useAddToWallet = (
    *  or one Google is still provisioning, is not. */
   const isWalletUnavailable = eligibility === WalletEligibility.Unavailable
 
-  return { canAddToWallet, isWalletUnavailable, isAdding, addToWallet }
+  return { canAddToWallet, isWalletUnavailable, isWalletPending, isAdding, addToWallet }
 }
