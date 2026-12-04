@@ -236,6 +236,27 @@ describe("useAddToWallet", () => {
       expect(mockToastShow).not.toHaveBeenCalled()
     })
 
+    it("keeps the record retry when the retry finds the wallet busy", async () => {
+      mockConfirmCardInWallet
+        .mockResolvedValueOnce(WalletAddResult.Unconfirmed)
+        .mockResolvedValueOnce(WalletAddResult.Busy)
+      const { result } = await renderWithCard(newHeldCardId())
+      await act(async () => {})
+
+      await act(async () => {
+        await result.current.addToWallet()
+      })
+      expect(result.current.canAddToWallet).toBe(true)
+
+      await act(async () => {
+        await result.current.addToWallet()
+      })
+
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(3)
+      expect(mockAddCardToWallet).not.toHaveBeenCalled()
+      expect(result.current.canAddToWallet).toBe(false)
+    })
+
     it("keeps a failed record's error off a screen the user moved on from", async () => {
       mockIsFocused = false
       mockConfirmCardInWallet.mockResolvedValueOnce(WalletAddResult.Unconfirmed)
@@ -508,6 +529,57 @@ describe("useAddToWallet", () => {
 
       expect(result.current.isWalletUnavailable).toBe(false)
       expect(result.current.canAddToWallet).toBe(true)
+    })
+
+    /** The wallet sheet would add a card that is no longer the one in front. */
+    describe("a second check that says Eligible late", () => {
+      const pressWithLateEligible = async () => {
+        const secondCheck = deferred<WalletEligibility>()
+        mockCheckWalletEligibility.mockReturnValueOnce(secondCheck.promise)
+        const hook = await renderWithCard("card-1")
+        let press: Promise<WalletAddResult | undefined> = Promise.resolve(undefined)
+        await act(async () => {
+          press = hook.result.current.addToWallet()
+        })
+        const answerEligible = async () => {
+          let answer: WalletAddResult | undefined
+          await act(async () => {
+            secondCheck.resolve(WalletEligibility.Eligible)
+            answer = await press
+          })
+          return answer
+        }
+        return { ...hook, answerEligible }
+      }
+
+      it("opens no wallet sheet for a card switched in meanwhile", async () => {
+        const { rerender, answerEligible } = await pressWithLateEligible()
+        rerender({ id: "card-2", digits: "4242" })
+        await act(async () => {})
+
+        await answerEligible()
+
+        expect(mockAddCardToWallet).not.toHaveBeenCalled()
+      })
+
+      it("opens no wallet sheet once the screen is left", async () => {
+        const { answerEligible } = await pressWithLateEligible()
+        mockIsFocused = false
+
+        const answer = await answerEligible()
+
+        expect(answer).toBe(WalletAddResult.Stale)
+        expect(mockAddCardToWallet).not.toHaveBeenCalled()
+      })
+
+      it("opens no wallet sheet once the screen is gone", async () => {
+        const { unmount, answerEligible } = await pressWithLateEligible()
+        unmount()
+
+        await answerEligible()
+
+        expect(mockAddCardToWallet).not.toHaveBeenCalled()
+      })
     })
   })
 

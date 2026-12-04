@@ -148,9 +148,14 @@ export const useAddToWallet = (
         return addCardToWallet(card, fetchProvisioningData, confirmWalletAdd)
       }
       const answer = await checkEligibility(card)
-      if (isCardShown(card)) setWalletCheck({ card, eligibility: answer })
+      const isStillShown = isCardShown(card)
+      if (isStillShown) setWalletCheck({ card, eligibility: answer })
       if (answer === WalletEligibility.Error) throw new Error("The wallet check failed")
       if (answer !== WalletEligibility.Eligible) return undefined
+      /** A card switched, or a screen left, while the wallet answered opens no wallet
+       *  sheet: it would add a card that is no longer the one in front. */
+      const isStillInFront = isStillShown && navigation.isFocused()
+      if (!isStillInFront) return WalletAddResult.Stale
       return addCardToWallet(card, fetchProvisioningData, confirmWalletAdd)
     },
     [
@@ -158,6 +163,7 @@ export const useAddToWallet = (
       eligibility,
       checkEligibility,
       isCardShown,
+      navigation,
       fetchProvisioningData,
       confirmWalletAdd,
     ],
@@ -178,7 +184,11 @@ export const useAddToWallet = (
         const isCardAdded = result === WalletAddResult.Added
         const isCardUnconfirmed = result === WalletAddResult.Unconfirmed
         if (isCardAdded) recordedHeldCardIds.add(walletCard.cardId)
-        if (isStillShown()) {
+        /** A wallet busy with another card did nothing here, so a record still owed keeps
+         *  its button. */
+        const isBusy = result === WalletAddResult.Busy
+        const shouldUpdateState = isStillShown() && !isBusy
+        if (shouldUpdateState) {
           setIsAdded(isCardAdded)
           setIsUnconfirmed(isCardUnconfirmed)
         }
