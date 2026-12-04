@@ -28,6 +28,8 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
   const styles = useStyles()
   /** A fixed direction is not a flip turned off, so it keeps the button's own grey. */
   const isDimmed = disabled && !isDirectionFixed
+  const iconName = isDirectionFixed ? "arrow-down" : "transfer"
+  const iconColor = isDirectionFixed ? colors.textDisabled : colors.accent
 
   return (
     <TouchableHighlight
@@ -40,11 +42,7 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
       {loading ? (
         <ActivityIndicator color={colors.accent} />
       ) : (
-        <GaloyIcon
-          name={isDirectionFixed ? "arrow-down" : "transfer"}
-          color={isDirectionFixed ? colors.textDisabled : colors.accent}
-          size={25}
-        />
+        <GaloyIcon name={iconName} color={iconColor} size={25} />
       )}
     </TouchableHighlight>
   )
