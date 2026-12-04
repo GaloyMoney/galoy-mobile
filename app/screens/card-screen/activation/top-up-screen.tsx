@@ -8,9 +8,10 @@ import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-but
 import { SettingItemRow } from "@app/components/card-screen"
 import { IconHero } from "@app/components/icon-hero"
 import { StepLayout } from "@app/components/step-layout"
-import { CardActivationStep } from "@app/graphql/generated"
+import { CardActivationStep, WalletCurrency } from "@app/graphql/generated"
 import { useCardActivation } from "@app/hooks"
 import { useActiveWallet } from "@app/hooks/use-active-wallet"
+import { useDollarTransferGate } from "@app/hooks/use-dollar-transfer-gate"
 import { ActivationThen } from "@app/hooks/use-card-activation"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
@@ -59,7 +60,15 @@ export const CardTopUpScreen: React.FC = () => {
   const [chosenWay, setChosenWay] = useState<TopUpWay | null>(null)
   const [isToppingUp, setIsToppingUp] = useState(false)
 
-  const hasFunds = wallets.some(({ balance }) => balance.amount > 0)
+  const dollarTransferGate = useDollarTransferGate()
+  /** The Transfer leaves the dollars out where they can't move, so they only count where
+   *  it offers them, and wait while the region is unknown. */
+  const isDollarOffered =
+    !dollarTransferGate.isGated && !dollarTransferGate.isRegionPending
+  const hasFunds = wallets.some(({ walletCurrency, balance }) => {
+    const isDollarLeftOut = walletCurrency === WalletCurrency.Usd && !isDollarOffered
+    return balance.amount > 0 && !isDollarLeftOut
+  })
   const isWayOffered = (way: TopUpWay) => {
     const isRouted = TOP_UP_ROUTES[way] !== null
     const isBalanceEmpty = way === TopUpWay.Balance && !hasFunds

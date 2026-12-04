@@ -21,6 +21,14 @@ jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () => mockUseActiveWallet(),
 }))
 
+type Gate = { isGated: boolean; isRegionPending: boolean }
+
+const OPEN_GATE: Gate = { isGated: false, isRegionPending: false }
+const mockUseDollarTransferGate = jest.fn<Gate, []>()
+jest.mock("@app/hooks/use-dollar-transfer-gate", () => ({
+  useDollarTransferGate: () => mockUseDollarTransferGate(),
+}))
+
 const walletsWith = ({ btc, usd }: Balances) => ({
   wallets: [
     {
@@ -55,6 +63,7 @@ describe("CardTopUpScreen", () => {
     jest.clearAllMocks()
     mockUseCardActivation.mockReturnValue({ complete: mockComplete, isCompleting: false })
     mockUseActiveWallet.mockReturnValue(walletsWith({ btc: 21420, usd: 0 }))
+    mockUseDollarTransferGate.mockReturnValue(OPEN_GATE)
   })
 
   it("stands for the top-up step of the activation", async () => {
@@ -83,6 +92,22 @@ describe("CardTopUpScreen", () => {
     const { getByRole } = await renderScreen()
 
     expect(getByRole("radio", { name: balanceWay })).toBeSelected()
+  })
+
+  it("greys the balances out when only dollars the Transfer can't move hold funds", async () => {
+    mockUseActiveWallet.mockReturnValue(walletsWith({ btc: 0, usd: 500 }))
+    mockUseDollarTransferGate.mockReturnValue({ isGated: true, isRegionPending: false })
+    const { getByRole } = await renderScreen()
+
+    expect(getByRole("radio", { name: balanceWay })).toBeDisabled()
+  })
+
+  it("counts no dollars while the region is unknown", async () => {
+    mockUseActiveWallet.mockReturnValue(walletsWith({ btc: 0, usd: 500 }))
+    mockUseDollarTransferGate.mockReturnValue({ isGated: false, isRegionPending: true })
+    const { getByRole } = await renderScreen()
+
+    expect(getByRole("radio", { name: balanceWay })).toBeDisabled()
   })
 
   it("greys the balances out when neither holds funds", async () => {

@@ -22,8 +22,8 @@ jest.mock("@app/hooks/use-transfer-blocked-guard", () => ({
 }))
 
 const mockDollarGate = jest.fn<Gate, []>()
-jest.mock("@app/hooks/use-dollar-balance-restricted", () => ({
-  useDollarBalanceGate: () => mockDollarGate(),
+jest.mock("@app/hooks/use-dollar-transfer-gate", () => ({
+  useDollarTransferGate: () => mockDollarGate(),
 }))
 
 const open: Gate = { isGated: false, isRegionPending: false }
@@ -104,17 +104,17 @@ describe("useTransferAccess", () => {
       expect(access.card).toEqual(card)
     })
 
-    it("leaves a restricted Dollar Balance out of the choices", () => {
+    it("leaves the Dollar Balance out where it or transfers are restricted", () => {
       mockDollarGate.mockReturnValue(closed)
 
       expect(accessFor().isDollarBalanceOffered).toBe(false)
     })
 
-    it("offers the Dollar Balance where it is not restricted", () => {
+    it("offers the Dollar Balance where neither it nor transfers are restricted", () => {
       expect(accessFor().isDollarBalanceOffered).toBe(true)
     })
 
-    it("waits while the Dollar Balance's region resolves", () => {
+    it("waits while the region for the Dollar Balance resolves", () => {
       mockDollarGate.mockReturnValue(pending)
 
       expect(accessFor().isPending).toBe(true)

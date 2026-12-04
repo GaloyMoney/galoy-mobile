@@ -1,5 +1,5 @@
-import { useDollarBalanceGate } from "@app/hooks/use-dollar-balance-restricted"
 import { useDollarBalanceRestrictionGuard } from "@app/hooks/use-dollar-balance-restriction-guard"
+import { useDollarTransferGate } from "@app/hooks/use-dollar-transfer-gate"
 import { useTransferBlockedGuard } from "@app/hooks/use-transfer-blocked-guard"
 import { CARD, CardCurrency } from "@app/types/amounts"
 
@@ -16,9 +16,10 @@ type UseTransferAccessInput = {
  * restriction that would otherwise bounce a restricted user home: emptying the dollar
  * balance is the one way to migrate or to switch to Anon Mode, and the flow arming the flag
  * (not a deep-linkable param) is what confirms it. A card holder keeps the Transfer
- * wherever they are, since it is how they fund the card (D82); a restricted Dollar Balance
- * is left out of its choices instead. The card lookup is waited on like the region, since
- * it decides which guard applies.
+ * wherever they are, since it is how they fund the card (D82); where the Dollar Balance or
+ * transfers are restricted, the Dollar Balance is left out of its choices instead, so only
+ * the card's moves remain. The card lookup is waited on like the region, since it decides
+ * which guard applies.
  */
 export const useTransferAccess = ({
   requestedDestination,
@@ -30,16 +31,16 @@ export const useTransferAccess = ({
   const isGuardEnabled = !isDrainConversion && !isCardHolder && !isCardPending
   const dollarBalanceGuard = useDollarBalanceRestrictionGuard({ enabled: isGuardEnabled })
   const transferGuard = useTransferBlockedGuard({ enabled: isGuardEnabled })
-  const dollarBalanceGate = useDollarBalanceGate()
+  const dollarTransferGate = useDollarTransferGate()
 
   const isRefused = dollarBalanceGuard.isGated || transferGuard.isGated
-  const isCardHolderDollarPending = isCardHolder && dollarBalanceGate.isRegionPending
+  const isCardHolderDollarPending = isCardHolder && dollarTransferGate.isRegionPending
   const isPending =
     dollarBalanceGuard.isRegionPending ||
     transferGuard.isRegionPending ||
     isCardHolderDollarPending ||
     isCardPending
-  const isDollarBalanceOffered = !dollarBalanceGate.isGated || isDrainConversion
+  const isDollarBalanceOffered = !dollarTransferGate.isGated || isDrainConversion
   /** A link that asks for the card without one opens the usual Transfer. */
   const isCardDestination = isCardHolder && requestedDestination === CARD
   const destination = isCardDestination ? CARD : undefined
