@@ -27,7 +27,12 @@ jest.mock("@app/utils/toast", () => ({
   toastShow: jest.fn(),
 }))
 
-const mockNavigation = { navigate: jest.fn(), replace: jest.fn(), dispatch: jest.fn() }
+const mockNavigation = {
+  navigate: jest.fn(),
+  replace: jest.fn(),
+  dispatch: jest.fn(),
+  isFocused: () => true,
+}
 jest.mock("@react-navigation/native", () => {
   const ReactActual = jest.requireActual("react")
   return {

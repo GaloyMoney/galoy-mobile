@@ -47,6 +47,7 @@ const mockNavigation = {
   navigate: mockNavigate,
   replace: mockReplace,
   dispatch: mockDispatch,
+  isFocused: () => mockIsFocused,
 }
 /** Runs the effect only while the screen is in front, as react-navigation does, so a
  *  screen left under another is told apart from the one the member sees. */
@@ -169,17 +170,19 @@ const fakeCache = (): FakeCache => ({
   writeFragment: jest.fn(),
 })
 
+const resetMocks = () => {
+  jest.clearAllMocks()
+  mockUseIsAuthed.mockReturnValue(true)
+  mockIsFocused = true
+  mockIsCompleting = false
+  mockStepUpdateOptions = undefined
+  mockCompleteOptions = undefined
+  mockUpdateStep.mockResolvedValue({ data: {} })
+  mockComplete.mockResolvedValue({ data: {} })
+}
+
 describe("useCardActivation", () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-    mockUseIsAuthed.mockReturnValue(true)
-    mockIsFocused = true
-    mockIsCompleting = false
-    mockStepUpdateOptions = undefined
-    mockCompleteOptions = undefined
-    mockUpdateStep.mockResolvedValue({ data: {} })
-    mockComplete.mockResolvedValue({ data: {} })
-  })
+  beforeEach(resetMocks)
 
   describe("reading the activation", () => {
     it("reads nothing without a session, or when asked to skip", () => {
@@ -352,13 +355,19 @@ describe("useCardActivation", () => {
       expect(mockDispatch).not.toHaveBeenCalled()
     })
   })
+})
+
+describe("useCardActivation's steps", () => {
+  beforeEach(resetMocks)
 
   describe("moveOn", () => {
-    it("keeps a skipped step under the next one", () => {
+    it("keeps a skipped step under the next one", async () => {
       answerWith(dataWith())
       const { result } = renderHook(() => useCardActivation())
 
-      act(() => result.current.moveOn(CardActivationStep.Activated))
+      await act(async () => {
+        await result.current.moveOn(CardActivationStep.Activated)
+      })
 
       const action = resetOn(["Primary", "cardOnboardingApprovedScreen"])
       expect(routeNamesOf(action)).toEqual([
@@ -368,11 +377,13 @@ describe("useCardActivation", () => {
       ])
     })
 
-    it("counts what the member just did before the cards are read again", () => {
+    it("counts what the member just did before the cards are read again", async () => {
       answerWith(dataWith({ step: CardActivationStep.Pin }))
       const { result } = renderHook(() => useCardActivation())
 
-      act(() => result.current.moveOn(CardActivationStep.Pin, { isPinSet: true }))
+      await act(async () => {
+        await result.current.moveOn(CardActivationStep.Pin, { isPinSet: true })
+      })
 
       const action = resetOn([
         "Primary",
@@ -386,13 +397,112 @@ describe("useCardActivation", () => {
       ])
     })
 
-    it("falls back to the dashboard with the activation unknown", () => {
+    it("falls back to the dashboard with the activation unknown", async () => {
       answerWith(undefined)
       const { result } = renderHook(() => useCardActivation())
 
-      act(() => result.current.moveOn(CardActivationStep.Activated))
+      await act(async () => {
+        await result.current.moveOn(CardActivationStep.Activated)
+      })
 
       expect(mockReplace).toHaveBeenCalledWith("cardDashboardScreen")
+    })
+
+    it("waits for the first read before moving on from a step skipped meanwhile", async () => {
+      answerWith(undefined, true)
+      const { result, rerender } = renderHook(() => useCardActivation())
+      let moving: Promise<void> = Promise.resolve()
+
+      act(() => {
+        moving = result.current.moveOn(CardActivationStep.Activated)
+      })
+      expect(mockDispatch).not.toHaveBeenCalled()
+      expect(mockReplace).not.toHaveBeenCalled()
+
+      answerWith(dataWith())
+      rerender({})
+      await act(async () => {
+        await moving
+      })
+
+      const action = resetOn(["Primary", "cardOnboardingApprovedScreen"])
+      expect(routeNamesOf(action)).toEqual([
+        "Primary",
+        "cardOnboardingApprovedScreen",
+        "cardCreatePinScreen",
+      ])
+      expect(mockReplace).not.toHaveBeenCalled()
+    })
+
+    it("goes on through the activation after a PIN set while the first read is out", async () => {
+      answerWith(undefined, true)
+      const { result, rerender } = renderHook(() => useCardActivation())
+      let moving: Promise<void> = Promise.resolve()
+
+      act(() => {
+        moving = result.current.moveOn(
+          CardActivationStep.Pin,
+          { isPinSet: true },
+          { outsideFlow: "cardSettingsScreen" },
+        )
+      })
+      expect(mockNavigate).not.toHaveBeenCalled()
+
+      answerWith(dataWith({ step: CardActivationStep.Pin }))
+      rerender({})
+      await act(async () => {
+        await moving
+      })
+
+      expect(mockNavigate).not.toHaveBeenCalled()
+      const action = resetOn([
+        "Primary",
+        "cardOnboardingApprovedScreen",
+        "cardCreatePinScreen",
+      ])
+      expect(routeNamesOf(action)).toEqual([
+        "Primary",
+        "cardOnboardingApprovedScreen",
+        "cardActivationOrderOfferScreen",
+      ])
+    })
+
+    it.each([
+      ["unknown", undefined],
+      ["complete", dataWith({ setupCompletedAt: "2026-11-20T10:00:00Z" })],
+    ])("goes back to the card settings with the activation %s", async (_, data) => {
+      answerWith(data)
+      const { result } = renderHook(() => useCardActivation())
+
+      await act(async () => {
+        await result.current.moveOn(
+          CardActivationStep.Pin,
+          { isPinSet: true },
+          { outsideFlow: "cardSettingsScreen" },
+        )
+      })
+
+      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
+      expect(mockDispatch).not.toHaveBeenCalled()
+    })
+
+    it("stays wherever the member went when they left before the read answered", async () => {
+      answerWith(undefined, true)
+      const { result, rerender } = renderHook(() => useCardActivation())
+      let moving: Promise<void> = Promise.resolve()
+
+      act(() => {
+        moving = result.current.moveOn(CardActivationStep.Activated)
+      })
+      mockIsFocused = false
+      answerWith(dataWith())
+      rerender({})
+      await act(async () => {
+        await moving
+      })
+
+      expect(mockDispatch).not.toHaveBeenCalled()
+      expect(mockReplace).not.toHaveBeenCalled()
     })
   })
 
@@ -407,11 +517,13 @@ describe("useCardActivation", () => {
       cardId: "card-physical",
     }
 
-    it("shows the confirmation with the steps the order settled gone", () => {
+    it("shows the confirmation with the steps the order settled gone", async () => {
       answerWith(dataWith())
       const { result } = renderHook(() => useCardActivation())
 
-      act(() => result.current.showOrderPlaced(orderPlaced))
+      await act(async () => {
+        await result.current.showOrderPlaced(orderPlaced)
+      })
 
       const action = resetOn([
         "Primary",
@@ -422,13 +534,53 @@ describe("useCardActivation", () => {
       expect(action.payload.routes[1].params).toBe(orderPlaced)
     })
 
-    it("replaces the order with the confirmation with the activation unknown", () => {
+    it("replaces the order with the confirmation with the activation unknown", async () => {
       answerWith(undefined)
       const { result } = renderHook(() => useCardActivation())
 
-      act(() => result.current.showOrderPlaced(orderPlaced))
+      await act(async () => {
+        await result.current.showOrderPlaced(orderPlaced)
+      })
 
       expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", orderPlaced)
+    })
+
+    it("waits for the first read before showing the confirmation", async () => {
+      answerWith(undefined, true)
+      const { result, rerender } = renderHook(() => useCardActivation())
+      let showing: Promise<void> = Promise.resolve()
+
+      act(() => {
+        showing = result.current.showOrderPlaced(orderPlaced)
+      })
+      expect(mockReplace).not.toHaveBeenCalled()
+
+      answerWith(dataWith())
+      rerender({})
+      await act(async () => {
+        await showing
+      })
+
+      const action = resetOn([
+        "Primary",
+        "cardOnboardingApprovedScreen",
+        "orderCardScreen",
+      ])
+      expect(routeNamesOf(action)).toEqual(["Primary", "cardStatusScreen"])
+      expect(mockReplace).not.toHaveBeenCalled()
+    })
+
+    it("shows nothing once the member left the order", async () => {
+      answerWith(dataWith())
+      mockIsFocused = false
+      const { result } = renderHook(() => useCardActivation())
+
+      await act(async () => {
+        await result.current.showOrderPlaced(orderPlaced)
+      })
+
+      expect(mockDispatch).not.toHaveBeenCalled()
+      expect(mockReplace).not.toHaveBeenCalled()
     })
   })
 
@@ -533,6 +685,44 @@ describe("useCardActivation", () => {
       expect(mockComplete).toHaveBeenCalledTimes(1)
       expect(mockDispatch).toHaveBeenCalledTimes(1)
     })
+
+    it.each([
+      ["closed the flow", (leave: { unmount: () => void }) => leave.unmount()],
+      [
+        "opened another screen over the step",
+        () => {
+          mockIsFocused = false
+        },
+      ],
+    ])(
+      "keeps the member where they went when they %s before the completion answered",
+      async (_, leaveStep) => {
+        answerWith(
+          dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }),
+        )
+        let answer: (value: { data: object }) => void = () => undefined
+        mockComplete.mockReturnValue(
+          new Promise((resolve) => {
+            answer = resolve
+          }),
+        )
+        const hook = renderHook(() => useCardActivation())
+        let completing: Promise<void> = Promise.resolve()
+
+        act(() => {
+          completing = hook.result.current.complete()
+        })
+        mockIsFocused = false
+        leaveStep(hook)
+        await act(async () => {
+          answer({ data: {} })
+          await completing
+        })
+
+        expect(mockComplete).toHaveBeenCalledTimes(1)
+        expect(mockDispatch).not.toHaveBeenCalled()
+      },
+    )
 
     it("tells while the completion is out", () => {
       mockIsCompleting = true

@@ -42,7 +42,7 @@ describe("CardCreatePinScreen", () => {
     mockNavigate.mockClear()
     mockAddListener.mockReturnValue(jest.fn())
     mockUpdatePin.mockResolvedValue(true)
-    mockUseCardActivation.mockReturnValue({ isPending: false, moveOn: mockMoveOn })
+    mockUseCardActivation.mockReturnValue({ moveOn: mockMoveOn })
   })
 
   afterEach(async () => {
@@ -300,43 +300,7 @@ describe("CardCreatePinScreen", () => {
       expect(mockUseCardActivation).toHaveBeenCalledWith({ step: CardActivationStep.Pin })
     })
 
-    it("moves the activation on with the PIN set, instead of opening card settings", async () => {
-      mockUseCardActivation.mockReturnValue({ isPending: true, moveOn: mockMoveOn })
-      const { getByTestId, getAllByText } = render(
-        <ContextForScreen>
-          <CardCreatePinScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
-
-      fireEvent.press(getByTestId("NumericKey-5"))
-      fireEvent.press(getByTestId("NumericKey-8"))
-      fireEvent.press(getByTestId("NumericKey-2"))
-
-      await act(async () => {
-        fireEvent.press(getByTestId("NumericKey-9"))
-      })
-
-      const confirmButtons = getAllByText("Confirm")
-      await act(async () => {
-        fireEvent.press(confirmButtons[confirmButtons.length - 1])
-      })
-
-      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.Pin, { isPinSet: true })
-      expect(mockNavigate).not.toHaveBeenCalled()
-      expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }))
-    })
-
-    it("navigates to card settings on successful mutation", async () => {
+    it("moves on from the PIN step, back to the card settings outside the activation", async () => {
       const { getByTestId, getAllByText } = render(
         <ContextForScreen>
           <CardCreatePinScreen />
@@ -367,7 +331,13 @@ describe("CardCreatePinScreen", () => {
       })
 
       expect(mockUpdatePin).toHaveBeenCalled()
-      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
+      expect(mockMoveOn).toHaveBeenCalledWith(
+        CardActivationStep.Pin,
+        { isPinSet: true },
+        { outsideFlow: "cardSettingsScreen" },
+      )
+      expect(mockNavigate).not.toHaveBeenCalled()
+      expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }))
     })
 
     it("shows success toast when PIN is created", async () => {
@@ -440,6 +410,7 @@ describe("CardCreatePinScreen", () => {
       })
 
       expect(mockUpdatePin).toHaveBeenCalled()
+      expect(mockMoveOn).not.toHaveBeenCalled()
       expect(mockNavigate).not.toHaveBeenCalled()
     })
   })
@@ -525,7 +496,11 @@ describe("CardCreatePinScreen", () => {
       })
 
       expect(mockUpdatePin).toHaveBeenCalled()
-      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
+      expect(mockMoveOn).toHaveBeenCalledWith(
+        CardActivationStep.Pin,
+        { isPinSet: true },
+        { outsideFlow: "cardSettingsScreen" },
+      )
       expect(toastShow).toHaveBeenCalledWith(
         expect.objectContaining({
           type: "success",
