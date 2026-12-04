@@ -26,6 +26,10 @@ fragment CardTransactionDetails on CardTransaction {
   merchantCountry
   status
   createdAt
+  __typename
+}
+
+fragment CardTransactionEnrichment on CardTransaction {
   satsAmount
   btcRate
   cardLastFour
@@ -1530,23 +1534,9 @@ query cardTransactionsPaginated($cardId: ID!, $first: Int!, $after: String) {
     edges {
       cursor
       node {
-        id
-        amount
-        currency
-        merchantName
-        merchantCategory
-        enrichedMerchantCategory
-        merchantCategoryCode
-        merchantCity
-        merchantCountry
-        status
-        createdAt
+        ...CardTransactionDetails
+        ...CardTransactionEnrichment
         cardId
-        satsAmount
-        btcRate
-        cardLastFour
-        paymentMethod
-        declineReason
         __typename
       }
       __typename
