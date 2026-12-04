@@ -47,6 +47,7 @@ const setters = {
   setIsTyping: jest.fn(),
   setSelectedPercent: jest.fn(),
   setInitialAmount: jest.fn(),
+  saveSource: jest.fn(),
 }
 
 const switchFor = (focusedId: ConvertInputType | null = ConvertInputType.FROM) =>
@@ -90,6 +91,64 @@ describe("transferSideSwitch", () => {
       currency: WalletCurrency.Usd,
       amount: zeroDollars,
     })
+  })
+
+  it("saves nothing when a top-up of the card switches its source", () => {
+    switchFor().onSourcePillPress?.()
+
+    expect(setters.setWallets).toHaveBeenCalledWith({
+      fromWallet: usdSide,
+      toWallet: cardSide,
+    })
+    expect(setters.saveSource).not.toHaveBeenCalled()
+  })
+
+  it("keeps a new source for the next visit", () => {
+    const { onSourcePillPress } = transferSideSwitch({
+      fromWallet: btcSide,
+      toWallet: usdSide,
+      sides: {
+        [WalletCurrency.Btc]: btcSide,
+        [WalletCurrency.Usd]: usdSide,
+        [CARD]: cardSide,
+      },
+      balances: [WalletCurrency.Btc, WalletCurrency.Usd, CARD],
+      destination: undefined,
+      uiLocked: false,
+      focusedInputValues: null,
+      inputValues,
+      ...setters,
+    })
+
+    onSourcePillPress?.()
+
+    expect(setters.saveSource).toHaveBeenCalledWith(usdSide)
+  })
+
+  it("keeps the saved source when only the destination changes", () => {
+    const { onDestinationPillPress } = transferSideSwitch({
+      fromWallet: btcSide,
+      toWallet: usdSide,
+      sides: {
+        [WalletCurrency.Btc]: btcSide,
+        [WalletCurrency.Usd]: usdSide,
+        [CARD]: cardSide,
+      },
+      balances: [WalletCurrency.Btc, WalletCurrency.Usd, CARD],
+      destination: undefined,
+      uiLocked: false,
+      focusedInputValues: null,
+      inputValues,
+      ...setters,
+    })
+
+    onDestinationPillPress?.()
+
+    expect(setters.setWallets).toHaveBeenCalledWith({
+      fromWallet: btcSide,
+      toWallet: cardSide,
+    })
+    expect(setters.saveSource).not.toHaveBeenCalled()
   })
 
   it("puts the focus on the source when nothing was focused", () => {

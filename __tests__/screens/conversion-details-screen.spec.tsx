@@ -2948,6 +2948,88 @@ describe("Last transfer choice", () => {
     expect(savedChoice().fromCurrency).toBeUndefined()
   })
 
+  it("saves the source the user picks with the pills", async () => {
+    mockUseTransferCard.mockReturnValue({
+      card: { id: "card-1", availableSats: 125000 },
+      isPending: false,
+    })
+    const screen = await renderScreen(100000, 50000)
+    const [fromRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+
+    act(() => {
+      fromRow.props.onPillPress()
+    })
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
+    expect(savedChoice().fromCurrency).toBe(WalletCurrency.Usd)
+  })
+
+  it("offers no pills during a migration conversion, even with a card", async () => {
+    mockUseTransferCard.mockReturnValue({
+      card: { id: "card-1", availableSats: 125000 },
+      isPending: false,
+    })
+    armMigrationConversion()
+
+    const screen = await renderScreen(100000, 50000)
+    const [fromRow, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Usd, WalletCurrency.Btc])
+    expect(fromRow.props.onPillPress).toBeUndefined()
+    expect(toRow.props.onPillPress).toBeUndefined()
+  })
+
+  it("moves the whole Card Balance once it lands after the screen opened", async () => {
+    mockUseTransferCard.mockReturnValue({
+      card: { id: "card-1", availableSats: undefined },
+      isPending: false,
+    })
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
+    )
+    /** A new element each time, so the rerender runs the screen again. */
+    const tree = () => (
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>
+    )
+    const screen = render(tree())
+    await waitFor(() => {
+      expect(screen.getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+    act(() => {
+      jest.advanceTimersByTime(100)
+    })
+    const pressSourcePill = () =>
+      act(() => {
+        screen.UNSAFE_getAllByType(WalletAmountRow)[0].props.onPillPress()
+      })
+    pressSourcePill()
+    pressSourcePill()
+    expect(rowCurrencies(screen)).toEqual([CARD, WalletCurrency.Btc])
+
+    mockUseTransferCard.mockReturnValue({
+      card: { id: "card-1", availableSats: 125000 },
+      isPending: false,
+    })
+    screen.rerender(tree())
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("convert-100%"))
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+
+    await waitFor(
+      () => {
+        expect(screen.getByTestId("next-button").props.accessibilityState?.disabled).toBe(
+          false,
+        )
+      },
+      { timeout: 3000 },
+    )
+  })
+
   it("opens from dollars when that was the last direction", async () => {
     withLastChoice({ fromCurrency: WalletCurrency.Usd })
 

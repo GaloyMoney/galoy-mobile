@@ -33,7 +33,6 @@ import {
   useConvertMoneyDetails,
 } from "@app/screens/conversion-flow/use-convert-money-details"
 import {
-  CARD,
   CardCurrency,
   DisplayCurrency,
   lessThan,
@@ -82,6 +81,7 @@ import {
   useTransferAccess,
   useTransferWallets,
   TransferWallet,
+  useTransferSides,
 } from "./hooks"
 import { BTC_SUFFIX, findBtcSuffixIndex } from "./btc-format"
 import { resolveInitialTransferInput } from "./initial-transfer-input"
@@ -279,6 +279,13 @@ const ConversionDetailsScreenContent = ({
     canToggleWallet,
     toggleWallet,
   } = useConvertMoneyDetails<TransferWallet>(initialWallets)
+  const { saveSource } = useTransferSides({
+    transferWallets,
+    fromWallet,
+    toWallet,
+    setWallets,
+    saveChoice,
+  })
 
   const convertDirection =
     isSelfCustodial && fromWallet
@@ -522,13 +529,10 @@ const ConversionDetailsScreenContent = ({
 
   if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return <></>
 
-  /** Swaps the direction and saves it, so the next visit opens the same way round. Only a
-   *  wallet is saved as the source: the Transfer never opens on a move off the card. */
+  /** Swaps the direction and saves it, so the next visit opens the same way round. */
   const flipWallets = () => {
     toggleWallet()
-    const isCardNewSource = toWallet.kind === CARD
-    if (isCardNewSource) return
-    saveChoice({ fromCurrency: toWallet.walletCurrency })
+    saveSource(toWallet)
   }
 
   const toggleInputs = () => {
@@ -647,6 +651,7 @@ const ConversionDetailsScreenContent = ({
       setIsTyping,
       setSelectedPercent,
       setInitialAmount,
+      saveSource,
     },
   )
 

@@ -25,12 +25,15 @@ type Params = TransferSides & {
   setIsTyping: (isTyping: boolean) => void
   setSelectedPercent: (percent: number | null) => void
   setInitialAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
+  /** Keeps a new source for the next visit, as the flip does. */
+  saveSource: (source: TransferWallet) => void
 }
 
 /**
  * The pills that switch a side of the Transfer to another balance. Another balance on
  * either side starts the amount over, since the one typed was in the other balance's
- * currency; a display-currency amount being typed keeps its focus.
+ * currency; a display-currency amount being typed keeps its focus. A new source is kept
+ * for the next visit, outside a top-up of the card.
  */
 export const transferSideSwitch = ({
   fromWallet,
@@ -47,15 +50,21 @@ export const transferSideSwitch = ({
   setIsTyping,
   setSelectedPercent,
   setInitialAmount,
+  saveSource,
 }: Params) => {
   const restartWith = (next: TransferSides) => {
     const currency = next.fromWallet.walletCurrency
     const zeroFromAmount = toWalletAmount({ amount: 0, currency })
     const isCurrencyFocused = focusedInputValues?.id === ConvertInputType.CURRENCY
+    const isSourceChanged = next.fromWallet.kind !== fromWallet.kind
+    /** A top-up of the card picks where its funds come from, not the Transfer's way
+     *  round, so it saves nothing. */
+    const isSourceSaved = isSourceChanged && destination === undefined
     setSelectedPercent(null)
     setLockFormattingInputId(null)
     setIsTyping(false)
     setWallets(next)
+    if (isSourceSaved) saveSource(next.fromWallet)
     if (!isCurrencyFocused) {
       setFocusedInputValues({
         ...inputValues.fromInput,

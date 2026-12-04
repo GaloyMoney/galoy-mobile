@@ -55,6 +55,13 @@ describe("useTransferWallets", () => {
     ])
   })
 
+  it("leaves the card out of a drain, which only moves the Dollar into the Bitcoin Balance", () => {
+    expect(walletsFor({ card, isDrainConversion: true }).balances).toEqual([
+      WalletCurrency.Btc,
+      WalletCurrency.Usd,
+    ])
+  })
+
   it("reads a card balance not known yet as nothing to move, and as unknown to show", () => {
     const { transferWallets, balanceAmounts } = walletsFor({
       card: { id: "card-1", availableSats: undefined },

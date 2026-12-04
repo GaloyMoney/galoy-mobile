@@ -61,13 +61,18 @@ export const useTransferWallets = ({
     [btcWallet, usdWallet, card],
   )
 
+  /** A drain only empties the Dollar Balance into the Bitcoin Balance, so the card is
+   *  left out of it: with it, the pills would open moves the drain doesn't allow. */
   const balances = useMemo(
     () =>
       TRANSFER_BALANCE_ORDER.filter((balance) => {
         const isDollarLeftOut = balance === WalletCurrency.Usd && !isDollarBalanceOffered
-        return transferWallets[balance] !== undefined && !isDollarLeftOut
+        const isCardLeftOut = balance === CARD && isDrainConversion
+        return (
+          transferWallets[balance] !== undefined && !isDollarLeftOut && !isCardLeftOut
+        )
       }),
-    [transferWallets, isDollarBalanceOffered],
+    [transferWallets, isDollarBalanceOffered, isDrainConversion],
   )
 
   const initialPair = initialTransferPair({
