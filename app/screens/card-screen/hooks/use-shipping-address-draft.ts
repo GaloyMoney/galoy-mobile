@@ -27,7 +27,7 @@ const emptyAddressIn = (countryCode: string, cardholder: ShippingAddress | null)
 export const useShippingAddressDraft = (
   cardholder: ShippingAddress | null,
 ): [ShippingAddress, Dispatch<SetStateAction<ShippingAddress>>] => {
-  const { countryCode: detectedCountry } = useDeviceLocation()
+  const { countryCode, loading: isDetecting, detectionFailed } = useDeviceLocation()
   const [draft, setDraft] = useState<ShippingAddress>(() =>
     emptyAddressIn(FALLBACK_COUNTRY, cardholder),
   )
@@ -47,12 +47,19 @@ export const useShippingAddressDraft = (
     }))
   }, [cardholder])
 
+  /** Only a detection that finished and succeeded names a country. A failed one still
+   *  answers the location hook's default, which says nothing of where the device is, so
+   *  the draft keeps its own fallback. */
+  const isDetected = !isDetecting && !detectionFailed
+  const isDetectedElsewhere = isDetected && countryCode !== FALLBACK_COUNTRY
+  const detectedCountry = isDetectedElsewhere ? countryCode : undefined
+
   /** The device location can resolve after the member starts the address. Once they edit
    *  it, the country stays theirs: a late result would pair the city or postal code they
    *  typed with another country's region. */
   useEffect(() => {
     if (isCountrySettledRef.current) return
-    if (!detectedCountry || detectedCountry === FALLBACK_COUNTRY) return
+    if (!detectedCountry) return
 
     isCountrySettledRef.current = true
     setDraft((prev) => ({

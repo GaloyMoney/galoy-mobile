@@ -9,7 +9,11 @@ jest.mock("@app/utils/address-metadata", () => ({
   ],
 }))
 
-type DeviceLocation = { countryCode: string | undefined; loading: boolean }
+type DeviceLocation = {
+  countryCode: string | undefined
+  loading: boolean
+  detectionFailed?: boolean
+}
 
 const mockDeviceLocation = jest.fn<DeviceLocation, []>(() => ({
   countryCode: "US",
@@ -110,6 +114,63 @@ describe("useShippingAddressDraft", () => {
     expect(result.current[0].countryCode).toBe("AR")
     expect(result.current[0].region).toBe("AR-FIRST")
     expect(result.current[0].firstName).toBe("Satoshi")
+  })
+
+  /** The location hook answers its default country, El Salvador, when it can't detect
+   *  one. That is no detection, so the draft stays on its own fallback. */
+  it("keeps the fallback country and region when the device location fails", () => {
+    mockDeviceLocation.mockReturnValue({
+      countryCode: "SV",
+      loading: false,
+      detectionFailed: true,
+    })
+
+    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress))
+
+    expect(result.current[0].countryCode).toBe("US")
+    expect(result.current[0].region).toBe("US-FIRST")
+  })
+
+  it("takes El Salvador when the device is detected there", () => {
+    mockDeviceLocation.mockReturnValue({
+      countryCode: "SV",
+      loading: false,
+      detectionFailed: false,
+    })
+
+    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress))
+
+    expect(result.current[0].countryCode).toBe("SV")
+    expect(result.current[0].region).toBe("SV-FIRST")
+  })
+
+  it("waits for the detection to finish before it takes a country", () => {
+    mockDeviceLocation.mockReturnValue({ countryCode: "AR", loading: true })
+
+    const { result } = renderHook(() => useShippingAddressDraft(cardholderAddress))
+
+    expect(result.current[0].countryCode).toBe("US")
+  })
+
+  it("takes the device's country once a detection succeeds after one that failed", () => {
+    mockDeviceLocation.mockReturnValue({
+      countryCode: "SV",
+      loading: false,
+      detectionFailed: true,
+    })
+    const { result, rerender } = renderHook(() =>
+      useShippingAddressDraft(cardholderAddress),
+    )
+
+    mockDeviceLocation.mockReturnValue({
+      countryCode: "AR",
+      loading: false,
+      detectionFailed: false,
+    })
+    rerender()
+
+    expect(result.current[0].countryCode).toBe("AR")
+    expect(result.current[0].region).toBe("AR-FIRST")
   })
 
   it("applies the device's country only once", () => {
