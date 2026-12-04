@@ -3577,7 +3577,9 @@
       "insufficient": "Je kaarttegoed dekt dit bedrag niet.",
       "inReview": "We controleren deze overboeking. Neem contact op met support als die niet snel aankomt.",
       "earlierTransferArrived": "Je laatste overboeking is al gelukt. Controleer je saldo's voordat je meer verplaatst.",
-      "earlierTransferPending": "Je laatste overboeking wordt nog bevestigd. Probeer het over een paar minuten opnieuw."
+      "earlierTransferPending": "Je laatste overboeking wordt nog bevestigd. Probeer het over een paar minuten opnieuw.",
+      "refused": "Deze overboeking is geweigerd. Neem contact op met support als dit blijft gebeuren.",
+      "unavailable": "Geld van je kaart afhalen is nog niet beschikbaar."
     },
     "ShippingAddress": {
       "title": "Verzendadres",

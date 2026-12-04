@@ -3577,7 +3577,9 @@
       "insufficient": "Saldo kartu Anda tidak mencukupi jumlah ini.",
       "inReview": "Kami sedang memeriksa transfer ini. Hubungi dukungan jika belum tiba dalam waktu dekat.",
       "earlierTransferArrived": "Transfer terakhir Anda sudah berhasil. Periksa saldo Anda sebelum memindahkan lagi.",
-      "earlierTransferPending": "Transfer terakhir Anda masih dikonfirmasi. Coba lagi dalam beberapa menit."
+      "earlierTransferPending": "Transfer terakhir Anda masih dikonfirmasi. Coba lagi dalam beberapa menit.",
+      "refused": "Transfer ini ditolak. Hubungi dukungan jika ini terus terjadi.",
+      "unavailable": "Memindahkan dana dari kartu Anda belum tersedia."
     },
     "ShippingAddress": {
       "title": "Alamat pengiriman",

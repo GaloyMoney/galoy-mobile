@@ -3733,6 +3733,8 @@ const en: BaseTranslation = {
         "Your last transfer already went through. Check your balances before you move more.",
       earlierTransferPending:
         "Your last transfer is still being confirmed. Try again in a few minutes.",
+      refused: "This transfer was refused. Contact support if it keeps happening.",
+      unavailable: "Moving funds off your card isn't available yet.",
     },
     ShippingAddress: {
       title: "Shipping address",

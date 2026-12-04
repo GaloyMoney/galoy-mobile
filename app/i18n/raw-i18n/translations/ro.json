@@ -3577,7 +3577,9 @@
       "insufficient": "Soldul cardului nu acoperă această sumă.",
       "inReview": "Verificăm acest transfer. Contactați asistența dacă nu ajunge în curând.",
       "earlierTransferArrived": "Ultimul transfer a fost deja efectuat. Verificați soldurile înainte de a muta mai mult.",
-      "earlierTransferPending": "Ultimul transfer este încă în curs de confirmare. Încercați din nou în câteva minute."
+      "earlierTransferPending": "Ultimul transfer este încă în curs de confirmare. Încercați din nou în câteva minute.",
+      "refused": "Acest transfer a fost refuzat. Contactați asistența dacă se repetă.",
+      "unavailable": "Mutarea fondurilor de pe card nu este încă disponibilă."
     },
     "ShippingAddress": {
       "title": "Adresa de livrare",

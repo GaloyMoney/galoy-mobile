@@ -3577,7 +3577,9 @@
       "insufficient": "Số dư thẻ của bạn không đủ cho số tiền này.",
       "inReview": "Chúng tôi đang kiểm tra giao dịch chuyển này. Hãy liên hệ hỗ trợ nếu tiền không đến sớm.",
       "earlierTransferArrived": "Giao dịch chuyển gần nhất của bạn đã hoàn tất. Hãy kiểm tra số dư trước khi chuyển thêm.",
-      "earlierTransferPending": "Giao dịch chuyển gần nhất của bạn vẫn đang được xác nhận. Hãy thử lại sau vài phút."
+      "earlierTransferPending": "Giao dịch chuyển gần nhất của bạn vẫn đang được xác nhận. Hãy thử lại sau vài phút.",
+      "refused": "Giao dịch chuyển này đã bị từ chối. Hãy liên hệ hỗ trợ nếu việc này tiếp tục xảy ra.",
+      "unavailable": "Chưa thể chuyển tiền ra khỏi thẻ của bạn."
     },
     "ShippingAddress": {
       "title": "Địa chỉ giao hàng",

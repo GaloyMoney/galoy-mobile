@@ -3577,7 +3577,9 @@
       "insufficient": "A kártyaegyenleged nem fedezi ezt az összeget.",
       "inReview": "Ellenőrizzük ezt az átutalást. Ha hamarosan nem érkezik meg, fordulj az ügyfélszolgálathoz.",
       "earlierTransferArrived": "Az utolsó átutalásod már megtörtént. Nézd meg az egyenlegeidet, mielőtt többet mozgatsz.",
-      "earlierTransferPending": "Az utolsó átutalásod megerősítése még folyamatban van. Próbáld újra néhány perc múlva."
+      "earlierTransferPending": "Az utolsó átutalásod megerősítése még folyamatban van. Próbáld újra néhány perc múlva.",
+      "refused": "Ezt az átutalást elutasították. Ha újra megtörténik, fordulj az ügyfélszolgálathoz.",
+      "unavailable": "A kártyádról még nem lehet pénzt átvinni."
     },
     "ShippingAddress": {
       "title": "Szállítási cím",

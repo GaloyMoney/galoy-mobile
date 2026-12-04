@@ -3577,7 +3577,9 @@
             "insufficient": "Il saldo della carta non copre questo importo.",
             "inReview": "Stiamo controllando questo trasferimento. Contatta l’assistenza se non arriva presto.",
             "earlierTransferArrived": "Il tuo ultimo trasferimento è già andato a buon fine. Controlla i tuoi saldi prima di spostarne altri.",
-            "earlierTransferPending": "Il tuo ultimo trasferimento è ancora in fase di conferma. Riprova tra qualche minuto."
+            "earlierTransferPending": "Il tuo ultimo trasferimento è ancora in fase di conferma. Riprova tra qualche minuto.",
+            "refused": "Questo trasferimento è stato rifiutato. Contatta l’assistenza se succede di nuovo.",
+            "unavailable": "Spostare fondi dalla carta non è ancora disponibile."
         },
         "ShippingAddress": {
             "title": "Indirizzo di spedizione",

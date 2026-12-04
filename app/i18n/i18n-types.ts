@@ -11900,6 +11900,14 @@ type RootTranslation = {
 			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​i​s​ ​s​t​i​l​l​ ​b​e​i​n​g​ ​c​o​n​f​i​r​m​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
 			 */
 			earlierTransferPending: string
+			/**
+			 * T​h​i​s​ ​t​r​a​n​s​f​e​r​ ​w​a​s​ ​r​e​f​u​s​e​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​h​a​p​p​e​n​i​n​g​.
+			 */
+			refused: string
+			/**
+			 * M​o​v​i​n​g​ ​f​u​n​d​s​ ​o​f​f​ ​y​o​u​r​ ​c​a​r​d​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​y​e​t​.
+			 */
+			unavailable: string
 		}
 		ShippingAddress: {
 			/**
@@ -26560,6 +26568,14 @@ export type TranslationFunctions = {
 			 * Your last transfer is still being confirmed. Try again in a few minutes.
 			 */
 			earlierTransferPending: () => LocalizedString
+			/**
+			 * This transfer was refused. Contact support if it keeps happening.
+			 */
+			refused: () => LocalizedString
+			/**
+			 * Moving funds off your card isn't available yet.
+			 */
+			unavailable: () => LocalizedString
 		}
 		ShippingAddress: {
 			/**

@@ -3577,7 +3577,9 @@
       "insufficient": "Ibhalansi yekhadi lakho ayiyigqumi le mali.",
       "inReview": "Siyayihlola le ntlawulo. Qhagamshelana nenkxaso ukuba ayifiki kungekudala.",
       "earlierTransferArrived": "Ukuthumela kwakho kokugqibela sele kuphumelele. Jonga iibhalansi zakho phambi kokuba uthumele ngakumbi.",
-      "earlierTransferPending": "Ukuthumela kwakho kokugqibela kusaqinisekiswa. Zama kwakhona emva kwemizuzu embalwa."
+      "earlierTransferPending": "Ukuthumela kwakho kokugqibela kusaqinisekiswa. Zama kwakhona emva kwemizuzu embalwa.",
+      "refused": "Le ntlawulo yaliwe. Qhagamshelana nenkxaso ukuba iyaqhubeka isenzeka.",
+      "unavailable": "Ukususa imali ekhadini lakho akukafumaneki okwangoku."
     },
     "ShippingAddress": {
       "title": "Idilesi yokuthumela",

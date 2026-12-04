@@ -3577,7 +3577,9 @@
             "insufficient": "O saldo do seu cartão não cobre este valor.",
             "inReview": "Estamos verificando esta transferência. Fale com o suporte se ela não chegar em breve.",
             "earlierTransferArrived": "Sua última transferência já foi concluída. Confira seus saldos antes de mover mais.",
-            "earlierTransferPending": "Sua última transferência ainda está sendo confirmada. Tente novamente em alguns minutos."
+            "earlierTransferPending": "Sua última transferência ainda está sendo confirmada. Tente novamente em alguns minutos.",
+            "refused": "Esta transferência foi recusada. Fale com o suporte se isso continuar acontecendo.",
+            "unavailable": "Ainda não é possível tirar dinheiro do seu cartão."
         },
         "ShippingAddress": {
             "title": "Endereço de envio",

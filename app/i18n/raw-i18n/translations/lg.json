@@ -3577,7 +3577,9 @@
       "insufficient": "Bbalansi ya kaadi yo tetuuka ku ssente zino.",
       "inReview": "Tukyeekenneenya okuweereza kuno. Tuukirira obuyambi bwe kutatuuka mangu.",
       "earlierTransferArrived": "Okuweereza kwo okwasembyeyo kwamaze okutuuka. Kebera bbalansi zo nga tonnaweereza ssente endala.",
-      "earlierTransferPending": "Okuweereza kwo okwasembyeyo kukyakakasibwa. Gezaako nate oluvannyuma lw'eddakiika ntono."
+      "earlierTransferPending": "Okuweereza kwo okwasembyeyo kukyakakasibwa. Gezaako nate oluvannyuma lw'eddakiika ntono.",
+      "refused": "Okuweereza kuno kugaaniddwa. Tuukirira obuyambi bwe kiddamu okubaawo.",
+      "unavailable": "Okuggya ssente ku kaadi yo tekunnabaawo."
     },
     "ShippingAddress": {
       "title": "Endagiriro y'okutumira",

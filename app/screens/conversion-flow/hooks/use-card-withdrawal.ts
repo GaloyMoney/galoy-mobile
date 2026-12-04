@@ -10,6 +10,7 @@ import {
 import { useAccountRegistry } from "@app/hooks/use-account-registry"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { recordAppError, toError } from "@app/utils/error-reporting"
 import { haptics } from "@app/utils/haptics"
 
@@ -37,11 +38,23 @@ export type CardWithdrawal = {
   errorMessage?: string
 }
 
-const INSUFFICIENT_CARD_BALANCE = "INSUFFICIENT_CARD_BALANCE"
+/** blink-card's refusals by their code. Each is final for the key it went out with: the
+ *  same key gets it again, so the move isn't kept for a retry. */
+const Refusal = {
+  InsufficientBalance: "INSUFFICIENT_CARD_BALANCE",
+  Refused: "CARD_WITHDRAWAL_REFUSED",
+  /** Withdrawals are switched off. blink-card answers this before it looks the key up,
+   *  so it is final only for a key never sent before: one sent earlier may still have
+   *  moved, and stays kept. */
+  Disabled: "CARD_WITHDRAWALS_DISABLED",
+} as const
+type Refusal = (typeof Refusal)[keyof typeof Refusal]
+const REFUSALS: readonly string[] = Object.values(Refusal)
 
-/** How blink-card answered a withdrawal: its status, or nothing for an answer without a
- *  withdrawal. */
-type Answer = CardCollateralWithdrawalStatus | undefined
+/** How blink-card answered a withdrawal: its status, a refusal, or nothing for an answer
+ *  without a withdrawal. */
+type Answer = CardCollateralWithdrawalStatus | Refusal | undefined
+type RefusedAnswer = Refusal | typeof CardCollateralWithdrawalStatus.Refused
 
 /** On its way or already in the wallet: either way the move is done for the member. */
 const MOVED_STATUSES: ReadonlySet<Answer> = new Set([
@@ -49,9 +62,24 @@ const MOVED_STATUSES: ReadonlySet<Answer> = new Set([
   CardCollateralWithdrawalStatus.Processing,
 ])
 
-const hasCode = (err: unknown, code: string): boolean =>
-  err instanceof ApolloError &&
-  err.graphQLErrors.some(({ extensions }) => extensions?.code === code)
+const refusalOf = (err: unknown): Refusal | undefined => {
+  if (!(err instanceof ApolloError)) return undefined
+  const codes = err.graphQLErrors.map(({ extensions }) => extensions?.code)
+  return Object.values(Refusal).find((refusal) => codes.includes(refusal))
+}
+
+/** A withdrawal refused, by its code or by its status, which covers any refusal. */
+const isRefused = (answer: Answer): answer is RefusedAnswer =>
+  answer === CardCollateralWithdrawalStatus.Refused ||
+  (answer !== undefined && REFUSALS.includes(answer))
+
+const messageOfRefusal = (answer: RefusedAnswer, LL: TranslationFunctions): string => {
+  if (answer === Refusal.InsufficientBalance) {
+    return LL.CardFlow.CardBalanceTransfer.insufficient()
+  }
+  if (answer === Refusal.Disabled) return LL.CardFlow.CardBalanceTransfer.unavailable()
+  return LL.CardFlow.CardBalanceTransfer.refused()
+}
 
 /**
  * Moves sats from the Card Balance back to the member's Bitcoin wallet, sat for sat.
@@ -91,9 +119,12 @@ export const useCardWithdrawal = ({
     }
   }
 
-  /** Asks for the kept move exactly as it went out. A refusal for the balance reads as
-   *  REFUSED; any other request without an answer throws, and the move stays kept. */
-  const ask = async ({ idempotencyKey, amountSats }: CardWithdrawalAttempt) => {
+  /** Asks for the kept move exactly as it went out. A refusal reads as its code; any
+   *  other request without an answer throws, and the move stays kept. */
+  const ask = async ({
+    idempotencyKey,
+    amountSats,
+  }: CardWithdrawalAttempt): Promise<Answer> => {
     try {
       const { data } = await withdraw({
         variables: { input: { amountSats, idempotencyKey } },
@@ -101,9 +132,8 @@ export const useCardWithdrawal = ({
       })
       return data?.cardCollateralWithdraw.status
     } catch (err) {
-      if (hasCode(err, INSUFFICIENT_CARD_BALANCE)) {
-        return CardCollateralWithdrawalStatus.Refused
-      }
+      const refusal = refusalOf(err)
+      if (refusal) return refusal
       throw err
     }
   }
@@ -133,9 +163,9 @@ export const useCardWithdrawal = ({
       onSuccess()
       return
     }
-    if (answer === CardCollateralWithdrawalStatus.Refused) {
+    if (isRefused(answer)) {
       await forgetQuietly(ownerId)
-      fail(LL.CardFlow.CardBalanceTransfer.insufficient())
+      fail(messageOfRefusal(answer, LL))
       return
     }
     if (answer === CardCollateralWithdrawalStatus.InReview) {
@@ -149,11 +179,16 @@ export const useCardWithdrawal = ({
    * Asks for the kept move again, exactly as it went out: blink-card returns it when it
    * has it, and otherwise carries it out now, as the member asked then. Whether the move
    * asked for now can go out: only once blink-card refused the kept one. Moved, the member
-   * is told; in review, it stays kept; and nothing more moves.
+   * is told; in review, or switched off before its answer was read, it stays kept; and
+   * nothing more moves.
    */
   const settle = async (ownerId: string, kept: CardWithdrawalAttempt) => {
     const answer = await ask(kept)
-    if (answer === CardCollateralWithdrawalStatus.Refused) return true
+    if (answer === Refusal.Disabled) {
+      fail(messageOfRefusal(answer, LL))
+      return false
+    }
+    if (isRefused(answer)) return true
     if (answer === CardCollateralWithdrawalStatus.InReview) {
       await keepInReview(ownerId, kept)
       return false
@@ -174,7 +209,13 @@ export const useCardWithdrawal = ({
      *  so the same amount again is read as a new move. */
     const isRetry = kept !== null && !kept.isReceived && kept.amountSats === amountSats
     if (kept && isRetry) {
-      await conclude(ownerId, kept, await ask(kept))
+      const answer = await ask(kept)
+      /** Switched off, blink-card doesn't look the key up, so the kept move stays kept. */
+      if (answer === Refusal.Disabled) {
+        fail(messageOfRefusal(answer, LL))
+        return
+      }
+      await conclude(ownerId, kept, answer)
       return
     }
     if (kept && !(await settle(ownerId, kept))) return

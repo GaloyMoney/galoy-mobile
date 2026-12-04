@@ -3577,7 +3577,9 @@
       "insufficient": "Baki kad anda tidak mencukupi untuk jumlah ini.",
       "inReview": "Kami sedang menyemak pemindahan ini. Hubungi sokongan jika ia tidak tiba tidak lama lagi.",
       "earlierTransferArrived": "Pemindahan terakhir anda sudah berjaya. Semak baki anda sebelum memindahkan lagi.",
-      "earlierTransferPending": "Pemindahan terakhir anda masih disahkan. Cuba lagi dalam beberapa minit."
+      "earlierTransferPending": "Pemindahan terakhir anda masih disahkan. Cuba lagi dalam beberapa minit.",
+      "refused": "Pemindahan ini telah ditolak. Hubungi sokongan jika ia terus berlaku.",
+      "unavailable": "Memindahkan dana keluar dari kad anda belum tersedia."
     },
     "ShippingAddress": {
       "title": "Alamat penghantaran",
