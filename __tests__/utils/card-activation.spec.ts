@@ -5,6 +5,7 @@ import {
   activationCards,
   activationPlace,
   activationScreen,
+  isCardUsable,
   isStepDone,
   routesTo,
   stepAfter,
@@ -117,6 +118,20 @@ describe("activationCards", () => {
       "locked",
       "active",
     ])
+  })
+})
+
+describe("isCardUsable", () => {
+  it("takes an active card and a frozen one as usable", () => {
+    expect(isCardUsable(CardStatus.Active)).toBe(true)
+    expect(isCardUsable(CardStatus.Locked)).toBe(true)
+  })
+
+  it("takes no other card as usable", () => {
+    expect(isCardUsable(CardStatus.Canceled)).toBe(false)
+    expect(isCardUsable(CardStatus.Failed)).toBe(false)
+    expect(isCardUsable(CardStatus.NotActivated)).toBe(false)
+    expect(isCardUsable(CardStatus.Requested)).toBe(false)
   })
 })
 

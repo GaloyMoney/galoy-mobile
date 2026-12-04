@@ -37,6 +37,7 @@ import {
   TransactionStatus,
 } from "@app/types/transaction"
 import { WindDownReason, WindDownStatus } from "@app/types/wind-down"
+import { isCardUsable } from "@app/utils/card-activation"
 
 let currentMocks: MockedResponse[] = []
 
@@ -296,8 +297,11 @@ let mockHomeCardBalanceError: ApolloError | undefined
 let mockGaloyInstanceId: string | undefined
 const mockRefetchCardData = jest.fn()
 const mockRefetchCardBalance = jest.fn()
+/** The card data as the real hook gives it: the usable card is the newest one the rule
+ *  takes. */
 const mockUseCardData = jest.fn((_options: { skip?: boolean }) => ({
   cards: mockHomeCards,
+  usableCard: mockHomeCards?.find(({ status }) => isCardUsable(status)),
   hasLoaded: mockHomeCardLoaded,
   loading: mockHomeCardLoading,
   error: mockHomeCardError,

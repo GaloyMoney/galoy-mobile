@@ -25,6 +25,10 @@ export const activationCards = <Card extends { status: CardStatus }>(
   cards: readonly Card[],
 ): Card[] => cards.filter(isActivationCard)
 
+/** A card the member can pay with: active, or frozen by them and theirs to unfreeze. */
+export const isCardUsable = (status: CardStatus): boolean =>
+  status === CardStatus.Active || status === CardStatus.Locked
+
 export const ACTIVATION_DONE = "DONE"
 
 export type ActivationPlace = CardActivationStep | typeof ACTIVATION_DONE

@@ -28,7 +28,7 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toastShow } from "@app/utils/toast"
 
 import { useCardActivation, useCardData, useCardBalance } from "@app/hooks"
-import { isCardFrozen, isCardUsable } from "../utils/card-display"
+import { isCardFrozen } from "../utils/card-display"
 
 import { useCardFreeze, useCardTransactions } from "./hooks"
 
@@ -52,7 +52,7 @@ const CardDashboardScreenContent: React.FC = () => {
     theme: { colors },
   } = useTheme()
 
-  const { card, loading: cardLoading, error: cardError } = useCardData()
+  const { card, usableCard, loading: cardLoading, error: cardError } = useCardData()
   const {
     balancePrimary,
     balanceSecondary,
@@ -130,7 +130,7 @@ const CardDashboardScreenContent: React.FC = () => {
 
   if (!card) return <EmptyScreen message={LL.CardFlow.CardDashboard.noCardAvailable()} />
 
-  if (!isCardUsable(card.status))
+  if (!usableCard)
     return <EmptyScreen message={LL.CardFlow.CardDashboard.cardNotUsable()} />
 
   const cardNumber = card.lastFour

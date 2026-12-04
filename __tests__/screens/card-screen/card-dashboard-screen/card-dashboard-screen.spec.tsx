@@ -95,6 +95,7 @@ const canceledCard: CardFixture = {
 
 const defaultCardData = {
   card: activeCard,
+  usableCard: activeCard as CardFixture | undefined,
   loading: false,
   error: undefined,
   refetch: jest.fn(),
@@ -268,7 +269,7 @@ describe("CardDashboardScreen", () => {
     })
 
     it("shows not usable message for canceled card", async () => {
-      setupMocks({ cardData: { card: canceledCard } })
+      setupMocks({ cardData: { card: canceledCard, usableCard: undefined } })
 
       const { getByText } = render(
         <ContextForScreen>
@@ -424,7 +425,7 @@ describe("CardDashboardScreen", () => {
 
   describe("frozen card rendering", () => {
     it("renders frozen card state", async () => {
-      setupMocks({ cardData: { card: lockedCard } })
+      setupMocks({ cardData: { card: lockedCard, usableCard: lockedCard } })
 
       const { getByText } = render(
         <ContextForScreen>
@@ -525,7 +526,7 @@ describe("CardDashboardScreen", () => {
     })
 
     it("calls handleFreeze with Locked status for frozen card", async () => {
-      setupMocks({ cardData: { card: lockedCard } })
+      setupMocks({ cardData: { card: lockedCard, usableCard: lockedCard } })
 
       const { getByText } = render(
         <ContextForScreen>
