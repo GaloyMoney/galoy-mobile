@@ -1,12 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { NavigationProp, useNavigation } from "@react-navigation/native"
-import {
-  View,
-  ActivityIndicator,
-  Animated,
-  Easing,
-  LayoutChangeEvent,
-} from "react-native"
+import { View, ActivityIndicator, Animated, Easing } from "react-native"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 import { gql } from "@apollo/client"
 
@@ -77,6 +78,7 @@ import {
   useSyncedInputValues,
 } from "./hooks"
 import { BTC_SUFFIX, findBtcSuffixIndex } from "./btc-format"
+import { resolveInitialTransferInput } from "./initial-transfer-input"
 
 gql`
   query conversionScreen {
@@ -287,7 +289,6 @@ const ConversionDetailsScreenContent = ({
   const [lockFormattingInputId, setLockFormattingInputId] = useState<
     InputField["id"] | null
   >(null)
-  const [rowHeights, setRowHeights] = useState({ from: 0, to: 0 })
 
   const [uiLocked, setUiLocked] = useState(false)
   const [overlaysReady, setOverlaysReady] = useState(false)
@@ -306,35 +307,6 @@ const ConversionDetailsScreenContent = ({
   const currencyInputRef = useRef<InputRef | null>(null)
   const toggleInitiated = useRef(false)
   const pendingFocusId = useRef<ConvertInputType | null>(null)
-  const inputAnimations = useRef(
-    Object.fromEntries(
-      [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].map(
-        (type) => [type, new Animated.Value(0)],
-      ),
-    ),
-  ).current
-
-  useEffect(() => {
-    const focusedId = focusedInputValues?.id
-
-    Animated.parallel(
-      [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].map(
-        (type) =>
-          Animated.timing(inputAnimations[type], {
-            toValue: type === focusedId ? 1 : 0,
-            ...ANIMATION_CONFIG,
-          }),
-      ),
-    ).start()
-  }, [focusedInputValues?.id, inputAnimations])
-
-  const getAnimatedBackground = (type: ConvertInputType) => ({
-    backgroundColor: inputAnimations[type].interpolate({
-      inputRange: [0, 1],
-      outputRange: [colors.surfaceInteractive, colors.surfacePressed],
-    }),
-  })
-
   useEffect(() => {
     const timer = setTimeout(() => {
       setOverlaysReady(true)
@@ -364,28 +336,67 @@ const ConversionDetailsScreenContent = ({
     toInputRef,
     setFocusedInputValues,
   })
-  const isCurrencyVisible = displayCurrency !== WalletCurrency.Usd
-  const maxRowHeight = Math.max(rowHeights.from, rowHeights.to)
-  const rowMinHeightStyle = maxRowHeight ? { minHeight: maxRowHeight } : undefined
   const pillContainerStyle = pillWidthStyle
 
-  const setRowHeight = useCallback(
-    (key: "from" | "to") => (event: LayoutChangeEvent) => {
-      const { height } = event.nativeEvent.layout
-      setRowHeights((prev) => (prev[key] === height ? prev : { ...prev, [key]: height }))
-    },
-    [],
-  )
+  const isCurrencyVisible = displayCurrency !== WalletCurrency.Usd
+  /** The input that takes focus once the overlays are ready. Its highlight is drawn from the
+   *  first render, so the card doesn't change style a few frames after it appears. */
+  const initialFocusId = fromWallet
+    ? resolveInitialTransferInput({
+        lastInputCurrency: openingChoice.inputCurrency,
+        isCurrencyVisible,
+        fromCurrency: fromWallet.walletCurrency,
+      })
+    : undefined
 
-  useInitialTransferFocus({
+  const hadInitialFocus = useInitialTransferFocus({
     overlaysReady,
-    isCurrencyVisible,
-    fromCurrency: fromWallet?.walletCurrency,
-    lastInputCurrency: openingChoice.inputCurrency,
+    initialId: initialFocusId,
     inputFormattedValues,
     inputValues,
     focusPhysically,
     setFocusedInputValues,
+  })
+
+  const inputAnimations = useRef(
+    Object.fromEntries(
+      [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].map(
+        (type) => [type, new Animated.Value(type === initialFocusId ? 1 : 0)],
+      ),
+    ),
+  ).current
+  const highlightedId =
+    focusedInputValues?.id ?? (hadInitialFocus.current ? undefined : initialFocusId)
+
+  /** The display currency (USD is the fallback) and the wallets can resolve after the first
+   *  render, which moves initialFocusId. Until the initial focus lands, the highlight jumps
+   *  to it before paint instead of fading over from the input it guessed first. */
+  useLayoutEffect(() => {
+    if (hadInitialFocus.current) return
+    ;[ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].forEach(
+      (type) => inputAnimations[type].setValue(type === initialFocusId ? 1 : 0),
+    )
+  }, [initialFocusId, inputAnimations, hadInitialFocus])
+
+  useEffect(() => {
+    const focusedId = highlightedId
+
+    Animated.parallel(
+      [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].map(
+        (type) =>
+          Animated.timing(inputAnimations[type], {
+            toValue: type === focusedId ? 1 : 0,
+            ...ANIMATION_CONFIG,
+          }),
+      ),
+    ).start()
+  }, [highlightedId, inputAnimations])
+
+  const getAnimatedBackground = (type: ConvertInputType) => ({
+    backgroundColor: inputAnimations[type].interpolate({
+      inputRange: [0, 1],
+      outputRange: [colors.surfaceInteractive, colors.surfacePressed],
+    }),
   })
 
   useEffect(() => {
@@ -678,12 +689,8 @@ const ConversionDetailsScreenContent = ({
           ]}
         >
           <Animated.View
-            style={[
-              styles.rowWrapTop,
-              rowMinHeightStyle,
-              getAnimatedBackground(ConvertInputType.FROM),
-            ]}
-            onLayout={setRowHeight("from")}
+            style={[styles.rowWrapTop, getAnimatedBackground(ConvertInputType.FROM)]}
+            testID="wallet-row-from"
           >
             <WalletAmountRow
               inputRef={fromInputRef}
@@ -726,11 +733,12 @@ const ConversionDetailsScreenContent = ({
             <View
               style={[
                 styles.line,
-                (focusedInputValues?.id === ConvertInputType.FROM ||
-                  focusedInputValues?.id === ConvertInputType.TO) &&
+                (highlightedId === ConvertInputType.FROM ||
+                  highlightedId === ConvertInputType.TO) &&
                   styles.lineHidden,
               ]}
               pointerEvents="none"
+              testID="wallet-divider"
             />
             <WalletToggleButton
               loading={isRecalculating}
@@ -742,12 +750,8 @@ const ConversionDetailsScreenContent = ({
           </View>
 
           <Animated.View
-            style={[
-              styles.rowWrapBottom,
-              rowMinHeightStyle,
-              getAnimatedBackground(ConvertInputType.TO),
-            ]}
-            onLayout={setRowHeight("to")}
+            style={[styles.rowWrapBottom, getAnimatedBackground(ConvertInputType.TO)]}
+            testID="wallet-row-to"
           >
             <WalletAmountRow
               inputRef={toInputRef}
@@ -931,10 +935,13 @@ const useStyles = makeStyles(({ colors }, currencyInput: boolean) => ({
   walletSelectorContainerError: {
     borderColor: colors.error,
   },
+  /** The top pill sits 9 lower than the bottom one (topRowPillAlign), so the top half takes
+   *  9 less bottom padding than the bottom half's 6 + 10 and both halves come out the same
+   *  height from their own content, at every font scale. */
   rowWrapTop: {
     marginHorizontal: -15,
     paddingHorizontal: 15,
-    paddingBottom: 6,
+    paddingBottom: 7,
   },
   topRowInputAlign: {
     alignSelf: "flex-start",

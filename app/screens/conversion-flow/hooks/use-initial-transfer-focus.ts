@@ -1,13 +1,10 @@
 import { useEffect, useRef } from "react"
 
 import { ConvertInputType } from "@app/components/transfer-amount-input"
-import { WalletCurrency } from "@app/graphql/generated"
-import { resolveInitialTransferInput } from "@app/screens/conversion-flow/initial-transfer-input"
 import {
   InputField,
   InputValues,
 } from "@app/screens/conversion-flow/use-convert-money-details"
-import { type TransferInputCurrency } from "@app/store/persistent-state/last-transfer-choice"
 
 const INPUT_KEY = {
   [ConvertInputType.FROM]: "fromInput",
@@ -17,9 +14,8 @@ const INPUT_KEY = {
 
 type Params = {
   overlaysReady: boolean
-  isCurrencyVisible: boolean
-  fromCurrency: WalletCurrency | undefined
-  lastInputCurrency: TransferInputCurrency | undefined
+  /** From resolveInitialTransferInput; undefined until the direction is known. */
+  initialId: ConvertInputType | undefined
   inputFormattedValues: InputValues | null
   inputValues: InputValues
   focusPhysically: (id: InputField["id"]) => void
@@ -29,12 +25,11 @@ type Params = {
 /**
  * Focuses the first amount field once the overlays are ready and the direction is known:
  * the one in the currency the user last typed in, otherwise the screen's default.
+ * Returns whether that has happened, so the screen can draw the highlight before it does.
  */
 export const useInitialTransferFocus = ({
   overlaysReady,
-  isCurrencyVisible,
-  fromCurrency,
-  lastInputCurrency,
+  initialId,
   inputFormattedValues,
   inputValues,
   focusPhysically,
@@ -43,13 +38,8 @@ export const useInitialTransferFocus = ({
   const hadInitialFocus = useRef(false)
 
   useEffect(() => {
-    if (hadInitialFocus.current || !overlaysReady || !fromCurrency) return
+    if (hadInitialFocus.current || !overlaysReady || !initialId) return
 
-    const initialId = resolveInitialTransferInput({
-      lastInputCurrency,
-      isCurrencyVisible,
-      fromCurrency,
-    })
     const key = INPUT_KEY[initialId]
 
     setFocusedInputValues({
@@ -66,12 +56,12 @@ export const useInitialTransferFocus = ({
     hadInitialFocus.current = true
   }, [
     overlaysReady,
-    isCurrencyVisible,
-    fromCurrency,
-    lastInputCurrency,
+    initialId,
     inputFormattedValues,
     inputValues,
     focusPhysically,
     setFocusedInputValues,
   ])
+
+  return hadInitialFocus
 }

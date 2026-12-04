@@ -1,5 +1,6 @@
 import React from "react"
 import {
+  StyleSheet,
   Text,
   type LayoutChangeEvent,
   type StyleProp,
@@ -29,6 +30,7 @@ import { APPROXIMATE_PREFIX } from "@app/config"
 import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
 import TypesafeI18n from "@app/i18n/i18n-react"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { light } from "@app/rne-theme/colors"
 import theme from "@app/rne-theme/theme"
 import { haptics } from "@app/utils/haptics"
 import { createCache } from "@app/graphql/cache"
@@ -783,6 +785,171 @@ describe("Initial render with both wallets having balance", () => {
     expect(getByTestId("convert-75%")).toBeTruthy()
     expect(getByTestId("convert-100%")).toBeTruthy()
     expect(getByTestId("convert-25%")).toBeTruthy()
+  })
+})
+
+describe("Wallet card is final from the first frame", () => {
+  /** The focused half's fill, in the rgba form an animated colour flattens to. */
+  const SHADED = `rgba(${[1, 3, 5]
+    .map((i) => parseInt(light.surfacePressed.slice(i, i + 2), 16))
+    .join(", ")}, 1)`
+  const buildMocks = () =>
+    createGraphQLMocks({
+      btcBalance: 100000,
+      usdBalance: 50000,
+    })
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  const cardState = (getByTestId: (id: string) => { props: { style?: unknown } }) => {
+    const from = getByTestId("wallet-row-from")
+    const to = getByTestId("wallet-row-to")
+    const fromStyle = StyleSheet.flatten(from.props.style as StyleProp<ViewStyle>)
+    const toStyle = StyleSheet.flatten(to.props.style as StyleProp<ViewStyle>)
+    return {
+      fromHeight: fromStyle.minHeight ?? fromStyle.height,
+      toHeight: toStyle.minHeight ?? toStyle.height,
+      twoTone: fromStyle.backgroundColor !== toStyle.backgroundColor,
+      dividerOpacity: StyleSheet.flatten(
+        getByTestId("wallet-divider").props.style as StyleProp<ViewStyle>,
+      ).opacity,
+    }
+  }
+
+  it("draws the focused half and hides the divider before the initial focus lands", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    const firstFrame = cardState(getByTestId)
+    expect(firstFrame).toEqual({
+      fromHeight: undefined,
+      toHeight: undefined,
+      twoTone: true,
+      dividerOpacity: 0,
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect(cardState(getByTestId)).toEqual(firstFrame)
+  })
+
+  it("moves the highlight straight to the display-currency input when EUR resolves after the USD fallback", async () => {
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({
+        btcBalance: 100000,
+        usdBalance: 50000,
+        displayCurrency: "EUR",
+      }),
+    )
+
+    const { getByTestId, getByPlaceholderText } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByPlaceholderText("€0")).toBeTruthy()
+    })
+
+    /** The wallet halves aren't the focused input, so neither is shaded and the divider shows. */
+    const firstFrame = cardState(getByTestId)
+    expect(firstFrame).toEqual({
+      fromHeight: undefined,
+      toHeight: undefined,
+      twoTone: false,
+      dividerOpacity: undefined,
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect(cardState(getByTestId)).toEqual(firstFrame)
+  })
+
+  it("draws the remembered field's half from the first frame", async () => {
+    mockPersistentState.mockReturnValue({
+      ...basePersistentState,
+      lastTransferChoiceByAccountId: {
+        "custodial-default": { inputCurrency: WalletCurrency.Usd },
+      },
+    })
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    /** Bitcoin to Dollar, last typed in dollars: the To half is the focused one. */
+    const shadedHalf = () =>
+      ["from", "to"].find(
+        (half) =>
+          StyleSheet.flatten(
+            getByTestId(`wallet-row-${half}`).props.style as StyleProp<ViewStyle>,
+          ).backgroundColor === SHADED,
+      )
+    const firstFrame = { ...cardState(getByTestId), shaded: shadedHalf() }
+    expect(firstFrame).toEqual({
+      fromHeight: undefined,
+      toHeight: undefined,
+      twoTone: true,
+      dividerOpacity: 0,
+      shaded: "to",
+    })
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect({ ...cardState(getByTestId), shaded: shadedHalf() }).toEqual(firstFrame)
+  })
+
+  it("sizes both halves from their content, not from a measured height", async () => {
+    const Wrapper = createTestWrapper(buildMocks())
+
+    const { getByTestId, getAllByTestId } = render(
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>,
+    )
+
+    await waitFor(() => {
+      expect(getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+
+    expect(getByTestId("wallet-row-from").props.onLayout).toBeUndefined()
+    expect(getByTestId("wallet-row-to").props.onLayout).toBeUndefined()
+    /** The Dollar half has no secondary amount, so it keeps the invisible placeholder line
+     *  that gives it the Bitcoin half's three lines. */
+    expect(
+      getAllByTestId("wallet-amount-row-secondary-placeholder", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveLength(1)
   })
 })
 
