@@ -3931,7 +3931,7 @@ export type CardHolderQueryVariables = Exact<{
 }>;
 
 
-export type CardHolderQuery = { readonly __typename: 'Query', readonly cardHolder: { readonly __typename: 'CardHolder', readonly firstName: string, readonly lastName: string, readonly dateOfBirth?: string | null, readonly address?: { readonly __typename: 'CardholderAddress', readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly countryCode: string } | null } };
+export type CardHolderQuery = { readonly __typename: 'Query', readonly cardHolder: { readonly __typename: 'CardHolder', readonly firstName: string, readonly lastName: string } };
 
 export type DisplayCurrencyQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4113,6 +4113,13 @@ export type CardUpdateLimitsMutationVariables = Exact<{
 
 
 export type CardUpdateLimitsMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly dailyLimitCents?: number | null, readonly monthlyLimitCents?: number | null } };
+
+export type CardHolderKycQueryVariables = Exact<{
+  cardId: Scalars['ID']['input'];
+}>;
+
+
+export type CardHolderKycQuery = { readonly __typename: 'Query', readonly cardHolder: { readonly __typename: 'CardHolder', readonly dateOfBirth?: string | null, readonly address?: { readonly __typename: 'CardholderAddress', readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly countryCode: string } | null } };
 
 export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6343,15 +6350,6 @@ export const CardHolderDocument = gql`
   cardHolder(cardId: $cardId) {
     firstName
     lastName
-    dateOfBirth
-    address {
-      line1
-      line2
-      city
-      region
-      postalCode
-      countryCode
-    }
   }
 }
     `;
@@ -7654,6 +7652,54 @@ export function useCardUpdateLimitsMutation(baseOptions?: Apollo.MutationHookOpt
 export type CardUpdateLimitsMutationHookResult = ReturnType<typeof useCardUpdateLimitsMutation>;
 export type CardUpdateLimitsMutationResult = Apollo.MutationResult<CardUpdateLimitsMutation>;
 export type CardUpdateLimitsMutationOptions = Apollo.BaseMutationOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
+export const CardHolderKycDocument = gql`
+    query cardHolderKyc($cardId: ID!) {
+  cardHolder(cardId: $cardId) {
+    dateOfBirth
+    address {
+      line1
+      line2
+      city
+      region
+      postalCode
+      countryCode
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardHolderKycQuery__
+ *
+ * To run a query within a React component, call `useCardHolderKycQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardHolderKycQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardHolderKycQuery({
+ *   variables: {
+ *      cardId: // value for 'cardId'
+ *   },
+ * });
+ */
+export function useCardHolderKycQuery(baseOptions: Apollo.QueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables> & ({ variables: CardHolderKycQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+      }
+export function useCardHolderKycLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+        }
+export function useCardHolderKycSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+        }
+export type CardHolderKycQueryHookResult = ReturnType<typeof useCardHolderKycQuery>;
+export type CardHolderKycLazyQueryHookResult = ReturnType<typeof useCardHolderKycLazyQuery>;
+export type CardHolderKycSuspenseQueryHookResult = ReturnType<typeof useCardHolderKycSuspenseQuery>;
+export type CardHolderKycQueryResult = Apollo.QueryResult<CardHolderKycQuery, CardHolderKycQueryVariables>;
 export const PersonalDetailsDocument = gql`
     query personalDetails {
   me {

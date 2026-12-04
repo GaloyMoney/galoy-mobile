@@ -271,7 +271,7 @@ describe("useCardSecrets", () => {
     })
   })
 
-  it("keeps the encrypted card number and CVV out of the Apollo cache", async () => {
+  it("keeps the encrypted card number, CVV and expiry out of the Apollo cache", async () => {
     const cache = new InMemoryCache()
     const mocks = [
       {
@@ -293,6 +293,8 @@ describe("useCardSecrets", () => {
                 iv: "cvc-iv",
                 data: "encrypted-cvc-data",
               },
+              expirationMonth: "07",
+              expirationYear: "2037",
             },
           },
         },
@@ -321,10 +323,11 @@ describe("useCardSecrets", () => {
     expect(result.current.secrets).toEqual({
       pan: "4242424242424242",
       cvc: "123",
-      expiry: null,
+      expiry: "2037-07",
     })
     expect(JSON.stringify(cache.extract())).not.toContain("encrypted-pan-data")
     expect(JSON.stringify(cache.extract())).not.toContain("encrypted-cvc-data")
+    expect(JSON.stringify(cache.extract())).not.toContain("2037")
   })
 })
 

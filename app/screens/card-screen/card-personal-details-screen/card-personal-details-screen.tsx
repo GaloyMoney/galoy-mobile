@@ -10,15 +10,16 @@ import {
   MultiLineField,
   SettingItemRow,
 } from "@app/components/card-screen"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
+import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { IconTextButton } from "@app/components/icon-text-button"
 import { Screen } from "@app/components/screen"
 import { SettingsGroup } from "@app/screens/settings-screen/group"
 import { OnboardingStatus } from "@app/graphql/generated"
-import { useCardHolder } from "@app/hooks/use-card-holder"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { addressToLines } from "../utils/address"
 import { getKycBannerConfig } from "./get-kyc-banner-config"
-import { usePersonalDetailsData } from "./hooks"
+import { useCardHolderKyc, usePersonalDetailsData } from "./hooks"
 import { groupTitleGap } from "@app/rne-theme/tokens"
 import { fonts } from "@app/rne-theme/fonts"
 
@@ -42,7 +43,13 @@ export const CardPersonalDetailsScreen: React.FC = () => {
     cardId,
     loading,
   } = usePersonalDetailsData()
-  const { dateOfBirth, address: kycAddress } = useCardHolder(cardId)
+  const {
+    dateOfBirth,
+    address: kycAddress,
+    loading: isKycLoading,
+    hasFailed: hasKycFailed,
+    retry: retryKyc,
+  } = useCardHolderKyc(cardId)
 
   const kycBanner = getKycBannerConfig({
     status: onboardingStatus,
@@ -109,6 +116,17 @@ export const CardPersonalDetailsScreen: React.FC = () => {
         <InputField label={LLPersonalDetails.firstName()} value={firstName} />
 
         <InputField label={LLPersonalDetails.lastName()} value={lastName} />
+
+        {/* The KYC details are left out only once the issuer answers that it keeps none. */}
+        {isKycLoading && (
+          <ActivityIndicator testID="kyc-details-loading" color={colors.accent} />
+        )}
+        {hasKycFailed && (
+          <View style={styles.kycFailure}>
+            <GaloyErrorBox errorMessage={LL.errors.unexpectedError()} />
+            <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryKyc} />
+          </View>
+        )}
 
         {dateOfBirth && (
           <InputField label={LLPersonalDetails.dateOfBirth()} value={dateOfBirth} />
@@ -202,5 +220,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   dividerStyle: {
     marginHorizontal: 18,
+  },
+  kycFailure: {
+    gap: 10,
   },
 }))

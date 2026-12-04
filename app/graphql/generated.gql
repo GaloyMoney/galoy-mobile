@@ -1463,6 +1463,12 @@ query cardHolder($cardId: ID!) {
   cardHolder(cardId: $cardId) {
     firstName
     lastName
+    __typename
+  }
+}
+
+query cardHolderKyc($cardId: ID!) {
+  cardHolder(cardId: $cardId) {
     dateOfBirth
     address {
       line1
