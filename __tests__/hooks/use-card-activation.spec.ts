@@ -185,6 +185,28 @@ describe("useCardActivation", () => {
   beforeEach(resetMocks)
 
   describe("reading the activation", () => {
+    it("leaves an open activation at a step this build doesn't know unknown", () => {
+      answerWith(dataWith({ step: "WALLET" as CardActivationStep }))
+      const { result } = renderHook(() => useCardActivation())
+
+      expect(result.current.isPending).toBe(false)
+      expect(result.current.isComplete).toBe(false)
+      expect(result.current.place).toBeUndefined()
+    })
+
+    it("keeps a completed activation complete whatever step it ended on", () => {
+      answerWith(
+        dataWith({
+          step: "WALLET" as CardActivationStep,
+          setupCompletedAt: "2026-11-20T10:00:00Z",
+        }),
+      )
+      const { result } = renderHook(() => useCardActivation())
+
+      expect(result.current.isComplete).toBe(true)
+      expect(result.current.place).toBe("DONE")
+    })
+
     it("reads nothing without a session, or when asked to skip", () => {
       answerWith(undefined)
       mockUseIsAuthed.mockReturnValue(false)

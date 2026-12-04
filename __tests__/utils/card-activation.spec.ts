@@ -6,6 +6,7 @@ import {
   activationPlace,
   activationScreen,
   isCardUsable,
+  isKnownStep,
   isStepDone,
   routesTo,
   stepAfter,
@@ -118,6 +119,18 @@ describe("activationCards", () => {
       "locked",
       "active",
     ])
+  })
+})
+
+describe("isKnownStep", () => {
+  it("knows every step of the flow", () => {
+    for (const step of Object.values(CardActivationStep)) {
+      expect(isKnownStep(step)).toBe(true)
+    }
+  })
+
+  it("doesn't know a step a later blink-card adds", () => {
+    expect(isKnownStep("WALLET")).toBe(false)
   })
 })
 

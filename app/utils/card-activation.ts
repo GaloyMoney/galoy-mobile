@@ -41,6 +41,11 @@ const STEP_ORDER: readonly CardActivationStep[] = [
   CardActivationStep.TopUp,
 ]
 
+/** A step this build knows: a later blink-card can add one an older app has no screen
+ *  for. */
+export const isKnownStep = (step: string): boolean =>
+  STEP_ORDER.includes(step as CardActivationStep)
+
 /** A step is passed over once what it asks for has happened. Until Apple Pay and Google
  *  Pay can take the card, the physical card is the one way it can be used, so it settles
  *  both the first way and the other way. The balance unit is passed over until the Card

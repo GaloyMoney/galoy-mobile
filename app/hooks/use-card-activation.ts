@@ -23,6 +23,7 @@ import {
   activationCards,
   activationPlace,
   activationScreen,
+  isKnownStep,
   isStepDone,
   routesPastFlow,
   routesTo,
@@ -96,17 +97,22 @@ const isUnderway = (
 ): facts is CardActivationFacts => facts !== undefined && !facts.isSetupComplete
 
 /** The facts of a member whose activation has started, read from the cards it counts:
- *  a failed order or a canceled card would hold the member on a PIN no card can take. */
+ *  a failed order or a canceled card would hold the member on a PIN no card can take. An
+ *  open activation at a step this build doesn't know is left unknown, as before the flow
+ *  existed, rather than sending the member to a screen that isn't there. */
 const activationFacts = (
   account: ActivationAccount | undefined,
 ): CardActivationFacts | undefined => {
   const activation = account?.cardActivation
   if (!account || !activation) return undefined
+  const isComplete = Boolean(activation.setupCompletedAt)
+  const isAtUnknownStep = !isComplete && !isKnownStep(activation.step)
+  if (isAtUnknownStep) return undefined
 
   const cards = activationCards(account.cards)
   return {
     step: activation.step,
-    isSetupComplete: Boolean(activation.setupCompletedAt),
+    isSetupComplete: isComplete,
     isPinSet: Boolean(cards[0]?.pinSetAt),
     hasPhysicalCard: cards.some(({ cardType }) => cardType === CardType.Physical),
   }
