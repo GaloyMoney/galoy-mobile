@@ -62,7 +62,7 @@ import {
 import { classifySdkError } from "../sdk-error"
 
 import { buildConversionType, fetchConversionLimits } from "./limits"
-import { fetchUsdbDecimals, findUsdbToken } from "./token-balance"
+import { fetchUsdbBalance, fetchUsdbDecimals } from "./token-balance"
 
 export const mapAmountAdjustment = (
   reason: AmountAdjustmentReason | undefined,
@@ -202,12 +202,9 @@ const fetchFromBalanceBaseUnits = async (
   sdk: BreezSdkInterface,
   direction: ConvertDirection,
 ): Promise<bigint> => {
+  if (direction === ConvertDirection.UsdToBtc) return fetchUsdbBalance(sdk)
   const info = await sdk.getInfo({ ensureSynced: false })
-  if (direction === ConvertDirection.BtcToUsd) {
-    return info.balanceSats
-  }
-  const usdb = findUsdbToken(info)
-  return usdb ? BigInt(toNumber(usdb.balance)) : 0n
+  return info.balanceSats
 }
 
 /** Safety margin over `minFromAmount` for the discovery quote. */

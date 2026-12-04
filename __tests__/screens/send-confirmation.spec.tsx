@@ -4,6 +4,7 @@ import ReactNativeHapticFeedback from "react-native-haptic-feedback"
 import {
   AccessibilityInfo,
   AppState,
+  Modal,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -28,6 +29,7 @@ import { ConvertAmountAdjustment } from "@app/types/payment"
 import { PreferredAmountCurrency } from "@app/graphql/client-only-query"
 import { PayoutSpeed, WalletCurrency } from "@app/graphql/generated"
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from "@app/screens/send-bitcoin-screen/use-send-payment"
+import { SendAttemptRefusal } from "@app/screens/send-bitcoin-screen/send-attempt"
 import { HideAmountContextProvider } from "@app/graphql/hide-amount-context"
 import * as PaymentDetails from "@app/screens/send-bitcoin-screen/payment-details/intraledger"
 import {
@@ -278,7 +280,7 @@ const mockUseSendPayment = jest.fn()
 // comparison the error-mapping test exercises.
 jest.mock("@app/screens/send-bitcoin-screen/use-send-payment", () => ({
   ...jest.requireActual("@app/screens/send-bitcoin-screen/use-send-payment"),
-  useSendPayment: () => mockUseSendPayment(),
+  useSendPayment: (...args: unknown[]) => mockUseSendPayment(...args),
 }))
 
 const mockToastShow = jest.fn()
@@ -290,11 +292,6 @@ const mockUseFee = jest.fn()
 jest.mock("@app/screens/send-bitcoin-screen/use-fee", () => ({
   __esModule: true,
   default: (...args: unknown[]) => mockUseFee(...args),
-}))
-
-const verifyPaymentSettledMock = jest.fn()
-jest.mock("@app/screens/send-bitcoin-screen/hooks/use-verify-payment-settled", () => ({
-  useVerifyPaymentSettled: () => verifyPaymentSettledMock,
 }))
 
 const mockUseSendBalances = jest.fn()
@@ -408,6 +405,7 @@ const renderedTexts = (): string[] => {
 const textPosition = (prefix: string) =>
   renderedTexts().findIndex((text) => text.startsWith(prefix))
 const navigationGoBackMock = jest.fn()
+const mockNavigate = jest.fn()
 const navigationPopToTopMock = jest.fn()
 const navigationSetOptionsMock = jest.fn()
 const mockBeforeRemoveListeners: BeforeRemoveListener[] = []
@@ -415,7 +413,7 @@ jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
   useNavigation: () => ({
     dispatch: navigationDispatchMock,
-    navigate: jest.fn(),
+    navigate: (...args: unknown[]) => mockNavigate(...args),
     goBack: navigationGoBackMock,
     popToTop: navigationPopToTopMock,
     setOptions: navigationSetOptionsMock,
@@ -1813,36 +1811,10 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
     })
   })
 
-  it("navigates to the completed screen when the ledger confirms the payment settled", async () => {
-    sendPaymentMock.mockRejectedValueOnce(conflictError)
-    verifyPaymentSettledMock.mockResolvedValueOnce({
-      status: "SUCCESS",
-      createdAt: 1700000000,
-    })
-
-    render(
-      <ContextForScreen>
-        <LightningLnURL route={buildLnurlRoute()} />
-      </ContextForScreen>,
-    )
-
-    await slideAndOpenReceipt()
-
-    expect(verifyPaymentSettledMock).toHaveBeenCalledWith({
-      walletId: btcSendingWalletDescriptor.id,
-      paymentRequest: defaultLightningParams.paymentRequest,
-    })
-    const params = findCompletedRouteParams()
-    expect(params.status).toBe("SUCCESS")
-    expect(params.createdAt).toBe(1700000000)
-    expect(
-      screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
-    ).toBeNull()
-  })
-
-  /** blink-wip#2048 SA8: an LNURL send-all pays invoice #2 from its quote; the detail has
-   *  no invoice of its own to check the ledger by. */
-  it("checks an LNURL send-all's 409 against the invoice the send paid", async () => {
+  /** blink-wip#2048 SA8: an LNURL send-all pays invoice #2 from its quote. Answered with
+   *  a 409, the send looks for its own payment, and reports it found without the success
+   *  action the mutation's answer would have carried. */
+  it("takes an LNURL send-all's success action from its quote when the send finds its payment", async () => {
     const paymentDetail = lnurlSendAllDetail()
     const secondSuccessAction = {
       tag: "message",
@@ -1865,15 +1837,14 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       }),
       walletBalanceSats: jest.fn().mockResolvedValue(10_000),
     } as unknown as GetFeeParams)
-    // The real send, answered with a 409 as a retry under a used key is.
-    sendPaymentMock.mockImplementationOnce(() =>
-      paymentDetail.sendPaymentMutation?.({
-        lnInvoicePaymentSendAll: jest.fn().mockRejectedValue(conflictError),
-      } as unknown as SendPaymentMutationParams),
-    )
-    verifyPaymentSettledMock.mockResolvedValueOnce({
-      status: "SUCCESS",
-      createdAt: 1700000000,
+    // The real send answers with a 409; the hook's guard then finds its payment.
+    sendPaymentMock.mockImplementationOnce(async () => {
+      await paymentDetail
+        .sendPaymentMutation?.({
+          lnInvoicePaymentSendAll: jest.fn().mockRejectedValue(conflictError),
+        } as unknown as SendPaymentMutationParams)
+        .catch(() => undefined)
+      return { status: "SUCCESS", transaction: { createdAt: 1700000000 } }
     })
 
     render(
@@ -1890,25 +1861,18 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
 
     await slideAndOpenReceipt()
 
-    expect(verifyPaymentSettledMock).toHaveBeenCalledWith({
-      walletId: "btc-wallet-id",
-      paymentRequest: "lnbc-invoice-2",
-    })
-    expect(findCompletedRouteParams().status).toBe("SUCCESS")
-    expect(findCompletedRouteParams().successAction).toEqual(secondSuccessAction)
-    expect(
-      screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
-    ).toBeNull()
+    const params = findCompletedRouteParams()
+    expect(params.status).toBe("SUCCESS")
+    expect(params.createdAt).toBe(1700000000)
+    expect(params.successAction).toEqual(secondSuccessAction)
   })
 
-  it("keeps the slider busy while the 409 is verified, with no sheet or error (S6)", async () => {
-    let settleVerify: (value: undefined) => void = () => {}
-    sendPaymentMock.mockRejectedValueOnce(conflictError)
-    verifyPaymentSettledMock.mockReturnValueOnce(
-      new Promise((resolve) => {
-        settleVerify = resolve
-      }),
-    )
+  it("keeps the slider busy for as long as the send runs, a look for its payment included", async () => {
+    mockUseSendPayment.mockReturnValue({
+      loading: true,
+      hasAttemptedSend: true,
+      sendPayment: sendPaymentMock,
+    })
 
     render(
       <ContextForScreen>
@@ -1916,24 +1880,14 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       </ContextForScreen>,
     )
 
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("slider"))
-    })
-
-    expect(verifyPaymentSettledMock).toHaveBeenCalledTimes(1)
     expect(mockSliderProps.mock.calls.at(-1)?.[0].isLoading).toBe(true)
     expect(
       screen.queryByText(LL.SendBitcoinConfirmationScreen.paymentMayStillLand()),
     ).toBeNull()
-
-    await act(async () => settleVerify(undefined))
-
-    expect(mockSliderProps.mock.calls.at(-1)?.[0].isLoading).toBe(false)
   })
 
-  it("falls back to the already-attempted message when settlement cannot be confirmed", async () => {
+  it("says a payment the backend holds under the key may still land, when the send found none yet", async () => {
     sendPaymentMock.mockRejectedValueOnce(conflictError)
-    verifyPaymentSettledMock.mockResolvedValueOnce(undefined)
 
     render(
       <ContextForScreen>
@@ -1945,12 +1899,11 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       fireEvent.press(screen.getByTestId("slider"))
     })
 
-    expect(verifyPaymentSettledMock).toHaveBeenCalledTimes(1)
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
     expect(navigationDispatchMock).not.toHaveBeenCalled()
   })
 
-  it("does not attempt verification for an intraledger payment", async () => {
+  it("says the same of a 409 to a Blink user", async () => {
     sendPaymentMock.mockRejectedValueOnce(conflictError)
 
     render(
@@ -1963,7 +1916,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       fireEvent.press(screen.getByTestId("slider"))
     })
 
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
     expect(navigationDispatchMock).not.toHaveBeenCalled()
   })
@@ -1981,7 +1933,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
       fireEvent.press(screen.getByTestId("slider"))
     })
 
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
     expect(screen.queryByText("insufficient balance")).toBeNull()
   })
@@ -2002,7 +1953,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
     })
 
     expect(screen.queryByText(IDEMPOTENCY_KEY_UNAVAILABLE)).toBeNull()
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
   })
 
   it("keeps the slider armed after an ambiguous throw, so the user can retry", async () => {
@@ -2025,7 +1975,6 @@ describe("SendBitcoinConfirmationScreen — 409 idempotency conflict recovery", 
     })
 
     expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
-    expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
     expect(screen.getByTestId("slider").props.accessibilityState.disabled).toBe(false)
 
     await act(async () => {
@@ -2131,7 +2080,6 @@ describe("SendBitcoinConfirmationScreen — haptics", () => {
     sendPaymentMock.mockRejectedValueOnce(
       Object.assign(new Error("409: Conflict"), { statusCode: 409 }),
     )
-    verifyPaymentSettledMock.mockResolvedValueOnce(undefined)
 
     await slide()
 
@@ -2143,13 +2091,24 @@ describe("SendBitcoinConfirmationScreen — haptics", () => {
 /** blink-wip#2048 E4: a send-all quoted again at the slide that moved since review sends
  *  nothing; review quotes it again and a toast asks the sender to look. */
 describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () => {
-  const lnurlRoute = () =>
+  type SendingWallet = { currency: WalletCurrency; id: string }
+  const bitcoinWallet: SendingWallet = {
+    currency: WalletCurrency.Btc,
+    id: "btc-wallet-id",
+  }
+  const dollarWallet: SendingWallet = {
+    currency: WalletCurrency.Usd,
+    id: "usd-wallet-id",
+  }
+  const lnurlRoute = (sendingWalletDescriptor = bitcoinWallet) =>
     ({
       key: "sendBitcoinConfirmationScreen",
       name: "sendBitcoinConfirmation",
       params: {
-        paymentDetail:
-          PaymentDetailsLightning.createLnurlPaymentDetails(defaultLightningParams),
+        paymentDetail: PaymentDetailsLightning.createLnurlPaymentDetails({
+          ...defaultLightningParams,
+          sendingWalletDescriptor,
+        }),
       },
     }) as const
 
@@ -2197,16 +2156,186 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     sendPaymentMock.mockReset()
   })
 
-  const renderAndSlide = async () => {
+  const renderAndSlide = async (sendingWalletDescriptor = bitcoinWallet) => {
     render(
       <ContextForScreen>
-        <LightningLnURL route={lnurlRoute()} />
+        <LightningLnURL route={lnurlRoute(sendingWalletDescriptor)} />
       </ContextForScreen>,
     )
     await act(async () => {
       fireEvent.press(screen.getByTestId("slider"))
     })
   }
+
+  const priceMovedSheet = () => screen.queryByTestId("review-price-moved-bottom-sheet")
+
+  /** blink-wip#2426 R5: a dollar send stopped because the price moved says so in a sheet,
+   *  with nothing sent, and review quotes it again without the toast on top. */
+  it("tells a dollar sender in a sheet that the price changed, with no toast", async () => {
+    sendPaymentMock.mockImplementationOnce(quoteMoved)
+    await renderAndSlide(dollarWallet)
+
+    const LL = i18nObject("en")
+    const sheet = priceMovedSheet()
+    expect(sheet).toBeTruthy()
+    expect(
+      within(sheet!).getByText(LL.SendBitcoinConfirmationScreen.priceMovedTitle()),
+    ).toBeTruthy()
+    expect(
+      within(sheet!).getByText(LL.SendBitcoinConfirmationScreen.priceMovedBody()),
+    ).toBeTruthy()
+    expect(forgetAttemptMock).toHaveBeenCalledTimes(1)
+    expect(mockUseFee.mock.calls[mockUseFee.mock.calls.length - 1][1]).toBe(1)
+    expect(mockToastShow).not.toHaveBeenCalled()
+    expect(errorSheet()).toBeNull()
+  })
+
+  /** blink-mobile#4476 review: the USDB a send-all would spend moved, not the price. */
+  it("tells a dollar sender whose balance moved so in the toast, not the price sheet", async () => {
+    sendPaymentMock.mockImplementationOnce(() => {
+      hasAttemptedSend = true
+      return Promise.resolve({ status: "FAILURE", errorsMessage: "sc_balance_moved" })
+    })
+    await renderAndSlide(dollarWallet)
+
+    expect(priceMovedSheet()).toBeNull()
+    expect(forgetAttemptMock).toHaveBeenCalledTimes(1)
+    expect(mockUseFee.mock.calls[mockUseFee.mock.calls.length - 1][1]).toBe(1)
+    const { message } = mockToastShow.mock.calls[0][0]
+    expect(message(i18nObject("en"))).toBe(
+      i18nObject("en").SendBitcoinConfirmationScreen.balanceUpdated(),
+    )
+    expect(errorSheet()).toBeNull()
+  })
+
+  it("closes the price sheet on its action, so the sender can slide again", async () => {
+    sendPaymentMock.mockImplementationOnce(quoteMoved)
+    await renderAndSlide(dollarWallet)
+
+    await act(async () => {
+      fireEvent.press(
+        within(priceMovedSheet()!).getByText(
+          i18nObject("en").SendBitcoinConfirmationScreen.priceMovedAction(),
+        ),
+      )
+    })
+
+    expect(priceMovedSheet()).toBeNull()
+  })
+
+  const unpaidConversionSheet = () =>
+    screen.queryByTestId("review-unpaid-conversion-bottom-sheet")
+  const convertedNotSent = (code: string) => () => {
+    hasAttemptedSend = true
+    return Promise.resolve({ status: "FAILURE", errorsMessage: code })
+  }
+  /** The unpaid sheet's own window, which says when it has gone. */
+  const unpaidConversionWindow = () =>
+    screen
+      .UNSAFE_getAllByType(Modal)
+      .find(
+        (modal) =>
+          modal.findAll(
+            (node) => node.props.testID === "review-unpaid-conversion-bottom-sheet",
+          ).length > 0,
+      )
+
+  /** blink-wip#2426 R6: the dollars were converted and nothing was paid. */
+  it("tells a dollar sender their dollars are now bitcoin, offering to convert them back", async () => {
+    sendPaymentMock.mockImplementationOnce(convertedNotSent("sc_converted_not_sent"))
+    await renderAndSlide(dollarWallet)
+
+    const LL = i18nObject("en").SendBitcoinConfirmationScreen
+    const sheet = unpaidConversionSheet()
+    expect(sheet).toBeTruthy()
+    expect(within(sheet!).getByText(LL.unpaidConversionTitle())).toBeTruthy()
+    expect(within(sheet!).getByText(LL.unpaidConversionBody())).toBeTruthy()
+    expect(errorSheet()).toBeNull()
+    expect(forgetAttemptMock).not.toHaveBeenCalled()
+  })
+
+  /** blink-mobile#4476 review: review stays under Transfer, and so would its sheet. React
+   *  Native can't present Transfer while the sheet's window is still leaving. */
+  it("closes the sheet first, and opens Transfer once it has gone", async () => {
+    sendPaymentMock.mockImplementationOnce(convertedNotSent("sc_converted_not_sent"))
+    await renderAndSlide(dollarWallet)
+    const sheetWindow = unpaidConversionWindow()!
+
+    await act(async () => {
+      fireEvent.press(
+        within(unpaidConversionSheet()!).getByText(
+          i18nObject("en").SendBitcoinConfirmationScreen.convertToDollars(),
+        ),
+      )
+    })
+
+    expect(sheetWindow.props.visible).toBe(false)
+    expect(mockNavigate).not.toHaveBeenCalled()
+
+    act(() => sheetWindow.props.onDismiss())
+    act(() => sheetWindow.props.onDismiss())
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith("conversionDetails")
+  })
+
+  it("opens nothing when the sheet goes without Transfer asked for", async () => {
+    sendPaymentMock.mockImplementationOnce(convertedNotSent("sc_converted_not_sent"))
+    await renderAndSlide(dollarWallet)
+
+    act(() => unpaidConversionWindow()!.props.onDismiss())
+
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
+
+  it("tells them the dollars are being converted back when stable balance is on", async () => {
+    sendPaymentMock.mockImplementationOnce(
+      convertedNotSent("sc_converted_not_sent_converting_back"),
+    )
+    await renderAndSlide(dollarWallet)
+
+    const LL = i18nObject("en")
+    const sheet = unpaidConversionSheet()
+    expect(
+      within(sheet!).getByText(
+        LL.SendBitcoinConfirmationScreen.unpaidConversionConvertingBackBody(),
+      ),
+    ).toBeTruthy()
+    expect(
+      within(sheet!).queryByText(LL.SendBitcoinConfirmationScreen.convertToDollars()),
+    ).toBeNull()
+    expect(within(sheet!).getByText(LL.common.okay())).toBeTruthy()
+  })
+
+  it("holds back the high-fee warning while the price sheet is open", async () => {
+    // As the high-fee test below: a balance that covers the new quote's fee.
+    mockUseSendBalances.mockReturnValue({
+      btcWallet: {
+        id: "btc-wallet-id",
+        balance: 500000,
+        walletCurrency: WalletCurrency.Btc,
+      },
+      usdWallet: {
+        id: "usd-wallet-id",
+        balance: 1000000,
+        walletCurrency: WalletCurrency.Usd,
+      },
+    })
+    mockUseFee.mockImplementation((_getFee: unknown, round: number) => ({
+      status: "set",
+      amount: {
+        amount: round > 0 ? 5000 : 1,
+        currency: WalletCurrency.Usd,
+        currencyCode: "USD",
+      },
+    }))
+    sendPaymentMock.mockImplementationOnce(quoteMoved)
+    await renderAndSlide(dollarWallet)
+    await flushEffects()
+
+    expect(priceMovedSheet()).toBeTruthy()
+    expect(screen.queryByTestId("high-fee-sheet")).toBeNull()
+  })
 
   const pressBack = (type: string) => {
     const preventDefault = jest.fn()
@@ -2227,7 +2356,8 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     expect(navigationDispatchMock).not.toHaveBeenCalled()
   })
 
-  it("still sends back Home after a failure that may have gone out", async () => {
+  /** The next send to the destination looks for this attempt before it goes out. */
+  it("leaves back to amount entry after a failure that may have gone out too", async () => {
     sendPaymentMock.mockImplementationOnce(() => {
       hasAttemptedSend = true
       return Promise.resolve({ status: "FAILURE", errorsMessage: "route not found" })
@@ -2235,7 +2365,7 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
     await renderAndSlide()
 
     expect(forgetAttemptMock).not.toHaveBeenCalled()
-    expect(pressBack("GO_BACK")).toHaveBeenCalled()
+    expect(pressBack("GO_BACK")).not.toHaveBeenCalled()
   })
 
   it("warns of a high fee on the new quote", async () => {
@@ -2380,7 +2510,7 @@ describe("SendBitcoinConfirmationScreen — a send-all whose quote moved", () =>
   })
 })
 
-describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
+describe("SendBitcoinConfirmationScreen — back around a send attempt", () => {
   const buildLnurlRoute = () => {
     const { createLnurlPaymentDetails } = PaymentDetailsLightning
     return {
@@ -2414,16 +2544,19 @@ describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
       )
     })
 
-  /** The real hook's contract: once the mutation fires, hasAttemptedSend stays true. */
+  /** The real hook's contract: once the mutation fires, hasAttemptedSend stays true,
+   *  and loading holds for as long as the send runs. */
   let hasAttemptedSend = false
+  let isSending = false
 
   beforeEach(() => {
     jest.clearAllMocks()
     mockBeforeRemoveListeners.length = 0
     loadLocale("en")
     hasAttemptedSend = false
+    isSending = false
     mockUseSendPayment.mockImplementation(() => ({
-      loading: false,
+      loading: isSending,
       hasAttemptedSend,
       sendPayment: sendPaymentMock,
     }))
@@ -2469,9 +2602,11 @@ describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
     ],
   ] as const
 
+  /** A new amount or wallet to the same destination looks for this attempt before it
+   *  goes out, so back may lead to amount entry again once the send has an outcome. */
   attempts.forEach(([name, outcome]) => {
     ;["GO_BACK", "POP"].forEach((type) => {
-      it(`sends ${type} Home after ${name}, so no new payment can be built`, async () => {
+      it(`lets ${type} return to amount entry after ${name}`, async () => {
         sendPaymentMock.mockImplementationOnce(() => {
           hasAttemptedSend = true
           return outcome()
@@ -2486,10 +2621,28 @@ describe("SendBitcoinConfirmationScreen — back after a send attempt", () => {
           fireEvent.press(screen.getByTestId("slider"))
         })
 
-        expect(pressBack(type)).toHaveBeenCalled()
-        expect(wentHome()).toBe(true)
-        expect(navigationSetOptionsMock).toHaveBeenCalledWith({ gestureEnabled: false })
+        expect(pressBack(type)).not.toHaveBeenCalled()
+        expect(wentHome()).toBe(false)
+        expect(navigationSetOptionsMock).not.toHaveBeenCalledWith({
+          gestureEnabled: false,
+        })
       })
+    })
+  })
+  ;["GO_BACK", "POP"].forEach((type) => {
+    it(`sends ${type} Home while the send is in flight, whose outcome isn't known yet`, () => {
+      hasAttemptedSend = true
+      isSending = true
+
+      render(
+        <ContextForScreen>
+          <LightningLnURL route={buildLnurlRoute()} />
+        </ContextForScreen>,
+      )
+
+      expect(pressBack(type)).toHaveBeenCalled()
+      expect(wentHome()).toBe(true)
+      expect(navigationSetOptionsMock).toHaveBeenCalledWith({ gestureEnabled: false })
     })
   })
 
@@ -3202,10 +3355,8 @@ describe("SendBitcoinConfirmationScreen — review layout", () => {
       ).toBeNull()
     })
 
-    /** Once a send was attempted, back goes Home (useHomeOnBackAfterSend), so Change
-     *  amount could only lead there. And an amount code on a send is the SDK's word that
-     *  nothing went out, read partly from its error text: not certain enough to offer a
-     *  way to build a new payment. */
+    /** An amount code on a send is the SDK's word that nothing went out, read partly
+     *  from its error text: not certain enough to offer a way to build a new payment. */
     it.each([
       [
         "answers FAILURE",
@@ -4085,7 +4236,9 @@ describe("SendBitcoinConfirmationScreen — error message sheet", () => {
     ] as const
 
     outcomes.forEach(([name, outcome]) => {
-      it(`goes Home, as the sheet says, after ${name}`, async () => {
+      /** The sheet still offers Home; back, a new amount to the destination, can no
+       *  longer pay twice, since that send looks for this attempt first. */
+      it(`offers Home on the sheet, and back to amount entry once closed, after ${name}`, async () => {
         sendPaymentMock.mockImplementationOnce(() => {
           hasAttemptedSend = true
           return outcome()
@@ -4106,16 +4259,10 @@ describe("SendBitcoinConfirmationScreen — error message sheet", () => {
           mockBeforeRemoveListeners.forEach((listener) =>
             listener({ data: { action: { type } }, preventDefault }),
           )
-          expect(preventDefault).toHaveBeenCalled()
+          expect(preventDefault).not.toHaveBeenCalled()
         }
-        expect(navigationDispatchMock).toHaveBeenCalledWith(
-          expect.objectContaining({
-            type: "POP_TO",
-            payload: expect.objectContaining({
-              name: "Primary",
-              params: { screen: "Home" },
-            }),
-          }),
+        expect(navigationDispatchMock).not.toHaveBeenCalledWith(
+          expect.objectContaining({ type: "POP_TO" }),
         )
       })
     })
@@ -5024,5 +5171,100 @@ describe("SendBitcoinConfirmationScreen — amount slider hint", () => {
     )
 
     expect(markedLearned()).toBe(false)
+  })
+})
+
+describe("SendBitcoinConfirmationScreen, a custodial send the guard held back", () => {
+  let LL: ReturnType<typeof i18nObject>
+
+  const renderAndSlide = async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("slider"))
+    })
+  }
+
+  const sheetButton = (label: string) =>
+    within(screen.getByTestId(ERROR_SHEET_TEST_ID)).queryByText(label)
+
+  beforeEach(() => {
+    loadLocale("en")
+    LL = i18nObject("en")
+  })
+
+  it("hands the send hook the send on review, as the guard remembers it", async () => {
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={route} />
+      </ContextForScreen>,
+    )
+
+    const [, keyRef, draftAttempt] = mockUseSendPayment.mock.calls.at(-1) ?? []
+    expect(keyRef).toBe(paymentDetail.idempotencyKeyRef)
+    expect(draftAttempt()).toEqual({
+      destination: "test",
+      target: { kind: "user", recipientWalletId: "testid", username: "test" },
+      sendingWalletId: btcSendingWalletDescriptor.id,
+      request: {
+        entered: `${testAmount.currencyCode}:${testAmount.amount}`,
+        settlement: `${paymentDetail.settlementAmount.currency}:${paymentDetail.settlementAmount.amount}`,
+      },
+    })
+  })
+
+  it("shows the earlier payment that went through for another amount", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.EarlierPaymentFound,
+      extraInfo: { earlierPaymentId: "tx-earlier" },
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SelfCustodialError.earlierPaymentFound())
+    expect(screen.getByText(LL.common.viewTransaction())).toBeTruthy()
+    expect(sheetButton(LL.SendBitcoinConfirmationScreen.home())).toBeTruthy()
+  })
+
+  it("points at the history, with no way past it, when it can't be read", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.HistoryUnreadable,
+      extraInfo: { checkHistory: true },
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SelfCustodialError.outcomeUnknown())
+    expect(screen.getByText(LL.TransactionScreen.transactionHistoryTitle())).toBeTruthy()
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.sendAnyway())).toBeNull()
+  })
+
+  it("asks to wait while an earlier attempt may still land", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.MayStillLand,
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.paymentMayStillLand())
+    expect(sheetButton(LL.SendBitcoinConfirmationScreen.home())).toBeTruthy()
+  })
+
+  it("offers to start over when the send could not be made safe, as nothing went out", async () => {
+    sendPaymentMock.mockResolvedValueOnce({
+      status: "FAILURE",
+      errorsMessage: SendAttemptRefusal.NotStarted,
+    })
+
+    await renderAndSlide()
+
+    expectInlineAndInSheet(LL.SendBitcoinConfirmationScreen.somethingWentWrong())
+    expect(sheetButton(LL.SendBitcoinConfirmationScreen.tryAgain())).toBeTruthy()
   })
 })

@@ -4,6 +4,7 @@ import {
   createServerTimeLink,
   isDeviceClockSkewed,
   resetObservedClockSkew,
+  serverNowMs,
 } from "@app/graphql/server-time"
 
 const DEVICE_NOW = Date.parse("2026-01-01T00:00:00.000Z")
@@ -77,6 +78,19 @@ describe("server-time", () => {
     it("ignores an unparseable Date header", async () => {
       await observe(withDateHeader("not a real date"))
       expect(isDeviceClockSkewed()).toBe(false)
+    })
+  })
+
+  describe("serverNowMs", () => {
+    it("is unknown before any server time is observed", () => {
+      expect(serverNowMs()).toBeUndefined()
+    })
+
+    it("reads the server's clock now, as the latest response read it", async () => {
+      await observe(withDateHeader(serverDate(3 * MINUTE)))
+
+      expect(serverNowMs()).toBe(DEVICE_NOW + 3 * MINUTE)
+      expect(serverNowMs(DEVICE_NOW + MINUTE)).toBe(DEVICE_NOW + 4 * MINUTE)
     })
   })
 

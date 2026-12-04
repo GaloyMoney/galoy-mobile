@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Kay facturata pagasqañam",
     "somethingWentWrong": "Imapas mana allinchu kasqa",
     "priceUpdated": "Chanin tikrakurqan, chaymi yupaykuna musuqchasqa. Manaraq kachaspa qhaway.",
+    "priceMovedTitle": "Chanin tikrarqan",
+    "priceMovedBody": "Chanin tikrarqan, chayrayku mana imapas kachasqachu. Musuq qullqita qhaway hinaspa wakmanta llunk'uy.",
+    "priceMovedAction": "Musuq qullqita qhaway",
+    "unpaidConversionTitle": "Qullqi kachayqa mana atikurqanchu",
+    "unpaidConversionBody": "Mana imapas kachasqachu. Dolarniykiqa kunan bitcoinmi Bitcoin billeteraykipi.",
+    "unpaidConversionConvertingBackBody": "Mana imapas kachasqachu. Dolarniykiqa kutichisqam kachkan, huk iskay centavos pisiyuq.",
+    "convertToDollars": "Dolarman tikray",
     "balanceUpdated": "Yupayqa tikrakurqan pagu wakmanta yupasqa kaptin.",
     "feeUpdated": "Pagu tikrakurqan, chaymi yupaykuna musuqchasqa.",
     "sendAllKeepsMoving": "Qullqiyki tikrakuspallam karqan, chaymi mana imapas kachasqachu. Huk ratumanta yapamanta ruray.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Aún no hay transacciones",
       "addFunds": "Agregar fondos",
       "transactionsTitle": "Transacciones",
-      "title": "Tarjeta Visa",
+      "title": "Blink tarjeta",
       "noCardAvailable": "Manan tarjetakuna kanchu",
       "cardNotUsable": "Kay tarjeta kunan mana atikunchu ruwakunapaq",
       "cardUpdateError": "Tarjetap kaynin mana hukchayta atinchu"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink tarjeta pagana lista",
-      "effectiveDate": "Julio 1, 2026 manta puriq",
+      "effectiveDate": "{date} manta puriq",
       "sections": {
         "cardFees": "Tarjeta paganakuna",
         "transactionFees": "Ranti-rantikuy paganakuna",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Watapaq pagana",
-          "subtitle": "Ñawpaq watapi mana pagana tarjeta qusqan p'unchawmanta",
-          "value": "{amount: string} / wata"
+          "subtitle": "Blink tarjetaqa mana watapaq paganayuqchu"
         },
         "cardReplacement": {
           "title": "Tarjeta rantipuy"
@@ -3361,13 +3367,9 @@
           "title": "Hawa suyu ranti-rantikuy pagana",
           "subtitle": "Sapa ranti-rantikuypi USD dolarmanta huk qullqipi churasqa"
         },
-        "maximumOverdraft": {
-          "title": "Aswan hatun sobregiro",
-          "subtitle": "7 p'unchawpi kutichina"
-        },
-        "lateRepaymentFee": {
-          "title": "Qhipaman kutichiy pagana",
-          "subtitle": "Cobrakun sichus sobregiro mana 7 p'unchawpi kutichisqachu"
+        "noOverdraft": {
+          "title": "Sobregiroqa mana saqillasqachu",
+          "value": "Mana kanchu"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Ranti-rantikuy BTC-ta USD-man tikrayta munaptin, tikray kunan pacha cambio precio-wan ruwakun, chaymi tikray costo-ta rikuchiq marga-ta churayta atin."
       },
       "feesUpdateNotice": {
-        "text": "Paganakunaqa mit'anmanta mit'anmanta musuqchakuyta atinku. Blink-qa 30 p'unchaw ñawpaqta willanqa ima pagana tikraypas ruwakunanpaq, kayman hina:",
+        "text": "Blink Orange nisqapa socio paganan, kanman chayqa, Blink-pam, manataq kay paganakuna listapichu. Tarjetapa paganankunaqa mit'anmanta mit'anmanta musuqchakuyta atinku, 30 p'unchaw ñawpaqta willaspa, kayman hina:",
         "linkText": "Tarjeta apaq rimanakuy"
       },
       "creditModeNotice": "Kredito ruway kunan mana purichkanchu. Sichus Kredito ruway purichisqa, chay interes precios, paganakuna, factura derechos willakuykuna qusqa kanqa ruway ñawpaqta.",
       "additionalDetails": {
         "title": "Paganakunamanta yapa willakuykuna",
-        "overdraft": {
-          "label": "Sobregiro",
-          "text": ". Wakin kutikunapi, huk ranti-rantikuy chaskisqa kanman tarjetayki qullqi ziro urapi urmananpaq. Aswan hatun sobregiro {maxOverdraft: string} kan. Sobregiro-ta 7 p'unchawpi kutichina tarjetayki qullqiman yapa qullqi apachispa."
-        },
         "foreignCurrency": {
           "label": "Hawa suyu qullqi",
           "text": ". Sichus hawa suyu qullqipi ranti-rantikuy ruwanki, tarjeta red-qa USD-man tikran kikin tikray procedimientos-wan. Ruway p'unchaw precio ranti-rantikuy p'unchawmanta huk kanman."
@@ -3455,10 +3453,10 @@
       "termsAndConditions": "Tarjeta kamachiykuna",
       "privacyPolicy": "Tarjeta pakasqa kamachiy",
       "closeCardAccount": "Tarjeta kuntata wisqay",
-      "closeCardAccountDescription": "Visa tarjetaykita wiñaypaq wisqay",
+      "closeCardAccountDescription": "Blink tarjetaykita wiñaypaq wisqay",
       "addToAppleWallet": "Yapaykuy Apple Wallet nisqaman",
       "notificationToggleError": "Mana atikurqachu willanakuy churanakuykunata",
-      "closeCardWarning": "Kay ruwayqa wiñaypaqmi. Visa tarjetaykiqa chinkachisqa kanqa, manam kutichiyta atikunkichu.",
+      "closeCardWarning": "Kay ruwayqa wiñaypaqmi. Blink tarjetaykiqa chinkachisqa kanqa, manam kutichiyta atikunkichu.",
       "closeCardTypeClose": "Ama hina kaspa \"{close}\" nispa qillqay takyachinapaq",
       "closeCardClose": "wisq'ay",
       "closeCardFinalConfirmTitle": "Qhipa Takyachiy",
@@ -3466,7 +3464,7 @@
       "closeCardPendingTransactions": "Suyachkaq ruwanakuna kapusunki. Ama hina kaspa suyay chaykunata tukurunankama tarjetaykita wisq'anaykipaq.",
       "closeCardBalanceWarning": "Tarjetaykipi {balance} saldo kachkan. Ama hina kaspa qullqiykita hurquy wisq'anaykipaq. ¿Ñawpaqman riyta munankichu?",
       "closeCardSuccessTitle": "Tarjeta Cuenta Wisq'asqa",
-      "closeCardSuccessSubtitle": "Visa tarjetaykiqa wiñaypaq wisq'asqa.",
+      "closeCardSuccessSubtitle": "Blink tarjetaykiqa wiñaypaq wisq'asqa.",
       "closeCardSuccessButton": "Qallariy panaman kutiy",
       "closeCardError": "Manam atikurqachu tarjeta cuentata wisq'ayta. Ama hina kaspa yanapakuqwan rimanakuy."
     },
@@ -3477,6 +3475,7 @@
       "time": "Pacha",
       "transactionId": "ID",
       "cardUsed": "Tarjeta llamkasqa",
+      "cardUsedValue": "Blink tarjeta •••• {lastFour}",
       "paymentMethod": "Pagay ñan",
       "merchantInformation": "Ranqhaq willakuy",
       "merchant": "Ranqhaq",
@@ -3497,7 +3496,7 @@
     },
     "PersonalDetails": {
       "title": "Kikinpa willakuyninkuna",
-      "blinkVisaCardholder": "Blink Visa tarjeta hap'iq",
+      "blinkCardholder": "Blink tarjeta hap'iq",
       "kycVerifiedInformation": "KYC taripasqa willakuykuna",
       "kycVerifiedDescription": "Sutiyki, paqarisqa p'unchayniyki hinaspa tiyanayki KYC ruwayninchikwan taripasqa. Willakuykunata kutichiy atinki KYC ruwayta kutichispan. Mana ari ninata quwayku.",
       "changeKycInformation": "KYC willakuykunata tikray",
@@ -3523,21 +3522,14 @@
     "AddToMobileWallet": {
       "title": "Yapaykuy qullqi walitaman",
       "addYourCard": "Tarjetaykita yapaykuy",
-      "addYourCardDescription": "Blink Visa tarjetaykita yapaykuy qullqi walitaman utqaylla pagaypaq",
-      "addTo": "Yapaykuy",
-      "Benefits": {
-        "title": "Qullqi walitap allin kayninkunan",
-        "contactless": "Mana llamiyspa pagay waranqa waranqa cheqaspi",
-        "security": "Aswan allin waqaychay biometrico nisqawan",
-        "noPhysicalCard": "Mana tarjetaykita apanaykichu tiyan",
-        "worksLocked": "Llamkan telefonoyki wisqasqa kaptinpas"
-      }
+      "addYourCardDescription": "Blink tarjetaykita yapaykuy qullqi walitaman utqaylla pagaypaq",
+      "addTo": "Yapaykuy"
     },
     "CardStatus": {
-      "title": "Visa tarjeta",
+      "title": "Blink tarjeta",
       "CardApproved": {
         "title": "¡Kusikuyki!",
-        "subtitle": "Blink Visa tarjetayki qallarisqa.",
+        "subtitle": "Blink tarjetayki qallarisqa.",
         "buttonLabel": "Tarjeta físicata mañakuy",
         "buttonLabelDashboard": "Ñawpaq panqa"
       },
@@ -3689,7 +3681,6 @@
       },
       "Shipping": {
         "title": "Tarjeta física mañakuy",
-        "subtitle": "Blink Visa tarjetaykiqa direcciónta apachisqa kanqa.",
         "registeredAddress": "Qillqasqa dirección",
         "useRegisteredAddress": "Qillqasqa direcciónta apachina dirección hina llamk'achiy",
         "delivery": "Apachiy",
@@ -3733,9 +3724,7 @@
       "kycHeaderTitle": "Verificación",
       "CardSubscription": {
         "subscribeTitle": "Qillqakuy",
-        "paymentTitle": "Pagay",
         "acceptButton": "Chaskiy",
-        "payButton": "Ñawpaqman rispa Pagay",
         "cardTitle": "Blink Orange",
         "free": "Mana qullqiyuq",
         "forNow": "kunanpaq",
@@ -3745,20 +3734,11 @@
           "memberBenefits": "Huk ayllu allinkunakuna"
         },
         "status": {
-          "label": "Kayninpi",
           "specialOfferLabel": "Sapaq ofrecimiento",
-          "paymentPending": "Pagay Suyachkan",
           "firstYearFree": "Ñawpaq wata qhasilla"
         },
         "renewalDate": {
           "label": "Musuqyachiy punchaw"
-        },
-        "agreement": {
-          "text": "Ari nispa nisani",
-          "termsOfService": "Yanapay Kamachikuykuna",
-          "privacyPolicy": "Pakasqa Kamachikuy",
-          "cardholderAgreement": "Tarjeta Hap'iq Rimanakuy",
-          "and": "chaymanta"
         },
         "feeSchedule": {
           "text": "Qhawarini hinaspa arinini",
@@ -3814,12 +3794,6 @@
           }
         },
         "buttonText": "Haku"
-      },
-      "LoadingCard": {
-        "title": "Tarjetaykipi llamkachkayku",
-        "subtitle": "Willasqayku listona kaptinña",
-        "codingBackend": "...backend-ta programachkayku",
-        "buttonText": "Allinmi"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

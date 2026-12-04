@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Táto faktúra už bola uhradená",
     "somethingWentWrong": "Niečo sa pokazilo",
     "priceUpdated": "Cena sa zmenila, preto boli sumy aktualizované. Pred odoslaním ich skontrolujte.",
+    "priceMovedTitle": "Cena sa zmenila",
+    "priceMovedBody": "Cena sa zmenila, takže sa nič neodoslalo. Skontroluj novú sumu a posuň znova.",
+    "priceMovedAction": "Skontrolovať novú sumu",
+    "unpaidConversionTitle": "Platba neprešla",
+    "unpaidConversionBody": "Nič sa neodoslalo. Tvoje doláre sú teraz bitcoin v tvojej bitcoinovej peňaženke.",
+    "unpaidConversionConvertingBackBody": "Nič sa neodoslalo. Tvoje doláre sa prevádzajú späť, bez pár centov.",
+    "convertToDollars": "Previesť na doláre",
     "balanceUpdated": "Suma sa po prepočítaní poplatku zmenila.",
     "feeUpdated": "Poplatok sa zmenil, preto boli sumy aktualizované.",
     "sendAllKeepsMoving": "Váš zostatok sa stále menil, preto sa nič neodoslalo. Skúste to znova o chvíľu.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Zatiaľ žiadne transakcie",
       "addFunds": "Pridať prostriedky",
       "transactionsTitle": "Transakcie",
-      "title": "Karta Visa",
+      "title": "Blink Card",
       "noCardAvailable": "Žiadne dostupné karty",
       "cardNotUsable": "Táto karta momentálne nie je k dispozícii na používanie",
       "cardUpdateError": "Nepodarilo sa aktualizovať stav karty"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Sadzobník poplatkov karty Blink",
-      "effectiveDate": "Platné od 1. júla 2026",
+      "effectiveDate": "Platné od {date}",
       "sections": {
         "cardFees": "Poplatky za kartu",
         "transactionFees": "Transakčné poplatky",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Ročný poplatok",
-          "subtitle": "Odpustený na prvý rok od dátumu vydania karty",
-          "value": "{amount: string} / rok"
+          "subtitle": "Blink Card nemá žiadny ročný poplatok"
         },
         "cardReplacement": {
           "title": "Výmena karty"
@@ -3361,13 +3367,9 @@
           "title": "Poplatok za zahraničnú transakciu",
           "subtitle": "Účtuje sa za každú transakciu v inej mene ako americký dolár"
         },
-        "maximumOverdraft": {
-          "title": "Maximálne prečerpanie",
-          "subtitle": "Musí byť splatené do 7 dní"
-        },
-        "lateRepaymentFee": {
-          "title": "Poplatok za oneskorenú splátku",
-          "subtitle": "Účtuje sa, ak prečerpanie nie je splatené do 7 dní"
+        "noOverdraft": {
+          "title": "Prečerpanie nie je povolené",
+          "value": "N/A"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Ak transakcia vyžaduje konverziu BTC na USD, konverzia sa vykonáva pri aktuálnom výmennom kurze, ktorý môže zahŕňať rozpätie odrážajúce náklady na konverziu."
       },
       "feesUpdateNotice": {
-        "text": "Poplatky sa môžu z času na čas aktualizovať. Blink poskytne oznámenie najmenej 30 dní vopred, než akékoľvek zmeny poplatkov nadobudnú účinnosť, v súlade so",
+        "text": "Členský poplatok Blink Orange, ak nejaký je, patrí spoločnosti Blink a nie je súčasťou tohto sadzobníka. Poplatky za kartu sa môžu z času na čas aktualizovať s oznámením najmenej 30 dní vopred, v súlade so",
         "linkText": "Zmluvou s držiteľom karty"
       },
       "creditModeNotice": "Kreditný režim momentálne nie je aktívny. Ak sa Kreditný režim aktivuje, príslušné úrokové sadzby, poplatky a informácie o fakturačných právach budú poskytnuté pred aktiváciou.",
       "additionalDetails": {
         "title": "Ďalšie podrobnosti o poplatkoch",
-        "overdraft": {
-          "label": "Prečerpanie",
-          "text": ". Za určitých okolností môže byť schválená transakcia, ktorá spôsobí pokles zostatku vašej karty pod nulu. Maximálne prečerpanie je {maxOverdraft: string}. Prečerpanie musíte splatiť do 7 dní prevodom ďalších prostriedkov na zostatok vašej karty."
-        },
         "foreignCurrency": {
           "label": "Cudzia mena",
           "text": ". Ak vykonáte transakciu v cudzej mene, karetná sieť ju prevedie na USD pomocou vlastných konverzných postupov. Kurz v deň spracovania sa môže líšiť od dátumu transakcie."
@@ -3455,10 +3453,10 @@
       "termsAndConditions": "Podmienky karty",
       "privacyPolicy": "Zásady ochrany osobných údajov karty",
       "closeCardAccount": "Zrušiť účet karty",
-      "closeCardAccountDescription": "Trvalo zrušte svoju kartu Visa",
+      "closeCardAccountDescription": "Trvalo zrušte svoju Blink Card",
       "addToAppleWallet": "Pridat do Apple Wallet",
       "notificationToggleError": "Nepodarilo sa aktualizovať nastavenia oznámení",
-      "closeCardWarning": "Táto akcia je trvalá. Vaša karta Visa bude zrušená a nemôže byť znovu aktivovaná.",
+      "closeCardWarning": "Táto akcia je trvalá. Vaša Blink Card bude zrušená a nemôže byť znovu aktivovaná.",
       "closeCardTypeClose": "Prosím, zadajte \"{close}\" na potvrdenie",
       "closeCardClose": "zavrieť",
       "closeCardFinalConfirmTitle": "Záverečné Potvrdenie",
@@ -3466,7 +3464,7 @@
       "closeCardPendingTransactions": "Máte nevybavené transakcie. Prosím, počkajte, kým budú vybavené, než kartu zavriete.",
       "closeCardBalanceWarning": "Vaša karta má zostatok {balance}. Prosím, vyberte si prostriedky pred zatvorením. Chcete napriek tomu pokračovať?",
       "closeCardSuccessTitle": "Kartový Účet Zatvorený",
-      "closeCardSuccessSubtitle": "Vaša karta Visa bola trvalo zatvorená.",
+      "closeCardSuccessSubtitle": "Vaša Blink Card bola trvalo zatvorená.",
       "closeCardSuccessButton": "Späť na Úvodnú Stránku",
       "closeCardError": "Nepodarilo sa zavrieť kartový účet. Prosím, kontaktujte podporu."
     },
@@ -3477,6 +3475,7 @@
       "time": "Čas",
       "transactionId": "ID",
       "cardUsed": "Použitá karta",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Spôsob platby",
       "merchantInformation": "Informácie o obchodníkovi",
       "merchant": "Obchodník",
@@ -3497,7 +3496,7 @@
     },
     "PersonalDetails": {
       "title": "Osobné údaje",
-      "blinkVisaCardholder": "Držiteľ karty Blink Visa",
+      "blinkCardholder": "Držiteľ Blink Card",
       "kycVerifiedInformation": "KYC overené informácie",
       "kycVerifiedDescription": "Vaše meno, dátum narodenia a adresa sú overené prostredníctvom nášho KYC procesu. Informácie môžete zmeniť opätovným vykonaním KYC procesu. Schválenie nezaručujeme.",
       "changeKycInformation": "Zmeniť KYC informácie",
@@ -3523,21 +3522,14 @@
     "AddToMobileWallet": {
       "title": "Pridat do mobilnej penazenky",
       "addYourCard": "Pridajte svoju kartu",
-      "addYourCardDescription": "Pridajte svoju kartu Blink Visa do mobilnej penazenky pre rychle a bezpecne platby",
-      "addTo": "Pridat do",
-      "Benefits": {
-        "title": "Vyhody mobilnej penazenky",
-        "contactless": "Bezkontaktne platby na milionoch miest",
-        "security": "Zvysena bezpecnost s biometrickou autentifikaciou",
-        "noPhysicalCard": "Nie je potrebne nosit fyzicku kartu",
-        "worksLocked": "Funguje aj pri zamknutom telefone"
-      }
+      "addYourCardDescription": "Pridajte svoju Blink Card do mobilnej peňaženky pre rýchle a bezpečné platby",
+      "addTo": "Pridat do"
     },
     "CardStatus": {
-      "title": "Karta Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Gratulujeme!",
-        "subtitle": "Vaša karta Blink Visa bola aktivovaná.",
+        "subtitle": "Vaša Blink Card bola aktivovaná.",
         "buttonLabel": "Objednať fyzickú kartu",
         "buttonLabelDashboard": "Prehľad"
       },
@@ -3689,7 +3681,6 @@
       },
       "Shipping": {
         "title": "Objednajte si fyzickú kartu",
-        "subtitle": "Nechajte si doručiť svoju kartu Blink Visa na adresu.",
         "registeredAddress": "Registrovaná adresa",
         "useRegisteredAddress": "Použiť registrovanú adresu ako doručovaciu adresu",
         "delivery": "Doručenie",
@@ -3733,9 +3724,7 @@
       "kycHeaderTitle": "Overenie",
       "CardSubscription": {
         "subscribeTitle": "Predplatiť",
-        "paymentTitle": "Platba",
         "acceptButton": "Prijať",
-        "payButton": "Pokračovať a Zaplatiť",
         "cardTitle": "Blink Orange",
         "free": "Zadarmo",
         "forNow": "zatiaľ",
@@ -3745,20 +3734,11 @@
           "memberBenefits": "Ďalšie členské výhody"
         },
         "status": {
-          "label": "Stav",
           "specialOfferLabel": "Špeciálna ponuka",
-          "paymentPending": "Platba Čaká",
           "firstYearFree": "Prvý rok zadarmo"
         },
         "renewalDate": {
           "label": "Dátum obnovenia"
-        },
-        "agreement": {
-          "text": "Súhlasím s",
-          "termsOfService": "Podmienkami služby",
-          "privacyPolicy": "Zásadami ochrany osobných údajov",
-          "cardholderAgreement": "Zmluvou držiteľa karty",
-          "and": "a"
         },
         "feeSchedule": {
           "text": "Skontroloval som a súhlasím s dokumentom",
@@ -3814,12 +3794,6 @@
           }
         },
         "buttonText": "Poďme na to"
-      },
-      "LoadingCard": {
-        "title": "Pracujeme na vašej karte",
-        "subtitle": "Upozorníme vás, keď bude pripravená",
-        "codingBackend": "...kódujeme backend",
-        "buttonText": "Super"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

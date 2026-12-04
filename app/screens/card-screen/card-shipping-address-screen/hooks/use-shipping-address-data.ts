@@ -40,7 +40,9 @@ export const useShippingAddressData = () => {
     }
   }, [shippingAddress])
 
-  const phone = data?.me?.phone ?? ""
+  /** The courier's contact: the account's phone, else the one the card last shipped with,
+   *  as an account can drop its phone once it has an email. */
+  const phone = data?.me?.phone || shippingAddress?.phoneNumber || ""
 
   return { initialAddress, phone, loading }
 }

@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Αυτό το τιμολόγιο έχει ήδη πληρωθεί",
     "somethingWentWrong": "Κάτι πήγε στραβά",
     "priceUpdated": "Η τιμή άλλαξε, οπότε τα ποσά ενημερώθηκαν. Ελέγξτε τα πριν από την αποστολή.",
+    "priceMovedTitle": "Η τιμή άλλαξε",
+    "priceMovedBody": "Η τιμή άλλαξε, οπότε δεν στάλθηκε τίποτα. Έλεγξε το νέο ποσό και σύρε ξανά.",
+    "priceMovedAction": "Έλεγχος νέου ποσού",
+    "unpaidConversionTitle": "Η πληρωμή δεν ολοκληρώθηκε",
+    "unpaidConversionBody": "Δεν στάλθηκε τίποτα. Τα δολάριά σου είναι τώρα bitcoin στο πορτοφόλι Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Δεν στάλθηκε τίποτα. Τα δολάριά σου μετατρέπονται πίσω, μείον λίγα σεντς.",
+    "convertToDollars": "Μετατροπή σε δολάρια",
     "balanceUpdated": "Το ποσό άλλαξε μετά τον επανυπολογισμό του τέλους.",
     "feeUpdated": "Το τέλος άλλαξε, οπότε τα ποσά ενημερώθηκαν.",
     "sendAllKeepsMoving": "Το υπόλοιπό σας άλλαζε συνεχώς, οπότε δεν στάλθηκε τίποτα. Δοκιμάστε ξανά σε λίγο.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Δεν υπάρχουν συναλλαγές ακόμη",
       "addFunds": "Προσθήκη χρημάτων",
       "transactionsTitle": "Συναλλαγές",
-      "title": "Κάρτα Visa",
+      "title": "Blink Card",
       "noCardAvailable": "Δεν υπάρχουν διαθέσιμες κάρτες",
       "cardNotUsable": "Αυτή η κάρτα δεν είναι διαθέσιμη για χρήση",
       "cardUpdateError": "Αδυναμία ενημέρωσης κατάστασης κάρτας"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Πρόγραμμα χρεώσεων κάρτας Blink",
-      "effectiveDate": "Ισχύει από 1 Ιουλίου 2026",
+      "effectiveDate": "Ισχύει από {date}",
       "sections": {
         "cardFees": "Χρεώσεις κάρτας",
         "transactionFees": "Χρεώσεις συναλλαγών",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Ετήσια χρέωση",
-          "subtitle": "Απαλλάσσεται για το πρώτο έτος από την ημερομηνία έκδοσης της κάρτας",
-          "value": "{amount: string} / έτος"
+          "subtitle": "Η Blink Card δεν έχει ετήσια χρέωση"
         },
         "cardReplacement": {
           "title": "Αντικατάσταση κάρτας"
@@ -3361,13 +3367,9 @@
           "title": "Χρέωση συναλλαγής στο εξωτερικό",
           "subtitle": "Εφαρμόζεται σε κάθε συναλλαγή σε νόμισμα διαφορετικό από το δολάριο ΗΠΑ"
         },
-        "maximumOverdraft": {
-          "title": "Μέγιστη υπερανάληψη",
-          "subtitle": "Πρέπει να εξοφληθεί εντός 7 ημερών"
-        },
-        "lateRepaymentFee": {
-          "title": "Χρέωση καθυστερημένης αποπληρωμής",
-          "subtitle": "Χρεώνεται εάν η υπερανάληψη δεν εξοφληθεί εντός 7 ημερών"
+        "noOverdraft": {
+          "title": "Δεν επιτρέπεται υπερανάληψη",
+          "value": "Δ/Ε"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Όταν μια συναλλαγή απαιτεί μετατροπή από BTC σε USD, η μετατροπή εκτελείται με την τρέχουσα συναλλαγματική ισοτιμία, η οποία μπορεί να περιλαμβάνει περιθώριο που αντικατοπτρίζει το κόστος της μετατροπής."
       },
       "feesUpdateNotice": {
-        "text": "Οι χρεώσεις ενδέχεται να ενημερώνονται κατά καιρούς. Η Blink θα ειδοποιεί τουλάχιστον 30 ημέρες πριν τεθεί σε ισχύ οποιαδήποτε αλλαγή χρεώσεων, σύμφωνα με τη",
+        "text": "Η συνδρομή μέλους του Blink Orange, εάν υπάρχει, ανήκει στη Blink και δεν αποτελεί μέρος αυτού του τιμολογίου. Οι χρεώσεις της κάρτας ενδέχεται να ενημερώνονται κατά καιρούς με ειδοποίηση τουλάχιστον 30 ημερών, σύμφωνα με τη",
         "linkText": "Συμφωνία κατόχου κάρτας"
       },
       "creditModeNotice": "Η Λειτουργία Πίστωσης δεν είναι ενεργή αυτήν τη στιγμή. Εάν ενεργοποιηθεί η Λειτουργία Πίστωσης, τα ισχύοντα επιτόκια, οι χρεώσεις και οι γνωστοποιήσεις δικαιωμάτων χρέωσης θα παρέχονται πριν από την ενεργοποίηση.",
       "additionalDetails": {
         "title": "Πρόσθετες λεπτομέρειες χρεώσεων",
-        "overdraft": {
-          "label": "Υπερανάληψη",
-          "text": ". Σε ορισμένες περιπτώσεις, μια συναλλαγή μπορεί να εγκριθεί που προκαλεί την πτώση του υπολοίπου της κάρτας σας κάτω από το μηδέν. Η μέγιστη υπερανάληψη είναι {maxOverdraft: string}. Πρέπει να εξοφλήσετε την υπερανάληψη εντός 7 ημερών μεταφέροντας πρόσθετα κεφάλαια στο υπόλοιπο της κάρτας σας."
-        },
         "foreignCurrency": {
           "label": "Ξένο νόμισμα",
           "text": ". Εάν πραγματοποιήσετε μια συναλλαγή σε ξένο νόμισμα, το δίκτυο της κάρτας τη μετατρέπει σε USD χρησιμοποιώντας τις δικές του διαδικασίες μετατροπής. Η ισοτιμία κατά την ημερομηνία επεξεργασίας μπορεί να διαφέρει από την ημερομηνία της συναλλαγής."
@@ -3455,10 +3453,10 @@
       "termsAndConditions": "Όροι και προϋποθέσεις κάρτας",
       "privacyPolicy": "Πολιτική απορρήτου κάρτας",
       "closeCardAccount": "Κλείσιμο λογαριασμού κάρτας",
-      "closeCardAccountDescription": "Κλείστε μόνιμα την κάρτα Visa σας",
+      "closeCardAccountDescription": "Κλείστε μόνιμα την Blink Card σας",
       "addToAppleWallet": "Prosthiki sto Apple Wallet",
       "notificationToggleError": "Αποτυχία ενημέρωσης ρυθμίσεων ειδοποιήσεων",
-      "closeCardWarning": "Αυτή η ενέργεια είναι μόνιμη. Η κάρτα Visa σου θα ακυρωθεί και δεν μπορεί να επανενεργοποιηθεί.",
+      "closeCardWarning": "Αυτή η ενέργεια είναι μόνιμη. Η Blink Card σου θα ακυρωθεί και δεν μπορεί να επανενεργοποιηθεί.",
       "closeCardTypeClose": "Πληκτρολόγησε \"{close}\" για επιβεβαίωση",
       "closeCardClose": "κλείσιμο",
       "closeCardFinalConfirmTitle": "Τελική Επιβεβαίωση",
@@ -3466,7 +3464,7 @@
       "closeCardPendingTransactions": "Έχεις εκκρεμείς συναλλαγές. Περίμενε μέχρι να εκκαθαριστούν πριν κλείσεις την κάρτα σου.",
       "closeCardBalanceWarning": "Η κάρτα σου έχει υπόλοιπο {balance}. Κάνε ανάληψη των χρημάτων σου πριν κλείσεις. Θέλεις να συνεχίσεις;",
       "closeCardSuccessTitle": "Ο Λογαριασμός Κάρτας Έκλεισε",
-      "closeCardSuccessSubtitle": "Η κάρτα Visa σου έχει κλείσει μόνιμα.",
+      "closeCardSuccessSubtitle": "Η Blink Card σου έχει κλείσει μόνιμα.",
       "closeCardSuccessButton": "Επιστροφή στην Αρχική",
       "closeCardError": "Αποτυχία κλεισίματος λογαριασμού κάρτας. Επικοινώνησε με την υποστήριξη."
     },
@@ -3477,6 +3475,7 @@
       "time": "Ώρα",
       "transactionId": "ID",
       "cardUsed": "Κάρτα που χρησιμοποιήθηκε",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Μέθοδος πληρωμής",
       "merchantInformation": "Πληροφορίες εμπόρου",
       "merchant": "Έμπορος",
@@ -3497,7 +3496,7 @@
     },
     "PersonalDetails": {
       "title": "Προσωπικά στοιχεία",
-      "blinkVisaCardholder": "Κάτοχος κάρτας Blink Visa",
+      "blinkCardholder": "Κάτοχος της Blink Card",
       "kycVerifiedInformation": "Επαληθευμένες πληροφορίες KYC",
       "kycVerifiedDescription": "Το όνομά σας, η ημερομηνία γέννησης και η διεύθυνσή σας έχουν επαληθευτεί μέσω της διαδικασίας KYC. Μπορείτε να αλλάξετε τις πληροφορίες επαναλαμβάνοντας τη διαδικασία KYC. Δεν εγγυόμαστε έγκριση.",
       "changeKycInformation": "Αλλαγή πληροφοριών KYC",
@@ -3523,21 +3522,14 @@
     "AddToMobileWallet": {
       "title": "Prosthiki sto kinito portofoli",
       "addYourCard": "Prostheste tin karta sas",
-      "addYourCardDescription": "Prostheste tin karta Blink Visa sto kinito portofoli gia grigores kai asfales pliromes",
-      "addTo": "Prosthiki se",
-      "Benefits": {
-        "title": "Ofeloi tou kinitou portofoliou",
-        "contactless": "Anepafes pliromes se ekatommyria topothesies",
-        "security": "Enischymeni asfaleia me viometriki pistopoiisi",
-        "noPhysicalCard": "Den chreiazeste ti fysiki karta",
-        "worksLocked": "Leitoyrgei akoma kai otan to tilefono einai kleidomeno"
-      }
+      "addYourCardDescription": "Προσθέστε την Blink Card στο κινητό πορτοφόλι για γρήγορες και ασφαλείς πληρωμές",
+      "addTo": "Prosthiki se"
     },
     "CardStatus": {
-      "title": "Κάρτα Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Συγχαρητήρια!",
-        "subtitle": "Η κάρτα Blink Visa σας έχει ενεργοποιηθεί.",
+        "subtitle": "Η Blink Card σας έχει ενεργοποιηθεί.",
         "buttonLabel": "Παραγγελία φυσικής κάρτας",
         "buttonLabelDashboard": "Πίνακας"
       },
@@ -3689,7 +3681,6 @@
       },
       "Shipping": {
         "title": "Παραγγείλετε τη φυσική σας κάρτα",
-        "subtitle": "Λάβετε την κάρτα Blink Visa στη διεύθυνσή σας.",
         "registeredAddress": "Καταχωρημένη διεύθυνση",
         "useRegisteredAddress": "Χρήση καταχωρημένης διεύθυνσης ως διεύθυνση αποστολής",
         "delivery": "Παράδοση",
@@ -3733,9 +3724,7 @@
       "kycHeaderTitle": "Επαλήθευση",
       "CardSubscription": {
         "subscribeTitle": "Εγγραφή",
-        "paymentTitle": "Πληρωμή",
         "acceptButton": "Αποδοχή",
-        "payButton": "Συνέχεια και πληρωμή",
         "cardTitle": "Blink Orange",
         "free": "Δωρεάν",
         "forNow": "προς το παρόν",
@@ -3745,20 +3734,11 @@
           "memberBenefits": "Άλλα προνόμια μέλους"
         },
         "status": {
-          "label": "Κατάσταση",
           "specialOfferLabel": "Ειδική προσφορά",
-          "paymentPending": "Η πληρωμή εκκρεμεί",
           "firstYearFree": "Πρώτος χρόνος δωρεάν"
         },
         "renewalDate": {
           "label": "Ημερομηνία ανανέωσης"
-        },
-        "agreement": {
-          "text": "Συμφωνώ με τους",
-          "termsOfService": "Όρους Χρήσης",
-          "privacyPolicy": "Πολιτική Απορρήτου",
-          "cardholderAgreement": "Συμφωνία Κατόχου Κάρτας",
-          "and": "και"
         },
         "feeSchedule": {
           "text": "Έχω ελέγξει και συμφωνώ με τον",
@@ -3814,12 +3794,6 @@
           }
         },
         "buttonText": "Πάμε"
-      },
-      "LoadingCard": {
-        "title": "Ετοιμάζουμε την κάρτα σας",
-        "subtitle": "Θα σας ειδοποιήσουμε μόλις είναι έτοιμη",
-        "codingBackend": "...γράφουμε το backend",
-        "buttonText": "Τέλεια"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

@@ -2385,6 +2385,15 @@ const en: BaseTranslation = {
     invoiceAlreadyPaid: "This invoice has already been paid",
     somethingWentWrong: "Something went wrong",
     priceUpdated: "The price moved, so the amounts were updated. Check them before you send.",
+    priceMovedTitle: "The price changed",
+    priceMovedBody: "The price moved, so nothing was sent. Check the new amount and slide again.",
+    priceMovedAction: "Check new amount",
+    unpaidConversionTitle: "Payment didn't go through",
+    unpaidConversionBody:
+      "Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet.",
+    unpaidConversionConvertingBackBody:
+      "Nothing was sent. Your dollars are being converted back, less a few cents.",
+    convertToDollars: "Convert to dollars",
     // Design decision (blink-wip#2048 SA8): the two send-all requote toasts are shortened
     // and reworded for clarity. They name what moved and drop "Check them before you
     // send.": review already shows the new amounts and the slider still has to be slid.
@@ -3476,7 +3485,7 @@ const en: BaseTranslation = {
         setLimits: "Set limits",
         statements: "Statements",
       },
-      title: "Visa card",
+      title: "Blink Card",
       addFunds: "Add funds",
       transactionsTitle: "Transactions",
       emptyTransactions: "No transactions yet",
@@ -3486,7 +3495,7 @@ const en: BaseTranslation = {
     },
     CardFeeSchedule: {
       title: "Blink Card Fee Schedule",
-      effectiveDate: "Effective July 1, 2026",
+      effectiveDate: "Effective {date: string}",
       sections: {
         cardFees: "Card fees",
         transactionFees: "Transaction fees",
@@ -3495,8 +3504,7 @@ const en: BaseTranslation = {
       fees: {
         annualFee: {
           title: "Annual fee",
-          subtitle: "Waived for the first year from the date of Card issuance",
-          value: "{amount: string} / year",
+          subtitle: "The Blink Card has no annual fee",
         },
         cardReplacement: {
           title: "Card Replacement",
@@ -3509,13 +3517,9 @@ const en: BaseTranslation = {
           title: "Foreign transaction fee",
           subtitle: "Applied to each transaction in a currency other than U.S. dollars",
         },
-        maximumOverdraft: {
-          title: "Maximum overdraft",
-          subtitle: "Must be repaid within 7 days",
-        },
-        lateRepaymentFee: {
-          title: "Late Repayment Fee",
-          subtitle: "Charged if overdraft is not repaid within 7 days",
+        noOverdraft: {
+          title: "No overdraft permitted",
+          value: "N/A",
         },
       },
       btcConversion: {
@@ -3523,17 +3527,13 @@ const en: BaseTranslation = {
         body: "When a transaction requires conversion of BTC to USD, the conversion is executed at the prevailing exchange rate, which may include a spread reflecting the cost of conversion.",
       },
       feesUpdateNotice: {
-        text: "Fees may be updated from time to time. Blink will provide at least 30 days' notice before any fee changes take effect, in accordance with the",
+        text: "Blink Orange’s membership fee, if any, is Blink’s and is not part of this schedule. Card fees may be updated from time to time with at least 30 days’ notice, in accordance with the",
         linkText: "Cardholder Agreement",
       },
       creditModeNotice:
         "Credit Mode is not currently active. If Credit Mode is activated, the applicable interest rates, fees, and billing rights disclosures will be provided before activation.",
       additionalDetails: {
         title: "Additional fee details",
-        overdraft: {
-          label: "Overdraft",
-          text: ". In certain circumstances, a transaction may be approved that causes your Card Balance to fall below zero. The maximum overdraft is {maxOverdraft: string}. You must repay the overdraft within 7 days by transferring additional funds to your Card Balance.",
-        },
         foreignCurrency: {
           label: "Foreign currency",
           text: ". If you make a transaction in a foreign currency, the card network converts it to USD using its own conversion procedures. The rate on the processing date may differ from the transaction date.",
@@ -3638,9 +3638,9 @@ const en: BaseTranslation = {
       termsAndConditions: "Card Terms & Conditions",
       privacyPolicy: "Card Privacy Policy",
       closeCardAccount: "Close card account",
-      closeCardAccountDescription: "Permanently close your Visa card",
+      closeCardAccountDescription: "Permanently close your Blink Card",
       closeCardWarning:
-        "This action is permanent. Your Visa card will be canceled and cannot be reactivated.",
+        "This action is permanent. Your Blink Card will be canceled and cannot be reactivated.",
       closeCardTypeClose: 'Please type "{close}" to confirm',
       closeCardClose: "close",
       closeCardFinalConfirmTitle: "Final Confirmation",
@@ -3651,14 +3651,14 @@ const en: BaseTranslation = {
       closeCardBalanceWarning:
         "Your card has a balance of {balance: string}. Please withdraw your funds before closing. Do you want to proceed anyway?",
       closeCardSuccessTitle: "Card Account Closed",
-      closeCardSuccessSubtitle: "Your Visa card has been permanently closed.",
+      closeCardSuccessSubtitle: "Your Blink Card has been permanently closed.",
       closeCardSuccessButton: "Back to Home",
       closeCardError: "Failed to close card account. Please contact support.",
       notificationToggleError: "Failed to update notification settings",
     },
     PersonalDetails: {
       title: "Personal details",
-      blinkVisaCardholder: "Blink Visa Cardholder",
+      blinkCardholder: "Blink Cardholder",
       kycVerifiedInformation: "KYC verified information",
       kycVerifiedDescription:
         "Your name, date of birth and address are verified through our KYC process. You can change the information by redoing the KYC process. We don't guarantee an approval.",
@@ -3692,21 +3692,14 @@ const en: BaseTranslation = {
       title: "Add to mobile wallet",
       addYourCard: "Add your card",
       addYourCardDescription:
-        "Add your Blink Visa card to your mobile wallet for quick and secure payments",
+        "Add your Blink Card to your mobile wallet for quick and secure payments",
       addTo: "Add to",
-      Benefits: {
-        title: "Benefits of mobile wallet",
-        contactless: "Contactless payments at millions of locations",
-        security: "Enhanced security with biometric authentication",
-        noPhysicalCard: "No need to carry your physical card",
-        worksLocked: "Works even when your phone is locked",
-      },
     },
     CardStatus: {
-      title: "Visa card",
+      title: "Blink Card",
       CardApproved: {
         title: "Congratulations!",
-        subtitle: "Your Blink Visa Card has been activated.",
+        subtitle: "Your Blink Card has been activated.",
         buttonLabel: "Order physical card",
         buttonLabelDashboard: "Dashboard",
       },
@@ -3755,6 +3748,7 @@ const en: BaseTranslation = {
       time: "Time",
       transactionId: "ID",
       cardUsed: "Card used",
+      cardUsedValue: "Blink Card •••• {lastFour: string}",
       paymentMethod: "Payment method",
       merchantInformation: "Merchant information",
       merchant: "Merchant",
@@ -3885,7 +3879,6 @@ const en: BaseTranslation = {
       },
       Shipping: {
         title: "Order your physical card",
-        subtitle: "Get your Blink Visa card delivered to your address.",
         registeredAddress: "Registered address",
         useRegisteredAddress: "Use registered address as shipping address",
         delivery: "Delivery",
@@ -3966,9 +3959,7 @@ const en: BaseTranslation = {
       },
       CardSubscription: {
         subscribeTitle: "Subscribe",
-        paymentTitle: "Payment",
         acceptButton: "Accept",
-        payButton: "Continue & Pay",
         cardTitle: "Blink Orange",
         free: "Free",
         forNow: "for now",
@@ -3978,20 +3969,11 @@ const en: BaseTranslation = {
           memberBenefits: "Other member benefits",
         },
         status: {
-          label: "Status",
           specialOfferLabel: "Special offer",
-          paymentPending: "Payment Pending",
           firstYearFree: "First year free",
         },
         renewalDate: {
           label: "Renewal date",
-        },
-        agreement: {
-          text: "I agree to the",
-          termsOfService: "Terms of Service",
-          privacyPolicy: "Privacy Policy",
-          cardholderAgreement: "Cardholder Agreement",
-          and: "and",
         },
         feeSchedule: {
           text: "I have reviewed and agree to the",
@@ -4010,12 +3992,6 @@ const en: BaseTranslation = {
           questions: "A few questions about you",
         },
         buttonText: "Continue",
-      },
-      LoadingCard: {
-        title: "We're working on your card",
-        subtitle: "We'll notify you once it's here",
-        codingBackend: "...coding the backend",
-        buttonText: "Nice",
       },
       WelcomeInvest: {
         welcomeMessage: {

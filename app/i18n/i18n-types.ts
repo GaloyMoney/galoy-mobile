@@ -7502,6 +7502,34 @@ type RootTranslation = {
 		 */
 		priceUpdated: string
 		/**
+		 * T​h​e​ ​p​r​i​c​e​ ​c​h​a​n​g​e​d
+		 */
+		priceMovedTitle: string
+		/**
+		 * T​h​e​ ​p​r​i​c​e​ ​m​o​v​e​d​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​C​h​e​c​k​ ​t​h​e​ ​n​e​w​ ​a​m​o​u​n​t​ ​a​n​d​ ​s​l​i​d​e​ ​a​g​a​i​n​.
+		 */
+		priceMovedBody: string
+		/**
+		 * C​h​e​c​k​ ​n​e​w​ ​a​m​o​u​n​t
+		 */
+		priceMovedAction: string
+		/**
+		 * P​a​y​m​e​n​t​ ​d​i​d​n​'​t​ ​g​o​ ​t​h​r​o​u​g​h
+		 */
+		unpaidConversionTitle: string
+		/**
+		 * N​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​Y​o​u​r​ ​d​o​l​l​a​r​s​ ​a​r​e​ ​n​o​w​ ​b​i​t​c​o​i​n​ ​i​n​ ​y​o​u​r​ ​B​i​t​c​o​i​n​ ​w​a​l​l​e​t​.
+		 */
+		unpaidConversionBody: string
+		/**
+		 * N​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​Y​o​u​r​ ​d​o​l​l​a​r​s​ ​a​r​e​ ​b​e​i​n​g​ ​c​o​n​v​e​r​t​e​d​ ​b​a​c​k​,​ ​l​e​s​s​ ​a​ ​f​e​w​ ​c​e​n​t​s​.
+		 */
+		unpaidConversionConvertingBackBody: string
+		/**
+		 * C​o​n​v​e​r​t​ ​t​o​ ​d​o​l​l​a​r​s
+		 */
+		convertToDollars: string
+		/**
 		 * A​m​o​u​n​t​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​a​f​t​e​r​ ​f​e​e​ ​w​a​s​ ​r​e​c​a​l​c​u​l​a​t​e​d​.
 		 */
 		balanceUpdated: string
@@ -11101,7 +11129,7 @@ type RootTranslation = {
 				statements: string
 			}
 			/**
-			 * V​i​s​a​ ​c​a​r​d
+			 * B​l​i​n​k​ ​C​a​r​d
 			 */
 			title: string
 			/**
@@ -11135,9 +11163,10 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * E​f​f​e​c​t​i​v​e​ ​J​u​l​y​ ​1​,​ ​2​0​2​6
+			 * E​f​f​e​c​t​i​v​e​ ​{​d​a​t​e​}
+			 * @param {string} date
 			 */
-			effectiveDate: string
+			effectiveDate: RequiredParams<'date'>
 			sections: {
 				/**
 				 * C​a​r​d​ ​f​e​e​s
@@ -11159,14 +11188,9 @@ type RootTranslation = {
 					 */
 					title: string
 					/**
-					 * W​a​i​v​e​d​ ​f​o​r​ ​t​h​e​ ​f​i​r​s​t​ ​y​e​a​r​ ​f​r​o​m​ ​t​h​e​ ​d​a​t​e​ ​o​f​ ​C​a​r​d​ ​i​s​s​u​a​n​c​e
+					 * T​h​e​ ​B​l​i​n​k​ ​C​a​r​d​ ​h​a​s​ ​n​o​ ​a​n​n​u​a​l​ ​f​e​e
 					 */
 					subtitle: string
-					/**
-					 * {​a​m​o​u​n​t​}​ ​/​ ​y​e​a​r
-					 * @param {string} amount
-					 */
-					value: RequiredParams<'amount'>
 				}
 				cardReplacement: {
 					/**
@@ -11194,25 +11218,15 @@ type RootTranslation = {
 					 */
 					subtitle: string
 				}
-				maximumOverdraft: {
+				noOverdraft: {
 					/**
-					 * M​a​x​i​m​u​m​ ​o​v​e​r​d​r​a​f​t
+					 * N​o​ ​o​v​e​r​d​r​a​f​t​ ​p​e​r​m​i​t​t​e​d
 					 */
 					title: string
 					/**
-					 * M​u​s​t​ ​b​e​ ​r​e​p​a​i​d​ ​w​i​t​h​i​n​ ​7​ ​d​a​y​s
+					 * N​/​A
 					 */
-					subtitle: string
-				}
-				lateRepaymentFee: {
-					/**
-					 * L​a​t​e​ ​R​e​p​a​y​m​e​n​t​ ​F​e​e
-					 */
-					title: string
-					/**
-					 * C​h​a​r​g​e​d​ ​i​f​ ​o​v​e​r​d​r​a​f​t​ ​i​s​ ​n​o​t​ ​r​e​p​a​i​d​ ​w​i​t​h​i​n​ ​7​ ​d​a​y​s
-					 */
-					subtitle: string
+					value: string
 				}
 			}
 			btcConversion: {
@@ -11227,7 +11241,7 @@ type RootTranslation = {
 			}
 			feesUpdateNotice: {
 				/**
-				 * F​e​e​s​ ​m​a​y​ ​b​e​ ​u​p​d​a​t​e​d​ ​f​r​o​m​ ​t​i​m​e​ ​t​o​ ​t​i​m​e​.​ ​B​l​i​n​k​ ​w​i​l​l​ ​p​r​o​v​i​d​e​ ​a​t​ ​l​e​a​s​t​ ​3​0​ ​d​a​y​s​'​ ​n​o​t​i​c​e​ ​b​e​f​o​r​e​ ​a​n​y​ ​f​e​e​ ​c​h​a​n​g​e​s​ ​t​a​k​e​ ​e​f​f​e​c​t​,​ ​i​n​ ​a​c​c​o​r​d​a​n​c​e​ ​w​i​t​h​ ​t​h​e
+				 * B​l​i​n​k​ ​O​r​a​n​g​e​’​s​ ​m​e​m​b​e​r​s​h​i​p​ ​f​e​e​,​ ​i​f​ ​a​n​y​,​ ​i​s​ ​B​l​i​n​k​’​s​ ​a​n​d​ ​i​s​ ​n​o​t​ ​p​a​r​t​ ​o​f​ ​t​h​i​s​ ​s​c​h​e​d​u​l​e​.​ ​C​a​r​d​ ​f​e​e​s​ ​m​a​y​ ​b​e​ ​u​p​d​a​t​e​d​ ​f​r​o​m​ ​t​i​m​e​ ​t​o​ ​t​i​m​e​ ​w​i​t​h​ ​a​t​ ​l​e​a​s​t​ ​3​0​ ​d​a​y​s​’​ ​n​o​t​i​c​e​,​ ​i​n​ ​a​c​c​o​r​d​a​n​c​e​ ​w​i​t​h​ ​t​h​e
 				 */
 				text: string
 				/**
@@ -11244,17 +11258,6 @@ type RootTranslation = {
 				 * A​d​d​i​t​i​o​n​a​l​ ​f​e​e​ ​d​e​t​a​i​l​s
 				 */
 				title: string
-				overdraft: {
-					/**
-					 * O​v​e​r​d​r​a​f​t
-					 */
-					label: string
-					/**
-					 * .​ ​I​n​ ​c​e​r​t​a​i​n​ ​c​i​r​c​u​m​s​t​a​n​c​e​s​,​ ​a​ ​t​r​a​n​s​a​c​t​i​o​n​ ​m​a​y​ ​b​e​ ​a​p​p​r​o​v​e​d​ ​t​h​a​t​ ​c​a​u​s​e​s​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​ ​t​o​ ​f​a​l​l​ ​b​e​l​o​w​ ​z​e​r​o​.​ ​T​h​e​ ​m​a​x​i​m​u​m​ ​o​v​e​r​d​r​a​f​t​ ​i​s​ ​{​m​a​x​O​v​e​r​d​r​a​f​t​}​.​ ​Y​o​u​ ​m​u​s​t​ ​r​e​p​a​y​ ​t​h​e​ ​o​v​e​r​d​r​a​f​t​ ​w​i​t​h​i​n​ ​7​ ​d​a​y​s​ ​b​y​ ​t​r​a​n​s​f​e​r​r​i​n​g​ ​a​d​d​i​t​i​o​n​a​l​ ​f​u​n​d​s​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.
-					 * @param {string} maxOverdraft
-					 */
-					text: RequiredParams<'maxOverdraft'>
-				}
 				foreignCurrency: {
 					/**
 					 * F​o​r​e​i​g​n​ ​c​u​r​r​e​n​c​y
@@ -11627,11 +11630,11 @@ type RootTranslation = {
 			 */
 			closeCardAccount: string
 			/**
-			 * P​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​ ​y​o​u​r​ ​V​i​s​a​ ​c​a​r​d
+			 * P​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​ ​y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d
 			 */
 			closeCardAccountDescription: string
 			/**
-			 * T​h​i​s​ ​a​c​t​i​o​n​ ​i​s​ ​p​e​r​m​a​n​e​n​t​.​ ​Y​o​u​r​ ​V​i​s​a​ ​c​a​r​d​ ​w​i​l​l​ ​b​e​ ​c​a​n​c​e​l​e​d​ ​a​n​d​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​a​c​t​i​v​a​t​e​d​.
+			 * T​h​i​s​ ​a​c​t​i​o​n​ ​i​s​ ​p​e​r​m​a​n​e​n​t​.​ ​Y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​w​i​l​l​ ​b​e​ ​c​a​n​c​e​l​e​d​ ​a​n​d​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​a​c​t​i​v​a​t​e​d​.
 			 */
 			closeCardWarning: string
 			/**
@@ -11665,7 +11668,7 @@ type RootTranslation = {
 			 */
 			closeCardSuccessTitle: string
 			/**
-			 * Y​o​u​r​ ​V​i​s​a​ ​c​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​p​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​d​.
+			 * Y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​p​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​d​.
 			 */
 			closeCardSuccessSubtitle: string
 			/**
@@ -11687,9 +11690,9 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * B​l​i​n​k​ ​V​i​s​a​ ​C​a​r​d​h​o​l​d​e​r
+			 * B​l​i​n​k​ ​C​a​r​d​h​o​l​d​e​r
 			 */
-			blinkVisaCardholder: string
+			blinkCardholder: string
 			/**
 			 * K​Y​C​ ​v​e​r​i​f​i​e​d​ ​i​n​f​o​r​m​a​t​i​o​n
 			 */
@@ -11785,39 +11788,17 @@ type RootTranslation = {
 			 */
 			addYourCard: string
 			/**
-			 * A​d​d​ ​y​o​u​r​ ​B​l​i​n​k​ ​V​i​s​a​ ​c​a​r​d​ ​t​o​ ​y​o​u​r​ ​m​o​b​i​l​e​ ​w​a​l​l​e​t​ ​f​o​r​ ​q​u​i​c​k​ ​a​n​d​ ​s​e​c​u​r​e​ ​p​a​y​m​e​n​t​s
+			 * A​d​d​ ​y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​t​o​ ​y​o​u​r​ ​m​o​b​i​l​e​ ​w​a​l​l​e​t​ ​f​o​r​ ​q​u​i​c​k​ ​a​n​d​ ​s​e​c​u​r​e​ ​p​a​y​m​e​n​t​s
 			 */
 			addYourCardDescription: string
 			/**
 			 * A​d​d​ ​t​o
 			 */
 			addTo: string
-			Benefits: {
-				/**
-				 * B​e​n​e​f​i​t​s​ ​o​f​ ​m​o​b​i​l​e​ ​w​a​l​l​e​t
-				 */
-				title: string
-				/**
-				 * C​o​n​t​a​c​t​l​e​s​s​ ​p​a​y​m​e​n​t​s​ ​a​t​ ​m​i​l​l​i​o​n​s​ ​o​f​ ​l​o​c​a​t​i​o​n​s
-				 */
-				contactless: string
-				/**
-				 * E​n​h​a​n​c​e​d​ ​s​e​c​u​r​i​t​y​ ​w​i​t​h​ ​b​i​o​m​e​t​r​i​c​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n
-				 */
-				security: string
-				/**
-				 * N​o​ ​n​e​e​d​ ​t​o​ ​c​a​r​r​y​ ​y​o​u​r​ ​p​h​y​s​i​c​a​l​ ​c​a​r​d
-				 */
-				noPhysicalCard: string
-				/**
-				 * W​o​r​k​s​ ​e​v​e​n​ ​w​h​e​n​ ​y​o​u​r​ ​p​h​o​n​e​ ​i​s​ ​l​o​c​k​e​d
-				 */
-				worksLocked: string
-			}
 		}
 		CardStatus: {
 			/**
-			 * V​i​s​a​ ​c​a​r​d
+			 * B​l​i​n​k​ ​C​a​r​d
 			 */
 			title: string
 			CardApproved: {
@@ -11826,7 +11807,7 @@ type RootTranslation = {
 				 */
 				title: string
 				/**
-				 * Y​o​u​r​ ​B​l​i​n​k​ ​V​i​s​a​ ​C​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​a​c​t​i​v​a​t​e​d​.
+				 * Y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​a​c​t​i​v​a​t​e​d​.
 				 */
 				subtitle: string
 				/**
@@ -11994,6 +11975,11 @@ type RootTranslation = {
 			 * C​a​r​d​ ​u​s​e​d
 			 */
 			cardUsed: string
+			/**
+			 * B​l​i​n​k​ ​C​a​r​d​ ​•​•​•​•​ ​{​l​a​s​t​F​o​u​r​}
+			 * @param {string} lastFour
+			 */
+			cardUsedValue: RequiredParams<'lastFour'>
 			/**
 			 * P​a​y​m​e​n​t​ ​m​e​t​h​o​d
 			 */
@@ -12405,10 +12391,6 @@ type RootTranslation = {
 				 */
 				title: string
 				/**
-				 * G​e​t​ ​y​o​u​r​ ​B​l​i​n​k​ ​V​i​s​a​ ​c​a​r​d​ ​d​e​l​i​v​e​r​e​d​ ​t​o​ ​y​o​u​r​ ​a​d​d​r​e​s​s​.
-				 */
-				subtitle: string
-				/**
 				 * R​e​g​i​s​t​e​r​e​d​ ​a​d​d​r​e​s​s
 				 */
 				registeredAddress: string
@@ -12655,17 +12637,9 @@ type RootTranslation = {
 				 */
 				subscribeTitle: string
 				/**
-				 * P​a​y​m​e​n​t
-				 */
-				paymentTitle: string
-				/**
 				 * A​c​c​e​p​t
 				 */
 				acceptButton: string
-				/**
-				 * C​o​n​t​i​n​u​e​ ​&​ ​P​a​y
-				 */
-				payButton: string
 				/**
 				 * B​l​i​n​k​ ​O​r​a​n​g​e
 				 */
@@ -12694,17 +12668,9 @@ type RootTranslation = {
 				}
 				status: {
 					/**
-					 * S​t​a​t​u​s
-					 */
-					label: string
-					/**
 					 * S​p​e​c​i​a​l​ ​o​f​f​e​r
 					 */
 					specialOfferLabel: string
-					/**
-					 * P​a​y​m​e​n​t​ ​P​e​n​d​i​n​g
-					 */
-					paymentPending: string
 					/**
 					 * F​i​r​s​t​ ​y​e​a​r​ ​f​r​e​e
 					 */
@@ -12715,28 +12681,6 @@ type RootTranslation = {
 					 * R​e​n​e​w​a​l​ ​d​a​t​e
 					 */
 					label: string
-				}
-				agreement: {
-					/**
-					 * I​ ​a​g​r​e​e​ ​t​o​ ​t​h​e
-					 */
-					text: string
-					/**
-					 * T​e​r​m​s​ ​o​f​ ​S​e​r​v​i​c​e
-					 */
-					termsOfService: string
-					/**
-					 * P​r​i​v​a​c​y​ ​P​o​l​i​c​y
-					 */
-					privacyPolicy: string
-					/**
-					 * C​a​r​d​h​o​l​d​e​r​ ​A​g​r​e​e​m​e​n​t
-					 */
-					cardholderAgreement: string
-					/**
-					 * a​n​d
-					 */
-					and: string
 				}
 				feeSchedule: {
 					/**
@@ -12787,24 +12731,6 @@ type RootTranslation = {
 				}
 				/**
 				 * C​o​n​t​i​n​u​e
-				 */
-				buttonText: string
-			}
-			LoadingCard: {
-				/**
-				 * W​e​'​r​e​ ​w​o​r​k​i​n​g​ ​o​n​ ​y​o​u​r​ ​c​a​r​d
-				 */
-				title: string
-				/**
-				 * W​e​'​l​l​ ​n​o​t​i​f​y​ ​y​o​u​ ​o​n​c​e​ ​i​t​'​s​ ​h​e​r​e
-				 */
-				subtitle: string
-				/**
-				 * .​.​.​c​o​d​i​n​g​ ​t​h​e​ ​b​a​c​k​e​n​d
-				 */
-				codingBackend: string
-				/**
-				 * N​i​c​e
 				 */
 				buttonText: string
 			}
@@ -22325,6 +22251,34 @@ export type TranslationFunctions = {
 		 */
 		priceUpdated: () => LocalizedString
 		/**
+		 * The price changed
+		 */
+		priceMovedTitle: () => LocalizedString
+		/**
+		 * The price moved, so nothing was sent. Check the new amount and slide again.
+		 */
+		priceMovedBody: () => LocalizedString
+		/**
+		 * Check new amount
+		 */
+		priceMovedAction: () => LocalizedString
+		/**
+		 * Payment didn't go through
+		 */
+		unpaidConversionTitle: () => LocalizedString
+		/**
+		 * Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet.
+		 */
+		unpaidConversionBody: () => LocalizedString
+		/**
+		 * Nothing was sent. Your dollars are being converted back, less a few cents.
+		 */
+		unpaidConversionConvertingBackBody: () => LocalizedString
+		/**
+		 * Convert to dollars
+		 */
+		convertToDollars: () => LocalizedString
+		/**
 		 * Amount has changed after fee was recalculated.
 		 */
 		balanceUpdated: () => LocalizedString
@@ -25822,7 +25776,7 @@ export type TranslationFunctions = {
 				statements: () => LocalizedString
 			}
 			/**
-			 * Visa card
+			 * Blink Card
 			 */
 			title: () => LocalizedString
 			/**
@@ -25856,9 +25810,9 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Effective July 1, 2026
+			 * Effective {date}
 			 */
-			effectiveDate: () => LocalizedString
+			effectiveDate: (arg: { date: string }) => LocalizedString
 			sections: {
 				/**
 				 * Card fees
@@ -25880,13 +25834,9 @@ export type TranslationFunctions = {
 					 */
 					title: () => LocalizedString
 					/**
-					 * Waived for the first year from the date of Card issuance
+					 * The Blink Card has no annual fee
 					 */
 					subtitle: () => LocalizedString
-					/**
-					 * {amount} / year
-					 */
-					value: (arg: { amount: string }) => LocalizedString
 				}
 				cardReplacement: {
 					/**
@@ -25914,25 +25864,15 @@ export type TranslationFunctions = {
 					 */
 					subtitle: () => LocalizedString
 				}
-				maximumOverdraft: {
+				noOverdraft: {
 					/**
-					 * Maximum overdraft
+					 * No overdraft permitted
 					 */
 					title: () => LocalizedString
 					/**
-					 * Must be repaid within 7 days
+					 * N/A
 					 */
-					subtitle: () => LocalizedString
-				}
-				lateRepaymentFee: {
-					/**
-					 * Late Repayment Fee
-					 */
-					title: () => LocalizedString
-					/**
-					 * Charged if overdraft is not repaid within 7 days
-					 */
-					subtitle: () => LocalizedString
+					value: () => LocalizedString
 				}
 			}
 			btcConversion: {
@@ -25947,7 +25887,7 @@ export type TranslationFunctions = {
 			}
 			feesUpdateNotice: {
 				/**
-				 * Fees may be updated from time to time. Blink will provide at least 30 days' notice before any fee changes take effect, in accordance with the
+				 * Blink Orange’s membership fee, if any, is Blink’s and is not part of this schedule. Card fees may be updated from time to time with at least 30 days’ notice, in accordance with the
 				 */
 				text: () => LocalizedString
 				/**
@@ -25964,16 +25904,6 @@ export type TranslationFunctions = {
 				 * Additional fee details
 				 */
 				title: () => LocalizedString
-				overdraft: {
-					/**
-					 * Overdraft
-					 */
-					label: () => LocalizedString
-					/**
-					 * . In certain circumstances, a transaction may be approved that causes your Card Balance to fall below zero. The maximum overdraft is {maxOverdraft}. You must repay the overdraft within 7 days by transferring additional funds to your Card Balance.
-					 */
-					text: (arg: { maxOverdraft: string }) => LocalizedString
-				}
 				foreignCurrency: {
 					/**
 					 * Foreign currency
@@ -26342,11 +26272,11 @@ export type TranslationFunctions = {
 			 */
 			closeCardAccount: () => LocalizedString
 			/**
-			 * Permanently close your Visa card
+			 * Permanently close your Blink Card
 			 */
 			closeCardAccountDescription: () => LocalizedString
 			/**
-			 * This action is permanent. Your Visa card will be canceled and cannot be reactivated.
+			 * This action is permanent. Your Blink Card will be canceled and cannot be reactivated.
 			 */
 			closeCardWarning: () => LocalizedString
 			/**
@@ -26378,7 +26308,7 @@ export type TranslationFunctions = {
 			 */
 			closeCardSuccessTitle: () => LocalizedString
 			/**
-			 * Your Visa card has been permanently closed.
+			 * Your Blink Card has been permanently closed.
 			 */
 			closeCardSuccessSubtitle: () => LocalizedString
 			/**
@@ -26400,9 +26330,9 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Blink Visa Cardholder
+			 * Blink Cardholder
 			 */
-			blinkVisaCardholder: () => LocalizedString
+			blinkCardholder: () => LocalizedString
 			/**
 			 * KYC verified information
 			 */
@@ -26498,39 +26428,17 @@ export type TranslationFunctions = {
 			 */
 			addYourCard: () => LocalizedString
 			/**
-			 * Add your Blink Visa card to your mobile wallet for quick and secure payments
+			 * Add your Blink Card to your mobile wallet for quick and secure payments
 			 */
 			addYourCardDescription: () => LocalizedString
 			/**
 			 * Add to
 			 */
 			addTo: () => LocalizedString
-			Benefits: {
-				/**
-				 * Benefits of mobile wallet
-				 */
-				title: () => LocalizedString
-				/**
-				 * Contactless payments at millions of locations
-				 */
-				contactless: () => LocalizedString
-				/**
-				 * Enhanced security with biometric authentication
-				 */
-				security: () => LocalizedString
-				/**
-				 * No need to carry your physical card
-				 */
-				noPhysicalCard: () => LocalizedString
-				/**
-				 * Works even when your phone is locked
-				 */
-				worksLocked: () => LocalizedString
-			}
 		}
 		CardStatus: {
 			/**
-			 * Visa card
+			 * Blink Card
 			 */
 			title: () => LocalizedString
 			CardApproved: {
@@ -26539,7 +26447,7 @@ export type TranslationFunctions = {
 				 */
 				title: () => LocalizedString
 				/**
-				 * Your Blink Visa Card has been activated.
+				 * Your Blink Card has been activated.
 				 */
 				subtitle: () => LocalizedString
 				/**
@@ -26707,6 +26615,10 @@ export type TranslationFunctions = {
 			 * Card used
 			 */
 			cardUsed: () => LocalizedString
+			/**
+			 * Blink Card •••• {lastFour}
+			 */
+			cardUsedValue: (arg: { lastFour: string }) => LocalizedString
 			/**
 			 * Payment method
 			 */
@@ -27115,10 +27027,6 @@ export type TranslationFunctions = {
 				 */
 				title: () => LocalizedString
 				/**
-				 * Get your Blink Visa card delivered to your address.
-				 */
-				subtitle: () => LocalizedString
-				/**
 				 * Registered address
 				 */
 				registeredAddress: () => LocalizedString
@@ -27361,17 +27269,9 @@ export type TranslationFunctions = {
 				 */
 				subscribeTitle: () => LocalizedString
 				/**
-				 * Payment
-				 */
-				paymentTitle: () => LocalizedString
-				/**
 				 * Accept
 				 */
 				acceptButton: () => LocalizedString
-				/**
-				 * Continue & Pay
-				 */
-				payButton: () => LocalizedString
 				/**
 				 * Blink Orange
 				 */
@@ -27400,17 +27300,9 @@ export type TranslationFunctions = {
 				}
 				status: {
 					/**
-					 * Status
-					 */
-					label: () => LocalizedString
-					/**
 					 * Special offer
 					 */
 					specialOfferLabel: () => LocalizedString
-					/**
-					 * Payment Pending
-					 */
-					paymentPending: () => LocalizedString
 					/**
 					 * First year free
 					 */
@@ -27421,28 +27313,6 @@ export type TranslationFunctions = {
 					 * Renewal date
 					 */
 					label: () => LocalizedString
-				}
-				agreement: {
-					/**
-					 * I agree to the
-					 */
-					text: () => LocalizedString
-					/**
-					 * Terms of Service
-					 */
-					termsOfService: () => LocalizedString
-					/**
-					 * Privacy Policy
-					 */
-					privacyPolicy: () => LocalizedString
-					/**
-					 * Cardholder Agreement
-					 */
-					cardholderAgreement: () => LocalizedString
-					/**
-					 * and
-					 */
-					and: () => LocalizedString
 				}
 				feeSchedule: {
 					/**
@@ -27492,24 +27362,6 @@ export type TranslationFunctions = {
 				}
 				/**
 				 * Continue
-				 */
-				buttonText: () => LocalizedString
-			}
-			LoadingCard: {
-				/**
-				 * We're working on your card
-				 */
-				title: () => LocalizedString
-				/**
-				 * We'll notify you once it's here
-				 */
-				subtitle: () => LocalizedString
-				/**
-				 * ...coding the backend
-				 */
-				codingBackend: () => LocalizedString
-				/**
-				 * Nice
 				 */
 				buttonText: () => LocalizedString
 			}

@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Yinivoyisi eno yasasuddwa dda",
     "somethingWentWrong": "Waliwo ekikyamu ekigenze mumaso",
     "priceUpdated": "Bbeeyi ekyuse, n'olwekyo omuwendo gukyusiddwa. Gukebere nga tonnasindika.",
+    "priceMovedTitle": "Ebbeeyi ekyuse",
+    "priceMovedBody": "Ebbeeyi ekyuse, n'olwekyo tewali kisindikiddwa. Kebera omuwendo omupya oddemu osereze.",
+    "priceMovedAction": "Kebera omuwendo omupya",
+    "unpaidConversionTitle": "Okusasula tekwagenze",
+    "unpaidConversionBody": "Tewali kisindikiddwa. Doola zo kati ziri bitcoin mu wallet yo eya Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Tewali kisindikiddwa. Doola zo zikyusibwa okudda, nga zikendeddwako ssente ntono.",
+    "convertToDollars": "Kyusa okudda mu doola",
     "balanceUpdated": "Omuwendo gukyuse oluvannyuma lw'ebisale okubalibwa obuggya.",
     "feeUpdated": "Ebisale bikyuse, n'olwekyo omuwendo gukyusiddwa.",
     "sendAllKeepsMoving": "Bbaansi yo ebadde ekyuka buli kaseera, n'olwekyo tewali kisindikiddwa. Gezaako nate oluvannyuma lw'akaseera.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Tewali byokukola ku nsimbi",
       "addFunds": "Yongera sente",
       "transactionsTitle": "Ebyokukola ku nsimbi",
-      "title": "Kaadi ya Visa",
+      "title": "Kaadi ya Blink",
       "noCardAvailable": "Tewali kaadi zikola",
       "cardNotUsable": "Kaadi eno tekulinkwa kukozesebwa kati",
       "cardUpdateError": "Tekisobose kukyusa embeera ya kaadi"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Enteekera y'ebisale bya kaadi ya Blink",
-      "effectiveDate": "Etandika ku Julaayi 1, 2026",
+      "effectiveDate": "Etandika ku {date}",
       "sections": {
         "cardFees": "Ebisale bya kaadi",
         "transactionFees": "Ebisale by'entambula",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Ekisale ky'omwaka",
-          "subtitle": "Kisonyiyiddwa omwaka ogusooka okuva ku lunaku kaadi lwe yaweebwa",
-          "value": "{amount: string} / omwaka"
+          "subtitle": "Kaadi ya Blink terina kisale kya mwaka"
         },
         "cardReplacement": {
           "title": "Okuzza kaadi"
@@ -3361,13 +3367,9 @@
           "title": "Ekisale ky'entambula ey'ebweru",
           "subtitle": "Kikozesebwa ku buli ntambula mu ssente ezitali ddoola za Amerika"
         },
-        "maximumOverdraft": {
-          "title": "Okusukkirira okusinga obungi",
-          "subtitle": "Kiteekwa okusasulwa mu nnaku 7"
-        },
-        "lateRepaymentFee": {
-          "title": "Ekisale ky'okusasula mu kkerezo",
-          "subtitle": "Kisasulwa singa okusukkirira tekusasulwa mu nnaku 7"
+        "noOverdraft": {
+          "title": "Okusukkirira tekukkirizibwa",
+          "value": "Tekikwatagana"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Entambula bw'eyetaagisa okukyusa BTC okudda mu USD, okukyusa kukolebwa ku muwendo gw'okuwanyisiganya oguliwo, oguyinza okuli n'omugabo ogulaga omuwendo gw'okukyusa."
       },
       "feesUpdateNotice": {
-        "text": "Ebisale biyinza okukyusibwa okuva ku kiseera okutuuka ku kiseera. Blink ajja kuwa obubaka nga wakyasigadde ennaku 30 nga tebinnaba kufuuka bikyukakyuka byonna eby'ebisale, okusinziira ku",
+        "text": "Ssente z'obwammemba bwa Blink Orange, bwe ziba nga weeziri, za Blink era teziri mu nteekateeka eno. Ebisale bya kaadi biyinza okukyusibwa okuva ku kiseera okutuuka ku kiseera nga wabaddewo obubaka obw'ennaku 30 waakiri, okusinziira ku",
         "linkText": "Endagaano y'omukozesa wa kaadi"
       },
       "creditModeNotice": "Enkola ya Kredit tekyakola kati. Singa Enkola ya Kredit ekola, emiwendo gy'amagoba, ebisale, n'okubikkula ku ddembe ly'okusasula biraweebwa nga tekinnaba kukola.",
       "additionalDetails": {
         "title": "Ebisingawo ku bisale",
-        "overdraft": {
-          "label": "Okusukkirira",
-          "text": ". Mu mbeera ezimu, entambula eyinza okukkirizibwa ereeta ssente eziri ku kaadi yo okukka wansi wa ziro. Okusukkirira okusinga obungi ye {maxOverdraft: string}. Oteekwa okusasula okusukkirira mu nnaku 7 nga otambuza ssente ezongerezeddwa ku ssente eziri ku kaadi yo."
-        },
         "foreignCurrency": {
           "label": "Ssente z'ebweru",
           "text": ". Bw'okola entambula mu ssente z'ebweru, omukutu gwa kaadi gukyusa mu USD nga gukozesa enkola zaagwo ez'okukyusa. Omuwendo ku lunaku olw'okukola guyinza okuba ogw'enjawulo ku lunaku lw'entambula."
@@ -3455,10 +3453,10 @@
       "termsAndConditions": "Amateeka g ekkaadi",
       "privacyPolicy": "Enkola y ekyama ey ekkaadi",
       "closeCardAccount": "Ggala akawunti y ekkaadi",
-      "closeCardAccountDescription": "Ggala ekkaadi yo eya Visa emirembe gyonna",
+      "closeCardAccountDescription": "Ggala ekkaadi yo eya Blink emirembe gyonna",
       "addToAppleWallet": "Yongera ku Apple Wallet",
       "notificationToggleError": "Ensobi okukyusa entegeka z'obubaka",
-      "closeCardWarning": "Ekikolwa kino kya bwereere. Kaadi yo eya Visa ejja kusazibwamu era tesobola kuddamu kugikozeesa.",
+      "closeCardWarning": "Ekikolwa kino kya bwereere. Kaadi yo eya Blink ejja kusazibwamu era tesobola kuddamu kugikozeesa.",
       "closeCardTypeClose": "Wandiika \"{close}\" okukakasa",
       "closeCardClose": "ggala",
       "closeCardFinalConfirmTitle": "Okukakasa Okusembayo",
@@ -3466,7 +3464,7 @@
       "closeCardPendingTransactions": "Olina eby'enfuna ebyali bitannatuukirizibwa. Linda okutuukiririzibwa nga tonnaba kuggala kaadi yo.",
       "closeCardBalanceWarning": "Kaadi yo erina ebbikka eby'obuwuuzi {balance}. Ggyamu ssente zo nga tonnaba kuggala. Oyagala okweyongera?",
       "closeCardSuccessTitle": "Akawunti ya Kaadi Eggadde",
-      "closeCardSuccessSubtitle": "Kaadi yo eya Visa eggaddwa bwereere.",
+      "closeCardSuccessSubtitle": "Kaadi yo eya Blink eggaddwa bwereere.",
       "closeCardSuccessButton": "Ddayo ku Maka",
       "closeCardError": "Tewaasobodde kuggala akawunti ya kaadi. Tuukiriza obuyambi."
     },
@@ -3477,6 +3475,7 @@
       "time": "Obudde",
       "transactionId": "ID",
       "cardUsed": "Kaadi eyakozesebwa",
+      "cardUsedValue": "Kaadi ya Blink •••• {lastFour}",
       "paymentMethod": "Enkola y'okusasula",
       "merchantInformation": "Ebikwata ku musuubuzi",
       "merchant": "Omusuubuzi",
@@ -3497,7 +3496,7 @@
     },
     "PersonalDetails": {
       "title": "Ebikwata ku muntu",
-      "blinkVisaCardholder": "Nannyini kaadi ya Blink Visa",
+      "blinkCardholder": "Nannyini kaadi ya Blink",
       "kycVerifiedInformation": "Ebikwata ku KYC ebikakasiddwa",
       "kycVerifiedDescription": "Erinnya lyo, ennaku z'okuzaalibwa n'endagiriro bikakasiddwa okuyita mu nkola yaffe eya KYC. Osobola okukyusa ebikwata ku by'okolera KYC buto. Tetukakasa kwemesa.",
       "changeKycInformation": "Kyusa ebikwata ku KYC",
@@ -3523,21 +3522,14 @@
     "AddToMobileWallet": {
       "title": "Yongera ku ssaamu ya simu",
       "addYourCard": "Yongera kaadi yo",
-      "addYourCardDescription": "Yongera kaadi yo eya Blink Visa ku ssaamu ya simu okusasula amangu era n'obukuumi",
-      "addTo": "Yongera ku",
-      "Benefits": {
-        "title": "Ebirungi by'essaamu ya simu",
-        "contactless": "Okusasula awatali kukwata mu bifo obukadde",
-        "security": "Obukuumi obulungi n'okukakasa kw'omubiri",
-        "noPhysicalCard": "Teweetaaga kutambula na kaadi yo",
-        "worksLocked": "Ekola ne singa simu yo erikuggaliddwa"
-      }
+      "addYourCardDescription": "Yongera kaadi yo eya Blink ku ssaamu ya simu okusasula amangu era n'obukuumi",
+      "addTo": "Yongera ku"
     },
     "CardStatus": {
-      "title": "Kaadi ya Visa",
+      "title": "Kaadi ya Blink",
       "CardApproved": {
         "title": "Weebale!",
-        "subtitle": "Kaadi yo eya Blink Visa etandise okukola.",
+        "subtitle": "Kaadi yo eya Blink etandise okukola.",
         "buttonLabel": "Tegeka kaadi ey'ekikula",
         "buttonLabelDashboard": "Dashiboodi"
       },
@@ -3689,7 +3681,6 @@
       },
       "Shipping": {
         "title": "Saba kaadi yo ey'omubiri",
-        "subtitle": "Funa kaadi yo eya Blink Visa ekutuuke ku ndagiriro yo.",
         "registeredAddress": "Endagiriro eyateekebwa",
         "useRegisteredAddress": "Kozesa endagiriro eyateekebwa ng'ey'okutwalirako",
         "delivery": "Okutuusa",
@@ -3733,9 +3724,7 @@
       "kycHeaderTitle": "Okukakasa",
       "CardSubscription": {
         "subscribeTitle": "Wewandise",
-        "paymentTitle": "Okusasula",
         "acceptButton": "Kkiriza",
-        "payButton": "Weyongere era Osasula",
         "cardTitle": "Blink Orange",
         "free": "Bwereere",
         "forNow": "kati",
@@ -3745,20 +3734,11 @@
           "memberBenefits": "Ebirungi ebirala eby'obwammemba"
         },
         "status": {
-          "label": "Embeera",
           "specialOfferLabel": "Ekirabo eky'enjawulo",
-          "paymentPending": "Okusasula Kulindirira",
           "firstYearFree": "Omwaka ogusooka ogw'obwereere"
         },
         "renewalDate": {
           "label": "Ennaku ey'okuddamu okuwandiisa"
-        },
-        "agreement": {
-          "text": "Nzikiriza",
-          "termsOfService": "Amateeka g'Obuweereza",
-          "privacyPolicy": "Enkola y'Ekyama",
-          "cardholderAgreement": "Endagaano y'Omukozesa Kaadi",
-          "and": "ne"
         },
         "feeSchedule": {
           "text": "Nkakasizza era nkkiriza",
@@ -3814,12 +3794,6 @@
           }
         },
         "buttonText": "Ka tugende"
-      },
-      "LoadingCard": {
-        "title": "Tukola ku kaadi yo",
-        "subtitle": "Tujja kukumanya nga efunze",
-        "codingBackend": "...kukola backend",
-        "buttonText": "Kirungi"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

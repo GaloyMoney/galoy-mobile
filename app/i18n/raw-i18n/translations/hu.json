@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Ez a fizetési kérelem már kifizetésre került",
     "somethingWentWrong": "Valami hiba történt",
     "priceUpdated": "Az ár megváltozott, ezért az összegek frissültek. Küldés előtt ellenőrizd őket.",
+    "priceMovedTitle": "Az ár megváltozott",
+    "priceMovedBody": "Az ár megváltozott, ezért semmi sem lett elküldve. Ellenőrizd az új összeget, és húzd el újra.",
+    "priceMovedAction": "Új összeg ellenőrzése",
+    "unpaidConversionTitle": "A fizetés nem ment át",
+    "unpaidConversionBody": "Semmi sem lett elküldve. A dollárjaid most bitcoinként vannak a Bitcoin-tárcádban.",
+    "unpaidConversionConvertingBackBody": "Semmi sem lett elküldve. A dollárjaidat visszaváltjuk, néhány cent levonásával.",
+    "convertToDollars": "Átváltás dollárra",
     "balanceUpdated": "Az összeg megváltozott, miután a díjat újraszámoltuk.",
     "feeUpdated": "A díj megváltozott, ezért az összegek frissültek.",
     "sendAllKeepsMoving": "Az egyenleged folyamatosan változott, ezért semmi sem lett elküldve. Próbáld újra egy kicsit később.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Még nincs tranzakció",
       "addFunds": "Pénz hozzáadása",
       "transactionsTitle": "Tranzakciók",
-      "title": "Visa kártya",
+      "title": "Blink kártya",
       "noCardAvailable": "Nincs elérhető kártya",
       "cardNotUsable": "Ez a kártya jelenleg nem használható",
       "cardUpdateError": "Nem sikerült frissíteni a kártya állapotát"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink kártya díjszabása",
-      "effectiveDate": "Hatályos 2026. július 1-jétől",
+      "effectiveDate": "Hatályos: {date}",
       "sections": {
         "cardFees": "Kártyadíjak",
         "transactionFees": "Tranzakciós díjak",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Éves díj",
-          "subtitle": "Az első évben elengedve a kártya kibocsátásának dátumától",
-          "value": "{amount: string} / év"
+          "subtitle": "A Blink kártyának nincs éves díja"
         },
         "cardReplacement": {
           "title": "Kártyacsere"
@@ -3361,13 +3367,9 @@
           "title": "Külföldi tranzakciós díj",
           "subtitle": "Minden nem amerikai dollárban végzett tranzakcióra vonatkozik"
         },
-        "maximumOverdraft": {
-          "title": "Maximális folyószámlahitel",
-          "subtitle": "7 napon belül vissza kell fizetni"
-        },
-        "lateRepaymentFee": {
-          "title": "Késedelmes visszafizetési díj",
-          "subtitle": "Felszámításra kerül, ha a folyószámlahitelt nem fizetik vissza 7 napon belül"
+        "noOverdraft": {
+          "title": "Folyószámlahitel nem engedélyezett",
+          "value": "N/A"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Amikor egy tranzakció BTC USD-re való átváltását igényli, az átváltás az aktuális árfolyamon történik, amely tartalmazhat egy felárat, amely az átváltás költségét tükrözi."
       },
       "feesUpdateNotice": {
-        "text": "A díjak időről időre módosulhatnak. A Blink legalább 30 nappal korábban értesítést küld, mielőtt bármely díjváltozás hatályba lépne, a",
+        "text": "A Blink Orange tagsági díja, ha van ilyen, a Blinket illeti, és nem része ennek a díjjegyzéknek. A kártyadíjak időről időre módosulhatnak legalább 30 napos előzetes értesítéssel, a",
         "linkText": "Kártyabirtokosi szerződéssel"
       },
       "creditModeNotice": "A Hitel mód jelenleg nem aktív. Ha a Hitel mód aktiválásra kerül, az alkalmazandó kamatlábak, díjak és számlázási jogokra vonatkozó közlemények az aktiválás előtt kerülnek megadásra.",
       "additionalDetails": {
         "title": "További díjrészletek",
-        "overdraft": {
-          "label": "Folyószámlahitel",
-          "text": ". Bizonyos körülmények között jóváhagyható olyan tranzakció, amely miatt a kártyaegyenlege nulla alá csökken. A maximális folyószámlahitel {maxOverdraft: string}. A folyószámlahitelt 7 napon belül vissza kell fizetnie további összegek átutalásával a kártyaegyenlegére."
-        },
         "foreignCurrency": {
           "label": "Külföldi pénznem",
           "text": ". Ha külföldi pénznemben végez tranzakciót, a kártyahálózat saját átváltási eljárásaival átváltja USD-re. A feldolgozás napján érvényes árfolyam eltérhet a tranzakció dátumától."
@@ -3455,10 +3453,10 @@
       "termsAndConditions": "Kártya feltételek",
       "privacyPolicy": "Kártya adatvédelmi szabályzat",
       "closeCardAccount": "Kártyaszámla bezárása",
-      "closeCardAccountDescription": "Véglegesen zárja be Visa kártyáját",
+      "closeCardAccountDescription": "Véglegesen zárja be Blink kártyáját",
       "addToAppleWallet": "Hozzaadas az Apple Wallethoz",
       "notificationToggleError": "Nem sikerült frissíteni az értesítési beállításokat",
-      "closeCardWarning": "Ez a művelet végleges. A Visa kártyád törlésre kerül, és nem aktiválható újra.",
+      "closeCardWarning": "Ez a művelet végleges. A Blink kártyád törlésre kerül, és nem aktiválható újra.",
       "closeCardTypeClose": "Kérjük, írd be a \"{close}\" szót a megerősítéshez",
       "closeCardClose": "bezár",
       "closeCardFinalConfirmTitle": "Végső Megerősítés",
@@ -3466,7 +3464,7 @@
       "closeCardPendingTransactions": "Függőben lévő tranzakcióid vannak. Kérjük, várd meg, amíg teljesülnek, mielőtt bezárnád a kártyádat.",
       "closeCardBalanceWarning": "A kártyádon {balance} egyenleg van. Kérjük, vedd fel a pénzed a bezárás előtt. Mindenképpen folytatod?",
       "closeCardSuccessTitle": "Kártyaszámla Bezárva",
-      "closeCardSuccessSubtitle": "A Visa kártyád véglegesen bezárásra került.",
+      "closeCardSuccessSubtitle": "A Blink kártyád véglegesen bezárásra került.",
       "closeCardSuccessButton": "Vissza a Kezdőlapra",
       "closeCardError": "Nem sikerült bezárni a kártyaszámlát. Kérjük, lépj kapcsolatba az ügyfélszolgálattal."
     },
@@ -3477,6 +3475,7 @@
       "time": "Idő",
       "transactionId": "ID",
       "cardUsed": "Használt kártya",
+      "cardUsedValue": "Blink kártya •••• {lastFour}",
       "paymentMethod": "Fizetési mód",
       "merchantInformation": "Kereskedő információ",
       "merchant": "Kereskedő",
@@ -3497,7 +3496,7 @@
     },
     "PersonalDetails": {
       "title": "Személyes adatok",
-      "blinkVisaCardholder": "Blink Visa kártyabirtokos",
+      "blinkCardholder": "Blink kártyabirtokos",
       "kycVerifiedInformation": "KYC ellenőrzött információk",
       "kycVerifiedDescription": "A neve, születési dátuma és címe a KYC folyamatunkon keresztül ellenőrizve lett. Az információkat a KYC folyamat megismétlésével módosíthatja. A jóváhagyást nem garantáljuk.",
       "changeKycInformation": "KYC információk módosítása",
@@ -3523,21 +3522,14 @@
     "AddToMobileWallet": {
       "title": "Hozzaadas a mobil tarcahoz",
       "addYourCard": "Add hozza a kartyad",
-      "addYourCardDescription": "Add hozza a Blink Visa kartyad a mobil tarcadhoz a gyors es biztonsagos fizetesekhez",
-      "addTo": "Hozzaadas",
-      "Benefits": {
-        "title": "A mobil tarca elonyei",
-        "contactless": "Erintesmentes fizetes millio helyen",
-        "security": "Fokozott biztonsag biometrikus hitelesitessel",
-        "noPhysicalCard": "Nem kell magadnal hordanod a fizikai kartyat",
-        "worksLocked": "Mukodik meg akkor is ha a telefonod zarolva van"
-      }
+      "addYourCardDescription": "Add hozzá a Blink kártyádat a mobil tárcádhoz a gyors és biztonságos fizetésekhez",
+      "addTo": "Hozzaadas"
     },
     "CardStatus": {
-      "title": "Visa kártya",
+      "title": "Blink kártya",
       "CardApproved": {
         "title": "Gratulálunk!",
-        "subtitle": "A Blink Visa kártyád aktiválva lett.",
+        "subtitle": "A Blink kártyád aktiválva lett.",
         "buttonLabel": "Fizikai kártya rendelése",
         "buttonLabelDashboard": "Irányítópult"
       },
@@ -3689,7 +3681,6 @@
       },
       "Shipping": {
         "title": "Rendelje meg fizikai kártyáját",
-        "subtitle": "Kérje Blink Visa kártyájának kézbesítését a címére.",
         "registeredAddress": "Regisztrált cím",
         "useRegisteredAddress": "A regisztrált cím használata szállítási címként",
         "delivery": "Kézbesítés",
@@ -3733,9 +3724,7 @@
       "kycHeaderTitle": "Ellenőrzés",
       "CardSubscription": {
         "subscribeTitle": "Feliratkozás",
-        "paymentTitle": "Fizetés",
         "acceptButton": "Elfogadás",
-        "payButton": "Folytatás és Fizetés",
         "cardTitle": "Blink Orange",
         "free": "Ingyenes",
         "forNow": "egyelőre",
@@ -3745,20 +3734,11 @@
           "memberBenefits": "Egyéb tagsági előnyök"
         },
         "status": {
-          "label": "Állapot",
           "specialOfferLabel": "Különleges ajánlat",
-          "paymentPending": "Fizetés Függőben",
           "firstYearFree": "Első év ingyenes"
         },
         "renewalDate": {
           "label": "Megújítás dátuma"
-        },
-        "agreement": {
-          "text": "Elfogadom a",
-          "termsOfService": "Szolgáltatási Feltételeket",
-          "privacyPolicy": "Adatvédelmi Irányelveket",
-          "cardholderAgreement": "Kártyabirtokosi Megállapodást",
-          "and": "és"
         },
         "feeSchedule": {
           "text": "Átnéztem és elfogadom a következőt:",
@@ -3814,12 +3794,6 @@
           }
         },
         "buttonText": "Rajta"
-      },
-      "LoadingCard": {
-        "title": "Dolgozunk a kártyádon",
-        "subtitle": "Értesítünk, amint elkészül",
-        "codingBackend": "...a backend kódolása",
-        "buttonText": "Szuper"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

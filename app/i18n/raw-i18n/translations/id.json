@@ -2359,6 +2359,13 @@
     "invoiceAlreadyPaid": "Faktur ini telah dibayar",
     "somethingWentWrong": "Terjadi kesalahan",
     "priceUpdated": "Harga berubah, jadi jumlahnya diperbarui. Periksa sebelum mengirim.",
+    "priceMovedTitle": "Harganya berubah",
+    "priceMovedBody": "Harganya berubah, jadi tidak ada yang terkirim. Periksa jumlah baru lalu geser lagi.",
+    "priceMovedAction": "Periksa jumlah baru",
+    "unpaidConversionTitle": "Pembayaran tidak berhasil",
+    "unpaidConversionBody": "Tidak ada yang terkirim. Dolarmu sekarang menjadi bitcoin di dompet Bitcoin-mu.",
+    "unpaidConversionConvertingBackBody": "Tidak ada yang terkirim. Dolarmu sedang dikonversi kembali, dikurangi beberapa sen.",
+    "convertToDollars": "Konversi ke dolar",
     "balanceUpdated": "Jumlah berubah setelah biaya dihitung ulang.",
     "feeUpdated": "Biaya berubah, jadi jumlahnya diperbarui.",
     "sendAllKeepsMoving": "Saldo Anda terus berubah, jadi tidak ada yang dikirim. Coba lagi sebentar lagi.",
@@ -3295,7 +3302,7 @@
       "emptyTransactions": "Belum ada transaksi",
       "addFunds": "Tambah dana",
       "transactionsTitle": "Transaksi",
-      "title": "Kartu Visa",
+      "title": "Blink Card",
       "noCardAvailable": "Tidak ada kartu tersedia",
       "cardNotUsable": "Kartu ini saat ini tidak tersedia untuk digunakan",
       "cardUpdateError": "Tidak dapat memperbarui status kartu"
@@ -3338,7 +3345,7 @@
     },
     "CardFeeSchedule": {
       "title": "Jadwal biaya Kartu Blink",
-      "effectiveDate": "Berlaku mulai 1 Juli 2026",
+      "effectiveDate": "Berlaku mulai {date}",
       "sections": {
         "cardFees": "Biaya kartu",
         "transactionFees": "Biaya transaksi",
@@ -3347,8 +3354,7 @@
       "fees": {
         "annualFee": {
           "title": "Biaya tahunan",
-          "subtitle": "Dibebaskan untuk tahun pertama sejak tanggal penerbitan Kartu",
-          "value": "{amount: string} / tahun"
+          "subtitle": "Blink Card tidak memiliki biaya tahunan"
         },
         "cardReplacement": {
           "title": "Penggantian kartu"
@@ -3361,13 +3367,9 @@
           "title": "Biaya transaksi luar negeri",
           "subtitle": "Dikenakan pada setiap transaksi dalam mata uang selain dolar AS"
         },
-        "maximumOverdraft": {
-          "title": "Cerukan maksimum",
-          "subtitle": "Harus dilunasi dalam 7 hari"
-        },
-        "lateRepaymentFee": {
-          "title": "Biaya pembayaran terlambat",
-          "subtitle": "Dikenakan jika cerukan tidak dilunasi dalam 7 hari"
+        "noOverdraft": {
+          "title": "Cerukan tidak diizinkan",
+          "value": "T/A"
         }
       },
       "btcConversion": {
@@ -3375,16 +3377,12 @@
         "body": "Ketika transaksi memerlukan konversi BTC ke USD, konversi dilakukan pada nilai tukar yang berlaku, yang mungkin mencakup spread yang mencerminkan biaya konversi."
       },
       "feesUpdateNotice": {
-        "text": "Biaya dapat diperbarui dari waktu ke waktu. Blink akan memberikan pemberitahuan setidaknya 30 hari sebelum perubahan biaya berlaku, sesuai dengan",
+        "text": "Biaya keanggotaan Blink Orange, jika ada, adalah milik Blink dan bukan bagian dari jadwal ini. Biaya kartu dapat diperbarui dari waktu ke waktu dengan pemberitahuan setidaknya 30 hari sebelumnya, sesuai dengan",
         "linkText": "Perjanjian Pemegang Kartu"
       },
       "creditModeNotice": "Mode Kredit saat ini tidak aktif. Jika Mode Kredit diaktifkan, suku bunga, biaya, dan pengungkapan hak penagihan yang berlaku akan diberikan sebelum aktivasi.",
       "additionalDetails": {
         "title": "Detail biaya tambahan",
-        "overdraft": {
-          "label": "Cerukan",
-          "text": ". Dalam keadaan tertentu, transaksi dapat disetujui yang menyebabkan saldo Kartu Anda turun di bawah nol. Cerukan maksimum adalah {maxOverdraft: string}. Anda harus melunasi cerukan dalam 7 hari dengan mentransfer dana tambahan ke saldo Kartu Anda."
-        },
         "foreignCurrency": {
           "label": "Mata uang asing",
           "text": ". Jika Anda melakukan transaksi dalam mata uang asing, jaringan kartu mengonversinya ke USD menggunakan prosedur konversinya sendiri. Nilai tukar pada tanggal pemrosesan dapat berbeda dari tanggal transaksi."
@@ -3455,10 +3453,10 @@
       "termsAndConditions": "Syarat dan ketentuan kartu",
       "privacyPolicy": "Kebijakan privasi kartu",
       "closeCardAccount": "Tutup akun kartu",
-      "closeCardAccountDescription": "Tutup kartu Visa Anda secara permanen",
+      "closeCardAccountDescription": "Tutup Blink Card Anda secara permanen",
       "addToAppleWallet": "Tambahkan ke Apple Wallet",
       "notificationToggleError": "Gagal memperbarui pengaturan notifikasi",
-      "closeCardWarning": "Tindakan ini bersifat permanen. Kartu Visa Anda akan dibatalkan dan tidak dapat diaktifkan kembali.",
+      "closeCardWarning": "Tindakan ini bersifat permanen. Blink Card Anda akan dibatalkan dan tidak dapat diaktifkan kembali.",
       "closeCardTypeClose": "Silakan ketik \"{close}\" untuk mengonfirmasi",
       "closeCardClose": "tutup",
       "closeCardFinalConfirmTitle": "Konfirmasi Akhir",
@@ -3466,7 +3464,7 @@
       "closeCardPendingTransactions": "Anda memiliki transaksi tertunda. Harap tunggu sampai diselesaikan sebelum menutup kartu Anda.",
       "closeCardBalanceWarning": "Kartu Anda memiliki saldo {balance}. Harap tarik dana Anda sebelum menutup. Apakah Anda ingin melanjutkan?",
       "closeCardSuccessTitle": "Akun Kartu Ditutup",
-      "closeCardSuccessSubtitle": "Kartu Visa Anda telah ditutup secara permanen.",
+      "closeCardSuccessSubtitle": "Blink Card Anda telah ditutup secara permanen.",
       "closeCardSuccessButton": "Kembali ke Beranda",
       "closeCardError": "Gagal menutup akun kartu. Silakan hubungi dukungan."
     },
@@ -3477,6 +3475,7 @@
       "time": "Waktu",
       "transactionId": "ID",
       "cardUsed": "Kartu yang digunakan",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Metode pembayaran",
       "merchantInformation": "Informasi merchant",
       "merchant": "Merchant",
@@ -3497,7 +3496,7 @@
     },
     "PersonalDetails": {
       "title": "Detail pribadi",
-      "blinkVisaCardholder": "Pemegang Kartu Blink Visa",
+      "blinkCardholder": "Pemegang Blink Card",
       "kycVerifiedInformation": "Informasi KYC terverifikasi",
       "kycVerifiedDescription": "Nama, tanggal lahir, dan alamat Anda diverifikasi melalui proses KYC kami. Anda dapat mengubah informasi dengan mengulangi proses KYC. Kami tidak menjamin persetujuan.",
       "changeKycInformation": "Ubah informasi KYC",
@@ -3523,21 +3522,14 @@
     "AddToMobileWallet": {
       "title": "Tambahkan ke dompet seluler",
       "addYourCard": "Tambahkan kartu Anda",
-      "addYourCardDescription": "Tambahkan kartu Blink Visa ke dompet seluler untuk pembayaran cepat dan aman",
-      "addTo": "Tambahkan ke",
-      "Benefits": {
-        "title": "Manfaat dompet seluler",
-        "contactless": "Pembayaran tanpa kontak di jutaan lokasi",
-        "security": "Keamanan yang ditingkatkan dengan autentikasi biometrik",
-        "noPhysicalCard": "Tidak perlu membawa kartu fisik",
-        "worksLocked": "Berfungsi bahkan saat ponsel terkunci"
-      }
+      "addYourCardDescription": "Tambahkan Blink Card ke dompet seluler untuk pembayaran cepat dan aman",
+      "addTo": "Tambahkan ke"
     },
     "CardStatus": {
-      "title": "Kartu Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Selamat!",
-        "subtitle": "Kartu Blink Visa Anda telah diaktifkan.",
+        "subtitle": "Blink Card Anda telah diaktifkan.",
         "buttonLabel": "Pesan kartu fisik",
         "buttonLabelDashboard": "Dasbor"
       },
@@ -3689,7 +3681,6 @@
       },
       "Shipping": {
         "title": "Pesan kartu fisik Anda",
-        "subtitle": "Dapatkan kartu Blink Visa Anda dikirim ke alamat Anda.",
         "registeredAddress": "Alamat terdaftar",
         "useRegisteredAddress": "Gunakan alamat terdaftar sebagai alamat pengiriman",
         "delivery": "Pengiriman",
@@ -3733,9 +3724,7 @@
       "kycHeaderTitle": "Verifikasi",
       "CardSubscription": {
         "subscribeTitle": "Berlangganan",
-        "paymentTitle": "Pembayaran",
         "acceptButton": "Terima",
-        "payButton": "Lanjutkan dan Bayar",
         "cardTitle": "Blink Orange",
         "free": "Gratis",
         "forNow": "untuk saat ini",
@@ -3745,20 +3734,11 @@
           "memberBenefits": "Manfaat anggota lainnya"
         },
         "status": {
-          "label": "Status",
           "specialOfferLabel": "Penawaran khusus",
-          "paymentPending": "Pembayaran Tertunda",
           "firstYearFree": "Tahun pertama gratis"
         },
         "renewalDate": {
           "label": "Tanggal perpanjangan"
-        },
-        "agreement": {
-          "text": "Saya menyetujui",
-          "termsOfService": "Ketentuan Layanan",
-          "privacyPolicy": "Kebijakan Privasi",
-          "cardholderAgreement": "Perjanjian Pemegang Kartu",
-          "and": "dan"
         },
         "feeSchedule": {
           "text": "Saya telah meninjau dan menyetujui",
@@ -3814,12 +3794,6 @@
           }
         },
         "buttonText": "Ayo mulai"
-      },
-      "LoadingCard": {
-        "title": "Kami sedang mengerjakan kartu Anda",
-        "subtitle": "Kami akan memberitahu Anda setelah siap",
-        "codingBackend": "...membuat kode backend",
-        "buttonText": "Bagus"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
