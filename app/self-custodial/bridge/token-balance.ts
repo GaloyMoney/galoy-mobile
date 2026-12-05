@@ -4,6 +4,8 @@ import {
   type TokenBalance,
 } from "@breeztech/breez-sdk-spark-react-native"
 
+import { toNumber } from "@app/utils/helper"
+
 import { SparkToken, sparkTokenIdentifier } from "../config"
 import { recordErrorOnce } from "../logging"
 
@@ -31,6 +33,16 @@ export const findUsdbToken = (info: GetInfoResponse): TokenBalance | undefined =
     )
   }
   return match
+}
+
+/**
+ * The USDB the wallet holds, in base units, by the SDK's own count: the balance on screen
+ * is rounded to the cent, and an amount taken from it can ask for more than is there or
+ * leave dust behind. 0 when the wallet holds none.
+ */
+export const fetchUsdbBalance = async (sdk: BreezSdkInterface): Promise<bigint> => {
+  const usdb = findUsdbToken(await sdk.getInfo({ ensureSynced: false }))
+  return usdb ? BigInt(toNumber(usdb.balance)) : 0n
 }
 
 export const fetchUsdbDecimals = async (sdk: BreezSdkInterface): Promise<number> => {

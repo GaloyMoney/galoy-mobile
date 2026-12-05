@@ -2359,6 +2359,22 @@
     "invoiceAlreadyPaid": "Αυτό το τιμολόγιο έχει ήδη πληρωθεί",
     "somethingWentWrong": "Κάτι πήγε στραβά",
     "priceUpdated": "Η τιμή άλλαξε, οπότε τα ποσά ενημερώθηκαν. Ελέγξτε τα πριν από την αποστολή.",
+    "priceMovedTitle": "Η τιμή άλλαξε",
+    "priceMovedBody": "Η τιμή άλλαξε, οπότε δεν στάλθηκε τίποτα. Έλεγξε το νέο ποσό και σύρε ξανά.",
+    "priceMovedAction": "Έλεγχος νέου ποσού",
+    "unpaidConversionTitle": "Η πληρωμή δεν ολοκληρώθηκε",
+    "unpaidConversionBody": "Δεν στάλθηκε τίποτα. Τα δολάριά σου είναι τώρα bitcoin στο πορτοφόλι Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Δεν στάλθηκε τίποτα. Τα δολάριά σου μετατρέπονται πίσω, μείον λίγα σεντς.",
+    "convertToDollars": "Μετατροπή σε δολάρια",
+    "balanceUpdated": "Το ποσό άλλαξε μετά τον επανυπολογισμό του τέλους.",
+    "feeUpdated": "Το τέλος άλλαξε, οπότε τα ποσά ενημερώθηκαν.",
+    "sendAllKeepsMoving": "Το υπόλοιπό σας άλλαζε συνεχώς, οπότε δεν στάλθηκε τίποτα. Δοκιμάστε ξανά σε λίγο.",
+    "sendAllFeeChanged": "Το τέλος άλλαξε, οπότε δεν στάλθηκε τίποτα. Δοκιμάστε ξανά σε λίγο.",
+    "sendAllUnavailable": "Η αποστολή ολόκληρου του υπολοίπου σας δεν είναι διαθέσιμη αυτήν τη στιγμή. Εισαγάγετε ένα ποσό.",
+    "sendAllAddressCantReceive": "Αυτή η διεύθυνση δεν μπορεί να λάβει ολόκληρο το υπόλοιπό σας. Εισαγάγετε μικρότερο ποσό.",
+    "sendAllAddressMaximum": "Αυτή η διεύθυνση δεν μπορεί να λάβει ολόκληρο το υπόλοιπό σας. Δέχεται έως {maxAmount: string}.",
+    "sendAllBelowMinimum": "Μετά το τέλος, το ποσό που απομένει για αποστολή είναι κάτω από το ελάχιστο αυτής της διεύθυνσης, {minAmount: string}.",
+    "sendAllBalanceTooLow": "Το υπόλοιπό σας είναι πολύ μικρό για να καλύψει το τέλος.",
     "paymentAlreadyAttempted": "Η πληρωμή έχει ήδη επιχειρηθεί.\n\nΑν θέλετε να στείλετε ξανά αυτή την πληρωμή, ξεκινήστε από την αρχή.",
     "paymentMayStillLand": "Περιμένετε λίγο, πιθανότατα θα ολοκληρωθεί σύντομα. Τα χρήματά σας θα φτάσουν με ασφάλεια ή θα μείνουν σε εσάς.",
     "slideConfirming": "Επιβεβαίωση...",
@@ -2404,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Η διεύθυνση μάλλον είναι σωστή. Δοκιμάστε ξανά σε λίγο ή ζητήστε από τον παραλήπτη τιμολόγιο LN ή διεύθυνση BTC.",
     "selfPaymentError": "{lnAddress: string} είναι η {bankName: string} διεύθυνσή σας.",
     "selfPaymentAdvice": "Αν θέλετε να στείλετε χρήματα σε άλλο λογαριασμό που σας ανήκει, μπορείτε να χρησιμοποιήσετε μια διεύθυνση τιμολογίου, LN ή BTC.",
+    "ownOnchainAddress": "Αυτή είναι η διεύθυνση του δικού σας πορτοφολιού. Δεν μπορείτε να στείλετε πληρωμή on-chain στον εαυτό σας.",
     "lnAddressError": "Δεν μπορούμε να βρούμε αυτή τη διεύθυνση Lightning. Αν είστε σίγουροι ότι υπάρχει, μπορείτε να προσπαθήσετε ξανά αργότερα.",
     "lnurlServiceError": "Δεν μπορέσαμε να επεξεργαστούμε αυτόν τον κωδικό. Ίσως έχει λήξει ή η υπηρεσία να μην είναι προσωρινά διαθέσιμη.",
     "lnAddressAdvice": "Είτε βεβαιωθείτε ότι η ορθογραφία είναι σωστή είτε ζητήστε από τον παραλήπτη ένα τιμολόγιο ή μια διεύθυνση BTC.",
@@ -2434,8 +2451,14 @@
     "addAmount": "Προσθήκη ποσού",
     "slideToSelectAmount": "Σύρετε για επιλογή ποσού",
     "lowFunds": "Ανεπαρκές υπόλοιπο",
-    "amountExceed": "Το ποσό υπερβαίνει το υπόλοιπό σας {balance: string}",
+    "amountExceed": "Υπερβαίνει το διαθέσιμο υπόλοιπο",
     "amountExceedsLimit": "Το ποσό υπερβαίνει το εναπομένον όριο των {limit: string}",
+    "amountExceedsLimitUpgrade": "Το ποσό υπερβαίνει το εναπομένον όριο των {limit: string}. Για να αυξήσετε το όριό σας, <link>Αναβάθμιση</link>",
+    "amountExceedsLimitSupport": "Το ποσό υπερβαίνει το εναπομένον όριο των {limit: string}. Για να αυξήσετε το όριό σας, <link>Επικοινωνία με την υποστήριξη</link>",
+    "exceedsDailyLimit": "Υπερβαίνει το ημερήσιο όριό σας",
+    "amountMaximum": "Μέγιστο {maxAmount: string}",
+    "amountMinimum": "Ελάχιστο {minAmount: string}",
+    "errorLineHint": "Εμφανίζει τις λεπτομέρειες",
     "limitsUnavailable": "Δεν μπορέσαμε να ελέγξουμε το ημερήσιο όριό σας. Δοκιμάστε ξανά σε λίγο.",
     "problemSheetTitle": "Ένα μικρό πρόβλημα",
     "changeDestination": "Αλλαγή προορισμού",
@@ -2461,7 +2484,7 @@
     "lnurlInvoiceIncorrectAmount": "Ο διακομιστής lnurl απάντησε με ένα τιμολόγιο με λανθασμένο ποσό.",
     "highFeeSheet": {
       "title": "Συναγερμός υψηλών τελών! ",
-      "body": "Τα τέλη σας είναι το 50% ή περισσότερο του ποσού που στέλνετε. Είστε σίγουροι ότι θέλετε να συνεχίσετε;",
+      "body": "Τα τέλη σας είναι περισσότερα από το 25% του ποσού που στέλνετε. Είστε σίγουροι ότι θέλετε να συνεχίσετε;",
       "cancelPayment": "Ακύρωση πληρωμής",
       "acceptFee": "Αποδοχή τελών"
     },
@@ -2488,8 +2511,8 @@
     "slow": "Οικονομική",
     "recommended": "Συνιστάται",
     "walletOffline": "Το πορτοφόλι σας είναι εκτός σύνδεσης. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
-    "sdkInsufficientFunds": "Ανεπαρκές υπόλοιπο για αυτήν τη συναλλαγή.",
-    "sdkAmountTooLow": "Το ποσό είναι πολύ μικρό για μια συναλλαγή on-chain.",
+    "sdkInsufficientFunds": "Ανεπαρκές υπόλοιπο",
+    "sdkAmountTooLow": "Πολύ μικρό για on-chain",
     "sdkNetworkError": "Σφάλμα δικτύου. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
     "sdkGenericError": "Αδυναμία εκτίμησης τελών. Δοκιμάστε διαφορετικό ποσό.",
     "onchainSelfPayment": "Αυτή είναι η διεύθυνση του δικού σας πορτοφολιού. Δεν μπορείτε να στείλετε πληρωμή on-chain στον εαυτό σας."
@@ -2572,7 +2595,23 @@
         "title": "Price changes",
         "description": "Notifications about the price of Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Οθόνη ληφθείσας πληρωμής",
+    "incomingTransactionSplash": "Εμφάνιση οθόνης",
+    "splashMinimum": "Ελάχιστο ποσό (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Λάβατε",
+    "pendingOnchain": "Σε αναμονή on-chain",
+    "note": "Σημείωση",
+    "dontShowAgain": "Να μην εμφανιστεί ξανά",
+    "details": "Λεπτομέρειες",
+    "announcement": "Λάβατε {amount}",
+    "tapToShow": "Πατήστε για εμφάνιση",
+    "announcementHidden": "Η πληρωμή ελήφθη",
+    "announcementPending": "Σε αναμονή on-chain, {amount}",
+    "toastOn": "Η οθόνη ληφθείσας πληρωμής είναι ενεργή",
+    "toastOff": "Η οθόνη ληφθείσας πληρωμής είναι ανενεργή"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Ο λογαριασμός σας έχει περισσότερα από $5",
@@ -2805,6 +2844,7 @@
     "title": "Ορίστε {bankName: string} την διεύθυνση",
     "mainTitle": "Επιλέξτε Διεύθυνση Lightning",
     "setLightningAddress": "Ορίστε την διεύθυνσή σας στο Lightning",
+    "addressSet": "Η διεύθυνση Lightning ορίστηκε",
     "Errors": {
       "tooShort": "Η διεύθυνση πρέπει να έχει τουλάχιστον 3 χαρακτήρες ",
       "tooLong": "Η διεύθυνση πρέπει να είναι μέχρι 50 χαρακτήσρες",
@@ -2928,6 +2968,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Για να επιβεβαιώσετε το email σας, πληκτρολογήστε τον κωδικό που μόλις σας στείλαμε στο {email: string}",
+    "emailVerified": "Το email επαληθεύτηκε",
     "success": "Email {email: string} επιτυχής επιβεβαίωση "
   },
   "EmailLoginInitiateScreen": {
@@ -3272,7 +3313,7 @@
       "emptyTransactions": "Δεν υπάρχουν συναλλαγές ακόμη",
       "addFunds": "Προσθήκη χρημάτων",
       "transactionsTitle": "Συναλλαγές",
-      "title": "Κάρτα Visa",
+      "title": "Blink Card",
       "noCardAvailable": "Δεν υπάρχουν διαθέσιμες κάρτες",
       "cardNotUsable": "Αυτή η κάρτα δεν είναι διαθέσιμη για χρήση",
       "cardUpdateError": "Αδυναμία ενημέρωσης κατάστασης κάρτας"
@@ -3315,7 +3356,7 @@
     },
     "CardFeeSchedule": {
       "title": "Πρόγραμμα χρεώσεων κάρτας Blink",
-      "effectiveDate": "Ισχύει από 1 Ιουλίου 2026",
+      "effectiveDate": "Ισχύει από {date}",
       "sections": {
         "cardFees": "Χρεώσεις κάρτας",
         "transactionFees": "Χρεώσεις συναλλαγών",
@@ -3324,8 +3365,7 @@
       "fees": {
         "annualFee": {
           "title": "Ετήσια χρέωση",
-          "subtitle": "Απαλλάσσεται για το πρώτο έτος από την ημερομηνία έκδοσης της κάρτας",
-          "value": "{amount: string} / έτος"
+          "subtitle": "Η Blink Card δεν έχει ετήσια χρέωση"
         },
         "cardReplacement": {
           "title": "Αντικατάσταση κάρτας"
@@ -3338,13 +3378,9 @@
           "title": "Χρέωση συναλλαγής στο εξωτερικό",
           "subtitle": "Εφαρμόζεται σε κάθε συναλλαγή σε νόμισμα διαφορετικό από το δολάριο ΗΠΑ"
         },
-        "maximumOverdraft": {
-          "title": "Μέγιστη υπερανάληψη",
-          "subtitle": "Πρέπει να εξοφληθεί εντός 7 ημερών"
-        },
-        "lateRepaymentFee": {
-          "title": "Χρέωση καθυστερημένης αποπληρωμής",
-          "subtitle": "Χρεώνεται εάν η υπερανάληψη δεν εξοφληθεί εντός 7 ημερών"
+        "noOverdraft": {
+          "title": "Δεν επιτρέπεται υπερανάληψη",
+          "value": "Δ/Ε"
         }
       },
       "btcConversion": {
@@ -3352,16 +3388,12 @@
         "body": "Όταν μια συναλλαγή απαιτεί μετατροπή από BTC σε USD, η μετατροπή εκτελείται με την τρέχουσα συναλλαγματική ισοτιμία, η οποία μπορεί να περιλαμβάνει περιθώριο που αντικατοπτρίζει το κόστος της μετατροπής."
       },
       "feesUpdateNotice": {
-        "text": "Οι χρεώσεις ενδέχεται να ενημερώνονται κατά καιρούς. Η Blink θα ειδοποιεί τουλάχιστον 30 ημέρες πριν τεθεί σε ισχύ οποιαδήποτε αλλαγή χρεώσεων, σύμφωνα με τη",
+        "text": "Η συνδρομή μέλους του Blink Orange, εάν υπάρχει, ανήκει στη Blink και δεν αποτελεί μέρος αυτού του τιμολογίου. Οι χρεώσεις της κάρτας ενδέχεται να ενημερώνονται κατά καιρούς με ειδοποίηση τουλάχιστον 30 ημερών, σύμφωνα με τη",
         "linkText": "Συμφωνία κατόχου κάρτας"
       },
       "creditModeNotice": "Η Λειτουργία Πίστωσης δεν είναι ενεργή αυτήν τη στιγμή. Εάν ενεργοποιηθεί η Λειτουργία Πίστωσης, τα ισχύοντα επιτόκια, οι χρεώσεις και οι γνωστοποιήσεις δικαιωμάτων χρέωσης θα παρέχονται πριν από την ενεργοποίηση.",
       "additionalDetails": {
         "title": "Πρόσθετες λεπτομέρειες χρεώσεων",
-        "overdraft": {
-          "label": "Υπερανάληψη",
-          "text": ". Σε ορισμένες περιπτώσεις, μια συναλλαγή μπορεί να εγκριθεί που προκαλεί την πτώση του υπολοίπου της κάρτας σας κάτω από το μηδέν. Η μέγιστη υπερανάληψη είναι {maxOverdraft: string}. Πρέπει να εξοφλήσετε την υπερανάληψη εντός 7 ημερών μεταφέροντας πρόσθετα κεφάλαια στο υπόλοιπο της κάρτας σας."
-        },
         "foreignCurrency": {
           "label": "Ξένο νόμισμα",
           "text": ". Εάν πραγματοποιήσετε μια συναλλαγή σε ξένο νόμισμα, το δίκτυο της κάρτας τη μετατρέπει σε USD χρησιμοποιώντας τις δικές του διαδικασίες μετατροπής. Η ισοτιμία κατά την ημερομηνία επεξεργασίας μπορεί να διαφέρει από την ημερομηνία της συναλλαγής."
@@ -3432,18 +3464,19 @@
       "termsAndConditions": "Όροι και προϋποθέσεις κάρτας",
       "privacyPolicy": "Πολιτική απορρήτου κάρτας",
       "closeCardAccount": "Κλείσιμο λογαριασμού κάρτας",
-      "closeCardAccountDescription": "Κλείστε μόνιμα την κάρτα Visa σας",
+      "closeCardAccountDescription": "Κλείστε μόνιμα την Blink Card σας",
       "addToAppleWallet": "Prosthiki sto Apple Wallet",
       "notificationToggleError": "Αποτυχία ενημέρωσης ρυθμίσεων ειδοποιήσεων",
-      "closeCardWarning": "Αυτή η ενέργεια είναι μόνιμη. Η κάρτα Visa σου θα ακυρωθεί και δεν μπορεί να επανενεργοποιηθεί.",
+      "closeCardWarning": "Αυτή η ενέργεια είναι μόνιμη. Η Blink Card σου θα ακυρωθεί και δεν μπορεί να επανενεργοποιηθεί.",
       "closeCardTypeClose": "Πληκτρολόγησε \"{close}\" για επιβεβαίωση",
       "closeCardClose": "κλείσιμο",
       "closeCardFinalConfirmTitle": "Τελική Επιβεβαίωση",
       "closeCardFinalConfirmMessage": "Είσαι σίγουρος ότι θέλεις να κλείσεις τον λογαριασμό της κάρτας σου; Αυτό δεν μπορεί να αναιρεθεί.",
       "closeCardPendingTransactions": "Έχεις εκκρεμείς συναλλαγές. Περίμενε μέχρι να εκκαθαριστούν πριν κλείσεις την κάρτα σου.",
-      "closeCardBalanceWarning": "Η κάρτα σου έχει υπόλοιπο {balance}. Κάνε ανάληψη των χρημάτων σου πριν κλείσεις. Θέλεις να συνεχίσεις;",
+      "closeCardBalanceWarning": "Η κάρτα σου έχει υπόλοιπο {balance}. Κάνε ανάληψη των χρημάτων σου πριν κλείσεις.",
+      "closeCardBalanceUnknown": "Δεν μπορέσαμε να ελέγξουμε το υπόλοιπο της κάρτας σου. Δοκίμασε ξανά σε λίγο.",
       "closeCardSuccessTitle": "Ο Λογαριασμός Κάρτας Έκλεισε",
-      "closeCardSuccessSubtitle": "Η κάρτα Visa σου έχει κλείσει μόνιμα.",
+      "closeCardSuccessSubtitle": "Η Blink Card σου έχει κλείσει μόνιμα.",
       "closeCardSuccessButton": "Επιστροφή στην Αρχική",
       "closeCardError": "Αποτυχία κλεισίματος λογαριασμού κάρτας. Επικοινώνησε με την υποστήριξη."
     },
@@ -3454,7 +3487,25 @@
       "time": "Ώρα",
       "transactionId": "ID",
       "cardUsed": "Κάρτα που χρησιμοποιήθηκε",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Μέθοδος πληρωμής",
+      "PaymentMethods": {
+        "contactless": "Ανέπαφα",
+        "chip": "Τσιπ",
+        "swipe": "Μαγνητική ταινία",
+        "online": "Διαδικτυακά",
+        "other": "Άλλο"
+      },
+      "declineReason": "Λόγος απόρριψης",
+      "DeclineReasons": {
+        "insufficientFunds": "Ανεπαρκές υπόλοιπο",
+        "limitExceeded": "Συμπληρώθηκε το όριο της κάρτας",
+        "incorrectPin": "Λάθος PIN",
+        "cardExpired": "Η κάρτα έληξε",
+        "cardLocked": "Η κάρτα είναι παγωμένη",
+        "suspectedFraud": "Υποψία απάτης",
+        "other": "Απορρίφθηκε από το δίκτυο της κάρτας"
+      },
       "merchantInformation": "Πληροφορίες εμπόρου",
       "merchant": "Έμπορος",
       "category": "Κατηγορία",
@@ -3474,7 +3525,7 @@
     },
     "PersonalDetails": {
       "title": "Προσωπικά στοιχεία",
-      "blinkVisaCardholder": "Κάτοχος κάρτας Blink Visa",
+      "blinkCardholder": "Κάτοχος της Blink Card",
       "kycVerifiedInformation": "Επαληθευμένες πληροφορίες KYC",
       "kycVerifiedDescription": "Το όνομά σας, η ημερομηνία γέννησης και η διεύθυνσή σας έχουν επαληθευτεί μέσω της διαδικασίας KYC. Μπορείτε να αλλάξετε τις πληροφορίες επαναλαμβάνοντας τη διαδικασία KYC. Δεν εγγυόμαστε έγκριση.",
       "changeKycInformation": "Αλλαγή πληροφοριών KYC",
@@ -3500,21 +3551,14 @@
     "AddToMobileWallet": {
       "title": "Prosthiki sto kinito portofoli",
       "addYourCard": "Prostheste tin karta sas",
-      "addYourCardDescription": "Prostheste tin karta Blink Visa sto kinito portofoli gia grigores kai asfales pliromes",
-      "addTo": "Prosthiki se",
-      "Benefits": {
-        "title": "Ofeloi tou kinitou portofoliou",
-        "contactless": "Anepafes pliromes se ekatommyria topothesies",
-        "security": "Enischymeni asfaleia me viometriki pistopoiisi",
-        "noPhysicalCard": "Den chreiazeste ti fysiki karta",
-        "worksLocked": "Leitoyrgei akoma kai otan to tilefono einai kleidomeno"
-      }
+      "addYourCardDescription": "Προσθέστε την Blink Card στο κινητό πορτοφόλι για γρήγορες και ασφαλείς πληρωμές",
+      "addTo": "Prosthiki se"
     },
     "CardStatus": {
-      "title": "Κάρτα Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Συγχαρητήρια!",
-        "subtitle": "Η κάρτα Blink Visa σας έχει ενεργοποιηθεί.",
+        "subtitle": "Η Blink Card σας έχει ενεργοποιηθεί.",
         "buttonLabel": "Παραγγελία φυσικής κάρτας",
         "buttonLabelDashboard": "Πίνακας"
       },
@@ -3554,7 +3598,20 @@
       "importantDescription": "Βεβαιωθείτε ότι η διεύθυνσή σας είναι ακριβής και πλήρης.",
       "noPOBoxes": "Οι κάρτες δεν μπορούν να παραδοθούν σε ταχυδρομικές θυρίδες",
       "signatureRequired": "Μπορεί να απαιτείται υπογραφή κατά την παράδοση",
-      "supportedRegions": "Η διεύθυνση πρέπει να βρίσκεται εντός των υποστηριζόμενων περιοχών αποστολής"
+      "supportedRegions": "Η διεύθυνση πρέπει να βρίσκεται εντός των υποστηριζόμενων περιοχών αποστολής",
+      "useKycAddress": "Χρήση της διεύθυνσης KYC ως διεύθυνσης αποστολής",
+      "kycAddress": "Διεύθυνση KYC",
+      "PrivacyTip": {
+        "title": "Συμβουλή απορρήτου",
+        "description": "Η κάρτα θα σταλεί σε αυτή τη διεύθυνση σε διακριτικό φάκελο. Για μεγαλύτερο απόρρητο, ίσως θέλετε να τη στείλετε σε διεύθυνση διαφορετική από το σπίτι σας."
+      }
+    },
+    "Delivery": {
+      "courier": "Παράδοση με courier",
+      "snailMail": "Παράδοση με απλό ταχυδρομείο",
+      "snailMailUnavailable": "Πολύ αναξιόπιστο για να το υποστηρίξουμε",
+      "businessDays": "{day1}-{day2} εργάσιμες ημέρες",
+      "free": "ΔΩΡΕΑΝ"
     },
     "PinScreens": {
       "common": {
@@ -3616,14 +3673,7 @@
       },
       "Delivery": {
         "title": "Επιλέξτε την ταχύτητα παράδοσης",
-        "subtitle": "Επιλέξτε πόσο γρήγορα θέλετε να λάβετε τη νέα σας κάρτα",
-        "standardDelivery": "Κανονική παράδοση",
-        "expressDelivery": "Ταχεία παράδοση",
-        "businessDays": "{day1}-{day2} εργάσιμες ημέρες",
-        "free": "ΔΩΡΕΑΝ",
-        "shippingAddress": "Διεύθυνση αποστολής",
-        "useRegisteredAddress": "Χρήση εγγεγραμμένης διεύθυνσης ως διεύθυνση αποστολής",
-        "chooseDeliverySpeed": "Επιλέξτε ταχύτητα παράδοσης"
+        "subtitle": "Επιλέξτε πόσο γρήγορα θέλετε να λάβετε τη νέα σας κάρτα"
       },
       "Confirm": {
         "title": "Ελέγξτε το αίτημά σας",
@@ -3632,24 +3682,15 @@
         "delivery": "Παράδοση",
         "submitRequest": "Υποβολή αιτήματος",
         "importantInformation": "Σημαντικές πληροφορίες",
+        "samePin": "Η νέα σου κάρτα θα έχει το ίδιο PIN",
         "issueType": "Λόγος",
         "deliveryTime": "Χρόνος παράδοσης",
-        "shippingCost": "Κόστος παράδοσης",
-        "DamagedInfo": {
-          "bullet1": "Η τρέχουσα κάρτα σου θα παραμείνει ενεργή μέχρι να φτάσει η νέα",
-          "bullet2": "Η νέα σου κάρτα θα έχει νέο αριθμό κάρτας",
-          "bullet3": "Κατέστρεψε την κατεστραμμένη κάρτα σου όταν φτάσει η νέα"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Η κάρτα σου κλειδώθηκε για την προστασία σου",
-          "bullet2": "Η νέα σου κάρτα θα έχει νέο αριθμό κάρτας",
-          "bullet3": "Η παλιά σου κάρτα θα ακυρωθεί μόνιμα"
-        }
+        "shippingCost": "Κόστος παράδοσης"
       },
       "Status": {
         "title": "Η νέα σας κάρτα είναι καθ' οδόν!",
         "subtitle": "Η παραγγελία παράδοσης της κάρτας Blink σας υποβλήθηκε.",
-        "buttonLabel": "Πίνακας"
+        "buttonLabel": "Επιστροφή στον πίνακα"
       },
       "title": "Αντικατάσταση κάρτας",
       "errors": {
@@ -3666,25 +3707,7 @@
       },
       "Shipping": {
         "title": "Παραγγείλετε τη φυσική σας κάρτα",
-        "subtitle": "Λάβετε την κάρτα Blink Visa στη διεύθυνσή σας.",
-        "registeredAddress": "Καταχωρημένη διεύθυνση",
-        "useRegisteredAddress": "Χρήση καταχωρημένης διεύθυνσης ως διεύθυνση αποστολής",
-        "delivery": "Παράδοση",
-        "standardDelivery": "Τυπική παράδοση",
-        "expressDelivery": "Ταχεία παράδοση",
-        "businessDays": "{day1}-{day2} εργάσιμες ημέρες",
-        "free": "ΔΩΡΕΑΝ",
-        "deliveryInformation": "Πληροφορίες παράδοσης",
-        "bullet1": "Θα λάβετε πληροφορίες παρακολούθησης μέσω email",
-        "bullet2": "Μπορεί να απαιτείται υπογραφή κατά την παράδοση",
-        "bullet3": "Η κάρτα θα αποσταλεί σε διακριτική συσκευασία",
-        "bullet4": "Ενεργοποιήστε την κάρτα σας όταν φτάσει",
-        "cardFeatures": "Χαρακτηριστικά κάρτας",
-        "feature1": "Τεχνολογία ανέπαφων πληρωμών",
-        "feature2": "Τσιπ EMV για ενισχυμένη ασφάλεια",
-        "feature3": "Μαγνητική ταινία για καθολική αποδοχή",
-        "feature4": "Το όνομά σας ανάγλυφο στην κάρτα",
-        "important": "Σημαντικό"
+        "delivery": "Παράδοση"
       },
       "Confirm": {
         "title": "Επιβεβαιώστε την παραγγελία σας",
@@ -3695,12 +3718,7 @@
         "deliveryTime": "Χρόνος παράδοσης",
         "shippingCost": "Κόστος αποστολής",
         "shippingAddress": "Διεύθυνση αποστολής",
-        "placeOrder": "Υποβολή παραγγελίας",
-        "important": "Σημαντικό",
-        "bullet1": "Η εικονική κάρτα θα παραμείνει ενεργή όσο περιμένετε τη φυσική κάρτα",
-        "bullet2": "Θα χρειαστεί να ενεργοποιήσετε τη φυσική κάρτα όταν φτάσει",
-        "bullet3": "Και οι δύο κάρτες θα έχουν τον ίδιο αριθμό και στοιχεία",
-        "bullet4": "Η διεύθυνση αποστολής δεν μπορεί να αλλάξει μετά την υποβολή της παραγγελίας"
+        "placeOrder": "Υποβολή παραγγελίας"
       },
       "errors": {
         "createFailed": "Αποτυχία παραγγελίας της φυσικής σας κάρτας. Παρακαλώ δοκιμάστε ξανά."
@@ -3710,9 +3728,7 @@
       "kycHeaderTitle": "Επαλήθευση",
       "CardSubscription": {
         "subscribeTitle": "Εγγραφή",
-        "paymentTitle": "Πληρωμή",
         "acceptButton": "Αποδοχή",
-        "payButton": "Συνέχεια και πληρωμή",
         "cardTitle": "Blink Orange",
         "free": "Δωρεάν",
         "forNow": "προς το παρόν",
@@ -3722,20 +3738,11 @@
           "memberBenefits": "Άλλα προνόμια μέλους"
         },
         "status": {
-          "label": "Κατάσταση",
           "specialOfferLabel": "Ειδική προσφορά",
-          "paymentPending": "Η πληρωμή εκκρεμεί",
           "firstYearFree": "Πρώτος χρόνος δωρεάν"
         },
         "renewalDate": {
           "label": "Ημερομηνία ανανέωσης"
-        },
-        "agreement": {
-          "text": "Συμφωνώ με τους",
-          "termsOfService": "Όρους Χρήσης",
-          "privacyPolicy": "Πολιτική Απορρήτου",
-          "cardholderAgreement": "Συμφωνία Κατόχου Κάρτας",
-          "and": "και"
         },
         "feeSchedule": {
           "text": "Έχω ελέγξει και συμφωνώ με τον",
@@ -3791,12 +3798,6 @@
           }
         },
         "buttonText": "Πάμε"
-      },
-      "LoadingCard": {
-        "title": "Ετοιμάζουμε την κάρτα σας",
-        "subtitle": "Θα σας ειδοποιήσουμε μόλις είναι έτοιμη",
-        "codingBackend": "...γράφουμε το backend",
-        "buttonText": "Τέλεια"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

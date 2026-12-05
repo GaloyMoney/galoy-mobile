@@ -10,9 +10,9 @@ import { groupTitleGap, spacing } from "@app/rne-theme/tokens"
  * Headings (h1/h2, bold section headers) and titles beside a field are out of scope.
  * A title that is not regular 14px stays out, except the Galoy address and fee-rate titles,
  * which were already regular 16px. Send is being replaced and is not judged for size.
- * The Send 3.0 amount entry frame has no field titles, so its details screen and priority
- * row are not listed. Nor is the redesigned transaction details screen, whose labels sit
- * beside their values.
+ * The Send 3.0 amount entry and review frames have no field titles, so its details,
+ * priority row and confirmation screen are not listed. Nor is the redesigned transaction
+ * details screen, whose labels sit beside their values.
  * The artifact under test is the style source, so source-coupling here is intentional.
  */
 
@@ -30,14 +30,13 @@ const TITLE_GAPS: Record<string, number> = {
   "app/screens/card-screen/card-fee-schedule-screen.tsx": 1,
   "app/screens/card-screen/card-limits-screen/card-limits-screen.tsx": 1,
   "app/screens/card-screen/card-personal-details-screen/card-personal-details-screen.tsx": 1,
-  "app/screens/card-screen/card-settings-screen/card-settings-screen.tsx": 2,
+  "app/screens/card-screen/card-settings-screen/card-settings-screen.tsx": 3,
   "app/screens/card-screen/card-statements-screen/card-statements-screen.tsx": 1,
   "app/screens/card-screen/onboarding/card-flow/personal-information-screen.tsx": 1,
   "app/screens/card-screen/order-card-screens/steps/shared-styles.ts": 1,
   "app/screens/card-screen/replace-card-screens/steps/shared-styles.ts": 1,
   "app/screens/galoy-address-screen/address-component.tsx": 1,
   "app/screens/people-screen/contacts/contact-transactions.tsx": 1,
-  "app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen.tsx": 1,
   "app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx": 1,
   "app/screens/settings-screen/api/api-key-create-screen.tsx": 1,
   "app/screens/settings-screen/fee-rates-screen.tsx": 1,
@@ -46,7 +45,7 @@ const TITLE_GAPS: Record<string, number> = {
   "app/screens/totp-screen/setup-key-backup-screen.tsx": 1,
 }
 
-// The title's style key in each file. The card danger zone title stays `error`.
+// The title's style key in each file.
 const TITLE_STYLES: [string, string][] = [
   ["app/components/action-field/action-field.tsx", "label"],
   ["app/components/card-screen/card-transactions-section.tsx", "dateLabel"],
@@ -80,10 +79,6 @@ const TITLE_STYLES: [string, string][] = [
   ["app/screens/galoy-address-screen/address-component.tsx", "addressTitle"],
   ["app/screens/people-screen/contacts/contact-transactions.tsx", "sectionHeaderText"],
   [
-    "app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen.tsx",
-    "fieldTitleText",
-  ],
-  [
     "app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx",
     "fieldTitleText",
   ],
@@ -97,7 +92,6 @@ const TOKEN_USE = /^\s*(gap|rowGap|marginTop|marginBottom): groupTitleGap,$/
 
 // Send is being replaced. Its bold titles stay as this PR left them.
 const SEND_TITLES = new Set([
-  "app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen.tsx",
   "app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx",
 ])
 
@@ -168,12 +162,13 @@ describe("group title", () => {
       source("app/screens/unclaimed-deposits/unclaimed-deposits-screen.tsx"),
     ).not.toContain("groupTitleGap")
 
+    // Figma 47 draws the opened Danger zone as a standard section under its toggle.
     expect(
       styleBlock(
         "app/screens/card-screen/card-settings-screen/card-settings-screen.tsx",
         "dangerZoneSection",
       ),
-    ).toMatch(/gap: 3,/)
+    ).toMatch(/gap: groupTitleGap,/)
   })
 
   it("the API key expiry label is textSecondary", () => {

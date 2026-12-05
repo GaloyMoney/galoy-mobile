@@ -7,6 +7,7 @@ import { AmountInputModal } from "@app/components/amount-input/amount-input-moda
 import { WalletCurrency } from "@app/graphql/generated"
 import { WalletSwitch } from "@app/components/wallet-switch"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
 import {
@@ -17,6 +18,8 @@ import {
 } from "@app/types/amounts"
 import { fonts } from "@app/rne-theme/fonts"
 import { haptics } from "@app/utils/haptics"
+
+export const RECEIVE_AMOUNT_ROW_TEST_ID = "receive-amount-row"
 
 type FormattedAmounts = { formattedPrimary: string; formattedSecondary: string }
 
@@ -78,6 +81,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
 }) => {
   const styles = useStyles()
   const { LL } = useI18nContext()
+  const isSmallDevice = useIsSmallDevice()
   const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } =
     useDisplayCurrency()
   const [isPressed, setIsPressed] = useState(false)
@@ -102,10 +106,21 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
 
   return (
     <>
-      <View style={[styles.container, isPressed && styles.pressedBg]}>
+      <View
+        testID={RECEIVE_AMOUNT_ROW_TEST_ID}
+        style={[
+          styles.container,
+          isSmallDevice && styles.containerCompact,
+          isPressed && styles.pressedBg,
+        ]}
+      >
         {disabled && <View pointerEvents="none" style={styles.disabledOverlay} />}
         <Pressable
-          style={[styles.amountSection, disabled && styles.textDisabled]}
+          style={[
+            styles.amountSection,
+            isSmallDevice && styles.sectionCompact,
+            disabled && styles.textDisabled,
+          ]}
           onPress={onPressAmount}
           onPressIn={() => setIsPressed(true)}
           onPressOut={() => setIsPressed(false)}
@@ -121,7 +136,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           ) : null}
         </Pressable>
         <Pressable
-          style={styles.walletSection}
+          style={[styles.walletSection, isSmallDevice && styles.sectionCompact]}
           onPress={() => {
             haptics.select()
             onToggleWallet()
@@ -154,6 +169,13 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: 67,
     overflow: "hidden",
     backgroundColor: colors.surfaceInteractive,
+  },
+  /** A short phone's row, the same 60 as the send wallet card. */
+  containerCompact: {
+    minHeight: 60,
+  },
+  sectionCompact: {
+    paddingVertical: 10,
   },
   disabledOverlay: {
     position: "absolute",

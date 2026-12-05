@@ -199,6 +199,39 @@ describe("useSeedMigratedAccountSettings", () => {
     expect(updater(undefined)).toBeUndefined()
   })
 
+  describe("for a member on Default", () => {
+    const sentEs: PersistentState = {
+      ...baseState,
+      phoneLanguageSentByUserId: { "user-1": "es" },
+    }
+
+    /** Core holds the phone's language the app sent for them, which is not a pick: the
+     *  self-custodial account keeps following the phone. */
+    it("seeds Default rather than the phone's language core holds", async () => {
+      mockFetchLanguage.mockResolvedValue({
+        data: { me: { id: "user-1", language: "es" } },
+      })
+
+      await seed()
+
+      expect(runCapturedUpdater(sentEs).selfCustodialLanguageByAccountId).toEqual({
+        "sc-migrated-1": "DEFAULT",
+      })
+    })
+
+    it("seeds a language picked since as the pick", async () => {
+      mockFetchLanguage.mockResolvedValue({
+        data: { me: { id: "user-1", language: "fr" } },
+      })
+
+      await seed()
+
+      expect(runCapturedUpdater(sentEs).selfCustodialLanguageByAccountId).toEqual({
+        "sc-migrated-1": "fr",
+      })
+    })
+  })
+
   /** The settings copy is a nicety riding along with the migration: it must resolve, never
    *  throw, or it would take the whole completion down with it. */
   it("resolves rather than throwing when everything fails", async () => {

@@ -1,5 +1,6 @@
 import { WalletCurrency } from "@app/graphql/generated"
 import { MoneyAmount, WalletOrDisplayCurrency, toWalletAmount } from "@app/types/amounts"
+import type { SendAttemptTarget } from "@app/types/send-attempt"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import {
@@ -153,6 +154,13 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
     })
   }
 
+  /** A send to a Blink user is found among the wallet's sends to them. */
+  const sendAttemptTarget = (): SendAttemptTarget => ({
+    kind: "user",
+    recipientWalletId,
+    username: handle,
+  })
+
   return {
     destination: handle,
     settlementAmount,
@@ -170,6 +178,7 @@ export const createIntraledgerPaymentDetails = <T extends WalletCurrency>(
     // plain amount already sends everything, and setAmount needs no send-all mode for it.
     canSendMax: true,
     idempotencyKeyRef,
+    sendAttemptTarget,
     ...setMemo,
     ...sendPaymentAndGetFee,
   } as const

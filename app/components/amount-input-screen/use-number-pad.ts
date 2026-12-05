@@ -1,13 +1,10 @@
 import { useCallback, useMemo, useState } from "react"
-import { useApolloClient } from "@apollo/client"
 
-import {
-  PreferredAmountCurrency,
-  savePreferredAmountCurrency,
-} from "@app/graphql/client-only-query"
-import { usePreferredAmountCurrencyQuery, WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from "@app/graphql/generated"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { usePreferredAmountCurrency } from "@app/hooks/use-preferred-amount-currency"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
+import { PreferredAmountCurrency } from "@app/store/persistent-state/preferred-amount-currency"
 import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
 
 import {
@@ -47,14 +44,14 @@ export const useNumberPad = ({
   amountOfRecord,
   onAmountChange,
 }: UseNumberPadArgs) => {
-  const client = useApolloClient()
   const { currencyInfo } = useDisplayCurrency()
-  const { data: preferredData } = usePreferredAmountCurrencyQuery()
+  const { preferredAmountCurrency, savePreferredAmountCurrency } =
+    usePreferredAmountCurrency()
 
   const [padState, setPadState] = useState<NumberPadReducerState>(() => {
     /** Typed in the currency the user last chose, wherever they last chose it. */
     const currency: WalletOrDisplayCurrency =
-      preferredData?.preferredAmountCurrency === PreferredAmountCurrency.Default
+      preferredAmountCurrency === PreferredAmountCurrency.Default
         ? walletCurrency
         : DisplayCurrency
     return moneyAmountToNumberPadReducerState({
@@ -133,7 +130,6 @@ export const useNumberPad = ({
       if (!convertMoneyAmount) return
       if (currency !== padState.currency) {
         savePreferredAmountCurrency(
-          client,
           currency === DisplayCurrency
             ? PreferredAmountCurrency.Display
             : PreferredAmountCurrency.Default,
@@ -146,7 +142,7 @@ export const useNumberPad = ({
         }),
       )
     },
-    [client, padState.currency, convertMoneyAmount, currencyInfo],
+    [savePreferredAmountCurrency, padState.currency, convertMoneyAmount, currencyInfo],
   )
 
   const padAmount = toMoneyAmount(padState)

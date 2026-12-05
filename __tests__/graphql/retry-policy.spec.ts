@@ -30,7 +30,10 @@ const MIGRATION_OPERATIONS = [
  *  registration: a resend after a lost answer is refused though the first turned it on.
  *  Removing the authenticator spends one of the hour's code checks on every try, as do
  *  the login method additions it guards. A card limit removal that landed leaves nothing
- *  for a resend to remove, and a card application that landed refuses a second one. */
+ *  for a resend to remove, and a card application that landed refuses a second one. A card
+ *  order that landed is refused as in progress, then a resend orders a second card, and a
+ *  card can hold only one open replacement request. A card close follows a zero balance
+ *  read, which a resend would act on after it went stale. */
 const IRREVERSIBLE_OPERATIONS = [
   ...MIGRATION_OPERATIONS,
   "accountDelete",
@@ -40,6 +43,9 @@ const IRREVERSIBLE_OPERATIONS = [
   "userPhoneRegistrationValidate",
   "cardSpendingLimitRemove",
   "cardConsumerApplicationCreate",
+  "cardCreate",
+  "cardReplace",
+  "cardClose",
 ]
 
 /**
@@ -55,6 +61,10 @@ const ONCHAIN_FEE_QUOTES = [
   "onChainUsdTxFeeBySpeed",
   "onChainUsdTxFeeAsBtcDenominatedBySpeed",
 ]
+
+/** The custodial Lightning send-all: the quote is shown for the sender to ask again, and
+ *  the send carries an idempotency key a blind resend would only meet as a 409. */
+const LN_SEND_ALL_OPERATIONS = ["lnInvoiceSendAllFeeProbe", "lnInvoicePaymentSendAll"]
 
 describe("shouldRetryOperation", () => {
   it("does not retry when there is no error", () => {
@@ -85,8 +95,18 @@ describe("shouldRetryOperation", () => {
     expect(shouldRetryOperation(networkError, "onChainAddressCreate")).toBe(false)
   })
 
+  it("retries freezing or locking a card, which sets the same status again harmlessly", () => {
+    expect(shouldRetryOperation(networkError, "cardUpdate")).toBe(true)
+  })
+
   it("does not retry an on-chain send-all", () => {
     expect(shouldRetryOperation(networkError, "onChainPaymentSendAll")).toBe(false)
+  })
+
+  LN_SEND_ALL_OPERATIONS.forEach((operationName) => {
+    it(`does not resend a Lightning send-all ${operationName} after a lost response`, () => {
+      expect(shouldRetryOperation(networkError, operationName)).toBe(false)
+    })
   })
 
   describe("on-chain fee quotes", () => {
@@ -133,6 +153,12 @@ describe("shouldRetryUnauthorized", () => {
 
   it("does not retry a 401 on a new on-chain address request", () => {
     expect(shouldRetryUnauthorized(unauthorizedError, "onChainAddressCreate")).toBe(false)
+  })
+
+  LN_SEND_ALL_OPERATIONS.forEach((operationName) => {
+    it(`does not retry a 401 on a Lightning send-all ${operationName}`, () => {
+      expect(shouldRetryUnauthorized(unauthorizedError, operationName)).toBe(false)
+    })
   })
 
   IRREVERSIBLE_OPERATIONS.forEach((operationName) => {

@@ -7,15 +7,19 @@ import {
   ContactSupportRow,
   InfoCard,
   InputField,
+  MultiLineField,
   SettingItemRow,
 } from "@app/components/card-screen"
+import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
+import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { IconTextButton } from "@app/components/icon-text-button"
 import { Screen } from "@app/components/screen"
 import { SettingsGroup } from "@app/screens/settings-screen/group"
 import { OnboardingStatus } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { addressToLines } from "../utils/address"
 import { getKycBannerConfig } from "./get-kyc-banner-config"
-import { usePersonalDetailsData } from "./hooks"
+import { useCardHolderKyc, usePersonalDetailsData } from "./hooks"
 import { groupTitleGap } from "@app/rne-theme/tokens"
 import { fonts } from "@app/rne-theme/fonts"
 
@@ -36,8 +40,16 @@ export const CardPersonalDetailsScreen: React.FC = () => {
     phone,
     // TODO: uncomment when shipping address section is enabled
     // shippingAddress,
+    cardId,
     loading,
   } = usePersonalDetailsData()
+  const {
+    dateOfBirth,
+    address: kycAddress,
+    loading: isKycLoading,
+    hasFailed: hasKycFailed,
+    retry: retryKyc,
+  } = useCardHolderKyc(cardId)
 
   const kycBanner = getKycBannerConfig({
     status: onboardingStatus,
@@ -80,7 +92,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           <View style={styles.nameContainer}>
             <Text style={styles.fullName}>{fullName}</Text>
             <Text style={styles.cardholderLabel}>
-              {LLPersonalDetails.blinkVisaCardholder()}
+              {LLPersonalDetails.blinkCardholder()}
             </Text>
           </View>
         </View>
@@ -105,13 +117,20 @@ export const CardPersonalDetailsScreen: React.FC = () => {
 
         <InputField label={LLPersonalDetails.lastName()} value={lastName} />
 
-        {/*
-         * TODO: uncomment when dateOfBirth is available via the API
-         * <InputField
-         *   label={LLPersonalDetails.dateOfBirth()}
-         *   value={...}
-         * />
-         */}
+        {/* The KYC details are left out only once the issuer answers that it keeps none. */}
+        {isKycLoading && (
+          <ActivityIndicator testID="kyc-details-loading" color={colors.accent} />
+        )}
+        {hasKycFailed && (
+          <View style={styles.kycFailure}>
+            <GaloyErrorBox errorMessage={LL.errors.unexpectedError()} />
+            <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryKyc} />
+          </View>
+        )}
+
+        {dateOfBirth && (
+          <InputField label={LLPersonalDetails.dateOfBirth()} value={dateOfBirth} />
+        )}
 
         <SettingsGroup
           name={LLPersonalDetails.contactInformation()}
@@ -123,16 +142,17 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           ]}
         />
 
-        {/*
-         * TODO: uncomment when registeredAddress is available via the API
-         * <View style={styles.section}>
-         *   <Text style={styles.sectionTitle}>{LLPersonalDetails.registeredAddress()}</Text>
-         *   <MultiLineField
-         *     lines={addressToLines(...)}
-         *     leftIcon="map-pin"
-         *   />
-         * </View>
-         */}
+        {kycAddress && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              {LLPersonalDetails.registeredAddress()}
+            </Text>
+            <MultiLineField
+              lines={addressToLines(kycAddress, false)}
+              leftIcon="map-pin"
+            />
+          </View>
+        )}
 
         {/*
          * TODO: uncomment when shipping address section is enabled
@@ -200,5 +220,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   dividerStyle: {
     marginHorizontal: 18,
+  },
+  kycFailure: {
+    gap: 10,
   },
 }))

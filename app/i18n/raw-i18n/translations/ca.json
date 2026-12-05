@@ -2359,6 +2359,22 @@
     "invoiceAlreadyPaid": "Aquesta factura ja ha estat pagada",
     "somethingWentWrong": "Alguna cosa ha anat malament",
     "priceUpdated": "El preu ha canviat, així que els imports s'han actualitzat. Revisa'ls abans d'enviar.",
+    "priceMovedTitle": "El preu ha canviat",
+    "priceMovedBody": "El preu ha canviat, així que no s'ha enviat res. Revisa el nou import i torna a lliscar.",
+    "priceMovedAction": "Revisa el nou import",
+    "unpaidConversionTitle": "El pagament no s'ha fet",
+    "unpaidConversionBody": "No s'ha enviat res. Els teus dòlars ara són bitcoin a la teva cartera de Bitcoin.",
+    "unpaidConversionConvertingBackBody": "No s'ha enviat res. Els teus dòlars s'estan tornant a convertir, menys uns cèntims.",
+    "convertToDollars": "Converteix a dòlars",
+    "balanceUpdated": "L'import ha canviat després de recalcular la comissió.",
+    "feeUpdated": "La comissió ha canviat, així que els imports s'han actualitzat.",
+    "sendAllKeepsMoving": "El teu saldo no ha parat de canviar, així que no s'ha enviat res. Torna-ho a provar d'aquí a una estona.",
+    "sendAllFeeChanged": "La comissió ha canviat, així que no s'ha enviat res. Torna-ho a provar d'aquí a una estona.",
+    "sendAllUnavailable": "Ara mateix no es pot enviar tot el saldo. Introdueix un import.",
+    "sendAllAddressCantReceive": "Aquesta adreça no pot rebre tot el teu saldo. Introdueix un import més petit.",
+    "sendAllAddressMaximum": "Aquesta adreça no pot rebre tot el teu saldo. Accepta fins a {maxAmount: string}.",
+    "sendAllBelowMinimum": "Després de la comissió, l'import que queda per enviar és inferior al mínim d'aquesta adreça, de {minAmount: string}.",
+    "sendAllBalanceTooLow": "El teu saldo és massa petit per cobrir la comissió.",
     "paymentAlreadyAttempted": "Pagament ja intentat.\n\nSi vols enviar aquest pagament de nou, comença des de zero.",
     "paymentMayStillLand": "Espera un moment, probablement es completarà aviat. Els teus diners arribaran amb seguretat o es quedaran amb tu.",
     "slideConfirming": "Confirmant...",
@@ -2404,6 +2420,7 @@
     "destinationUnverifiableAdvice": "És probable que l'adreça sigui correcta. Torna-ho a provar d'aquí a un moment o demana al destinatari una factura LN o una adreça BTC.",
     "selfPaymentError": "{lnAddress: string} és la teva adreça {bankName: string} .",
     "selfPaymentAdvice": "Si vols enviar diners a un altre compte teu, pots utilitzar una adreça de factura, LN o BTC.",
+    "ownOnchainAddress": "Aquesta és l'adreça del vostre propi moneder. No us podeu enviar un pagament on-chain a vós mateix.",
     "lnAddressError": "No podem contactar a aquesta adreça de Lightning. Si estas segur que existeix, tornar-ho a provar més tard.",
     "lnurlServiceError": "No hem pogut processar aquest codi. Pot ser que hagi caducat o que el servei no estigui disponible temporalment.",
     "lnAddressAdvice": "Revisa que l'ortografia sigui correcta o demana al destinatari una factura o una adreça BTC.",
@@ -2434,8 +2451,14 @@
     "addAmount": "Afegir import",
     "slideToSelectAmount": "Llisca per triar l'import",
     "lowFunds": "Fons insuficients",
-    "amountExceed": "L'import excedeix el teu saldo {balance: string}",
+    "amountExceed": "Supera el saldo disponible",
     "amountExceedsLimit": "La quantitat supera el teu límit diari restant de {limit: string}",
+    "amountExceedsLimitUpgrade": "La quantitat supera el teu límit diari restant de {limit: string}. Per augmentar el teu límit, <link>Actualitza</link>",
+    "amountExceedsLimitSupport": "La quantitat supera el teu límit diari restant de {limit: string}. Per augmentar el teu límit, <link>Contacta amb el suport</link>",
+    "exceedsDailyLimit": "Supera el teu límit diari",
+    "amountMaximum": "Màxim {maxAmount: string}",
+    "amountMinimum": "Mínim {minAmount: string}",
+    "errorLineHint": "Mostra els detalls",
     "limitsUnavailable": "No hem pogut comprovar el teu límit diari. Torna-ho a provar d'aquí a un moment.",
     "problemSheetTitle": "Un petit problema",
     "changeDestination": "Canvia la destinació",
@@ -2461,7 +2484,7 @@
     "lnurlInvoiceIncorrectAmount": "El servidor de lnurl ha enviat una factura amb un import incorrecte.",
     "highFeeSheet": {
       "title": "Alerta d'altes comissions !",
-      "body": "La teva comissió és el 50% o més de l'import que envies. Segur que vols continuar?",
+      "body": "La teva comissió és més del 25% de l'import que envies. Segur que vols continuar?",
       "cancelPayment": "Cancel·la el pagament",
       "acceptFee": "Accepta la comissió"
     },
@@ -2488,8 +2511,8 @@
     "slow": "Econòmic",
     "recommended": "Recomanat",
     "walletOffline": "La teva cartera està fora de línia. Si us plau, comprova la connexió i torna-ho a provar.",
-    "sdkInsufficientFunds": "No hi ha prou fons per a aquesta transacció.",
-    "sdkAmountTooLow": "L'import és massa baix per a una transacció on-chain.",
+    "sdkInsufficientFunds": "Fons insuficients",
+    "sdkAmountTooLow": "Massa baix per a on-chain",
     "sdkNetworkError": "Error de xarxa. Comproveu la connexió i torneu-ho a provar.",
     "sdkGenericError": "No s'han pogut estimar les comissions. Proveu un import diferent.",
     "onchainSelfPayment": "Aquesta és l'adreça del vostre propi moneder. No us podeu enviar un pagament on-chain a vós mateix."
@@ -2572,7 +2595,23 @@
         "title": "Canvis de preu",
         "description": "Notificacions sobre el preu de Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Pantalla de pagament rebut",
+    "incomingTransactionSplash": "Mostra la pantalla",
+    "splashMinimum": "Import mínim (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Has rebut",
+    "pendingOnchain": "Pendent onchain",
+    "note": "Nota",
+    "dontShowAgain": "No ho tornis a mostrar",
+    "details": "Detalls",
+    "announcement": "Has rebut {amount}",
+    "tapToShow": "Prem per mostrar",
+    "announcementHidden": "Pagament rebut",
+    "announcementPending": "Pendent onchain, {amount}",
+    "toastOn": "Pantalla de pagament rebut activada",
+    "toastOff": "Pantalla de pagament rebut desactivada"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "El teu compte té més de 5$",
@@ -2805,6 +2844,7 @@
     "title": "Estableix la teva adreça {bankName: string} ",
     "mainTitle": "Tria l'adreça Lightning",
     "setLightningAddress": "Configura la adreça Lightning",
+    "addressSet": "Adreça Lightning configurada",
     "Errors": {
       "tooShort": "L'adreça ha de tenir almenys 3 caràcters",
       "tooLong": "L'adreça pot ser com a màxim de 50 caràcters",
@@ -2928,6 +2968,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Per confirmar la teva adreça electrònica, introdueix el codi que hem enviat a {email: string}",
+    "emailVerified": "Correu electrònic verificat",
     "success": "El correu electrònic {email: string} s'ha confirmat correctament"
   },
   "EmailLoginInitiateScreen": {
@@ -3272,7 +3313,7 @@
       "emptyTransactions": "Encara no hi ha transaccions",
       "addFunds": "Afegir fons",
       "transactionsTitle": "Transaccions",
-      "title": "Targeta Visa",
+      "title": "Blink Card",
       "noCardAvailable": "No hi ha targetes disponibles",
       "cardNotUsable": "Aquesta targeta no està disponible per al seu ús",
       "cardUpdateError": "No s'ha pogut actualitzar l'estat de la targeta"
@@ -3315,7 +3356,7 @@
     },
     "CardFeeSchedule": {
       "title": "Programa de tarifes de la targeta Blink",
-      "effectiveDate": "Vigent des de l'1 de juliol de 2026",
+      "effectiveDate": "Data d'entrada en vigor: {date}",
       "sections": {
         "cardFees": "Tarifes de la targeta",
         "transactionFees": "Tarifes de transacció",
@@ -3324,8 +3365,7 @@
       "fees": {
         "annualFee": {
           "title": "Tarifa anual",
-          "subtitle": "Exempta el primer any des de la data d'emissió de la targeta",
-          "value": "{amount: string} / any"
+          "subtitle": "La Blink Card no té tarifa anual"
         },
         "cardReplacement": {
           "title": "Reemplaçament de targeta"
@@ -3338,13 +3378,9 @@
           "title": "Tarifa de transacció estrangera",
           "subtitle": "Aplicada a cada transacció en una moneda diferent del dòlar dels EUA"
         },
-        "maximumOverdraft": {
-          "title": "Descobert màxim",
-          "subtitle": "S'ha de reemborsar en un termini de 7 dies"
-        },
-        "lateRepaymentFee": {
-          "title": "Tarifa per pagament tardà",
-          "subtitle": "Es cobra si el descobert no es reemborsa en un termini de 7 dies"
+        "noOverdraft": {
+          "title": "No es permet cap descobert",
+          "value": "N/A"
         }
       },
       "btcConversion": {
@@ -3352,16 +3388,12 @@
         "body": "Quan una transacció requereix la conversió de BTC a USD, la conversió s'executa al tipus de canvi vigent, que pot incloure un marge que reflecteix el cost de la conversió."
       },
       "feesUpdateNotice": {
-        "text": "Les tarifes es poden actualitzar de tant en tant. Blink avisarà amb almenys 30 dies d'antelació abans que qualsevol canvi de tarifes entri en vigor, d'acord amb l'",
+        "text": "La quota de soci de Blink Orange, si n'hi ha, és de Blink i no forma part d'aquesta taula. Les tarifes de la targeta es poden actualitzar de tant en tant amb almenys 30 dies d'avís, d'acord amb l'",
         "linkText": "Acord del titular de la targeta"
       },
       "creditModeNotice": "El Mode Crèdit no està actiu actualment. Si s'activa el Mode Crèdit, els tipus d'interès, les tarifes i les divulgacions de drets de facturació aplicables es proporcionaran abans de l'activació.",
       "additionalDetails": {
         "title": "Detalls addicionals de tarifes",
-        "overdraft": {
-          "label": "Descobert",
-          "text": ". En determinades circumstàncies, es pot aprovar una transacció que faci que el saldo de la teva targeta caigui per sota de zero. El descobert màxim és de {maxOverdraft: string}. Has de reemborsar el descobert en un termini de 7 dies transferint fons addicionals al saldo de la teva targeta."
-        },
         "foreignCurrency": {
           "label": "Moneda estrangera",
           "text": ". Si fas una transacció en una moneda estrangera, la xarxa de la targeta la converteix a USD amb els seus propis procediments de conversió. El tipus a la data de processament pot diferir de la data de la transacció."
@@ -3432,18 +3464,19 @@
       "termsAndConditions": "Termes i condicions de la targeta",
       "privacyPolicy": "Política de privacitat de la targeta",
       "closeCardAccount": "Tancar compte de targeta",
-      "closeCardAccountDescription": "Tanca permanentment la teva targeta Visa",
+      "closeCardAccountDescription": "Tanca permanentment la teva Blink Card",
       "addToAppleWallet": "Afegir a Apple Wallet",
       "notificationToggleError": "No s'han pogut actualitzar les preferències de notificació",
-      "closeCardWarning": "Aquesta acció és permanent. La teva targeta Visa serà cancel·lada i no es podrà reactivar.",
+      "closeCardWarning": "Aquesta acció és permanent. La teva Blink Card serà cancel·lada i no es podrà reactivar.",
       "closeCardTypeClose": "Si us plau, escriu \"{close}\" per confirmar",
       "closeCardClose": "tancar",
       "closeCardFinalConfirmTitle": "Confirmació Final",
       "closeCardFinalConfirmMessage": "Estàs segur que vols tancar el teu compte de targeta? Això no es pot desfer.",
       "closeCardPendingTransactions": "Tens transaccions pendents. Si us plau, espera fins que es liquidin abans de tancar la teva targeta.",
-      "closeCardBalanceWarning": "La teva targeta té un saldo de {balance}. Si us plau, retira els teus fons abans de tancar. Vols continuar igualment?",
+      "closeCardBalanceWarning": "La teva targeta té un saldo de {balance}. Si us plau, retira els teus fons abans de tancar.",
+      "closeCardBalanceUnknown": "No hem pogut comprovar el saldo de la teva targeta. Torna-ho a provar d'aquí a una estona.",
       "closeCardSuccessTitle": "Compte de Targeta Tancat",
-      "closeCardSuccessSubtitle": "La teva targeta Visa ha estat tancada permanentment.",
+      "closeCardSuccessSubtitle": "La teva Blink Card ha estat tancada permanentment.",
       "closeCardSuccessButton": "Tornar a l'Inici",
       "closeCardError": "No s'ha pogut tancar el compte de targeta. Si us plau, contacta amb suport."
     },
@@ -3454,7 +3487,25 @@
       "time": "Hora",
       "transactionId": "ID",
       "cardUsed": "Targeta utilitzada",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Mètode de pagament",
+      "PaymentMethods": {
+        "contactless": "Sense contacte",
+        "chip": "Xip",
+        "swipe": "Banda magnètica",
+        "online": "En línia",
+        "other": "Altres"
+      },
+      "declineReason": "Motiu del rebuig",
+      "DeclineReasons": {
+        "insufficientFunds": "Fons insuficients",
+        "limitExceeded": "Límit de la targeta assolit",
+        "incorrectPin": "PIN incorrecte",
+        "cardExpired": "Targeta caducada",
+        "cardLocked": "Targeta congelada",
+        "suspectedFraud": "Sospita de frau",
+        "other": "Rebutjat per la xarxa de la targeta"
+      },
       "merchantInformation": "Informació del comerciant",
       "merchant": "Comerciant",
       "category": "Categoria",
@@ -3474,7 +3525,7 @@
     },
     "PersonalDetails": {
       "title": "Detalls personals",
-      "blinkVisaCardholder": "Titular de la targeta Blink Visa",
+      "blinkCardholder": "Titular de la Blink Card",
       "kycVerifiedInformation": "Informació KYC verificada",
       "kycVerifiedDescription": "El teu nom, data de naixement i adreça estan verificats a través del nostre procés KYC. Pots canviar la informació refent el procés KYC. No garantim l'aprovació.",
       "changeKycInformation": "Canviar informació KYC",
@@ -3500,21 +3551,14 @@
     "AddToMobileWallet": {
       "title": "Afegir a la cartera mobil",
       "addYourCard": "Afegeix la teva targeta",
-      "addYourCardDescription": "Afegeix la teva targeta Blink Visa a la cartera mobil per a pagaments rapids i segurs",
-      "addTo": "Afegir a",
-      "Benefits": {
-        "title": "Avantatges de la cartera mobil",
-        "contactless": "Pagaments sense contacte en milions de llocs",
-        "security": "Seguretat millorada amb autenticacio biometrica",
-        "noPhysicalCard": "No cal portar la targeta fisica",
-        "worksLocked": "Funciona fins i tot amb el telefon bloquejat"
-      }
+      "addYourCardDescription": "Afegeix la teva Blink Card a la cartera mòbil per a pagaments ràpids i segurs",
+      "addTo": "Afegir a"
     },
     "CardStatus": {
-      "title": "Targeta Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Felicitats!",
-        "subtitle": "La teva targeta Blink Visa ha estat activada.",
+        "subtitle": "La teva Blink Card ha estat activada.",
         "buttonLabel": "Demanar targeta física",
         "buttonLabelDashboard": "Tauler"
       },
@@ -3554,7 +3598,20 @@
       "importantDescription": "Assegureu-vos que la vostra adreça sigui precisa i completa.",
       "noPOBoxes": "Les targetes no es poden lliurar a apartats de correus",
       "signatureRequired": "Es pot requerir signatura en el lliurament",
-      "supportedRegions": "L'adreça ha de ser dins de les regions d'enviament admeses"
+      "supportedRegions": "L'adreça ha de ser dins de les regions d'enviament admeses",
+      "useKycAddress": "Utilitza l'adreça KYC com a adreça d'enviament",
+      "kycAddress": "Adreça KYC",
+      "PrivacyTip": {
+        "title": "Consell de privadesa",
+        "description": "La targeta s'enviarà a aquesta adreça en un sobre discret. Per a més privadesa, potser voldràs enviar-la a una adreça diferent de la de casa teva."
+      }
+    },
+    "Delivery": {
+      "courier": "Lliurament per missatger",
+      "snailMail": "Lliurament per correu ordinari",
+      "snailMailUnavailable": "Massa poc fiable per oferir-lo",
+      "businessDays": "{day1}-{day2} dies laborables",
+      "free": "GRATUÏT"
     },
     "PinScreens": {
       "common": {
@@ -3616,14 +3673,7 @@
       },
       "Delivery": {
         "title": "Tria la velocitat de lliurament",
-        "subtitle": "Selecciona com de ràpid vols rebre la teva nova targeta",
-        "standardDelivery": "Lliurament estàndard",
-        "expressDelivery": "Lliurament exprés",
-        "businessDays": "{day1}-{day2} dies laborables",
-        "free": "GRATUÏT",
-        "shippingAddress": "Adreça d'enviament",
-        "useRegisteredAddress": "Utilitza l'adreça registrada com a adreça d'enviament",
-        "chooseDeliverySpeed": "Tria la velocitat de lliurament"
+        "subtitle": "Selecciona com de ràpid vols rebre la teva nova targeta"
       },
       "Confirm": {
         "title": "Revisa la teva sol·licitud",
@@ -3632,24 +3682,15 @@
         "delivery": "Lliurament",
         "submitRequest": "Enviar sol·licitud",
         "importantInformation": "Informació important",
+        "samePin": "La teva nova targeta tindrà el mateix PIN",
         "issueType": "Motiu",
         "deliveryTime": "Temps de lliurament",
-        "shippingCost": "Cost de lliurament",
-        "DamagedInfo": {
-          "bullet1": "La teva targeta actual romandrà activa fins que arribi la nova",
-          "bullet2": "La teva nova targeta tindrà un nou número de targeta",
-          "bullet3": "Destrueix la teva targeta danyada quan arribi la nova"
-        },
-        "LostStolenInfo": {
-          "bullet1": "La teva targeta ha estat bloquejada per a la teva protecció",
-          "bullet2": "La teva nova targeta tindrà un nou número de targeta",
-          "bullet3": "La teva targeta antiga serà cancel·lada permanentment"
-        }
+        "shippingCost": "Cost de lliurament"
       },
       "Status": {
         "title": "La teva nova targeta està en camí!",
         "subtitle": "S'ha enviat la comanda de lliurament de la teva targeta Blink.",
-        "buttonLabel": "Tauler"
+        "buttonLabel": "Torna al tauler"
       },
       "title": "Substituir targeta",
       "errors": {
@@ -3666,25 +3707,7 @@
       },
       "Shipping": {
         "title": "Demana la teva targeta física",
-        "subtitle": "Rep la teva targeta Blink Visa al teu domicili.",
-        "registeredAddress": "Adreça registrada",
-        "useRegisteredAddress": "Utilitza l'adreça registrada com a adreça d'enviament",
-        "delivery": "Lliurament",
-        "standardDelivery": "Lliurament estàndard",
-        "expressDelivery": "Lliurament exprés",
-        "businessDays": "{day1}-{day2} dies laborables",
-        "free": "GRATUÏT",
-        "deliveryInformation": "Informació de lliurament",
-        "bullet1": "Rebràs la informació de seguiment per correu electrònic",
-        "bullet2": "Es pot requerir signatura en el lliurament",
-        "bullet3": "La targeta s'enviarà en un embalatge discret",
-        "bullet4": "Activa la teva targeta quan arribi",
-        "cardFeatures": "Característiques de la targeta",
-        "feature1": "Tecnologia de pagament sense contacte",
-        "feature2": "Xip EMV per a més seguretat",
-        "feature3": "Banda magnètica per a acceptació universal",
-        "feature4": "El teu nom en relleu a la targeta",
-        "important": "Important"
+        "delivery": "Lliurament"
       },
       "Confirm": {
         "title": "Confirma la teva comanda",
@@ -3695,12 +3718,7 @@
         "deliveryTime": "Termini de lliurament",
         "shippingCost": "Cost d'enviament",
         "shippingAddress": "Adreça d'enviament",
-        "placeOrder": "Fer la comanda",
-        "important": "Important",
-        "bullet1": "La teva targeta virtual romandrà activa mentre esperes la targeta física",
-        "bullet2": "Hauràs d'activar la targeta física quan arribi",
-        "bullet3": "Totes dues targetes tindran el mateix número i dades",
-        "bullet4": "L'adreça d'enviament no es pot canviar un cop feta la comanda"
+        "placeOrder": "Fer la comanda"
       },
       "errors": {
         "createFailed": "No s'ha pogut demanar la teva targeta física. Si us plau, torna-ho a provar."
@@ -3710,9 +3728,7 @@
       "kycHeaderTitle": "Verificació",
       "CardSubscription": {
         "subscribeTitle": "Subscriure",
-        "paymentTitle": "Pagament",
         "acceptButton": "Acceptar",
-        "payButton": "Continuar i Pagar",
         "cardTitle": "Blink Orange",
         "free": "Gratis",
         "forNow": "de moment",
@@ -3722,20 +3738,11 @@
           "memberBenefits": "Altres avantatges de membre"
         },
         "status": {
-          "label": "Estat",
           "specialOfferLabel": "Oferta especial",
-          "paymentPending": "Pagament Pendent",
           "firstYearFree": "Primer any gratuït"
         },
         "renewalDate": {
           "label": "Data de renovació"
-        },
-        "agreement": {
-          "text": "Accepto els",
-          "termsOfService": "Termes del Servei",
-          "privacyPolicy": "Política de Privacitat",
-          "cardholderAgreement": "Acord del Titular de la Targeta",
-          "and": "i"
         },
         "feeSchedule": {
           "text": "He revisat i accepto la",
@@ -3791,12 +3798,6 @@
           }
         },
         "buttonText": "Anem-hi"
-      },
-      "LoadingCard": {
-        "title": "Estem treballant en la teva targeta",
-        "subtitle": "Et notificarem quan estigui llesta",
-        "codingBackend": "...programant el backend",
-        "buttonText": "Genial"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

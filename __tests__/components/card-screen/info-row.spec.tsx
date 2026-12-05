@@ -20,7 +20,7 @@ jest.mock("@rn-vui/themed", () => ({
   }),
   makeStyles: () => () => ({
     container: { flexDirection: "row" },
-    label: { fontWeight: "700" },
+    label: { fontWeight: "700", color: "#666666" },
     regularLabel: { fontWeight: "400" },
     value: { fontWeight: "700" },
     mutedValue: { color: "#666666", fontWeight: "400" },
@@ -177,6 +177,37 @@ describe("InfoRow", () => {
       expect(StyleSheet.flatten(getByText("Test Label").props.style).fontWeight).toBe(
         "700",
       )
+    })
+  })
+
+  /** Send review reads its labels as captions: regular, in textSecondary. */
+  describe("with labelColor", () => {
+    it("draws the label in the colour given", () => {
+      const { getByText } = render(
+        <InfoRow {...defaultProps} isLabelRegular labelColor="#E9E8E8" />,
+      )
+
+      const label = StyleSheet.flatten(getByText("Test Label").props.style)
+      expect(label.color).toBe("#E9E8E8")
+      expect(label.fontWeight).toBe("400")
+    })
+
+    it("keeps the muted label colour without one", () => {
+      const { getByText } = render(<InfoRow {...defaultProps} isLabelRegular />)
+
+      expect(StyleSheet.flatten(getByText("Test Label").props.style).color).toBe(
+        "#666666",
+      )
+    })
+
+    it("leaves the value bold in the text colour", () => {
+      const { getByText } = render(
+        <InfoRow {...defaultProps} isLabelRegular labelColor="#E9E8E8" />,
+      )
+
+      const value = StyleSheet.flatten(getByText("Test Value").props.style)
+      expect(value.fontWeight).toBe("700")
+      expect(value.color).toBe("#000000")
     })
   })
 

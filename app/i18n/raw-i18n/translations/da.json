@@ -2359,6 +2359,22 @@
     "invoiceAlreadyPaid": "Denne faktura er allerede blevet betalt",
     "somethingWentWrong": "Noget gik galt",
     "priceUpdated": "Prisen ændrede sig, så beløbene er opdateret. Tjek dem, før du sender.",
+    "priceMovedTitle": "Prisen har ændret sig",
+    "priceMovedBody": "Prisen har ændret sig, så intet blev sendt. Tjek det nye beløb, og stryg igen.",
+    "priceMovedAction": "Tjek nyt beløb",
+    "unpaidConversionTitle": "Betalingen gik ikke igennem",
+    "unpaidConversionBody": "Intet blev sendt. Dine dollars er nu bitcoin i din Bitcoin-tegnebog.",
+    "unpaidConversionConvertingBackBody": "Intet blev sendt. Dine dollars bliver konverteret tilbage, minus nogle få cent.",
+    "convertToDollars": "Konvertér til dollars",
+    "balanceUpdated": "Beløbet er ændret, efter gebyret blev genberegnet.",
+    "feeUpdated": "Gebyret ændrede sig, så beløbene er opdateret.",
+    "sendAllKeepsMoving": "Din saldo blev ved med at ændre sig, så intet blev sendt. Prøv igen om lidt.",
+    "sendAllFeeChanged": "Gebyret ændrede sig, så intet blev sendt. Prøv igen om lidt.",
+    "sendAllUnavailable": "Det er ikke muligt at sende hele din saldo lige nu. Indtast et beløb i stedet.",
+    "sendAllAddressCantReceive": "Denne adresse kan ikke modtage hele din saldo. Indtast et mindre beløb.",
+    "sendAllAddressMaximum": "Denne adresse kan ikke modtage hele din saldo. Den modtager op til {maxAmount: string}.",
+    "sendAllBelowMinimum": "Efter gebyret er beløbet, der er tilbage at sende, under denne adresses minimum på {minAmount: string}.",
+    "sendAllBalanceTooLow": "Din saldo er for lille til at dække gebyret.",
     "paymentAlreadyAttempted": "Betalingen er allerede forsøgt gennemført.\n\nHvis du ønsker at sende denne betaling igen, venligst start forfra.",
     "paymentMayStillLand": "Vent et øjeblik, betalingen går sandsynligvis snart igennem. Dine penge kommer sikkert frem eller bliver hos dig.",
     "slideConfirming": "Confirming...",
@@ -2404,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Adressen er sandsynligvis fin. Prøv igen om lidt, eller bed modtageren om en LN-faktura eller BTC-adresse i stedet.",
     "selfPaymentError": "{lnAddress: string} er din {bankName: string} adresse.",
     "selfPaymentAdvice": "Hvis du vil sende penge til en anden konto, som du ejer, kan du bruge en faktura, LN eller BTC adresse i stedet.",
+    "ownOnchainAddress": "Dette er din egen wallets adresse. Du kan ikke sende en on-chain betaling til dig selv.",
     "lnAddressError": "Vi kan ikke nå denne Lightning-adresse. Hvis du er sikker på, at den eksisterer, kan du prøve igen senere.",
     "lnurlServiceError": "Vi kunne ikke behandle denne kode. Den kan være udløbet, eller tjenesten er midlertidigt utilgængelig.",
     "lnAddressAdvice": "Sørg enten for, at stavningen er korrekt, eller bed modtageren om en faktura eller BTC adresse i stedet.",
@@ -2434,8 +2451,14 @@
     "addAmount": "Tilføj beløb",
     "slideToSelectAmount": "Skub for at vælge beløb",
     "lowFunds": "Ikke nok midler",
-    "amountExceed": "Beløbet overstiger din saldo på {balance: string}",
+    "amountExceed": "Overstiger tilgængelig saldo",
     "amountExceedsLimit": "Beløbet overstiger din resterende daglige grænse på {limit: string}",
+    "amountExceedsLimitUpgrade": "Beløbet overstiger din resterende daglige grænse på {limit: string}. For at hæve din grænse, <link>Opgrader</link>",
+    "amountExceedsLimitSupport": "Beløbet overstiger din resterende daglige grænse på {limit: string}. For at hæve din grænse, <link>Kontakt support</link>",
+    "exceedsDailyLimit": "Overstiger din daglige grænse",
+    "amountMaximum": "Maksimum {maxAmount: string}",
+    "amountMinimum": "Minimum {minAmount: string}",
+    "errorLineHint": "Viser detaljerne",
     "limitsUnavailable": "Vi kunne ikke tjekke din daglige grænse. Prøv igen om et øjeblik.",
     "problemSheetTitle": "Et lille problem",
     "changeDestination": "Skift modtager",
@@ -2461,7 +2484,7 @@
     "lnurlInvoiceIncorrectAmount": "LNURL-serveren svarede med en faktura med en forkert beløbsangivelse.",
     "highFeeSheet": {
       "title": "Advarsel om højt gebyr!",
-      "body": "Dit gebyr er 50 % eller mere af det beløb, du sender. Er du sikker på, at du vil fortsætte?",
+      "body": "Dit gebyr er mere end 25% af det beløb, du sender. Er du sikker på, at du vil fortsætte?",
       "cancelPayment": "Annuller betaling",
       "acceptFee": "Accepter gebyr"
     },
@@ -2488,8 +2511,8 @@
     "slow": "Økonomi",
     "recommended": "Anbefalet",
     "walletOffline": "Din tegnebog er offline. Tjek venligst din forbindelse og prøv igen.",
-    "sdkInsufficientFunds": "Ikke nok midler til denne transaktion.",
-    "sdkAmountTooLow": "Beløbet er for lavt til en on-chain transaktion.",
+    "sdkInsufficientFunds": "Utilstrækkelige midler",
+    "sdkAmountTooLow": "For lavt til on-chain",
     "sdkNetworkError": "Netværksfejl. Tjek din forbindelse og prøv igen.",
     "sdkGenericError": "Kan ikke estimere gebyrer. Prøv venligst et andet beløb.",
     "onchainSelfPayment": "Dette er din egen wallets adresse. Du kan ikke sende en on-chain betaling til dig selv."
@@ -2572,7 +2595,23 @@
         "title": "Prisændringer",
         "description": "Notifikationer om Bitcoin-prisen."
       }
-    }
+    },
+    "splashGroup": "Skærm for modtaget betaling",
+    "incomingTransactionSplash": "Vis skærm",
+    "splashMinimum": "Minimumsbeløb (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Du har modtaget",
+    "pendingOnchain": "Afventende onchain",
+    "note": "Note",
+    "dontShowAgain": "Vis ikke dette igen",
+    "details": "Detaljer",
+    "announcement": "Du har modtaget {amount}",
+    "tapToShow": "Tryk for at vise",
+    "announcementHidden": "Betaling modtaget",
+    "announcementPending": "Afventende onchain, {amount}",
+    "toastOn": "Skærm for modtaget betaling er slået til",
+    "toastOff": "Skærm for modtaget betaling er slået fra"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Din konto har mere end $5",
@@ -2805,6 +2844,7 @@
     "title": "Indstil {bankName: string} adresse",
     "mainTitle": "Vælg Lightning-adresse",
     "setLightningAddress": "Indstil Lightning-adresse",
+    "addressSet": "Lightning-adresse indstillet",
     "Errors": {
       "tooShort": "Adressen skal være mindst 3 tegn lang",
       "tooLong": "Adressen må maksimalt være 50 tegn lang",
@@ -2928,6 +2968,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "For at bekræfte din e-mail-adresse skal du indtaste koden, vi lige har sendt dig på {email: string}",
+    "emailVerified": "E-mail bekræftet",
     "success": "E-mail {email: string} bekræftet med succes"
   },
   "EmailLoginInitiateScreen": {
@@ -3272,7 +3313,7 @@
       "emptyTransactions": "Ingen transaktioner endnu",
       "addFunds": "Tilføj midler",
       "transactionsTitle": "Transaktioner",
-      "title": "Visa-kort",
+      "title": "Blink-kort",
       "noCardAvailable": "Ingen kort tilgængelige",
       "cardNotUsable": "Dette kort er ikke tilgængeligt til brug i øjeblikket",
       "cardUpdateError": "Kunne ikke opdatere kortstatus"
@@ -3315,7 +3356,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink-kortets gebyrplan",
-      "effectiveDate": "Gældende fra 1. juli 2026",
+      "effectiveDate": "Gældende fra {date}",
       "sections": {
         "cardFees": "Kortgebyrer",
         "transactionFees": "Transaktionsgebyrer",
@@ -3324,8 +3365,7 @@
       "fees": {
         "annualFee": {
           "title": "Årligt gebyr",
-          "subtitle": "Frafaldes det første år fra datoen for kortudstedelse",
-          "value": "{amount: string} / år"
+          "subtitle": "Blink-kortet har intet årligt gebyr"
         },
         "cardReplacement": {
           "title": "Kortudskiftning"
@@ -3338,13 +3378,9 @@
           "title": "Udenlandsk transaktionsgebyr",
           "subtitle": "Gælder for hver transaktion i en anden valuta end amerikanske dollar"
         },
-        "maximumOverdraft": {
-          "title": "Maksimalt overtræk",
-          "subtitle": "Skal tilbagebetales inden for 7 dage"
-        },
-        "lateRepaymentFee": {
-          "title": "Gebyr for sen tilbagebetaling",
-          "subtitle": "Opkræves, hvis overtrækket ikke tilbagebetales inden for 7 dage"
+        "noOverdraft": {
+          "title": "Overtræk er ikke tilladt",
+          "value": "I/R"
         }
       },
       "btcConversion": {
@@ -3352,16 +3388,12 @@
         "body": "Når en transaktion kræver konvertering af BTC til USD, udføres konverteringen til den gældende vekselkurs, som kan omfatte et spænd, der afspejler omkostningerne ved konverteringen."
       },
       "feesUpdateNotice": {
-        "text": "Gebyrer kan opdateres fra tid til anden. Blink giver mindst 30 dages varsel, før eventuelle gebyrændringer træder i kraft, i overensstemmelse med",
+        "text": "Blink Oranges medlemsgebyr, hvis der er et, tilhører Blink og er ikke en del af denne oversigt. Kortgebyrer kan opdateres fra tid til anden med mindst 30 dages varsel, i overensstemmelse med",
         "linkText": "Kortholderaftalen"
       },
       "creditModeNotice": "Kredittilstand er ikke aktiv i øjeblikket. Hvis Kredittilstand aktiveres, vil de gældende rentesatser, gebyrer og oplysninger om faktureringsrettigheder blive givet før aktivering.",
       "additionalDetails": {
         "title": "Yderligere gebyroplysninger",
-        "overdraft": {
-          "label": "Overtræk",
-          "text": ". Under visse omstændigheder kan en transaktion blive godkendt, som får din kortsaldo til at falde under nul. Det maksimale overtræk er {maxOverdraft: string}. Du skal tilbagebetale overtrækket inden for 7 dage ved at overføre yderligere midler til din kortsaldo."
-        },
         "foreignCurrency": {
           "label": "Udenlandsk valuta",
           "text": ". Hvis du foretager en transaktion i en udenlandsk valuta, konverterer kortnetværket den til USD ved hjælp af sine egne konverteringsprocedurer. Kursen på behandlingsdatoen kan afvige fra transaktionsdatoen."
@@ -3432,18 +3464,19 @@
       "termsAndConditions": "Kortvilkår og betingelser",
       "privacyPolicy": "Kortets privatlivspolitik",
       "closeCardAccount": "Luk kortkonto",
-      "closeCardAccountDescription": "Luk dit Visa-kort permanent",
+      "closeCardAccountDescription": "Luk dit Blink-kort permanent",
       "addToAppleWallet": "Tilfoej til Apple Wallet",
       "notificationToggleError": "Kunne ikke opdatere notifikationsindstillinger",
-      "closeCardWarning": "Denne handling er permanent. Dit Visa-kort vil blive annulleret og kan ikke genaktiveres.",
+      "closeCardWarning": "Denne handling er permanent. Dit Blink-kort vil blive annulleret og kan ikke genaktiveres.",
       "closeCardTypeClose": "Skriv venligst \"{close}\" for at bekræfte",
       "closeCardClose": "luk",
       "closeCardFinalConfirmTitle": "Endelig Bekræftelse",
       "closeCardFinalConfirmMessage": "Er du sikker på, at du vil lukke din kortkonto? Dette kan ikke fortrydes.",
       "closeCardPendingTransactions": "Du har ventende transaktioner. Vent venligst, indtil de er afviklet, før du lukker dit kort.",
-      "closeCardBalanceWarning": "Dit kort har en saldo på {balance}. Hæv venligst dine midler, før du lukker. Vil du fortsætte alligevel?",
+      "closeCardBalanceWarning": "Dit kort har en saldo på {balance}. Hæv venligst dine midler, før du lukker.",
+      "closeCardBalanceUnknown": "Vi kunne ikke tjekke saldoen på dit kort. Prøv igen om lidt.",
       "closeCardSuccessTitle": "Kortkonto Lukket",
-      "closeCardSuccessSubtitle": "Dit Visa-kort er blevet permanent lukket.",
+      "closeCardSuccessSubtitle": "Dit Blink-kort er blevet permanent lukket.",
       "closeCardSuccessButton": "Tilbage til Startside",
       "closeCardError": "Kunne ikke lukke kortkonto. Kontakt venligst support."
     },
@@ -3454,7 +3487,25 @@
       "time": "Tid",
       "transactionId": "ID",
       "cardUsed": "Anvendt kort",
+      "cardUsedValue": "Blink-kort •••• {lastFour}",
       "paymentMethod": "Betalingsmetode",
+      "PaymentMethods": {
+        "contactless": "Kontaktløs",
+        "chip": "Chip",
+        "swipe": "Magnetstribe",
+        "online": "Online",
+        "other": "Andet"
+      },
+      "declineReason": "Årsag til afvisning",
+      "DeclineReasons": {
+        "insufficientFunds": "Utilstrækkelige midler",
+        "limitExceeded": "Kortgrænse nået",
+        "incorrectPin": "Forkert PIN",
+        "cardExpired": "Kortet er udløbet",
+        "cardLocked": "Kortet er frosset",
+        "suspectedFraud": "Mistanke om svindel",
+        "other": "Afvist af kortnetværket"
+      },
       "merchantInformation": "Forhandleroplysninger",
       "merchant": "Forhandler",
       "category": "Kategori",
@@ -3474,7 +3525,7 @@
     },
     "PersonalDetails": {
       "title": "Personlige oplysninger",
-      "blinkVisaCardholder": "Blink Visa-kortholder",
+      "blinkCardholder": "Blink-kortholder",
       "kycVerifiedInformation": "KYC-verificeret information",
       "kycVerifiedDescription": "Dit navn, fødselsdato og adresse er verificeret gennem vores KYC-proces. Du kan ændre oplysningerne ved at gentage KYC-processen. Vi garanterer ikke godkendelse.",
       "changeKycInformation": "Skift KYC-oplysninger",
@@ -3500,21 +3551,14 @@
     "AddToMobileWallet": {
       "title": "Tilfoej til mobil tegnebog",
       "addYourCard": "Tilfoej dit kort",
-      "addYourCardDescription": "Tilfoej dit Blink Visa-kort til din mobile tegnebog for hurtige og sikre betalinger",
-      "addTo": "Tilfoej til",
-      "Benefits": {
-        "title": "Fordele ved mobil tegnebog",
-        "contactless": "Kontaktlose betalinger pa millioner af steder",
-        "security": "Forbedret sikkerhed med biometrisk godkendelse",
-        "noPhysicalCard": "Intet behov for at baere dit fysiske kort",
-        "worksLocked": "Virker selv nar din telefon er last"
-      }
+      "addYourCardDescription": "Tilføj dit Blink-kort til din mobile tegnebog for hurtige og sikre betalinger",
+      "addTo": "Tilfoej til"
     },
     "CardStatus": {
-      "title": "Visa-kort",
+      "title": "Blink-kort",
       "CardApproved": {
         "title": "Tillykke!",
-        "subtitle": "Dit Blink Visa-kort er blevet aktiveret.",
+        "subtitle": "Dit Blink-kort er blevet aktiveret.",
         "buttonLabel": "Bestil fysisk kort",
         "buttonLabelDashboard": "Oversigt"
       },
@@ -3554,7 +3598,20 @@
       "importantDescription": "Sørg for at din adresse er nøjagtig og komplet.",
       "noPOBoxes": "Kort kan ikke leveres til postbokse",
       "signatureRequired": "Underskrift kan være påkrævet ved levering",
-      "supportedRegions": "Adressen skal være inden for understøttede leveringsområder"
+      "supportedRegions": "Adressen skal være inden for understøttede leveringsområder",
+      "useKycAddress": "Brug KYC-adressen som leveringsadresse",
+      "kycAddress": "KYC-adresse",
+      "PrivacyTip": {
+        "title": "Privatlivstip",
+        "description": "Kortet sendes til denne adresse i en diskret kuvert. For mere privatliv kan du sende det til en anden adresse end dit hjem."
+      }
+    },
+    "Delivery": {
+      "courier": "Kurerlevering",
+      "snailMail": "Levering med almindelig post",
+      "snailMailUnavailable": "For upålidelig til at blive tilbudt",
+      "businessDays": "{day1}-{day2} hverdage",
+      "free": "GRATIS"
     },
     "PinScreens": {
       "common": {
@@ -3616,14 +3673,7 @@
       },
       "Delivery": {
         "title": "Vælg din leveringshastighed",
-        "subtitle": "Vælg hvor hurtigt du vil modtage dit nye kort",
-        "standardDelivery": "Standardlevering",
-        "expressDelivery": "Ekspreslevering",
-        "businessDays": "{day1}-{day2} hverdage",
-        "free": "GRATIS",
-        "shippingAddress": "Leveringsadresse",
-        "useRegisteredAddress": "Brug registreret adresse som leveringsadresse",
-        "chooseDeliverySpeed": "Vælg leveringshastighed"
+        "subtitle": "Vælg hvor hurtigt du vil modtage dit nye kort"
       },
       "Confirm": {
         "title": "Gennemgå din anmodning",
@@ -3632,24 +3682,15 @@
         "delivery": "Levering",
         "submitRequest": "Indsend anmodning",
         "importantInformation": "Vigtig information",
+        "samePin": "Dit nye kort får den samme pinkode",
         "issueType": "Årsag",
         "deliveryTime": "Leveringstid",
-        "shippingCost": "Leveringsomkostninger",
-        "DamagedInfo": {
-          "bullet1": "Dit nuværende kort forbliver aktivt, indtil det nye ankommer",
-          "bullet2": "Dit nye kort vil have et nyt kortnummer",
-          "bullet3": "Destruér dit beskadigede kort, når det nye ankommer"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Dit kort er blevet låst for din beskyttelse",
-          "bullet2": "Dit nye kort vil have et nyt kortnummer",
-          "bullet3": "Dit gamle kort vil blive permanent annulleret"
-        }
+        "shippingCost": "Leveringsomkostninger"
       },
       "Status": {
         "title": "Dit nye kort er på vej!",
         "subtitle": "Ordre til levering af dit Blink-kort er blevet indsendt.",
-        "buttonLabel": "Oversigt"
+        "buttonLabel": "Tilbage til oversigten"
       },
       "title": "Erstat kort",
       "errors": {
@@ -3666,25 +3707,7 @@
       },
       "Shipping": {
         "title": "Bestil dit fysiske kort",
-        "subtitle": "Få dit Blink Visa-kort leveret til din adresse.",
-        "registeredAddress": "Registreret adresse",
-        "useRegisteredAddress": "Brug registreret adresse som leveringsadresse",
-        "delivery": "Levering",
-        "standardDelivery": "Standardlevering",
-        "expressDelivery": "Ekspreslevering",
-        "businessDays": "{day1}-{day2} hverdage",
-        "free": "GRATIS",
-        "deliveryInformation": "Leveringsoplysninger",
-        "bullet1": "Du modtager sporingsoplysninger via e-mail",
-        "bullet2": "Der kan kræves underskrift ved levering",
-        "bullet3": "Kortet sendes i diskret emballage",
-        "bullet4": "Aktivér dit kort, når det ankommer",
-        "cardFeatures": "Kortfunktioner",
-        "feature1": "Kontaktløs betalingsteknologi",
-        "feature2": "EMV-chip for øget sikkerhed",
-        "feature3": "Magnetstribe til universel accept",
-        "feature4": "Dit navn præget på kortet",
-        "important": "Vigtigt"
+        "delivery": "Levering"
       },
       "Confirm": {
         "title": "Bekræft din bestilling",
@@ -3695,12 +3718,7 @@
         "deliveryTime": "Leveringstid",
         "shippingCost": "Forsendelsesomkostninger",
         "shippingAddress": "Leveringsadresse",
-        "placeOrder": "Afgiv bestilling",
-        "important": "Vigtigt",
-        "bullet1": "Dit virtuelle kort forbliver aktivt, mens du venter på det fysiske kort",
-        "bullet2": "Du skal aktivere dit fysiske kort, når det ankommer",
-        "bullet3": "Begge kort vil have samme kortnummer og oplysninger",
-        "bullet4": "Leveringsadressen kan ikke ændres, efter ordren er afgivet"
+        "placeOrder": "Afgiv bestilling"
       },
       "errors": {
         "createFailed": "Det lykkedes ikke at bestille dit fysiske kort. Prøv venligst igen."
@@ -3710,9 +3728,7 @@
       "kycHeaderTitle": "Verifikation",
       "CardSubscription": {
         "subscribeTitle": "Abonner",
-        "paymentTitle": "Betaling",
         "acceptButton": "Acceptér",
-        "payButton": "Fortsæt og Betal",
         "cardTitle": "Blink Orange",
         "free": "Gratis",
         "forNow": "indtil videre",
@@ -3722,20 +3738,11 @@
           "memberBenefits": "Andre medlemsfordele"
         },
         "status": {
-          "label": "Status",
           "specialOfferLabel": "Særtilbud",
-          "paymentPending": "Betaling Afventer",
           "firstYearFree": "Første år gratis"
         },
         "renewalDate": {
           "label": "Fornyelsesdato"
-        },
-        "agreement": {
-          "text": "Jeg accepterer",
-          "termsOfService": "Servicevilkårene",
-          "privacyPolicy": "Privatlivspolitikken",
-          "cardholderAgreement": "Kortholderaftalen",
-          "and": "og"
         },
         "feeSchedule": {
           "text": "Jeg har gennemgået og accepterer",
@@ -3791,12 +3798,6 @@
           }
         },
         "buttonText": "Lad os gå"
-      },
-      "LoadingCard": {
-        "title": "Vi arbejder på dit kort",
-        "subtitle": "Vi giver dig besked, når det er her",
-        "codingBackend": "...koder backend",
-        "buttonText": "Fedt"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

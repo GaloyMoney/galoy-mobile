@@ -115,7 +115,7 @@ type HistoryScan = {
  * hash. Treating such a send as one that may be the attempt, so the look cannot answer
  * "not-found", is what keeps a retry from paying again meanwhile: narrowing it reopens that.
  */
-const isUndescribedSend = (payment: Payment): boolean =>
+export const isUndescribedSend = (payment: Payment): boolean =>
   payment.details === undefined && payment.status !== PaymentStatus.Failed
 
 const isCompleted = (payment: Payment): boolean =>

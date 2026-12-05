@@ -2359,6 +2359,22 @@
     "invoiceAlreadyPaid": "ใบแจ้งหนี้นี้ถูกชำระแล้ว",
     "somethingWentWrong": "มีบางอย่างผิดพลาด",
     "priceUpdated": "ราคาเปลี่ยนไป จึงอัปเดตจำนวนเงินแล้ว โปรดตรวจสอบก่อนส่ง",
+    "priceMovedTitle": "ราคาเปลี่ยนไป",
+    "priceMovedBody": "ราคาเปลี่ยนไป จึงยังไม่มีการส่ง ตรวจสอบจำนวนใหม่แล้วเลื่อนอีกครั้ง",
+    "priceMovedAction": "ตรวจสอบจำนวนใหม่",
+    "unpaidConversionTitle": "การชำระเงินไม่สำเร็จ",
+    "unpaidConversionBody": "ยังไม่มีการส่ง ดอลลาร์ของคุณตอนนี้เป็นบิตคอยน์ในกระเป๋าเงิน Bitcoin ของคุณ",
+    "unpaidConversionConvertingBackBody": "ยังไม่มีการส่ง ดอลลาร์ของคุณกำลังถูกแปลงกลับ หักไม่กี่เซนต์",
+    "convertToDollars": "แปลงเป็นดอลลาร์",
+    "balanceUpdated": "จำนวนเงินเปลี่ยนไปหลังจากคำนวณค่าธรรมเนียมใหม่",
+    "feeUpdated": "ค่าธรรมเนียมเปลี่ยนไป จึงอัปเดตจำนวนเงินแล้ว",
+    "sendAllKeepsMoving": "ยอดคงเหลือของคุณเปลี่ยนแปลงอยู่เรื่อย ๆ จึงไม่ได้ส่งอะไรออกไป ลองอีกครั้งในอีกสักครู่",
+    "sendAllFeeChanged": "ค่าธรรมเนียมเปลี่ยนไป จึงไม่ได้ส่งอะไรออกไป ลองอีกครั้งในอีกสักครู่",
+    "sendAllUnavailable": "ขณะนี้ยังส่งยอดคงเหลือทั้งหมดไม่ได้ โปรดใส่จำนวนเงินแทน",
+    "sendAllAddressCantReceive": "ที่อยู่นี้รับยอดคงเหลือทั้งหมดของคุณไม่ได้ โปรดใส่จำนวนเงินที่น้อยลง",
+    "sendAllAddressMaximum": "ที่อยู่นี้รับยอดคงเหลือทั้งหมดของคุณไม่ได้ รับได้สูงสุด {maxAmount: string}",
+    "sendAllBelowMinimum": "หลังหักค่าธรรมเนียม จำนวนเงินที่เหลือให้ส่งต่ำกว่าขั้นต่ำของที่อยู่นี้ซึ่งคือ {minAmount: string}",
+    "sendAllBalanceTooLow": "ยอดคงเหลือของคุณน้อยเกินกว่าจะครอบคลุมค่าธรรมเนียม",
     "paymentAlreadyAttempted": "มีการพยายามชำระเงินแล้ว\n\nหากคุณต้องการส่งการชำระเงินนี้อีกครั้ง กรุณาเริ่มต้นใหม่",
     "paymentMayStillLand": "รอสักครู่ น่าจะสำเร็จในไม่ช้า เงินของคุณจะถึงปลายทางอย่างปลอดภัยหรือยังอยู่กับคุณ",
     "slideConfirming": "กำลังยืนยัน...",
@@ -2404,6 +2420,7 @@
     "destinationUnverifiableAdvice": "ที่อยู่นี้อาจถูกต้องอยู่แล้ว ลองอีกครั้งในอีกสักครู่ หรือขอใบแจ้งหนี้ LN หรือที่อยู่ BTC จากผู้รับแทน",
     "selfPaymentError": "{lnAddress: string} คือแอดเดรส {bankName: string} ของคุณ",
     "selfPaymentAdvice": "ถ้าต้องการส่งเงินไปยังบัญชีอื่นที่คุณเป็นเจ้าของ คุณสามารถใช้อินวอยซ์, ไลท์นิ่งแอดเดรส หรือบิตคอยน์แอดเดรสแทนได้",
+    "ownOnchainAddress": "นี่คือที่อยู่กระเป๋าเงินของคุณเอง คุณไม่สามารถส่งการชำระเงิน on-chain ให้ตัวเองได้",
     "lnAddressError": "เราไม่สามารถเชื่อมต่อไปยังไลท์นิ่งแอดเดรสนี้ได้ ถ้าคุณมั่นใจว่ามันมีตัวตนอยู่จริง คุณสามารถลองใหม่ได้ภายหลัง",
     "lnurlServiceError": "เราไม่สามารถประมวลผลรหัสนี้ได้ รหัสอาจหมดอายุแล้ว หรือบริการอาจไม่พร้อมใช้งานชั่วคราว",
     "lnAddressAdvice": "ลองเช็คอีกครั้งว่าสะกดถูกต้องไหม ไม่อย่างนั้นก็ลองขอไลท์นิ่งอินวอยซ์หรือบิตคอยน์แอดเดรสมาใช้แทน",
@@ -2434,8 +2451,14 @@
     "addAmount": "เพิ่มจำนวนเงิน",
     "slideToSelectAmount": "เลื่อนเพื่อเลือกจำนวนเงิน",
     "lowFunds": "ยอดเงินไม่เพียงพอ",
-    "amountExceed": "จำนวนมากกว่ายอดคงเหลือ {balance: string} ของคุณ",
+    "amountExceed": "เกินยอดเงินคงเหลือที่มีอยู่",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
+    "amountExceedsLimitUpgrade": "จำนวนเงินเกินวงเงินรายวันคงเหลือของคุณ {limit: string} หากต้องการเพิ่มวงเงิน <link>อัปเกรด</link>",
+    "amountExceedsLimitSupport": "จำนวนเงินเกินวงเงินรายวันคงเหลือของคุณ {limit: string} หากต้องการเพิ่มวงเงิน <link>ติดต่อฝ่ายสนับสนุน</link>",
+    "exceedsDailyLimit": "เกินวงเงินรายวันของคุณ",
+    "amountMaximum": "สูงสุด {maxAmount: string}",
+    "amountMinimum": "ต่ำสุด {minAmount: string}",
+    "errorLineHint": "แสดงรายละเอียด",
     "limitsUnavailable": "เราตรวจสอบวงเงินรายวันของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่",
     "problemSheetTitle": "ปัญหาเล็กน้อย",
     "changeDestination": "เปลี่ยนปลายทาง",
@@ -2461,7 +2484,7 @@
     "lnurlInvoiceIncorrectAmount": "เซิร์ฟเวอร์ lnurl ตอบสนองกับ invoice ด้วยจำนวนเงินที่ไม่ถูกต้อง",
     "highFeeSheet": {
       "title": "แจ้งเตือนค่าธรรมเนียมสูง!",
-      "body": "ค่าธรรมเนียมของคุณเท่ากับ 50% หรือมากกว่าของจำนวนที่คุณส่ง แน่ใจหรือไม่ว่าต้องการดำเนินการต่อ?",
+      "body": "ค่าธรรมเนียมของคุณมากกว่า 25% ของจำนวนที่คุณส่ง แน่ใจหรือไม่ว่าต้องการดำเนินการต่อ?",
       "cancelPayment": "ยกเลิกการชำระเงิน",
       "acceptFee": "ยอมรับค่าธรรมเนียม"
     },
@@ -2488,8 +2511,8 @@
     "slow": "ประหยัด",
     "recommended": "แนะนำ",
     "walletOffline": "กระเป๋าเงินของคุณออฟไลน์ กรุณาตรวจสอบการเชื่อมต่อและลองอีกครั้ง",
-    "sdkInsufficientFunds": "ยอดเงินไม่เพียงพอสำหรับธุรกรรมนี้",
-    "sdkAmountTooLow": "จำนวนเงินต่ำเกินไปสำหรับธุรกรรม on-chain",
+    "sdkInsufficientFunds": "ยอดเงินไม่เพียงพอ",
+    "sdkAmountTooLow": "ต่ำเกินไปสำหรับ on-chain",
     "sdkNetworkError": "ข้อผิดพลาดของเครือข่าย กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "sdkGenericError": "ไม่สามารถประมาณค่าธรรมเนียมได้ กรุณาลองจำนวนอื่น",
     "onchainSelfPayment": "นี่คือที่อยู่กระเป๋าเงินของคุณเอง คุณไม่สามารถส่งการชำระเงิน on-chain ให้ตัวเองได้"
@@ -2572,7 +2595,23 @@
         "title": "การเปลี่ยนแปลงราคา",
         "description": "การแจ้งเตือนเกี่ยวกับราคา Bitcoin"
       }
-    }
+    },
+    "splashGroup": "หน้าจอแจ้งรายการเงินเข้า",
+    "incomingTransactionSplash": "แสดงหน้าจอ",
+    "splashMinimum": "จำนวนขั้นต่ำ (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "คุณได้รับ",
+    "pendingOnchain": "Onchain รอดำเนินการ",
+    "note": "บันทึก",
+    "dontShowAgain": "ไม่ต้องแสดงอีก",
+    "details": "รายละเอียด",
+    "announcement": "คุณได้รับ {amount}",
+    "tapToShow": "แตะเพื่อแสดง",
+    "announcementHidden": "ได้รับเงินแล้ว",
+    "announcementPending": "Onchain รอดำเนินการ, {amount}",
+    "toastOn": "เปิดหน้าจอแจ้งเงินเข้าแล้ว",
+    "toastOff": "ปิดหน้าจอแจ้งเงินเข้าแล้ว"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "บัญชีของคุณมีมากกว่า $5",
@@ -2805,6 +2844,7 @@
     "title": "Set {bankName: string} address",
     "mainTitle": "เลือกแอดเดรส Lightning",
     "setLightningAddress": "ตั้งค่าแอดเดรส Lightning",
+    "addressSet": "ตั้งค่าแอดเดรส Lightning แล้ว",
     "Errors": {
       "tooShort": "Address must be at least 3 characters long",
       "tooLong": "Address must be at most 50 characters long",
@@ -2928,6 +2968,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "To confirm your email address, enter the code we just sent you on {email: string}",
+    "emailVerified": "ยืนยันอีเมลแล้ว",
     "success": "Email {email: string} confirmed successfully"
   },
   "EmailLoginInitiateScreen": {
@@ -3272,7 +3313,7 @@
       "emptyTransactions": "ยังไม่มีธุรกรรม",
       "addFunds": "เติมเงิน",
       "transactionsTitle": "ธุรกรรม",
-      "title": "บัตร Visa",
+      "title": "บัตร Blink",
       "noCardAvailable": "ไม่มีบัตรที่ใช้ได้",
       "cardNotUsable": "ขณะนี้บัตรนี้ไม่พร้อมใช้งาน",
       "cardUpdateError": "ไม่สามารถอัปเดตสถานะบัตรได้"
@@ -3315,7 +3356,7 @@
     },
     "CardFeeSchedule": {
       "title": "ตารางค่าธรรมเนียมบัตร Blink",
-      "effectiveDate": "มีผลตั้งแต่วันที่ 1 กรกฎาคม 2026",
+      "effectiveDate": "มีผลตั้งแต่ {date}",
       "sections": {
         "cardFees": "ค่าธรรมเนียมบัตร",
         "transactionFees": "ค่าธรรมเนียมธุรกรรม",
@@ -3324,8 +3365,7 @@
       "fees": {
         "annualFee": {
           "title": "ค่าธรรมเนียมรายปี",
-          "subtitle": "ยกเว้นในปีแรกนับจากวันที่ออกบัตร",
-          "value": "{amount: string} / ปี"
+          "subtitle": "บัตร Blink ไม่มีค่าธรรมเนียมรายปี"
         },
         "cardReplacement": {
           "title": "การเปลี่ยนบัตร"
@@ -3338,13 +3378,9 @@
           "title": "ค่าธรรมเนียมธุรกรรมต่างประเทศ",
           "subtitle": "เรียกเก็บกับทุกธุรกรรมในสกุลเงินอื่นที่ไม่ใช่ดอลลาร์สหรัฐ"
         },
-        "maximumOverdraft": {
-          "title": "วงเงินเบิกเกินบัญชีสูงสุด",
-          "subtitle": "ต้องชำระคืนภายใน 7 วัน"
-        },
-        "lateRepaymentFee": {
-          "title": "ค่าธรรมเนียมการชำระล่าช้า",
-          "subtitle": "เรียกเก็บหากไม่ชำระคืนเงินเบิกเกินบัญชีภายใน 7 วัน"
+        "noOverdraft": {
+          "title": "ไม่อนุญาตให้เบิกเกินบัญชี",
+          "value": "ไม่มี"
         }
       },
       "btcConversion": {
@@ -3352,16 +3388,12 @@
         "body": "เมื่อธุรกรรมจำเป็นต้องแปลง BTC เป็น USD การแปลงจะดำเนินการตามอัตราแลกเปลี่ยนที่ใช้อยู่ ซึ่งอาจรวมถึงส่วนต่างที่สะท้อนต้นทุนของการแปลง"
       },
       "feesUpdateNotice": {
-        "text": "ค่าธรรมเนียมอาจมีการปรับปรุงเป็นครั้งคราว Blink จะแจ้งให้ทราบล่วงหน้าอย่างน้อย 30 วันก่อนที่การเปลี่ยนแปลงค่าธรรมเนียมใดๆ จะมีผล ตาม",
+        "text": "ค่าสมาชิก Blink Orange (หากมี) เป็นของ Blink และไม่ได้เป็นส่วนหนึ่งของตารางนี้ ค่าธรรมเนียมบัตรอาจมีการปรับปรุงเป็นครั้งคราวโดยแจ้งให้ทราบล่วงหน้าอย่างน้อย 30 วัน ตาม",
         "linkText": "ข้อตกลงผู้ถือบัตร"
       },
       "creditModeNotice": "โหมดเครดิตยังไม่เปิดใช้งานในขณะนี้ หากเปิดใช้งานโหมดเครดิต อัตราดอกเบี้ย ค่าธรรมเนียม และการเปิดเผยสิทธิ์การเรียกเก็บเงินที่เกี่ยวข้องจะจัดเตรียมไว้ก่อนการเปิดใช้งาน",
       "additionalDetails": {
         "title": "รายละเอียดค่าธรรมเนียมเพิ่มเติม",
-        "overdraft": {
-          "label": "เบิกเกินบัญชี",
-          "text": ". ในบางสถานการณ์ ธุรกรรมอาจได้รับการอนุมัติที่ทำให้ยอดคงเหลือในบัตรของคุณต่ำกว่าศูนย์ วงเงินเบิกเกินบัญชีสูงสุดคือ {maxOverdraft: string} คุณต้องชำระคืนเงินเบิกเกินบัญชีภายใน 7 วันโดยการโอนเงินเพิ่มเติมเข้ายอดคงเหลือในบัตรของคุณ"
-        },
         "foreignCurrency": {
           "label": "สกุลเงินต่างประเทศ",
           "text": ". หากคุณทำธุรกรรมในสกุลเงินต่างประเทศ เครือข่ายบัตรจะแปลงเป็น USD โดยใช้ขั้นตอนการแปลงของตนเอง อัตราในวันที่ประมวลผลอาจแตกต่างจากวันที่ทำธุรกรรม"
@@ -3432,18 +3464,19 @@
       "termsAndConditions": "ข้อกำหนดและเงื่อนไขของบัตร",
       "privacyPolicy": "นโยบายความเป็นส่วนตัวของบัตร",
       "closeCardAccount": "ปิดบัญชีบัตร",
-      "closeCardAccountDescription": "ปิดบัตร Visa ของคุณอย่างถาวร",
+      "closeCardAccountDescription": "ปิดบัตร Blink ของคุณอย่างถาวร",
       "addToAppleWallet": "เพิ่มไปยัง Apple Wallet",
       "notificationToggleError": "ไม่สามารถอัปเดตการตั้งค่าการแจ้งเตือนได้",
-      "closeCardWarning": "การดำเนินการนี้ถาวร บัตร Visa ของคุณจะถูกยกเลิกและไม่สามารถเปิดใช้งานใหม่ได้",
+      "closeCardWarning": "การดำเนินการนี้ถาวร บัตร Blink ของคุณจะถูกยกเลิกและไม่สามารถเปิดใช้งานใหม่ได้",
       "closeCardTypeClose": "กรุณาพิมพ์ \"{close}\" เพื่อยืนยัน",
       "closeCardClose": "ปิด",
       "closeCardFinalConfirmTitle": "การยืนยันขั้นสุดท้าย",
       "closeCardFinalConfirmMessage": "คุณแน่ใจหรือไม่ว่าต้องการปิดบัญชีบัตรของคุณ? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
       "closeCardPendingTransactions": "คุณมีธุรกรรมที่รอดำเนินการ กรุณารอจนกว่าจะเสร็จสิ้นก่อนปิดบัตรของคุณ",
-      "closeCardBalanceWarning": "บัตรของคุณมียอดคงเหลือ {balance} กรุณาถอนเงินก่อนปิด คุณต้องการดำเนินการต่อหรือไม่?",
+      "closeCardBalanceWarning": "บัตรของคุณมียอดคงเหลือ {balance} กรุณาถอนเงินก่อนปิด",
+      "closeCardBalanceUnknown": "เราไม่สามารถตรวจสอบยอดคงเหลือในบัตรของคุณได้ กรุณาลองใหม่อีกครั้งในอีกสักครู่",
       "closeCardSuccessTitle": "ปิดบัญชีบัตรแล้ว",
-      "closeCardSuccessSubtitle": "บัตร Visa ของคุณถูกปิดอย่างถาวรแล้ว",
+      "closeCardSuccessSubtitle": "บัตร Blink ของคุณถูกปิดอย่างถาวรแล้ว",
       "closeCardSuccessButton": "กลับสู่หน้าหลัก",
       "closeCardError": "ไม่สามารถปิดบัญชีบัตรได้ กรุณาติดต่อฝ่ายสนับสนุน"
     },
@@ -3454,7 +3487,25 @@
       "time": "เวลา",
       "transactionId": "ID",
       "cardUsed": "บัตรที่ใช้",
+      "cardUsedValue": "บัตร Blink •••• {lastFour}",
       "paymentMethod": "วิธีการชำระเงิน",
+      "PaymentMethods": {
+        "contactless": "ไร้สัมผัส",
+        "chip": "ชิป",
+        "swipe": "รูดบัตร",
+        "online": "ออนไลน์",
+        "other": "อื่น ๆ"
+      },
+      "declineReason": "เหตุผลที่ถูกปฏิเสธ",
+      "DeclineReasons": {
+        "insufficientFunds": "ยอดเงินไม่เพียงพอ",
+        "limitExceeded": "ถึงวงเงินบัตรแล้ว",
+        "incorrectPin": "PIN ไม่ถูกต้อง",
+        "cardExpired": "บัตรหมดอายุ",
+        "cardLocked": "บัตรถูกอายัด",
+        "suspectedFraud": "สงสัยว่ามีการฉ้อโกง",
+        "other": "ถูกปฏิเสธโดยเครือข่ายบัตร"
+      },
       "merchantInformation": "ข้อมูลร้านค้า",
       "merchant": "ร้านค้า",
       "category": "หมวดหมู่",
@@ -3474,7 +3525,7 @@
     },
     "PersonalDetails": {
       "title": "ข้อมูลส่วนตัว",
-      "blinkVisaCardholder": "ผู้ถือบัตร Blink Visa",
+      "blinkCardholder": "ผู้ถือบัตร Blink",
       "kycVerifiedInformation": "ข้อมูล KYC ที่ยืนยันแล้ว",
       "kycVerifiedDescription": "ชื่อ วันเกิด และที่อยู่ของคุณได้รับการยืนยันผ่านกระบวนการ KYC ของเรา คุณสามารถเปลี่ยนข้อมูลได้โดยทำ KYC ใหม่ เราไม่รับประกันการอนุมัติ",
       "changeKycInformation": "เปลี่ยนข้อมูล KYC",
@@ -3500,21 +3551,14 @@
     "AddToMobileWallet": {
       "title": "เพิ่มไปยังกระเป๋าเงินมือถือ",
       "addYourCard": "เพิ่มบัตรของคุณ",
-      "addYourCardDescription": "เพิ่มบัตร Blink Visa ไปยังกระเป๋าเงินมือถือเพื่อการชำระเงินที่รวดเร็วและปลอดภัย",
-      "addTo": "เพิ่มไปยัง",
-      "Benefits": {
-        "title": "ประโยชน์ของกระเป๋าเงินมือถือ",
-        "contactless": "ชำระเงินแบบไร้สัมผัสได้ที่หลายล้านสถานที่",
-        "security": "ความปลอดภัยที่เพิ่มขึ้นด้วยการยืนยันตัวตนทางชีวภาพ",
-        "noPhysicalCard": "ไม่จำเป็นต้องพกบัตรจริง",
-        "worksLocked": "ใช้งานได้แม้โทรศัพท์ถูกล็อค"
-      }
+      "addYourCardDescription": "เพิ่มบัตร Blink ไปยังกระเป๋าเงินมือถือเพื่อการชำระเงินที่รวดเร็วและปลอดภัย",
+      "addTo": "เพิ่มไปยัง"
     },
     "CardStatus": {
-      "title": "บัตร Visa",
+      "title": "บัตร Blink",
       "CardApproved": {
         "title": "ยินดีด้วย!",
-        "subtitle": "บัตร Blink Visa ของคุณได้รับการเปิดใช้งานแล้ว",
+        "subtitle": "บัตร Blink ของคุณได้รับการเปิดใช้งานแล้ว",
         "buttonLabel": "สั่งบัตรจริง",
         "buttonLabelDashboard": "แดชบอร์ด"
       },
@@ -3554,7 +3598,20 @@
       "importantDescription": "กรุณาตรวจสอบให้แน่ใจว่าที่อยู่ของคุณถูกต้องและครบถ้วน",
       "noPOBoxes": "ไม่สามารถจัดส่งบัตรไปยังตู้ไปรษณีย์ได้",
       "signatureRequired": "อาจต้องเซ็นชื่อเมื่อรับสินค้า",
-      "supportedRegions": "ที่อยู่ต้องอยู่ในเขตจัดส่งที่รองรับ"
+      "supportedRegions": "ที่อยู่ต้องอยู่ในเขตจัดส่งที่รองรับ",
+      "useKycAddress": "ใช้ที่อยู่ KYC เป็นที่อยู่สำหรับจัดส่ง",
+      "kycAddress": "ที่อยู่ KYC",
+      "PrivacyTip": {
+        "title": "เคล็ดลับความเป็นส่วนตัว",
+        "description": "บัตรจะถูกส่งไปยังที่อยู่นี้ในซองที่ไม่เปิดเผย เพื่อความเป็นส่วนตัวมากขึ้น คุณอาจเลือกส่งไปยังที่อยู่อื่นที่ไม่ใช่บ้านของคุณ"
+      }
+    },
+    "Delivery": {
+      "courier": "จัดส่งผ่านบริษัทขนส่ง",
+      "snailMail": "จัดส่งทางไปรษณีย์ธรรมดา",
+      "snailMailUnavailable": "ไม่น่าเชื่อถือพอที่จะให้บริการ",
+      "businessDays": "{day1}-{day2} วันทำการ",
+      "free": "ฟรี"
     },
     "PinScreens": {
       "common": {
@@ -3616,14 +3673,7 @@
       },
       "Delivery": {
         "title": "เลือกความเร็วในการจัดส่ง",
-        "subtitle": "เลือกว่าคุณต้องการรับบัตรใหม่เร็วแค่ไหน",
-        "standardDelivery": "จัดส่งมาตรฐาน",
-        "expressDelivery": "จัดส่งด่วน",
-        "businessDays": "{day1}-{day2} วันทำการ",
-        "free": "ฟรี",
-        "shippingAddress": "ที่อยู่จัดส่ง",
-        "useRegisteredAddress": "ใช้ที่อยู่ที่ลงทะเบียนเป็นที่อยู่จัดส่ง",
-        "chooseDeliverySpeed": "เลือกความเร็วในการจัดส่ง"
+        "subtitle": "เลือกว่าคุณต้องการรับบัตรใหม่เร็วแค่ไหน"
       },
       "Confirm": {
         "title": "ตรวจสอบคำขอของคุณ",
@@ -3632,24 +3682,15 @@
         "delivery": "การจัดส่ง",
         "submitRequest": "ส่งคำขอ",
         "importantInformation": "ข้อมูลสำคัญ",
+        "samePin": "บัตรใหม่ของคุณจะใช้ PIN เดิม",
         "issueType": "เหตุผล",
         "deliveryTime": "เวลาจัดส่ง",
-        "shippingCost": "ค่าจัดส่ง",
-        "DamagedInfo": {
-          "bullet1": "บัตรปัจจุบันของคุณจะยังคงใช้งานได้จนกว่าบัตรใหม่จะมาถึง",
-          "bullet2": "บัตรใหม่ของคุณจะมีหมายเลขบัตรใหม่",
-          "bullet3": "ทำลายบัตรที่เสียหายของคุณเมื่อบัตรใหม่มาถึง"
-        },
-        "LostStolenInfo": {
-          "bullet1": "บัตรของคุณถูกล็อคเพื่อความปลอดภัยของคุณ",
-          "bullet2": "บัตรใหม่ของคุณจะมีหมายเลขบัตรใหม่",
-          "bullet3": "บัตรเก่าของคุณจะถูกยกเลิกอย่างถาวร"
-        }
+        "shippingCost": "ค่าจัดส่ง"
       },
       "Status": {
         "title": "บัตรใหม่ของคุณกำลังมา!",
         "subtitle": "คำสั่งซื้อสำหรับการจัดส่งบัตร Blink ของคุณถูกส่งแล้ว",
-        "buttonLabel": "แดชบอร์ด"
+        "buttonLabel": "กลับไปที่แดชบอร์ด"
       },
       "title": "เปลี่ยนบัตร",
       "errors": {
@@ -3666,25 +3707,7 @@
       },
       "Shipping": {
         "title": "สั่งบัตรจริงของคุณ",
-        "subtitle": "รับบัตร Blink Visa ส่งถึงที่อยู่ของคุณ",
-        "registeredAddress": "ที่อยู่ที่ลงทะเบียน",
-        "useRegisteredAddress": "ใช้ที่อยู่ที่ลงทะเบียนเป็นที่อยู่จัดส่ง",
-        "delivery": "การจัดส่ง",
-        "standardDelivery": "การจัดส่งมาตรฐาน",
-        "expressDelivery": "การจัดส่งแบบด่วน",
-        "businessDays": "{day1}-{day2} วันทำการ",
-        "free": "ฟรี",
-        "deliveryInformation": "ข้อมูลการจัดส่ง",
-        "bullet1": "คุณจะได้รับข้อมูลการติดตามทางอีเมล",
-        "bullet2": "อาจต้องใช้ลายเซ็นเมื่อรับพัสดุ",
-        "bullet3": "บัตรจะถูกจัดส่งในบรรจุภัณฑ์ที่ไม่สะดุดตา",
-        "bullet4": "เปิดใช้งานบัตรของคุณเมื่อมาถึง",
-        "cardFeatures": "คุณสมบัติของบัตร",
-        "feature1": "เทคโนโลยีการชำระเงินแบบไร้สัมผัส",
-        "feature2": "ชิป EMV เพื่อความปลอดภัยที่สูงขึ้น",
-        "feature3": "แถบแม่เหล็กเพื่อการยอมรับทั่วโลก",
-        "feature4": "ชื่อของคุณถูกปั๊มนูนบนบัตร",
-        "important": "สำคัญ"
+        "delivery": "การจัดส่ง"
       },
       "Confirm": {
         "title": "ยืนยันคำสั่งซื้อ",
@@ -3695,12 +3718,7 @@
         "deliveryTime": "เวลาจัดส่ง",
         "shippingCost": "ค่าจัดส่ง",
         "shippingAddress": "ที่อยู่จัดส่ง",
-        "placeOrder": "สั่งซื้อ",
-        "important": "สำคัญ",
-        "bullet1": "บัตรเสมือนของคุณจะยังใช้งานได้ระหว่างรอบัตรจริง",
-        "bullet2": "คุณต้องเปิดใช้งานบัตรจริงเมื่อมาถึง",
-        "bullet3": "บัตรทั้งสองใบจะมีหมายเลขและรายละเอียดเดียวกัน",
-        "bullet4": "ไม่สามารถเปลี่ยนที่อยู่จัดส่งได้หลังจากสั่งซื้อแล้ว"
+        "placeOrder": "สั่งซื้อ"
       },
       "errors": {
         "createFailed": "ไม่สามารถสั่งบัตรจริงของคุณได้ กรุณาลองใหม่อีกครั้ง"
@@ -3710,9 +3728,7 @@
       "kycHeaderTitle": "การยืนยันตัวตน",
       "CardSubscription": {
         "subscribeTitle": "สมัครสมาชิก",
-        "paymentTitle": "การชำระเงิน",
         "acceptButton": "ยอมรับ",
-        "payButton": "ดำเนินการและชำระเงิน",
         "cardTitle": "Blink Orange",
         "free": "ฟรี",
         "forNow": "ในตอนนี้",
@@ -3722,20 +3738,11 @@
           "memberBenefits": "สิทธิประโยชน์สมาชิกอื่นๆ"
         },
         "status": {
-          "label": "สถานะ",
           "specialOfferLabel": "ข้อเสนอพิเศษ",
-          "paymentPending": "รอการชำระเงิน",
           "firstYearFree": "ปีแรกฟรี"
         },
         "renewalDate": {
           "label": "วันที่ต่ออายุ"
-        },
-        "agreement": {
-          "text": "ฉันยอมรับ",
-          "termsOfService": "เงื่อนไขการให้บริการ",
-          "privacyPolicy": "นโยบายความเป็นส่วนตัว",
-          "cardholderAgreement": "ข้อตกลงผู้ถือบัตร",
-          "and": "และ"
         },
         "feeSchedule": {
           "text": "ฉันได้ตรวจสอบและยอมรับ",
@@ -3791,12 +3798,6 @@
           }
         },
         "buttonText": "ไปกันเลย"
-      },
-      "LoadingCard": {
-        "title": "เรากำลังดำเนินการบัตรของคุณ",
-        "subtitle": "เราจะแจ้งให้คุณทราบเมื่อพร้อม",
-        "codingBackend": "...กำลังเขียนโค้ดแบ็กเอนด์",
-        "buttonText": "เยี่ยม"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

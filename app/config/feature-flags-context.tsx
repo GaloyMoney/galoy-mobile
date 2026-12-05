@@ -49,8 +49,7 @@ const CardSubscriptionPriceUsdKey = "cardSubscriptionPriceUsd"
 const CardReplacementFeeUsdKey = "cardReplacementFeeUsd"
 const CardUsdTransactionFeePercentKey = "cardUsdTransactionFeePercent"
 const CardForeignTransactionFeePercentKey = "cardForeignTransactionFeePercent"
-const CardMaxOverdraftUsdKey = "cardMaxOverdraftUsd"
-const CardLateRepaymentFeeUsdKey = "cardLateRepaymentFeeUsd"
+const CardFeeScheduleEffectiveDateKey = "cardFeeScheduleEffectiveDate"
 const ReplaceCardDeliveryConfigKey = "replaceCardDeliveryConfig"
 const SparkCompatibleWalletsUrlKey = "sparkCompatibleWalletsUrl"
 const CardInvestmentDepositBtcWalletIdKey = "cardInvestmentDepositBtcWalletId"
@@ -79,6 +78,7 @@ const CustodialTwoFactorThresholdsKey = "custodialTwoFactorThresholds"
 const FeeRatesConfigKey = "feeRatesConfig"
 const InactivityFeeEnabledKey = "inactivityFeeEnabled"
 const CloudBundleStaleAfterMsKey = "cloudBundleStaleAfterMs"
+const IncomingTransactionSplashMinSatsKey = "incomingTransactionSplashMinSats"
 
 type DeliveryOptionConfig = {
   minDays: number
@@ -86,7 +86,11 @@ type DeliveryOptionConfig = {
   priceUsd: number
 }
 
-type ReplaceCardDeliveryConfig = Record<string, DeliveryOptionConfig>
+/** Cards ship by courier only. Its days are the order's and the replacement's; its price
+ *  is the replacement's, since the first card ships free. */
+type ReplaceCardDeliveryConfig = {
+  courier: DeliveryOptionConfig
+}
 
 export type FeeRatesConfig = {
   lightningSendBps: number
@@ -129,8 +133,7 @@ type RemoteConfig = {
   [CardReplacementFeeUsdKey]: number
   [CardUsdTransactionFeePercentKey]: number
   [CardForeignTransactionFeePercentKey]: number
-  [CardMaxOverdraftUsdKey]: number
-  [CardLateRepaymentFeeUsdKey]: number
+  [CardFeeScheduleEffectiveDateKey]: string
   [ReplaceCardDeliveryConfigKey]: ReplaceCardDeliveryConfig
   [SparkCompatibleWalletsUrlKey]: string
   [CardInvestmentDepositBtcWalletIdKey]: string
@@ -158,11 +161,12 @@ type RemoteConfig = {
   [FeeRatesConfigKey]: FeeRatesConfig
   [InactivityFeeEnabledKey]: boolean
   [CloudBundleStaleAfterMsKey]: number
+  [IncomingTransactionSplashMinSatsKey]: number
 }
 
-const defaultReplaceCardDeliveryConfig = {
-  standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
-  express: { minDays: 1, maxDays: 2, priceUsd: 15 },
+/** Free until the replacement's payment step exists, then raised to its $100 fee. */
+const defaultReplaceCardDeliveryConfig: ReplaceCardDeliveryConfig = {
+  courier: { minDays: 3, maxDays: 7, priceUsd: 0 },
 }
 
 // Fee rates page contract: a negative rate hides its row (and the section when
@@ -256,12 +260,11 @@ export const defaultRemoteConfig: RemoteConfig = {
   cardESignConsentUrl:
     "https://legal.raincards.xyz/legal/electronic-communications-notice",
   cardIssuerPrivacyPolicyUrl: "https://www.third-national.com/privacypolicy",
-  cardSubscriptionPriceUsd: 1000,
+  cardSubscriptionPriceUsd: 0,
   cardReplacementFeeUsd: 10,
   cardUsdTransactionFeePercent: 1.21,
   cardForeignTransactionFeePercent: 2.21,
-  cardMaxOverdraftUsd: 200,
-  cardLateRepaymentFeeUsd: 25,
+  cardFeeScheduleEffectiveDate: "2026-07-01",
   replaceCardDeliveryConfig: defaultReplaceCardDeliveryConfig,
   sparkCompatibleWalletsUrl: "https://docs.spark.money/wallets/overview",
   /** The receiving account's BITCOIN wallet, named by id so a rename cannot redirect the
@@ -321,6 +324,9 @@ export const defaultRemoteConfig: RemoteConfig = {
    *  before the home says so. An upload lands within seconds, so a week behind means
    *  uploads stopped: a lapsed sign-in, or the cloud drive turned off (#4337). */
   cloudBundleStaleAfterMs: 7 * 24 * 60 * 60 * 1000,
+  /** Incoming payments below this many sats get no splash, unless the user set their
+   *  own minimum in Settings › Notifications (blink-wip#1897). */
+  incomingTransactionSplashMinSats: 100,
 }
 
 const defaultFeatureFlags: FeatureFlags = {
@@ -454,6 +460,24 @@ const readParsedNumber = (key: string, fallback: number): number => {
 const readString = (key: string, fallback: string): string =>
   activatedValue(key)?.asString() ?? fallback
 
+const ISO_CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/** A day that exists, written as the console sets it, such as 2026-07-01. The round trip
+ *  refuses 2026-02-30, which the engine would otherwise roll into March. */
+const isCalendarDate = (value: string): boolean => {
+  if (!ISO_CALENDAR_DATE.test(value)) return false
+  const day = new Date(`${value}T00:00:00Z`)
+  if (Number.isNaN(day.getTime())) return false
+  return day.toISOString().startsWith(value)
+}
+
+/** Anything but a calendar date keeps the shipped date, so a screen never shows a
+ *  malformed one. */
+const readCalendarDate = (key: string, fallback: string): string => {
+  const raw = activatedValue(key)?.asString().trim() ?? ""
+  return isCalendarDate(raw) ? raw : fallback
+}
+
 /** Whether Firebase holds a value the console set for the key, activated on this
  *  launch or an earlier one, rather than the shipped default. */
 const isFromConsole = (key: string): boolean =>
@@ -478,6 +502,65 @@ const readTwoFactorThresholds = (): TwoFactorThresholds => {
     context: { key: CustodialTwoFactorThresholdsKey, value },
   })
   return defaultTwoFactorThresholds
+}
+
+const DELIVERY_FIELDS = ["minDays", "maxDays", "priceUsd"] as const
+
+const isUsableDeliveryNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0
+
+const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
+/** The courier as the console sets it, field by field over the shipped one: a field
+ *  that is not a finite number of zero or more keeps its shipped value, and days out of
+ *  order keep the shipped days. The order and the replacement render these numbers, so a
+ *  partial or malformed console value must never reach them. A console value with no
+ *  courier at all is an older shape and keeps the shipped courier quietly; anything it
+ *  gets wrong is reported. */
+const readReplaceCardDeliveryConfig = (): ReplaceCardDeliveryConfig => {
+  const value = getRemoteConfigObject<Record<string, unknown>>(
+    ReplaceCardDeliveryConfigKey,
+    defaultReplaceCardDeliveryConfig,
+  )
+  const shipped = defaultReplaceCardDeliveryConfig.courier
+  if (!("courier" in value)) return defaultReplaceCardDeliveryConfig
+
+  const consoleCourier = value.courier
+  const fields = isPlainRecord(consoleCourier) ? consoleCourier : {}
+
+  const rejected: string[] = isPlainRecord(consoleCourier) ? [] : ["courier"]
+  const courier = { ...shipped }
+  DELIVERY_FIELDS.forEach((field) => {
+    if (!(field in fields)) return
+    const fieldValue = fields[field]
+    if (isUsableDeliveryNumber(fieldValue)) {
+      courier[field] = fieldValue
+    } else {
+      rejected.push(field)
+    }
+  })
+
+  const areDaysOutOfOrder = courier.minDays > courier.maxDays
+  if (areDaysOutOfOrder) {
+    courier.minDays = shipped.minDays
+    courier.maxDays = shipped.maxDays
+    rejected.push("days out of order")
+  }
+
+  if (rejected.length > 0) {
+    /** The message is what reaches Crashlytics, so it names the rejected parts; the
+     *  console value itself stays in the development-only context. */
+    logError({
+      scope: "remote-config",
+      error: new Error(
+        `Rejected ${rejected.join(", ")} in "${ReplaceCardDeliveryConfigKey}"`,
+      ),
+      context: { key: ReplaceCardDeliveryConfigKey, rejected, value },
+      dedupKey: "remote-config-replace-card-delivery",
+    })
+  }
+  return { courier }
 }
 
 /**
@@ -578,14 +661,9 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.cardForeignTransactionFeePercent,
   )
 
-  const cardMaxOverdraftUsd = readNumber(
-    CardMaxOverdraftUsdKey,
-    defaultRemoteConfig.cardMaxOverdraftUsd,
-  )
-
-  const cardLateRepaymentFeeUsd = readNumber(
-    CardLateRepaymentFeeUsdKey,
-    defaultRemoteConfig.cardLateRepaymentFeeUsd,
+  const cardFeeScheduleEffectiveDate = readCalendarDate(
+    CardFeeScheduleEffectiveDateKey,
+    defaultRemoteConfig.cardFeeScheduleEffectiveDate,
   )
 
   const sparkCompatibleWalletsUrl = readString(
@@ -656,15 +734,7 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.autoConvertAmountMatchToleranceBps,
   )
 
-  const parsedDeliveryConfig = getRemoteConfigObject<ReplaceCardDeliveryConfig>(
-    ReplaceCardDeliveryConfigKey,
-    {},
-  )
-
-  const replaceCardDeliveryConfig: ReplaceCardDeliveryConfig = {
-    ...defaultReplaceCardDeliveryConfig,
-    ...parsedDeliveryConfig,
-  }
+  const replaceCardDeliveryConfig = readReplaceCardDeliveryConfig()
 
   const custodialFirstSignupBlockedCountries = getRemoteConfigStringList(
     CustodialFirstSignupBlockedCountriesKey,
@@ -733,6 +803,11 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.cloudBundleStaleAfterMs,
   )
 
+  const incomingTransactionSplashMinSats = getRemoteConfigPositiveNumber(
+    IncomingTransactionSplashMinSatsKey,
+    defaultRemoteConfig.incomingTransactionSplashMinSats,
+  )
+
   return {
     deviceAccountEnabledRestAuth,
     balanceLimitToTriggerUpgradeModal,
@@ -752,8 +827,7 @@ const readRemoteConfig = (): RemoteConfig => {
     cardReplacementFeeUsd,
     cardUsdTransactionFeePercent,
     cardForeignTransactionFeePercent,
-    cardMaxOverdraftUsd,
-    cardLateRepaymentFeeUsd,
+    cardFeeScheduleEffectiveDate,
     replaceCardDeliveryConfig,
     sparkCompatibleWalletsUrl,
     cardInvestmentDepositBtcWalletId,
@@ -781,6 +855,7 @@ const readRemoteConfig = (): RemoteConfig => {
     feeRatesConfig,
     inactivityFeeEnabled,
     cloudBundleStaleAfterMs,
+    incomingTransactionSplashMinSats,
   }
 }
 

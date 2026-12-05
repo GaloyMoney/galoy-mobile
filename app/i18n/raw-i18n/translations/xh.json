@@ -2359,6 +2359,22 @@
     "invoiceAlreadyPaid": "Le invoyisi sele ihlawuliwe",
     "somethingWentWrong": "Ikhona into engahambi kakuhle",
     "priceUpdated": "Ixabiso litshintshile, ngoko izixa zihlaziyiwe. Zijonge ngaphambi kokuba uthumele.",
+    "priceMovedTitle": "Ixabiso litshintshile",
+    "priceMovedBody": "Ixabiso litshintshile, ngoko akukho nto ithunyelweyo. Jonga isixa esitsha uze utyibilize kwakhona.",
+    "priceMovedAction": "Jonga isixa esitsha",
+    "unpaidConversionTitle": "Intlawulo ayiphumelelanga",
+    "unpaidConversionBody": "Akukho nto ithunyelweyo. Iidola zakho ngoku zi-bitcoin kwi-wallet yakho ye-Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Akukho nto ithunyelweyo. Iidola zakho ziyabuyiselwa, kuthatyathwe iisenti ezimbalwa.",
+    "convertToDollars": "Guqula ube ziidola",
+    "balanceUpdated": "Isixa sitshintshile emva kokuba intlawulo ibalwe kwakhona.",
+    "feeUpdated": "Intlawulo itshintshile, ngoko izixa zihlaziyiwe.",
+    "sendAllKeepsMoving": "Ibhalansi yakho ibisoloko itshintsha, ngoko akukho nto ithunyelweyo. Zama kwakhona kamva kancinci.",
+    "sendAllFeeChanged": "Intlawulo itshintshile, ngoko akukho nto ithunyelweyo. Zama kwakhona kamva kancinci.",
+    "sendAllUnavailable": "Ukuthumela yonke ibhalansi yakho akufumaneki ngoku. Faka isixa endaweni yoko.",
+    "sendAllAddressCantReceive": "Le dilesi ayinakuyamkela yonke ibhalansi yakho. Faka isixa esincinci.",
+    "sendAllAddressMaximum": "Le dilesi ayinakuyamkela yonke ibhalansi yakho. Yamkela ukuya kuthi ga kwi-{maxAmount: string}.",
+    "sendAllBelowMinimum": "Emva kwentlawulo, isixa esishiyekileyo sokuthumela singaphantsi kobuncinci bale dilesi obungu-{minAmount: string}.",
+    "sendAllBalanceTooLow": "Ibhalansi yakho incinci kakhulu ukuhlawula intlawulo.",
     "paymentAlreadyAttempted": "Intlawulo sele izanyiwe.\n\nUkuba ufuna ukuthumela le ntlawulo kwakhona, qala ekuqaleni.",
     "paymentMayStillLand": "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
     "slideConfirming": "Iyaqinisekisa...",
@@ -2404,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Idilesi mhlawumbi ilungile. Zama kwakhona kungekudala, okanye ucele umamkeli akunike i-invoice ye-LN okanye idilesi ye-BTC.",
     "selfPaymentError": "{lnAddress: string} yeyakho {bankName: string} idilesi.",
     "selfPaymentAdvice": "Ukuba ufuna ukuthumela imali kwenye iakhawunti yakho, ungasebenzisa i-invoyisi, i-LN okanye idilesi ye-BTC endaweni yoko.",
+    "ownOnchainAddress": "Le yidilesi yesipaji sakho. Awungekhe uzithumelele intlawulo ye-on-chain.",
     "lnAddressError": "Asikwazi ukufikelela kule dilesi yoMbane. Ukuba uqinisekile ukuba ikhona, ungazama kwakhona kamva.",
     "lnurlServiceError": "Asikwazanga ukuqhuba le khowudi. Isenokuba iphelelwe lixesha, okanye inkonzo ayifumaneki okwexeshana.",
     "lnAddressAdvice": "Qiniseka ukuba upelo luchanekile okanye cela umamkeli nge-invoyisi okanye idilesi ye-BTC endaweni yoko.",
@@ -2434,8 +2451,14 @@
     "addAmount": "Yongeza isixa",
     "slideToSelectAmount": "Slaydisha ukukhetha isixa",
     "lowFunds": "Imali ayonelanga",
-    "amountExceed": "Imali idlula ibhalansi yakho {balance: string}",
+    "amountExceed": "Igqitha ibhalansi efumanekayo",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
+    "amountExceedsLimitUpgrade": "Imali idlula umda wakho wosuku oseleyo we-{limit: string}. Ukwandisa umda wakho, <link>Phucula</link>",
+    "amountExceedsLimitSupport": "Imali idlula umda wakho wosuku oseleyo we-{limit: string}. Ukwandisa umda wakho, <link>Qhagamshelana nenkxaso</link>",
+    "exceedsDailyLimit": "Idlula umda wakho wosuku",
+    "amountMaximum": "Ubuninzi: {maxAmount: string}",
+    "amountMinimum": "Ubuncinci: {minAmount: string}",
+    "errorLineHint": "Ibonisa iinkcukacha",
     "limitsUnavailable": "We couldn't check your daily limit. Try again in a moment.",
     "problemSheetTitle": "A small problem",
     "changeDestination": "Tshintsha indawo ekuyiwa kuyo",
@@ -2461,7 +2484,7 @@
     "lnurlInvoiceIncorrectAmount": "Iseva ye-lnurl iphendule nge-invoyisi ngexabiso elingachanekanga.",
     "highFeeSheet": {
       "title": "Isilumkiso semirhumo ephezulu!",
-      "body": "Umrhumo wakho ungama-50% okanye ngaphezulu kwesixa osithumelayo. Uqinisekile ukuba ufuna ukuqhubeka?",
+      "body": "Umrhumo wakho ungaphezulu kwe-25% yesixa osithumelayo. Uqinisekile ukuba ufuna ukuqhubeka?",
       "cancelPayment": "Rhoxisa intlawulo",
       "acceptFee": "Yamkela umrhumo"
     },
@@ -2488,8 +2511,8 @@
     "slow": "Elondolozayo",
     "recommended": "Okucetyiswayo",
     "walletOffline": "Isipaji sakho asikho kwi-intanethi. Nceda ujonge unxibelelwano lwakho uze uzame kwakhona.",
-    "sdkInsufficientFunds": "Imali ayonelanga kulo msebenzi.",
-    "sdkAmountTooLow": "Imali iphantsi kakhulu kumsebenzi we-on-chain.",
+    "sdkInsufficientFunds": "Imali ayonelanga",
+    "sdkAmountTooLow": "Iphantsi kakhulu kwi-on-chain",
     "sdkNetworkError": "Impazamo yenethiwekhi. Khawujonge unxibelelwano lwakho uze uzame kwakhona.",
     "sdkGenericError": "Ayikwazi ukuqikelela iintlawulo. Nceda uzame imali eyahlukileyo.",
     "onchainSelfPayment": "Le yidilesi yesipaji sakho. Awungekhe uzithumelele intlawulo ye-on-chain."
@@ -2572,7 +2595,23 @@
         "title": "Utshintsho lwamaxabiso",
         "description": "Izaziso malunga nexabiso le-Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Isikrini sentlawulo",
+    "incomingTransactionSplash": "Bonisa isikrini",
+    "splashMinimum": "Eyona mali incinci (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Ufumene",
+    "pendingOnchain": "Onchain elindileyo",
+    "note": "Inqaku",
+    "dontShowAgain": "Ungaphindi ukubonise oku",
+    "details": "Iinkcukacha",
+    "announcement": "Ufumene {amount}",
+    "tapToShow": "Cofa ukuze ubonise",
+    "announcementHidden": "Intlawulo ifunyenwe",
+    "announcementPending": "Onchain elindileyo, {amount}",
+    "toastOn": "Isikrini sentlawulo sivuliwe",
+    "toastOff": "Isikrini sentlawulo sivaliwe"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "I-akhawunti yakho inangaphezulu kwe-$5",
@@ -2805,6 +2844,7 @@
     "title": "Set {bankName: string} address",
     "mainTitle": "Khetha Idilesi ye-Lightning",
     "setLightningAddress": "Seta idilesi ye-Lightning",
+    "addressSet": "Idilesi ye-Lightning isetiwe",
     "Errors": {
       "tooShort": "Address must be at least 3 characters long",
       "tooLong": "Address must be at most 50 characters long",
@@ -2928,6 +2968,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Ukuqinisekisa idilesi yakho ye-imeyile, faka ikhowudi esisanda kukuthumela yona ku-{email: string}",
+    "emailVerified": "I-imeyile iqinisekisiwe",
     "success": "I-imeyile {email: string} iqinisekiswe ngempumelelo"
   },
   "EmailLoginInitiateScreen": {
@@ -3272,7 +3313,7 @@
       "emptyTransactions": "Akukho ntengiselwano okwangoku",
       "addFunds": "Yongeza imali",
       "transactionsTitle": "Iintengiselwano",
-      "title": "Ikhadi le-Visa",
+      "title": "Ikhadi le-Blink",
       "noCardAvailable": "Akukho zikhadi ezifumanekayo",
       "cardNotUsable": "Le khadi ayifumaneki ngokwangoku ukuze isebenze",
       "cardUpdateError": "Akukwazekanga ukuhlaziya isimo sekhadi"
@@ -3315,7 +3356,7 @@
     },
     "CardFeeSchedule": {
       "title": "Uludwe lweentlawulo zeKhadi leBlink",
-      "effectiveDate": "Iqala ngomhla woku-1 kuJulayi 2026",
+      "effectiveDate": "Iqala ukusebenza: {date}",
       "sections": {
         "cardFees": "Iintlawulo zekhadi",
         "transactionFees": "Iintlawulo zentengiselwano",
@@ -3324,8 +3365,7 @@
       "fees": {
         "annualFee": {
           "title": "Intlawulo yonyaka",
-          "subtitle": "Ixolelwe unyaka wokuqala ukususela kumhla wokukhutshwa kweKhadi",
-          "value": "{amount: string} / ngonyaka"
+          "subtitle": "iKhadi le-Blink alinayo intlawulo yonyaka"
         },
         "cardReplacement": {
           "title": "Ukutshintshwa kwekhadi"
@@ -3338,13 +3378,9 @@
           "title": "Intlawulo yentengiselwano yangaphandle",
           "subtitle": "Isetyenziswa kuyo yonke intengiselwano ngemali engeyodola yaseMelika"
         },
-        "maximumOverdraft": {
-          "title": "Ukubhatala ngaphezulu okuphezulu",
-          "subtitle": "Kufuneka kubuyiselwe kwiintsuku ezi-7"
-        },
-        "lateRepaymentFee": {
-          "title": "Intlawulo yokubuyisela kade",
-          "subtitle": "Ihlawuliswa ukuba ukubhatala ngaphezulu akubuyiselwanga kwiintsuku ezi-7"
+        "noOverdraft": {
+          "title": "Akuvumelekanga ukubhatala ngaphezulu",
+          "value": "Akusebenzi"
         }
       },
       "btcConversion": {
@@ -3352,16 +3388,12 @@
         "body": "Xa intengiselwano ifuna uguqulo lweBTC ukuya kwiUSD, uguqulo lwenziwa ngezinga lotshintshiselwano elikhoyo, elinokuquka umahluko obonisa iindleko zoguqulo."
       },
       "feesUpdateNotice": {
-        "text": "Iintlawulo zinokuhlaziywa ngamaxesha athile. IBlink iya kwazisa ubuncinane iintsuku ezingama-30 ngaphambi kokuba naluphi na utshintsho lweentlawulo luqalise ukusebenza, ngokuvumelana",
+        "text": "Umrhumo wobulungu beBlink Orange, ukuba ukhona, ngoweBlink kwaye awuyonxalenye yolu luhlu. Iintlawulo zekhadi zinokuhlaziywa ngamaxesha athile ngesaziso seentsuku ezingama-30 ubuncinane, ngokuvumelana",
         "linkText": "neSivumelwano soMniniKhadi"
       },
       "creditModeNotice": "Imowudi yeKredithi ayisebenzi okwangoku. Ukuba iMowudi yeKredithi iyavulwa, amazinga enzala asebenzayo, iintlawulo, kunye nokuchazwa kwamalungelo okubhatala kuya kunikwa ngaphambi kokuvulwa.",
       "additionalDetails": {
         "title": "Iinkcukacha ezongezelelweyo zeentlawulo",
-        "overdraft": {
-          "label": "Ukubhatala ngaphezulu",
-          "text": ". Kwiimeko ezithile, intengiselwano inokuvunywa ebangela ukuba iBhalansi yeKhadi lakho ihle ngaphantsi kweqanda. Ukubhatala ngaphezulu okuphezulu yi-{maxOverdraft: string}. Kufuneka ubuyisele ukubhatala ngaphezulu kwiintsuku ezi-7 ngokudlulisela imali eyongezelelweyo kwiBhalansi yeKhadi lakho."
-        },
         "foreignCurrency": {
           "label": "Imali yangaphandle",
           "text": ". Ukuba wenza intengiselwano ngemali yangaphandle, uthungelwano lwekhadi luyiguqula ibe yiUSD lusebenzisa iinkqubo zalo zoguqulo. Izinga ngomhla wokuqhutywa linokwahluka kumhla wentengiselwano."
@@ -3432,18 +3464,19 @@
       "termsAndConditions": "Imiqathango yemiqathango yekhadi",
       "privacyPolicy": "Umgaqo-nkqubo wobumfihlo bekhadi",
       "closeCardAccount": "Vala iakhawunti yekhadi",
-      "closeCardAccountDescription": "Vala ikhadi lakho le-Visa ngokusisigxina",
+      "closeCardAccountDescription": "Vala ikhadi lakho le-Blink ngokusisigxina",
       "addToAppleWallet": "Yongeza ku-Apple Wallet",
       "notificationToggleError": "Ayiphumelelanga ukuhlaziya izicwangciso zezaziso",
-      "closeCardWarning": "Esi senzo sisigxina. Ikhadi lakho le-Visa liya kurhoxiswa kwaye alinakuhlaziywa kwakhona.",
+      "closeCardWarning": "Esi senzo sisigxina. Ikhadi lakho le-Blink liya kurhoxiswa kwaye alinakuhlaziywa kwakhona.",
       "closeCardTypeClose": "Nceda uchwetheze \"{close}\" ukuqinisekisa",
       "closeCardClose": "vala",
       "closeCardFinalConfirmTitle": "Ukuqinisekisa Kokugqibela",
       "closeCardFinalConfirmMessage": "Uqinisekile ukuba ufuna ukuvala iakhawunti yakho yekhadi? Oku akunakubuyiselwa.",
       "closeCardPendingTransactions": "Uneetransekshini ezilindileyo. Nceda ulinde zide zigqitywe phambi kokuvala ikhadi lakho.",
-      "closeCardBalanceWarning": "Ikhadi lakho linebhalansi ye-{balance}. Nceda utsale imali yakho phambi kokuvala. Ngaba ufuna ukuqhubeka?",
+      "closeCardBalanceWarning": "Ikhadi lakho linebhalansi ye-{balance}. Nceda utsale imali yakho phambi kokuvala.",
+      "closeCardBalanceUnknown": "Asikwazanga ukujonga ibhalansi yekhadi lakho. Nceda uzame kwakhona emva kwexeshana.",
       "closeCardSuccessTitle": "Iakhawunti Yekhadi Ivaliwe",
-      "closeCardSuccessSubtitle": "Ikhadi lakho le-Visa livaliwe ngokusisigxina.",
+      "closeCardSuccessSubtitle": "Ikhadi lakho le-Blink livaliwe ngokusisigxina.",
       "closeCardSuccessButton": "Buyela eKhaya",
       "closeCardError": "Koyekile ukuvala iakhawunti yekhadi. Nceda uqhagamshelane nenkxaso."
     },
@@ -3454,7 +3487,25 @@
       "time": "Ixesha",
       "transactionId": "ID",
       "cardUsed": "Ikhadi elisetyenzisiweyo",
+      "cardUsedValue": "Ikhadi le-Blink •••• {lastFour}",
       "paymentMethod": "Indlela yokuhlawula",
+      "PaymentMethods": {
+        "contactless": "Ngaphandle kokuchukumisa",
+        "chip": "Itshiphu",
+        "swipe": "Ukutyibilikisa ikhadi",
+        "online": "Kwi-intanethi",
+        "other": "Okunye"
+      },
+      "declineReason": "Isizathu sokwaliwa",
+      "DeclineReasons": {
+        "insufficientFunds": "Imali ayonelanga",
+        "limitExceeded": "Umda wekhadi ufikelelwe",
+        "incorrectPin": "I-PIN engachanekanga",
+        "cardExpired": "Ikhadi liphelelwe lixesha",
+        "cardLocked": "Ikhadi limisiwe",
+        "suspectedFraud": "Kurhanelwa ubuqhophololo",
+        "other": "Kwaliwe yinethiwekhi yekhadi"
+      },
       "merchantInformation": "Ulwazi lomrhwebi",
       "merchant": "Umrhwebi",
       "category": "Udidi",
@@ -3474,7 +3525,7 @@
     },
     "PersonalDetails": {
       "title": "Iinkcukacha zobuqu",
-      "blinkVisaCardholder": "Umnini wekhadi ye-Blink Visa",
+      "blinkCardholder": "Umnini wekhadi le-Blink",
       "kycVerifiedInformation": "Ulwazi lwe-KYC oluqinisekisiweyo",
       "kycVerifiedDescription": "Igama lakho, umhla wokuzalwa nedilesi ziqinisekiswe ngenkqubo yethu ye-KYC. Ungalutshintsha ulwazi ngokuphinda inkqubo ye-KYC. Asiqinisekisi ukuvunywa.",
       "changeKycInformation": "Tshintsha ulwazi lwe-KYC",
@@ -3500,21 +3551,14 @@
     "AddToMobileWallet": {
       "title": "Yongeza kwisipaji sefowuni",
       "addYourCard": "Yongeza ikhadi lakho",
-      "addYourCardDescription": "Yongeza ikhadi lakho le-Blink Visa kwisipaji sefowuni ukuze uhlawule ngokukhawuleza nangokukhuselekileyo",
-      "addTo": "Yongeza ku",
-      "Benefits": {
-        "title": "Iinzuzo zesipaji sefowuni",
-        "contactless": "Intlawulo engachukumisiyo kwizigidi zeendawo",
-        "security": "Ukhuseleko oluphuculweyo ngokuqinisekisa i-biometric",
-        "noPhysicalCard": "Akukho mfuneko yokuthwala ikhadi lakho lokwenyani",
-        "worksLocked": "Iyasebenza nokuba ifowuni yakho itshixiwe"
-      }
+      "addYourCardDescription": "Yongeza ikhadi lakho le-Blink kwisipaji sefowuni ukuze uhlawule ngokukhawuleza nangokukhuselekileyo",
+      "addTo": "Yongeza ku"
     },
     "CardStatus": {
-      "title": "Ikhadi le-Visa",
+      "title": "Ikhadi le-Blink",
       "CardApproved": {
         "title": "Sivuyisana nawe!",
-        "subtitle": "Ikhadi lakho le-Blink Visa livuselelwe.",
+        "subtitle": "Ikhadi lakho le-Blink livuselelwe.",
         "buttonLabel": "Odola ikhadi lokwenyani",
         "buttonLabelDashboard": "Ideshibhodi"
       },
@@ -3554,7 +3598,20 @@
       "importantDescription": "Please ensure your address is accurate and complete.",
       "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
       "signatureRequired": "Signature may be required upon delivery",
-      "supportedRegions": "Address must be within supported shipping regions"
+      "supportedRegions": "Address must be within supported shipping regions",
+      "useKycAddress": "Sebenzisa idilesi ye-KYC njengedilesi yokuthumela",
+      "kycAddress": "Idilesi ye-KYC",
+      "PrivacyTip": {
+        "title": "Icebiso lobumfihlo",
+        "description": "Ikhadi liza kuthunyelwa kule dilesi kwimvulophu engabonakaliyo. Ukuze ube nobumfihlo obungakumbi, unokufuna ukulithumela kwidilesi engeyiyo eyasekhaya."
+      }
+    },
+    "Delivery": {
+      "courier": "Ukuhanjiswa ngumthunywa",
+      "snailMail": "Ukuthunyelwa ngeposi eqhelekileyo",
+      "snailMailUnavailable": "Ayithembeki ngokwaneleyo ukuba siyixhase",
+      "businessDays": "{day1}-{day2} iintsuku zomsebenzi",
+      "free": "SIMAHLA"
     },
     "PinScreens": {
       "common": {
@@ -3616,14 +3673,7 @@
       },
       "Delivery": {
         "title": "Khetha isantya sokuhanjiswa",
-        "subtitle": "Khetha ukuba ufuna ukufumana ikhadi lakho elitsha ngokukhawuleza kangakanani",
-        "standardDelivery": "Ukuhanjiswa okuqhelekileyo",
-        "expressDelivery": "Ukuhanjiswa okukhawulezayo",
-        "businessDays": "Iintsuku {day1}-{day2} zomsebenzi",
-        "free": "SIMAHLA",
-        "shippingAddress": "Idilesi yokuthumela",
-        "useRegisteredAddress": "Sebenzisa idilesi ebhalisiweyo njengeedilesi yokuthumela",
-        "chooseDeliverySpeed": "Khetha isantya sokuhanjiselwa"
+        "subtitle": "Khetha ukuba ufuna ukufumana ikhadi lakho elitsha ngokukhawuleza kangakanani"
       },
       "Confirm": {
         "title": "Phonononga isicelo sakho",
@@ -3632,24 +3682,15 @@
         "delivery": "Ukuhanjiswa",
         "submitRequest": "Ngenisa isicelo",
         "importantInformation": "Ulwazi olubalulekileyo",
+        "samePin": "Ikhadi lakho elitsha liya kuba nePIN efanayo",
         "issueType": "Isizathu",
         "deliveryTime": "Ixesha lokunikezela",
-        "shippingCost": "Iindleko zokuhanjiswa",
-        "DamagedInfo": {
-          "bullet1": "Ikhadi lakho langoku liya kuhlala lisebenza de kufike elitsha",
-          "bullet2": "Ikhadi lakho elitsha liya kuba nenombolo entsha yekhadi",
-          "bullet3": "Tshabalalisa ikhadi lakho elonakalisiweyo xa kufika elitsha"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Ikhadi lakho litshixiwe ukukhusela wena",
-          "bullet2": "Ikhadi lakho elitsha liya kuba nenombolo entsha yekhadi",
-          "bullet3": "Ikhadi lakho elidala liya kurhoxiswa ngokupheleleyo"
-        }
+        "shippingCost": "Iindleko zokuhanjiswa"
       },
       "Status": {
         "title": "Ikhadi lakho elitsha lisendleleni!",
         "subtitle": "Iodolo yokuhanjiswa kwekhadi lakho le-Blink ithunyelwe.",
-        "buttonLabel": "Ideshibhodi"
+        "buttonLabel": "Buyela kwideshibhodi"
       },
       "title": "Tshintsha ikhadi",
       "errors": {
@@ -3666,25 +3707,7 @@
       },
       "Shipping": {
         "title": "Odola ikhadi lakho elibonakalayo",
-        "subtitle": "Fumana ikhadi lakho le-Blink Visa lilayishwa kwidilesi yakho.",
-        "registeredAddress": "Idilesi ebhalisiweyo",
-        "useRegisteredAddress": "Sebenzisa idilesi ebhalisiweyo njengedilesi yokuhanjiswa",
-        "delivery": "Ukuhanjiswa",
-        "standardDelivery": "Ukuhanjiswa okuqhelekileyo",
-        "expressDelivery": "Ukuhanjiswa okukhawulezayo",
-        "businessDays": "{day1}-{day2} iintsuku zomsebenzi",
-        "free": "SIMAHLA",
-        "deliveryInformation": "Ulwazi lokuhanjiswa",
-        "bullet1": "Uya kufumana ulwazi lokulandela nge-imeyile",
-        "bullet2": "Inokusetyenziswa isayini xa kuhanjiswa",
-        "bullet3": "Ikhadi liya kuthunyelwa kwipakethe efihlakeleyo",
-        "bullet4": "Yenza ikhadi lakho lisebenze xa lifika",
-        "cardFeatures": "Iimpawu zekhadi",
-        "feature1": "Itekhnoloji yokuhlawula ngaphandle kokuchukumisa",
-        "feature2": "I-EMV chip yokhuseleko olungcono",
-        "feature3": "Umtya wemagnethi wokwamkelwa jikelele",
-        "feature4": "Igama lakho liya kufakwa ngombhalo ophakamileyo ekhadini",
-        "important": "Kubalulekile"
+        "delivery": "Ukuhanjiswa"
       },
       "Confirm": {
         "title": "Qinisekisa iodolo yakho",
@@ -3695,12 +3718,7 @@
         "deliveryTime": "Ixesha lokuhanjiswa",
         "shippingCost": "Iindleko zokuhanjiswa",
         "shippingAddress": "Idilesi yokuhanjiswa",
-        "placeOrder": "Beka iodolo",
-        "important": "Kubalulekile",
-        "bullet1": "Ikhadi lakho le-virtual liza kuhlala lisebenza ngexesha olinde ikhadi elibonakalayo",
-        "bullet2": "Kufuneka uvule ikhadi lakho elibonakalayo xa lifika",
-        "bullet3": "Omabini amakhadi aya kuba nenombolo efanayo kunye neenkcukacha",
-        "bullet4": "Idilesi yokuhanjiswa ayinakutshintshwa emva kokuba iodolo ithunyelwe"
+        "placeOrder": "Beka iodolo"
       },
       "errors": {
         "createFailed": "Ayiphumelelanga ukuodola ikhadi lakho lokwenyani. Nceda uzame kwakhona."
@@ -3710,9 +3728,7 @@
       "kycHeaderTitle": "Ukuqinisekisa",
       "CardSubscription": {
         "subscribeTitle": "Bhalisa",
-        "paymentTitle": "Intlawulo",
         "acceptButton": "Yamkela",
-        "payButton": "Qhubeka kwaye Uhlawule",
         "cardTitle": "Blink Orange",
         "free": "Simahla",
         "forNow": "okwangoku",
@@ -3722,20 +3738,11 @@
           "memberBenefits": "Ezinye izibonelelo zobulungu"
         },
         "status": {
-          "label": "Isimo",
           "specialOfferLabel": "Inikelo elikhethekileyo",
-          "paymentPending": "Intlawulo Ilindile",
           "firstYearFree": "Unyaka wokuqala simahla"
         },
         "renewalDate": {
           "label": "Umhla wokuhlaziya"
-        },
-        "agreement": {
-          "text": "Ndiyavuma",
-          "termsOfService": "Imimmiselo yoMsebenzi",
-          "privacyPolicy": "Umgaqo waBucala",
-          "cardholderAgreement": "Isivumelwano soMpathi weKhadi",
-          "and": "kunye"
         },
         "feeSchedule": {
           "text": "Ndiyiphengululile kwaye ndiyavuma",
@@ -3791,12 +3798,6 @@
           }
         },
         "buttonText": "Masiye"
-      },
-      "LoadingCard": {
-        "title": "Sisebenza kwikhadi lakho",
-        "subtitle": "Siza kukwazisa xa likulungele",
-        "codingBackend": "...ukubhala ikhowudi ye-backend",
-        "buttonText": "Kuhle"
       },
       "WelcomeInvest": {
         "welcomeMessage": {

@@ -219,6 +219,8 @@ export const useOnchainFeeTierOptions = ({
     feeTierErrorMessage: feeRail.errorMessage,
     isSelfPayment: feeRail.isSelfPayment,
     isFeeTierAmountTooLow: feeRail.isAmountTooLow,
+    feeTierSdkError: feeRail.sdkError,
+    feeTierSdkFailures: feeRail.sdkFailures,
     isQuotingFees,
     isQuotingFeesForNext,
     quoteFeesForNext,

@@ -22,6 +22,7 @@ import { getMainDefinition } from "@apollo/client/utilities"
 import { useAppConfig } from "@app/hooks"
 import { AccountRegistryProvider } from "@app/hooks/use-account-registry"
 import { useEffectiveLanguage } from "@app/hooks/use-effective-language"
+import { usePhoneLanguageSync } from "@app/hooks/use-phone-language-sync"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ensureLocaleLoaded } from "@app/i18n/lazy-locale-loader"
 import { getAppCheckToken } from "@app/screens/get-started-screen/use-device-token"
@@ -40,6 +41,7 @@ import { createCache } from "./cache"
 import { createPersistedCache, PersistedCache } from "./cache-persistence"
 import { useRealtimePriceQuery } from "./generated"
 import { createServerTimeLink } from "./server-time"
+import { sendFaultInjectionLinksFor } from "./send-fault-injection-link"
 import { HideAmountContainer } from "./hide-amount-component"
 import { IsAuthedContextProvider, useIsAuthed } from "./is-authed-context"
 import { LevelContainer } from "./level-component"
@@ -217,6 +219,10 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
        *  the backend later rejects for device clock skew can be told from a real failure. */
       const serverTimeLink = createServerTimeLink()
 
+      /** Dev builds against staging only: breaks custodial sends on the developer
+       *  screen's say, to try a lost outcome on a real backend. */
+      const sendFaultLinks = sendFaultInjectionLinksFor(appConfig.galoyInstance.id)
+
       const link = split(
         ({ query }) => {
           const definition = getMainDefinition(query)
@@ -233,6 +239,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
           appCheckLink,
           authLink,
           retry401ErrorLink,
+          ...sendFaultLinks,
           persistedQueryLink,
           httpLink,
         ]),
@@ -335,6 +342,7 @@ const MyPriceUpdates = () => {
 
 const LanguageSync = () => {
   const { language } = useEffectiveLanguage()
+  usePhoneLanguageSync()
 
   const userPreferredLocale = getLocaleFromLanguage(getLanguageFromString(language))
   const { locale, setLocale } = useI18nContext()

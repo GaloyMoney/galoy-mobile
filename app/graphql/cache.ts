@@ -80,6 +80,27 @@ export const createCache = () =>
       TxLastSeen: {
         keyFields: ["accountId"],
       },
+      CardTransaction: {
+        /** What blink-card added later. A transaction an older app cached lacks these,
+         *  which reads as unknown, so the cached list and details still show. */
+        fields: {
+          satsAmount: {
+            read: (value) => value ?? null,
+          },
+          btcRate: {
+            read: (value) => value ?? null,
+          },
+          cardLastFour: {
+            read: (value) => value ?? null,
+          },
+          paymentMethod: {
+            read: (value) => value ?? null,
+          },
+          declineReason: {
+            read: (value) => value ?? null,
+          },
+        },
+      },
       Card: {
         /** A card's limits and toggles come as whole lists without ids, so the latest
          *  list replaces the cached one, a lifted limit included. */

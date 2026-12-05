@@ -10,6 +10,14 @@ import theme from "@app/rne-theme/theme"
 
 loadLocale("en")
 
+let mockIsIos = false
+jest.mock("@app/utils/helper", () => ({
+  ...jest.requireActual("@app/utils/helper"),
+  get isIos() {
+    return mockIsIos
+  },
+}))
+
 describe("NoteInput and the screen reader", () => {
   beforeEach(() => {
     render(
@@ -118,5 +126,39 @@ describe("NoteInput with its own placeholder", () => {
 
     expect(input.props.placeholder).toBe("Add note")
     expect(input.props.maxLength).toBe(500)
+  })
+})
+
+/** iOS lays a single-line input out from its baseline, so a fixed line height pushes the
+ *  text below the field's centre; there the font's own metrics set the line. */
+describe("NoteInput text line", () => {
+  const renderNote = () =>
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" onChangeText={jest.fn()} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+  const inputStyle = () => StyleSheet.flatten(screen.getByTestId("add-note").props.style)
+
+  afterEach(() => {
+    mockIsIos = false
+  })
+
+  it("keeps a 20 line on Android", () => {
+    renderNote()
+
+    expect(inputStyle()).toEqual(
+      expect.objectContaining({ lineHeight: 20, paddingVertical: 0 }),
+    )
+  })
+
+  it("sets no line height on iOS", () => {
+    mockIsIos = true
+    renderNote()
+
+    expect(inputStyle().lineHeight).toBeUndefined()
+    expect(inputStyle().paddingVertical).toBe(0)
   })
 })

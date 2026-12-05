@@ -110,6 +110,7 @@ import { CardFeeScheduleScreen } from "@app/screens/card-screen/card-fee-schedul
 import {
   defaultHeaderBack,
   headerBackControl,
+  HeaderBackOverlay,
   suppressedHeaderBack,
 } from "@app/components/header-back-control/header-back-control"
 import { headerCloseControlOptions } from "@app/components/header-close-control"
@@ -136,7 +137,6 @@ import {
   WelcomeOnboardScreen,
   CardSubscriptionScreen,
   CardVerifyIdentityScreen,
-  LoadingCardScreen,
   WelcomeInvestScreen,
   SelectInvestScreen,
   TermSheetScreen,
@@ -324,7 +324,15 @@ const withOfflineGate = <P extends object>(Screen: React.ComponentType<P>) => {
 
 const ScanningQRCodeGated = withOfflineGate(ScanningQRCodeScreen)
 const SendBitcoinDestinationGated = withOfflineGate(SendBitcoinDestinationScreen)
-const SendBitcoinDetailsGated = withOfflineGate(SendBitcoinDetailsScreen)
+const SendBitcoinDetailsOfflineGated = withOfflineGate(SendBitcoinDetailsScreen)
+/** Outside the gate, so the offline notice that stands in for the screen keeps its arrow. */
+const SendBitcoinDetailsGated: React.FC<
+  React.ComponentProps<typeof SendBitcoinDetailsScreen>
+> = (props) => (
+  <HeaderBackOverlay>
+    <SendBitcoinDetailsOfflineGated {...props} />
+  </HeaderBackOverlay>
+)
 const MerchantSelectionGated = withOfflineGate(MerchantSelectionScreen)
 const ReceiveOfflineGated = withOfflineGate(ReceiveScreen)
 const ReceiveGated: React.FC = () => (
@@ -562,8 +570,9 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="sendBitcoinDetails"
         component={SendBitcoinDetailsGated}
-        // The screen leads with its own send icon and destination, so the bar stays bare.
-        options={{ title: "" }}
+        // The hero rises into the header's band, where a native header would take its
+        // touches, so the route draws the back arrow itself (HeaderBackOverlay).
+        options={{ headerShown: false }}
       />
       <RootNavigator.Screen
         name="merchantSelection"
@@ -1011,21 +1020,6 @@ export const RootStack = () => {
         component={CardVerifyIdentityScreen}
         options={{
           /** The design leaves this step untitled. */
-          title: "",
-          ...headerCloseControlOptions(),
-        }}
-      />
-      <RootNavigator.Screen
-        name="cardOnboardingPaymentScreen"
-        component={CardSubscriptionScreen}
-        options={{
-          title: LL.CardFlow.Onboarding.CardSubscription.paymentTitle(),
-        }}
-      />
-      <RootNavigator.Screen
-        name="cardOnboardingLoadingScreen"
-        component={LoadingCardScreen}
-        options={{
           title: "",
           ...headerCloseControlOptions(),
         }}
