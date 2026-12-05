@@ -22,11 +22,18 @@ jest.mock("react-native-reanimated", () => ({
 }))
 
 const mockPopToTop = jest.fn()
+let mockRouteParams: { paymentType?: string } | undefined
 
-// No navigator here: focus is mount.
+// No navigator here: focus is mount. The covered case runs on a real stack, in
+// send-bitcoin-pending-screen.stack.spec.tsx.
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
-  useNavigation: () => ({ popToTop: mockPopToTop }),
+  useNavigation: () => ({
+    popToTop: mockPopToTop,
+    isFocused: () => true,
+    addListener: () => () => {},
+  }),
+  useRoute: () => ({ params: mockRouteParams }),
   useFocusEffect: (callback: () => void | (() => void)) =>
     jest.requireActual<typeof import("react")>("react").useEffect(callback, [callback]),
 }))
@@ -52,6 +59,7 @@ describe("SendBitcoinPendingScreen", () => {
   beforeEach(() => {
     jest.useFakeTimers()
     mockPopToTop.mockClear()
+    mockRouteParams = undefined
   })
 
   afterEach(() => {
@@ -74,6 +82,19 @@ describe("SendBitcoinPendingScreen", () => {
     expect(
       screen.getByTestId("icon-lightning", { includeHiddenElements: true }),
     ).toBeTruthy()
+    expect(
+      screen.getByTestId("icon-qr-code", { includeHiddenElements: true }),
+    ).toBeTruthy()
+  })
+
+  it("joins the chain and QR chips for an on-chain send", () => {
+    mockRouteParams = { paymentType: "onchain" }
+    renderPending()
+
+    expect(screen.getByTestId("icon-chain", { includeHiddenElements: true })).toBeTruthy()
+    expect(
+      screen.queryByTestId("icon-lightning", { includeHiddenElements: true }),
+    ).toBeNull()
     expect(
       screen.getByTestId("icon-qr-code", { includeHiddenElements: true }),
     ).toBeTruthy()

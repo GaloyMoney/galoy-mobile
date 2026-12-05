@@ -79,7 +79,7 @@ import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
 import { useSendBalances } from "./hooks/use-send-wallets"
 import { useReviewErrorSheet } from "./hooks/use-review-error-sheet"
-import { PaymentSendExtraInfo } from "./payment-details/index.types"
+import { PaymentDetailType, PaymentSendExtraInfo } from "./payment-details/index.types"
 import { useReviewFeeText } from "./review/use-review-fee-text"
 import { usePaymentFailure } from "./review/use-payment-failure"
 import { useReviewQuote } from "./review/use-review-quote"
@@ -223,9 +223,12 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   )
 
   const resetToPending = React.useCallback(
-    () =>
+    (paymentType: PaymentDetailType) =>
       navigation.dispatch((state) => {
-        const routes = [{ name: "Primary" }, { name: "sendBitcoinPending" }]
+        const routes = [
+          { name: "Primary" },
+          { name: "sendBitcoinPending", params: { paymentType } },
+        ]
         return CommonActions.reset({
           ...state,
           routes,
@@ -450,13 +453,14 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
       /** Pending is not a success: no success haptic, no Sent, and no reset once the
        *  sender has left. A send queued for the mempool keeps the receipt's countdown; any
-       *  other pending send is a Lightning payment slower than it should be, and gets the
-       *  pending screen, which shows no receipt for a payment that may still fail. */
+       *  other pending send gets the pending screen, which shows no receipt for a payment
+       *  that may still fail. That is a Lightning payment slower than it should be, or an
+       *  on-chain one a retry found unconfirmed, which comes back with no estimate. */
       if (isMountedRef.current || isRouteLive()) {
         if (params.arrivalAtMempoolEstimate) {
           resetToCompleted(params)
         } else {
-          resetToPending()
+          resetToPending(paymentType)
         }
       }
       saveContact()

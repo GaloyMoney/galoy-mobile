@@ -874,6 +874,44 @@ describe("SendBitcoinConfirmationScreen", () => {
         "Primary",
         "sendBitcoinPending",
       ])
+      expect(resetRoutes()[1].params).toEqual({ paymentType: "lnurl" })
+    })
+
+    /** An earlier attempt of the same on-chain send that a retry finds unconfirmed comes
+     *  back PENDING with no estimate: it gets the pending screen, told the rail. */
+    it("tells the pending screen an on-chain send found unconfirmed is on-chain", async () => {
+      sendPaymentMock.mockResolvedValueOnce({ status: "PENDING" })
+
+      render(
+        <ContextForScreen>
+          <LightningLnURL
+            route={{
+              key: "sendBitcoinConfirmationScreen",
+              name: "sendBitcoinConfirmation",
+              params: {
+                paymentDetail:
+                  PaymentDetailsOnchain.createAmountOnchainPaymentDetails<WalletCurrency>(
+                    {
+                      address:
+                        "bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297",
+                      destinationSpecifiedAmount: toBtcMoneyAmount(10000),
+                      convertMoneyAmount: convertMoneyAmountMock,
+                      sendingWalletDescriptor: btcSendingWalletDescriptor,
+                    },
+                  ),
+              },
+            }}
+          />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {
+        fireEvent.press(screen.getByTestId("slider"))
+      })
+
+      const routes = resetRoutes()
+      expect(routes.map(({ name }) => name)).toEqual(["Primary", "sendBitcoinPending"])
+      expect(routes[1].params).toEqual({ paymentType: "onchain" })
     })
 
     it("keeps the receipt's mempool countdown for a send queued for the mempool", async () => {
