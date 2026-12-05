@@ -2552,8 +2552,8 @@ const en: BaseTranslation = {
       acceptFee: "Accept fee",
     },
     copiedDestination: "Copied destination to clipboard",
-    pendingPayment:
-      "The payment has been sent, but hasn't confirmed yet.\n\nIt's possible the payment will not confirm, in which case the funds will be returned to your account.",
+    pendingTitle: "Transaction pending",
+    pendingBody: "Give it a moment, it should go through soon.",
     copySuccessMessage: "Copy success message to clipboard",
     openSuccessUrl: "Open success URL in browser",
     copySecretMessage: "Copy secret message to clipboard",

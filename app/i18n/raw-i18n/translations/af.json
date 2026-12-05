@@ -2489,7 +2489,8 @@
       "acceptFee": "Aanvaar fooi"
     },
     "copiedDestination": "Bestemming na knipbord oorgedra",
-    "pendingPayment": "Die betaling is gestuur, maar is nog nie bevestig nie.\n\nDit is moontlik dat die betaling nie sal bevestig nie, in welke geval die fondse na jou rekening teruggestuur sal word.",
+    "pendingTitle": "Transaksie hangende",
+    "pendingBody": "Gee dit 'n oomblik, dit behoort binnekort deur te gaan.",
     "copySuccessMessage": "Kopieer suksesboodskap na knipbord",
     "openSuccessUrl": "Maak sukses-URL in blaaier oop",
     "copySecretMessage": "Kopieer geheime boodskap na knipbord",

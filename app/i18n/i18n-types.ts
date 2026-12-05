@@ -8024,11 +8024,13 @@ type RootTranslation = {
 		 */
 		copiedDestination: string
 		/**
-		 * T​h​e​ ​p​a​y​m​e​n​t​ ​h​a​s​ ​b​e​e​n​ ​s​e​n​t​,​ ​b​u​t​ ​h​a​s​n​'​t​ ​c​o​n​f​i​r​m​e​d​ ​y​e​t​.​
-	​
-	​I​t​'​s​ ​p​o​s​s​i​b​l​e​ ​t​h​e​ ​p​a​y​m​e​n​t​ ​w​i​l​l​ ​n​o​t​ ​c​o​n​f​i​r​m​,​ ​i​n​ ​w​h​i​c​h​ ​c​a​s​e​ ​t​h​e​ ​f​u​n​d​s​ ​w​i​l​l​ ​b​e​ ​r​e​t​u​r​n​e​d​ ​t​o​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
+		 * T​r​a​n​s​a​c​t​i​o​n​ ​p​e​n​d​i​n​g
 		 */
-		pendingPayment: string
+		pendingTitle: string
+		/**
+		 * G​i​v​e​ ​i​t​ ​a​ ​m​o​m​e​n​t​,​ ​i​t​ ​s​h​o​u​l​d​ ​g​o​ ​t​h​r​o​u​g​h​ ​s​o​o​n​.
+		 */
+		pendingBody: string
 		/**
 		 * C​o​p​y​ ​s​u​c​c​e​s​s​ ​m​e​s​s​a​g​e​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 		 */
@@ -22703,11 +22705,13 @@ export type TranslationFunctions = {
 		 */
 		copiedDestination: () => LocalizedString
 		/**
-		 * The payment has been sent, but hasn't confirmed yet.
-
-	It's possible the payment will not confirm, in which case the funds will be returned to your account.
+		 * Transaction pending
 		 */
-		pendingPayment: () => LocalizedString
+		pendingTitle: () => LocalizedString
+		/**
+		 * Give it a moment, it should go through soon.
+		 */
+		pendingBody: () => LocalizedString
 		/**
 		 * Copy success message to clipboard
 		 */

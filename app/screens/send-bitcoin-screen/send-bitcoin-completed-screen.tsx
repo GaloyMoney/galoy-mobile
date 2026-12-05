@@ -40,22 +40,16 @@ import { PaymentType } from "@blinkbitcoin/blink-client"
 import { PaymentDetailType } from "./payment-details/index.types"
 import { receiptDestination } from "./receipt-destination"
 
-type StatusProcessed = "SUCCESS" | "PENDING" | "QUEUED"
+type StatusProcessed = "SUCCESS" | "QUEUED"
 
 interface Props {
   route: RouteProp<RootStackParamList, "sendBitcoinCompleted">
 }
 
-const processStatus = ({
-  status,
-  arrivalAtMempoolEstimate,
-}: {
-  status: PaymentSendCompletedStatus
-  arrivalAtMempoolEstimate: number | undefined
-}): StatusProcessed => {
-  if (status === "SUCCESS") return "SUCCESS"
-  return arrivalAtMempoolEstimate ? "QUEUED" : "PENDING"
-}
+/** Only a send queued for the mempool arrives here pending: any other pending send goes
+ *  to the pending screen instead (blink-wip#2127). */
+const processStatus = (status: PaymentSendCompletedStatus): StatusProcessed =>
+  status === "SUCCESS" ? "SUCCESS" : "QUEUED"
 
 const formatPaymentType = ({
   blinkToBlinkLabel,
@@ -123,16 +117,12 @@ const SuccessIconComponent: React.FC<{
   arrivalAtMempoolEstimate: number | undefined
 }> = ({ status, arrivalAtMempoolEstimate }) => {
   const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
   const { LL, locale } = useI18nContext()
 
   const getStatusIcon = () => {
     const iconMap = {
       SUCCESS: () => <GaloyIcon name="payment-success" size={100} />,
       QUEUED: () => <GaloyIcon name="payment-pending" size={100} />,
-      PENDING: () => <GaloyIcon name="warning" color={colors.warning} size={100} />,
     }
     return iconMap[status]()
   }
@@ -148,7 +138,6 @@ const SuccessIconComponent: React.FC<{
             locale,
           ),
         }),
-      PENDING: () => LL.SendBitcoinScreen.pendingPayment(),
     }
     return textMap[status]()
   }
@@ -313,7 +302,7 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
   const { data } = useSettingsScreenQuery({ fetchPolicy: "cache-first" })
   const { successIconDuration } = useRemoteConfig()
 
-  const status = processStatus({ arrivalAtMempoolEstimate, status: statusRaw })
+  const status = processStatus(statusRaw)
   const usernameTitle = data?.me?.username || LL.common.blinkUser()
   const successActionMessage = useSuccessMessage(successAction, preimage)
   /** The Note shows the LNURL success action if present, otherwise the payment memo. */

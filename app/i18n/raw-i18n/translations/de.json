@@ -2489,7 +2489,8 @@
             "acceptFee": "Gebühr akzeptieren"
         },
         "copiedDestination": "Ziel in die Zwischenablage kopiert",
-        "pendingPayment": "Die Zahlung wurde abgeschickt, aber noch nicht bestätigt.\n\nEs ist möglich, dass die Zahlung nicht bestätigt wird. In diesem Fall wird das Geld auf Ihr Konto zurückgebucht.",
+        "pendingTitle": "Transaktion ausstehend",
+        "pendingBody": "Einen Moment noch, sie sollte bald durchgehen.",
         "copySuccessMessage": "Copy success message to clipboard",
         "openSuccessUrl": "Open success URL in browser",
         "copySecretMessage": "Copy secret message to clipboard",

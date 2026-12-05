@@ -2489,7 +2489,8 @@
       "acceptFee": "Yamkela umrhumo"
     },
     "copiedDestination": "Ikopishwe indawo ekuya kuyo kwibhodi eqhotyoshwayo",
-    "pendingPayment": "Intlawulo ithunyelwe, kodwa ayikaqinisekiswa okwangoku.\n\nKunokwenzeka ukuba intlawulo ayiqinisekiswa, kwimeko enjalo imali iya kubuyiselwa kwi-akhawunti yakho.",
+    "pendingTitle": "Utshintshiselwano lulindile",
+    "pendingBody": "Linda umzuzwana, kufuneka luphumelele kungekudala.",
     "copySuccessMessage": "Kopisha umyalezo wempumelelo kwibhodi eqhotyoshwayo",
     "openSuccessUrl": "Vula i-URL yempumelelo kwibhrawuza",
     "copySecretMessage": "Kopisha umyalezo oyimfihlo kwibhodi eqhotyoshwayo",

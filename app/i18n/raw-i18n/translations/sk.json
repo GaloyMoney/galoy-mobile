@@ -2489,7 +2489,8 @@
       "acceptFee": "Prijať poplatok"
     },
     "copiedDestination": "Cieľ bol skopírovaný do schránky",
-    "pendingPayment": "Platba bola odoslaná, ale ešte nie je potvrdená.\n\nJe možné, že platba nebude potvrdená, v takom prípade budú prostriedky vrátené na váš účet.",
+    "pendingTitle": "Transakcia čaká na potvrdenie",
+    "pendingBody": "Chvíľu strpenia, čoskoro by mala prejsť.",
     "copySuccessMessage": "Skopírovať správu do schránky",
     "openSuccessUrl": "Otvoriť URL adresu v prehliadači",
     "copySecretMessage": "Skopírovať tajnú správu do schránky",

@@ -2489,7 +2489,8 @@
       "acceptFee": "Accepter gebyr"
     },
     "copiedDestination": "Copied destination to clipboard",
-    "pendingPayment": "The payment has been sent, but hasn't confirmed yet.\n\nIt's possible the payment will not confirm, in which case the funds will be returned to your account.",
+    "pendingTitle": "Transaktion afventer",
+    "pendingBody": "Giv den et øjeblik, den burde gå igennem snart.",
     "copySuccessMessage": "Kopiér succesbesked til udklipsholder",
     "openSuccessUrl": "Åbn succes-URL i browser",
     "copySecretMessage": "Kopiér hemmelig besked til udklipsholder",

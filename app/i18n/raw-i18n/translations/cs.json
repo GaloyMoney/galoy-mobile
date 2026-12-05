@@ -2489,7 +2489,8 @@
       "acceptFee": "Přijmout poplatek"
     },
     "copiedDestination": "Cíl zkopírován do schránky",
-    "pendingPayment": "Platba byla odeslána, ale dosud nebyla potvrzena.\n\nJe možné, že platba nebude potvrzena a v takovém případě budou prostředky vráceny na váš účet.",
+    "pendingTitle": "Transakce čeká na potvrzení",
+    "pendingBody": "Chvíli strpení, brzy by měla projít.",
     "copySuccessMessage": "Zkopírovat zprávu o úspěchu do schránky",
     "openSuccessUrl": "Otevřít URL úspěchu v prohlížeči",
     "copySecretMessage": "Zkopírovat tajnou zprávu do schránky",
