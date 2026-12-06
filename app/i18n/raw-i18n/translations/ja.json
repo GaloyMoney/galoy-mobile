@@ -4176,7 +4176,13 @@
         "pickBackupTitle": "ウォレットを選択",
         "pickBackupDescription": "復元するバックアップを選択",
         "recognizePhraseTitle": "このバックアップフレーズに見覚えがありますか？",
-        "recognizePhraseBody": "他人から送られた単語は絶対に入力しないでください。"
+        "recognizePhraseBody": "他人から送られた単語は絶対に入力しないでください。",
+        "scanSeedQr": "SeedQRをスキャン",
+        "seedQrInvalid": "このSeedQRは有効なバックアップフレーズではありません。",
+        "seedQrOnly12Words": "Blinkで復元できるのは12単語のバックアップフレーズのみです。",
+        "seedQrNotSeedQr": "有効なSeedQRではありません。",
+        "seedQrUnreadable": "このSeedQRを読み取れませんでした。もう一度お試しください。",
+        "seedQrCameraFailed": "カメラを起動できませんでした。もう一度お試しください。"
     },
     "EmergencyRecovery": {
         "outageTitle": "オペレーターに接続できません",

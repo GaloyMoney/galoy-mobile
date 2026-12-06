@@ -4176,7 +4176,13 @@
     "pickBackupTitle": "Khetha isipaji",
     "pickBackupDescription": "Khetha ugcino lokubuyisela",
     "recognizePhraseTitle": "Ngaba uyayazi le binzana yokhuselo?",
-    "recognizePhraseBody": "Ungaze ufake amagama akuthunyelwe ngomnye umntu."
+    "recognizePhraseBody": "Ungaze ufake amagama akuthunyelwe ngomnye umntu.",
+    "scanSeedQr": "Skena i-SeedQR",
+    "seedQrInvalid": "Le SeedQR ayilobinzana lokugcina elisebenzayo.",
+    "seedQrOnly12Words": "I-Blink ibuyisela kuphela amabinzana okugcina anamagama ali-12.",
+    "seedQrNotSeedQr": "Le ayisiyo SeedQR esebenzayo.",
+    "seedQrUnreadable": "Ayikwazanga ukufunda le SeedQR. Zama kwakhona.",
+    "seedQrCameraFailed": "Ayikwazanga ukuqalisa ikhamera. Zama kwakhona."
   },
   "EmergencyRecovery": {
     "outageTitle": "Umqhubi akafikeleleki",

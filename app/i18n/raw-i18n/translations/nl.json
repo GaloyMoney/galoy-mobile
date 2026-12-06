@@ -4176,7 +4176,13 @@
     "pickBackupTitle": "Kies een wallet",
     "pickBackupDescription": "Kies een back-up om te herstellen",
     "recognizePhraseTitle": "Herken je deze back-upzin?",
-    "recognizePhraseBody": "Voer nooit woorden in die iemand anders je heeft gestuurd."
+    "recognizePhraseBody": "Voer nooit woorden in die iemand anders je heeft gestuurd.",
+    "scanSeedQr": "Scan SeedQR",
+    "seedQrInvalid": "Deze SeedQR is geen geldige back-upzin.",
+    "seedQrOnly12Words": "Blink herstelt alleen back-upzinnen van 12 woorden.",
+    "seedQrNotSeedQr": "Dit is geen geldige SeedQR.",
+    "seedQrUnreadable": "Kan deze SeedQR niet lezen. Probeer opnieuw.",
+    "seedQrCameraFailed": "Kan de camera niet starten. Probeer opnieuw."
   },
   "EmergencyRecovery": {
     "outageTitle": "Operator onbereikbaar",
