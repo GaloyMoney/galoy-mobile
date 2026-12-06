@@ -154,6 +154,43 @@ describe("headerBackControl", () => {
     expect(queryByLabelText(BACK_BUTTON_LABEL)).toBeNull()
   })
 
+  /* #4181: native-stack passes canGoBack false on the first screen of a stack with no
+   * stack behind it, where goBack() has nowhere to go. */
+  describe("on the first screen of a stack", () => {
+    const rootHeaderProps: NativeStackHeaderBackProps = { canGoBack: false }
+
+    it("renders the invisible placeholder instead of an arrow that does nothing", () => {
+      const element = headerBackControl()(rootHeaderProps)
+
+      expect((element as React.ReactElement).type).toBe(InvisibleBackButton)
+    })
+
+    it("keeps the arrow out of the accessibility tree", () => {
+      const { queryByLabelText } = renderHeaderLeft(headerBackControl()(rootHeaderProps))
+
+      expect(queryByLabelText(BACK_BUTTON_LABEL)).toBeNull()
+    })
+
+    it("keeps the arrow when the screen hands its own way out", async () => {
+      const onPress = jest.fn()
+      const { getByLabelText } = renderHeaderLeft(
+        headerBackControl({ onPress })(rootHeaderProps),
+      )
+
+      fireEvent.press(getByLabelText(BACK_BUTTON_LABEL))
+
+      await waitFor(() => expect(onPress).toHaveBeenCalledTimes(1))
+    })
+
+    it("still hides the arrow when the screen refuses a back press", () => {
+      const element = headerBackControl({ canGoBack: false, onPress: jest.fn() })(
+        rootHeaderProps,
+      )
+
+      expect((element as React.ReactElement).type).toBe(InvisibleBackButton)
+    })
+  })
+
   it("passes the header's own props through to the button", () => {
     const { getByLabelText } = renderHeaderLeft(
       headerBackControl()({ ...headerProps, label: "Settings" }),

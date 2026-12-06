@@ -96,13 +96,20 @@ export const HeaderBackButtonWithTheme = ({
  * leaves that fiber rendering fewer hooks than the previous pass, which throws "Rendered
  * fewer hooks than expected" and drops the whole navigation tree into the app-wide error
  * boundary (#4176).
+ *
+ * Two values decide whether the arrow shows, and both must agree (#4181): the screen's
+ * `canGoBack` (a screen that refuses a back press) and the `canGoBack` native-stack passes
+ * in `props`, which is false on the first screen of a stack with no stack behind it.
+ * There `navigation.goBack()` has nowhere to go, so a default arrow would do nothing. A
+ * screen that passes its own `onPress` keeps the arrow, since its exit does not rely on
+ * going back.
  */
 export const headerBackControl = ({
-  canGoBack = true,
+  canGoBack: screenAllowsBack = true,
   onPress,
 }: HeaderBackControlParams = {}) => {
   const HeaderBack = (props: NativeStackHeaderBackProps): React.ReactNode =>
-    canGoBack ? (
+    screenAllowsBack && (onPress !== undefined || props.canGoBack) ? (
       <HeaderBackButtonWithTheme {...props} onBack={onPress} />
     ) : (
       <InvisibleBackButton />
