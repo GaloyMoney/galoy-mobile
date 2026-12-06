@@ -95,6 +95,9 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
       primaryButtonAction: leave,
       dismissAction: leave,
       isRequired: true,
+      /** Raised on the lock screen itself, and the way out resets the stack, so it is
+       *  answered over the lock. */
+      showWhileLocked: true,
     })
   }
 

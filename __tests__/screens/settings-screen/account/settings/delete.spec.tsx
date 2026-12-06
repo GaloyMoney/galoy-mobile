@@ -458,6 +458,7 @@ describe("Delete", () => {
         text: "We may keep some records where the law requires it.",
         primaryButtonTitle: "Okay",
         isRequired: true,
+        showWhileLocked: true,
       })
     })
 

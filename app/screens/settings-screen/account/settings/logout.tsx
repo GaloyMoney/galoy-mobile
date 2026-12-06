@@ -65,6 +65,9 @@ export const LogOut = () => {
       primaryButtonAction: leave,
       dismissAction: leave,
       isRequired: true,
+      /** The session is over, and the way out resets the stack, so it is answered over a
+       *  lock that came up meanwhile rather than held behind it. */
+      showWhileLocked: true,
     })
   }
 

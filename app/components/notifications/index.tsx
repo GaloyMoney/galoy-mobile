@@ -44,10 +44,34 @@ type NotifyModalArgs = {
    * only informs or offers a remedy the screen still offers, and a relock drops it.
    */
   isRequired?: boolean
+  /**
+   * A message that may be answered over the app lock: the farewell of a session that has
+   * already ended, whose way out resets the stack to the gate or the landing screen and so
+   * does not depend on any screen being in front. Any other message raised while the lock
+   * is up comes from a screen under it, a request that landed after the relock, and is
+   * never shown there.
+   */
+  showWhileLocked?: boolean
 }
 
-/** A message in the queue, with the relocks that had happened when it was raised. */
-type QueuedModal = NotifyModalArgs & { id: number; lockCount: number }
+/** A message in the queue, with the relocks that had happened when it was raised and
+ *  whether one was up then. */
+type QueuedModal = NotifyModalArgs & {
+  id: number
+  lockCount: number
+  isRaisedUnderLock: boolean
+}
+
+/** Whether a lock the message may not be answered over is up: one that came up after it
+ *  was raised, or the one it was raised under. */
+const isHiddenByLock = (
+  notification: QueuedModal,
+  isLocked: boolean,
+  currentLockCount: number,
+) =>
+  isLocked &&
+  !notification.showWhileLocked &&
+  (notification.lockCount < currentLockCount || notification.isRaisedUnderLock)
 
 type NotifyCardArgs = {
   title: string
@@ -106,20 +130,28 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({
 
   const isUnderLock = useCallback(
     (notification: QueuedModal) =>
-      readIsAppLocked() && notification.lockCount < lockCountRef.current,
+      isHiddenByLock(notification, readIsAppLocked(), lockCountRef.current),
     [readIsAppLocked],
   )
 
+  /**
+   * A message raised while the lock is up is held like one the lock came up over: a
+   * required one is shown after the unlock, with its screen in front again, and any other
+   * one is not kept at all, as its remedy is still on the screen. Read without waiting for
+   * a commit, so a lock raised a moment ago already counts.
+   */
   const notifyModal = useCallback(
     (args: NotifyModalArgs) => {
+      const isRaisedUnderLock = readIsAppLocked()
+      if (isRaisedUnderLock && !args.isRequired && !args.showWhileLocked) return
       const id = nextModalIdRef.current
       nextModalIdRef.current += 1
       setModalNotifications((notifications) => [
         ...notifications,
-        { ...args, id, lockCount: lockCountRef.current },
+        { ...args, id, lockCount: lockCountRef.current, isRaisedUnderLock },
       ])
     },
-    [setModalNotifications],
+    [setModalNotifications, readIsAppLocked],
   )
 
   /**
@@ -133,7 +165,10 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({
     setClosingModalId(undefined)
     setModalNotifications((notifications) =>
       notifications.filter(
-        (notification) => notification.isRequired || notification.lockCount === lockCount,
+        (notification) =>
+          notification.isRequired ||
+          notification.showWhileLocked ||
+          notification.lockCount === lockCount,
       ),
     )
   }, [lockCount])
@@ -166,8 +201,10 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({
   const activeCard = cardNotifications[0]
   const activeNotification = modalNotifications.find(
     (notification) =>
-      (notification.isRequired || notification.lockCount === lockCount) &&
-      !(isAppLocked && notification.lockCount < lockCount),
+      (notification.isRequired ||
+        notification.showWhileLocked ||
+        notification.lockCount === lockCount) &&
+      !isHiddenByLock(notification, isAppLocked, lockCount),
   )
 
   /**

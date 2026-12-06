@@ -167,6 +167,7 @@ describe("LogOut", () => {
       text: "You can log back in at any time.",
       primaryButtonTitle: "Okay",
       isRequired: true,
+      showWhileLocked: true,
     })
     expect(mockRouteAfterLogout).not.toHaveBeenCalled()
 

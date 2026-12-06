@@ -173,6 +173,10 @@ export const Delete = () => {
           primaryButtonAction: leave,
           dismissAction: leave,
           isRequired: true,
+          /** The session is over, and the way out resets the stack (after a switch it does
+           *  nothing), so it is answered over a lock that came up meanwhile rather than
+           *  held behind it. */
+          showWhileLocked: true,
         })
       } else {
         /** The server can answer with neither a success nor a rejection, which reading the

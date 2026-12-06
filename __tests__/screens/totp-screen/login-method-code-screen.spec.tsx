@@ -380,6 +380,7 @@ describe("LoginMethodCodeScreen", () => {
         primaryButtonTitle: LL.Messages.okay(),
         isRequired: true,
       })
+      expect(mockNotifyModal.mock.calls[0][0].showWhileLocked).toBeUndefined()
       pressSuccessOk()
 
       expect(mockPopTo).toHaveBeenCalledWith("settings")

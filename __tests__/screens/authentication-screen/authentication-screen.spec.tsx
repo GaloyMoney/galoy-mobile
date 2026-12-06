@@ -422,6 +422,7 @@ describe("AuthenticationScreen", () => {
         text: "You can log back in at any time.",
         primaryButtonTitle: "Okay",
         isRequired: true,
+        showWhileLocked: true,
       })
       expect(mockReturnToGate).not.toHaveBeenCalled()
 

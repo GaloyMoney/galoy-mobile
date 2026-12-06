@@ -285,16 +285,67 @@ describe("NotificationsProvider pop-up", () => {
       expect(leave).toHaveBeenCalledTimes(1)
     })
 
-    /** The lock screen's own logout says goodbye from under the lock it raised over. */
-    it("shows a pop-up raised while the lock is up", () => {
-      render(
-        <App>
-          <Notifier messages={[message({ title: "You're logged out" })]} />
-        </App>,
-      )
-      relock()
+    /** A request a covered screen sent before the relock can land after it: what it raises
+     *  then is that screen's, and its way out would run with the lock in front. */
+    describe("a pop-up raised while the lock is up", () => {
+      const notifyUnderLock = (...messages: Message[]) => {
+        render(
+          <App>
+            <Notifier messages={messages} />
+          </App>,
+        )
+        relock()
+        fireEvent.press(screen.getByTestId("notify"))
+      }
 
-      fireEvent.press(screen.getByTestId("notify"))
+      it("holds a required one until the unlock and runs its way out once then", () => {
+        const leave = jest.fn()
+        notifyUnderLock(message({ isRequired: true, primaryButtonAction: leave }))
+
+        expect(screen.queryByText("Phone number confirmed")).toBeNull()
+
+        unlock()
+        expect(screen.getByText("Phone number confirmed")).toBeTruthy()
+        fireEvent.press(screen.getByTestId("primary-Okay"))
+        expect(leave).toHaveBeenCalledTimes(1)
+        expect(screen.queryByText("Phone number confirmed")).toBeNull()
+      })
+
+      it("does not keep one that only informs", () => {
+        const copy = jest.fn()
+        notifyUnderLock(
+          message({ title: "Couldn't open sharing", primaryButtonAction: copy }),
+        )
+
+        expect(screen.queryByText("Couldn't open sharing")).toBeNull()
+        unlock()
+        expect(screen.queryByText("Couldn't open sharing")).toBeNull()
+        expect(copy).not.toHaveBeenCalled()
+      })
+
+      /** The lock screen's own logout says goodbye from under the lock it raised over. */
+      it("shows one that may be answered over the lock, and runs its way out there", () => {
+        const leave = jest.fn()
+        notifyUnderLock(
+          message({
+            title: "You're logged out",
+            isRequired: true,
+            showWhileLocked: true,
+            primaryButtonAction: leave,
+          }),
+        )
+
+        expect(screen.getByText("You're logged out")).toBeTruthy()
+        fireEvent.press(screen.getByTestId("primary-Okay"))
+        expect(leave).toHaveBeenCalledTimes(1)
+      })
+    })
+
+    /** A farewell raised as a resume relock lands is not held behind it. */
+    it("keeps one that may be answered over the lock on the screen through a relock", () => {
+      notify(message({ title: "You're logged out", showWhileLocked: true }))
+
+      relock()
 
       expect(screen.getByText("You're logged out")).toBeTruthy()
     })

@@ -131,6 +131,8 @@ describe("PhoneRegistrationValidateScreen", () => {
       primaryButtonTitle: LL.Messages.okay(),
       isRequired: true,
     })
+    /** Held behind a lock it lands under, not shown over it: see the queue's spec. */
+    expect(success.showWhileLocked).toBeUndefined()
     success.primaryButtonAction()
     expect(mockPop).toHaveBeenCalledWith(2)
     expect(mockNavigate).not.toHaveBeenCalled()
