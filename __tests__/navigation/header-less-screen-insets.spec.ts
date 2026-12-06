@@ -125,6 +125,12 @@ const headerLessScreens = (): HeaderLessScreen[] => {
  * list may shrink but should not grow without a reason recorded here.
  */
 const HANDLES_ITS_OWN_INSETS = new Set([
+  // Send review runs edge to edge so the Sent glow can fill the screen; its stage pads
+  // the content clear of the system bars with useSafeAreaInsets.
+  "SendBitcoinConfirmationGated",
+  // Send amount step: HeaderBackOverlay pads its arrow row by insets.top and hands the
+  // screen that height, which the screen's scroll starts from.
+  "SendBitcoinDetailsGated",
   // Full-bleed camera preview; the controls read useSafeAreaInsets directly.
   "ScanningQRCodeGated",
   // Full-bleed detail sheet; reads useSafeAreaInsets directly.

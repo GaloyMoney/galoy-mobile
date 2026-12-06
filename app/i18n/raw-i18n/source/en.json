@@ -2316,15 +2316,57 @@
         "title": "Confirm Payment",
         "totalLabel": "Total:",
         "totalExceed": "Total exceeds your balance of {balance: string}",
+        "feeExceedsAmount": "The network fee is more than the amount you're sending",
         "maxFeeSelected": "This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made.",
         "invoiceAlreadyPaid": "This invoice has already been paid",
         "somethingWentWrong": "Something went wrong",
+        "priceUpdated": "The price moved, so the amounts were updated. Check them before you send.",
+        "priceMovedTitle": "The price changed",
+        "priceMovedBody": "The price moved, so nothing was sent. Check the new amount and slide again.",
+        "priceMovedAction": "Check new amount",
+        "unpaidConversionTitle": "Payment didn't go through",
+        "unpaidConversionBody": "Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet.",
+        "unpaidConversionConvertingBackBody": "Nothing was sent. Your dollars are being converted back, less a few cents.",
+        "convertToDollars": "Convert to dollars",
+        "balanceUpdated": "Amount has changed after fee was recalculated.",
+        "feeUpdated": "The fee changed, so the amounts were updated.",
+        "sendAllKeepsMoving": "Your balance kept changing, so nothing was sent. Try again in a moment.",
+        "sendAllFeeChanged": "The fee changed, so nothing was sent. Try again in a moment.",
+        "sendAllUnavailable": "Sending your whole balance isn't available right now. Enter an amount instead.",
+        "sendAllAddressCantReceive": "This address can't receive your whole balance. Enter a smaller amount.",
+        "sendAllAddressMaximum": "This address can't receive your whole balance. It takes up to {maxAmount: string}.",
+        "sendAllBelowMinimum": "After the fee, the amount left to send is below this address's minimum of {minAmount: string}.",
+        "sendAllBalanceTooLow": "Your balance is too small to cover the fee.",
         "paymentAlreadyAttempted": "Payment already attempted.\n\nIf you want to send this payment again, start from scratch.",
-        "slideToConfirm": "Slide to Confirm",
+        "paymentMayStillLand": "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
         "slideConfirming": "Confirming...",
+        "slideToSend": "Slide to send",
+        "calculatingFee": "Calculating fee…",
+        "sendProgress": {
+            "reviewing": "Reviewing",
+            "signing": "Signing",
+            "findingRoute": "Finding route",
+            "broadcasting": "Broadcasting",
+            "checkingDelivery": "Checking delivery",
+            "almostThere": "Almost there",
+            "anyTimeNow": "Any time now",
+            "hangTight": "Hang tight",
+            "stillOnItsWay": "Still on its way"
+        },
         "copiedDestination": "Copied destination to clipboard",
-        "lightningRecommended": "High fee! We recommend Lightning.",
-        "usdRemainderSweep": "Remaining {remaining: string} ({remainingSats: string}) will be converted to Bitcoin. USD minimum: {minimum: string}."
+        "lightningRecommended": "High fee. We recommend Lightning.",
+        "sending": "Sending",
+        "sent": "Sent",
+        "receipt": "Receipt",
+        "sentAnnouncement": "Sent, {amount: string}",
+        "fromBalance": "From Balance",
+        "details": "Details",
+        "changeAmount": "Change amount",
+        "tryAgain": "Try again",
+        "home": "Home",
+        "dustSweepSheetTitle": "Before you send",
+        "usdRemainderSweep": "Remaining {remaining: string} ({remainingSats: string}) will be converted to Bitcoin. USD minimum: {minimum: string}.",
+        "sendAnyway": "I checked my history, send anyway"
     },
     "SendBitcoinDestinationScreen": {
         "usernameNowAddress": "{bankName: string} usernames are now {bankName: string} addresses.",
@@ -2340,6 +2382,7 @@
         "destinationUnverifiableAdvice": "The address may well be fine. Try again in a moment, or ask the recipient for an LN invoice or BTC address instead.",
         "selfPaymentError": "{lnAddress: string} is your {bankName: string} address.",
         "selfPaymentAdvice": "If you want to send money to another account that you own, you can use an invoice, LN or BTC address instead.",
+        "ownOnchainAddress": "This is your own wallet's address. You can't send an on-chain payment to yourself.",
         "lnAddressError": "We can't reach this Lightning address. If you are sure it exists, you can try again later.",
         "lnurlServiceError": "We could not process this code. It may have expired, or the service may be temporarily unavailable.",
         "lnAddressAdvice": "Either make sure the spelling is right or ask the recipient for an invoice or BTC address instead.",
@@ -2367,8 +2410,22 @@
     "SendBitcoinScreen": {
         "willBeSentToMempoolBy": "Transaction should be submitted to mempool",
         "amount": "Amount",
-        "amountExceed": "Amount exceeds your balance of {balance: string}",
+        "addAmount": "Add amount",
+        "slideToSelectAmount": "Slide to select amount",
+        "lowFunds": "Low funds",
+        "amountExceed": "Exceeds available balance",
         "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
+        "amountExceedsLimitUpgrade": "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Upgrade</link>",
+        "amountExceedsLimitSupport": "Amount exceeds your remaining daily limit of {limit: string}. To increase your limit, <link>Contact support</link>",
+        "exceedsDailyLimit": "Exceeds your daily limit",
+        "amountMaximum": "{maxAmount: string} maximum",
+        "amountMinimum": "{minAmount: string} minimum",
+        "errorLineHint": "Shows the details",
+        "limitsUnavailable": "We couldn't check your daily limit. Try again in a moment.",
+        "problemSheetTitle": "A small problem",
+        "changeDestination": "Change destination",
+        "recipientUnreachableTitle": "Couldn't reach the recipient",
+        "recipientWrongAmountTitle": "Recipient sent the wrong amount",
         "upgradeAccountToIncreaseLimit": "Upgrade your account to increase your limit",
         "amountIsRequired": "Amount is required",
         "cost": "Cost",
@@ -2387,13 +2444,15 @@
         "title": "Send Bitcoin",
         "failedToFetchLnurlInvoice": "Failed to fetch lnurl invoice",
         "lnurlInvoiceIncorrectAmount": "The lnurl server responded with an invoice with an incorrect amount.",
-        "confirmFeesModal": {
+        "highFeeSheet": {
             "title": "High fee alert!",
-            "content": "Your fee is more than 50% bigger than the amount sent. Are you sure you want to proceed?\n\nTo reduce fees, ask the receiver to accept transaction via Lightning",
-            "confirmButton": "I'm 100% sure"
+            "body": "Your fee is more than 25% of the amount you're sending. Are you sure you want to proceed?",
+            "cancelPayment": "Cancel payment",
+            "acceptFee": "Accept fee"
         },
         "copiedDestination": "Copied destination to clipboard",
-        "pendingPayment": "The payment has been sent, but hasn't confirmed yet.\n\nIt's possible the payment will not confirm, in which case the funds will be returned to your account.",
+        "pendingTitle": "Transaction pending",
+        "pendingBody": "Give it a moment, it should go through soon.",
         "copySuccessMessage": "Copy success message to clipboard",
         "openSuccessUrl": "Open success URL in browser",
         "copySecretMessage": "Copy secret message to clipboard",
@@ -2415,10 +2474,11 @@
         "slow": "Economy",
         "recommended": "Recommended",
         "walletOffline": "Your wallet is offline. Please check your connection and try again.",
-        "sdkInsufficientFunds": "Not enough funds for this transaction.",
-        "sdkAmountTooLow": "Amount is too low for an on-chain transaction.",
+        "sdkInsufficientFunds": "Insufficient funds",
+        "sdkAmountTooLow": "Too low for on-chain",
         "sdkNetworkError": "Network error. Please check your connection and try again.",
-        "sdkGenericError": "Unable to estimate fees. Please try a different amount."
+        "sdkGenericError": "Unable to estimate fees. Please try a different amount.",
+        "onchainSelfPayment": "This is your own wallet's address. You can't send an on-chain payment to yourself."
     },
     "ApiScreen": {
         "keysGroupTitle": "API keys",
@@ -2536,7 +2596,23 @@
                 "title": "Price changes",
                 "description": "Notifications about the price of Bitcoin."
             }
-        }
+        },
+        "splashGroup": "Incoming transaction splash",
+        "incomingTransactionSplash": "Show splash screen",
+        "splashMinimum": "Minimum amount (SAT)"
+    },
+    "IncomingTransactionSplash": {
+        "youReceived": "You received",
+        "pendingOnchain": "Pending OnChain",
+        "note": "Note",
+        "dontShowAgain": "Don’t show me this again",
+        "details": "Details",
+        "announcement": "You received {amount: string}",
+        "tapToShow": "Tap to show",
+        "announcementHidden": "Payment received",
+        "announcementPending": "Pending OnChain, {amount: string}",
+        "toastOn": "Splash screen is on",
+        "toastOff": "Splash screen is off"
     },
     "AccountScreen": {
         "fundsMoreThan5Dollars": "Your account has more than $5",
@@ -2771,6 +2847,7 @@
         "title": "Set {bankName: string} address",
         "mainTitle": "Choose Lightning Address",
         "setLightningAddress": "Set Lightning address",
+        "addressSet": "Lightning address set",
         "Errors": {
             "tooShort": "Address must be at least 3 characters long",
             "tooLong": "Address must be at most 50 characters long",
@@ -2894,6 +2971,7 @@
     },
     "EmailRegistrationValidateScreen": {
         "header": "To confirm your email address, enter the code we just sent you on {email: string}",
+        "emailVerified": "Email verified",
         "success": "Email {email: string} confirmed successfully"
     },
     "EmailLoginInitiateScreen": {
@@ -2985,6 +3063,7 @@
         "note": "Note",
         "notification": "Notification",
         "ok": "OK",
+        "okay": "Okay",
         "or": "or",
         "openWallet": "Open Wallet",
         "onchain": "Onchain",
@@ -3162,6 +3241,14 @@
     "AmountInputButton": {
         "tapToSetAmount": "Set amount"
     },
+    "Accessibility": {
+        "balanceHidden": "Balance hidden",
+        "copy": "Copy",
+        "deleteKey": "Delete",
+        "revealBalanceHint": "Shows your balance on this screen",
+        "swapCurrencyHint": "Switches the currency you type the amount in",
+        "switchToWallet": "Switch to {wallet: string}"
+    },
     "AppUpdate": {
         "needToUpdateSupportMessage": "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
         "versionNotSupported": "This mobile version is no longer supported",
@@ -3257,7 +3344,7 @@
                 "setLimits": "Set limits",
                 "statements": "Statements"
             },
-            "title": "Visa card",
+            "title": "Blink Card",
             "addFunds": "Add funds",
             "transactionsTitle": "Transactions",
             "emptyTransactions": "No transactions yet",
@@ -3267,7 +3354,7 @@
         },
         "CardFeeSchedule": {
             "title": "Blink Card Fee Schedule",
-            "effectiveDate": "Effective July 1, 2026",
+            "effectiveDate": "Effective {date: string}",
             "sections": {
                 "cardFees": "Card fees",
                 "transactionFees": "Transaction fees",
@@ -3276,8 +3363,7 @@
             "fees": {
                 "annualFee": {
                     "title": "Annual fee",
-                    "subtitle": "Waived for the first year from the date of Card issuance",
-                    "value": "{amount: string} / year"
+                    "subtitle": "The Blink Card has no annual fee"
                 },
                 "cardReplacement": {
                     "title": "Card Replacement"
@@ -3290,13 +3376,9 @@
                     "title": "Foreign transaction fee",
                     "subtitle": "Applied to each transaction in a currency other than U.S. dollars"
                 },
-                "maximumOverdraft": {
-                    "title": "Maximum overdraft",
-                    "subtitle": "Must be repaid within 7 days"
-                },
-                "lateRepaymentFee": {
-                    "title": "Late Repayment Fee",
-                    "subtitle": "Charged if overdraft is not repaid within 7 days"
+                "noOverdraft": {
+                    "title": "No overdraft permitted",
+                    "value": "N/A"
                 }
             },
             "btcConversion": {
@@ -3304,16 +3386,12 @@
                 "body": "When a transaction requires conversion of BTC to USD, the conversion is executed at the prevailing exchange rate, which may include a spread reflecting the cost of conversion."
             },
             "feesUpdateNotice": {
-                "text": "Fees may be updated from time to time. Blink will provide at least 30 days' notice before any fee changes take effect, in accordance with the",
+                "text": "Blink Orange’s membership fee, if any, is Blink’s and is not part of this schedule. Card fees may be updated from time to time with at least 30 days’ notice, in accordance with the",
                 "linkText": "Cardholder Agreement"
             },
             "creditModeNotice": "Credit Mode is not currently active. If Credit Mode is activated, the applicable interest rates, fees, and billing rights disclosures will be provided before activation.",
             "additionalDetails": {
                 "title": "Additional fee details",
-                "overdraft": {
-                    "label": "Overdraft",
-                    "text": ". In certain circumstances, a transaction may be approved that causes your Card Balance to fall below zero. The maximum overdraft is {maxOverdraft: string}. You must repay the overdraft within 7 days by transferring additional funds to your Card Balance."
-                },
                 "foreignCurrency": {
                     "label": "Foreign currency",
                     "text": ". If you make a transaction in a foreign currency, the card network converts it to USD using its own conversion procedures. The rate on the processing date may differ from the transaction date."
@@ -3417,23 +3495,24 @@
             "termsAndConditions": "Card Terms & Conditions",
             "privacyPolicy": "Card Privacy Policy",
             "closeCardAccount": "Close card account",
-            "closeCardAccountDescription": "Permanently close your Visa card",
-            "closeCardWarning": "This action is permanent. Your Visa card will be canceled and cannot be reactivated.",
+            "closeCardAccountDescription": "Permanently close your Blink Card",
+            "closeCardWarning": "This action is permanent. Your Blink Card will be canceled and cannot be reactivated.",
             "closeCardTypeClose": "Please type \"{close}\" to confirm",
             "closeCardClose": "close",
             "closeCardFinalConfirmTitle": "Final Confirmation",
             "closeCardFinalConfirmMessage": "Are you sure you want to close your card account? This cannot be undone.",
             "closeCardPendingTransactions": "You have pending transactions. Please wait until they are settled before closing your card.",
-            "closeCardBalanceWarning": "Your card has a balance of {balance: string}. Please withdraw your funds before closing. Do you want to proceed anyway?",
+            "closeCardBalanceWarning": "Your card has a balance of {balance: string}. Please withdraw your funds before closing.",
+            "closeCardBalanceUnknown": "We couldn't check your card balance. Please try again in a moment.",
             "closeCardSuccessTitle": "Card Account Closed",
-            "closeCardSuccessSubtitle": "Your Visa card has been permanently closed.",
+            "closeCardSuccessSubtitle": "Your Blink Card has been permanently closed.",
             "closeCardSuccessButton": "Back to Home",
             "closeCardError": "Failed to close card account. Please contact support.",
             "notificationToggleError": "Failed to update notification settings"
         },
         "PersonalDetails": {
             "title": "Personal details",
-            "blinkVisaCardholder": "Blink Visa Cardholder",
+            "blinkCardholder": "Blink Cardholder",
             "kycVerifiedInformation": "KYC verified information",
             "kycVerifiedDescription": "Your name, date of birth and address are verified through our KYC process. You can change the information by redoing the KYC process. We don't guarantee an approval.",
             "changeKycInformation": "Change KYC information",
@@ -3459,21 +3538,14 @@
         "AddToMobileWallet": {
             "title": "Add to mobile wallet",
             "addYourCard": "Add your card",
-            "addYourCardDescription": "Add your Blink Visa card to your mobile wallet for quick and secure payments",
-            "addTo": "Add to",
-            "Benefits": {
-                "title": "Benefits of mobile wallet",
-                "contactless": "Contactless payments at millions of locations",
-                "security": "Enhanced security with biometric authentication",
-                "noPhysicalCard": "No need to carry your physical card",
-                "worksLocked": "Works even when your phone is locked"
-            }
+            "addYourCardDescription": "Add your Blink Card to your mobile wallet for quick and secure payments",
+            "addTo": "Add to"
         },
         "CardStatus": {
-            "title": "Visa card",
+            "title": "Blink Card",
             "CardApproved": {
                 "title": "Congratulations!",
-                "subtitle": "Your Blink Visa Card has been activated.",
+                "subtitle": "Your Blink Card has been activated.",
                 "buttonLabel": "Order physical card",
                 "buttonLabelDashboard": "Dashboard"
             },
@@ -3513,7 +3585,20 @@
             "importantDescription": "Please ensure your address is accurate and complete.",
             "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
             "signatureRequired": "Signature may be required upon delivery",
-            "supportedRegions": "Address must be within supported shipping regions"
+            "supportedRegions": "Address must be within supported shipping regions",
+            "useKycAddress": "Use KYC address as shipping address",
+            "kycAddress": "KYC address",
+            "PrivacyTip": {
+                "title": "Privacy tip",
+                "description": "Card will be sent to this address in a discreet envelope. For increased privacy, you may want to send it to a different address than your home."
+            }
+        },
+        "Delivery": {
+            "courier": "Courier delivery",
+            "snailMail": "Snail mail delivery",
+            "snailMailUnavailable": "Too unreliable to support",
+            "businessDays": "{day1}-{day2} business days",
+            "free": "FREE"
         },
         "TransactionDetails": {
             "title": "Transaction details",
@@ -3522,7 +3607,25 @@
             "time": "Time",
             "transactionId": "ID",
             "cardUsed": "Card used",
+            "cardUsedValue": "Blink Card •••• {lastFour: string}",
             "paymentMethod": "Payment method",
+            "PaymentMethods": {
+                "contactless": "Contactless",
+                "chip": "Chip",
+                "swipe": "Swipe",
+                "online": "Online",
+                "other": "Other"
+            },
+            "declineReason": "Decline reason",
+            "DeclineReasons": {
+                "insufficientFunds": "Insufficient funds",
+                "limitExceeded": "Card limit reached",
+                "incorrectPin": "Incorrect PIN",
+                "cardExpired": "Card expired",
+                "cardLocked": "Card frozen",
+                "suspectedFraud": "Suspected fraud",
+                "other": "Declined by the card network"
+            },
             "merchantInformation": "Merchant information",
             "merchant": "Merchant",
             "category": "Category",
@@ -3591,9 +3694,9 @@
                 "lostCard": "Lost card",
                 "lostCardDescription": "I misplaced my card and can't find it anywhere.",
                 "stolenCard": "Stolen card",
-                "stolenCardDescription": "I misplaced my card and can't find it anywhere.",
+                "stolenCardDescription": "My card was taken without permission.",
                 "damagedCard": "Damaged card",
-                "damagedCardDescription": "I misplaced my card and can't find it anywhere.",
+                "damagedCardDescription": "My card is physically damaged.",
                 "whatHappensNext": "What happens next?",
                 "bullet1": "Your current card will be frozen for security",
                 "bullet2": "A new card with different numbers will be issued",
@@ -3601,14 +3704,7 @@
             },
             "Delivery": {
                 "title": "Delivery options",
-                "subtitle": "Choose how you'd like to receive your replacement card.",
-                "standardDelivery": "Standard delivery",
-                "businessDays": "{day1}-{day2} business days",
-                "free": "FREE",
-                "expressDelivery": "Express delivery",
-                "shippingAddress": "Shipping address",
-                "useRegisteredAddress": "Use registered address as shipping address",
-                "chooseDeliverySpeed": "Choose delivery speed"
+                "subtitle": "Choose how you'd like to receive your replacement card."
             },
             "Confirm": {
                 "title": "Confirm replacement",
@@ -3619,22 +3715,13 @@
                 "deliveryTime": "Delivery time",
                 "shippingCost": "Shipping cost",
                 "importantInformation": "Important information",
-                "DamagedInfo": {
-                    "bullet1": "Your current card will remain active until the new one arrives",
-                    "bullet2": "Your new card will have a new card number",
-                    "bullet3": "Destroy your damaged card when the new one arrives"
-                },
-                "LostStolenInfo": {
-                    "bullet1": "Your card has been locked for your protection",
-                    "bullet2": "Your new card will have a new card number",
-                    "bullet3": "Your old card will be permanently canceled"
-                },
+                "samePin": "Your new card will have the same PIN number",
                 "submitRequest": "Submit request"
             },
             "Status": {
                 "title": "Your new card is on the way!",
                 "subtitle": "Order for delivery of your Blink Card has been submitted.",
-                "buttonLabel": "Dashboard"
+                "buttonLabel": "Back to dashboard"
             },
             "errors": {
                 "lockFailed": "Failed to lock your card. Please try again.",
@@ -3650,25 +3737,7 @@
             },
             "Shipping": {
                 "title": "Order your physical card",
-                "subtitle": "Get your Blink Visa card delivered to your address.",
-                "registeredAddress": "Registered address",
-                "useRegisteredAddress": "Use registered address as shipping address",
-                "delivery": "Delivery",
-                "standardDelivery": "Standard delivery",
-                "expressDelivery": "Express delivery",
-                "businessDays": "{day1}-{day2} business days",
-                "free": "FREE",
-                "deliveryInformation": "Delivery information",
-                "bullet1": "You'll receive tracking information via email",
-                "bullet2": "Signature may be required upon delivery",
-                "bullet3": "Card will be shipped in discreet packaging",
-                "bullet4": "Activate your card when it arrives",
-                "cardFeatures": "Card features",
-                "feature1": "Contactless payment technology",
-                "feature2": "EMV chip for enhanced security",
-                "feature3": "Magnetic stripe for universal acceptance",
-                "feature4": "Your name embossed on the card",
-                "important": "Important"
+                "delivery": "Delivery"
             },
             "Confirm": {
                 "title": "Confirm your order",
@@ -3679,12 +3748,7 @@
                 "deliveryTime": "Delivery time",
                 "shippingCost": "Shipping cost",
                 "shippingAddress": "Shipping address",
-                "placeOrder": "Place order",
-                "important": "Important",
-                "bullet1": "Your virtual card will remain active while you wait for the physical card",
-                "bullet2": "You'll need to activate your physical card when it arrives",
-                "bullet3": "Both cards will have the same card number and details",
-                "bullet4": "Shipping address cannot be changed after order is placed"
+                "placeOrder": "Place order"
             },
             "errors": {
                 "createFailed": "Failed to order your physical card. Please try again."
@@ -3695,68 +3759,75 @@
             "CardIntroducing": {
                 "title": "Introducing",
                 "cardInfo": {
-                    "bitcoinCard": "The Blink Visa card",
+                    "bitcoinCard": "The Blink Card",
                     "for": "for",
-                    "maximalist": "Bitcoin Maximalists"
+                    "bitcoiners": "Bitcoiners"
                 },
                 "buttonText": "Continue"
             },
             "CardDetails": {
-                "title": "Additional perks",
+                "title": "What’s included",
                 "features": {
-                    "accountManager": "Dedicated account manager",
-                    "support": "Priority support",
-                    "onchainDeposits": "50% back on transaction fees",
-                    "circularEconomies": "$100 to circular economies"
+                    "card": {
+                        "title": "Blink Card",
+                        "subtitle": "your Visa card, ready today"
+                    },
+                    "accountManager": {
+                        "title": "Personal account manager",
+                        "subtitle": "and priority support"
+                    },
+                    "onOffRamping": "On/Off ramping"
                 },
-                "andMore": "... and more coming in 2026",
+                "availableIn": "in {months:number} months",
+                "footnote": "Some features will be available within {months:number} months. The card is ready today.",
                 "buttonText": "Continue"
             },
             "WelcomeOnboard": {
                 "welcomeMessage": {
                     "title": "Welcome onboard",
-                    "subtitle": "To Blink Private",
+                    "subtitle": "To Blink Orange",
                     "paragraphs": {
-                        "body1": "Someone thought of you and suggested that we should invite you to Blink Private. Probably because you are an awesome Bitcoiner.",
-                        "body2": "Our goal for 2026 is to stuff the program with so much goodies that it will be obvious to renew next year."
+                        "body1": "Someone thought of you and suggested that we should invite you to Blink Orange. Probably because you are an awesome Bitcoiner.",
+                        "body2": "Blink Orange is the first tier of Blink’s membership for Bitcoiners, by invitation. The Blink Card and your personal account manager are two of the first services we offer — the rest we’re building through 2027."
                     }
                 },
                 "buttonText": "Let's go"
             },
             "CardSubscription": {
                 "subscribeTitle": "Subscribe",
-                "paymentTitle": "Payment",
                 "acceptButton": "Accept",
-                "payButton": "Continue & Pay",
-                "cardTitle": "Blink Private",
+                "cardTitle": "Blink Orange",
+                "free": "Free",
+                "forNow": "for now",
                 "perYear": "per year",
+                "freeBreakdown": {
+                    "card": "Blink Card",
+                    "memberBenefits": "Other member benefits"
+                },
                 "status": {
-                    "label": "Status",
                     "specialOfferLabel": "Special offer",
-                    "paymentPending": "Payment Pending",
                     "firstYearFree": "First year free"
                 },
                 "renewalDate": {
                     "label": "Renewal date"
                 },
-                "agreement": {
-                    "text": "I agree to the",
-                    "termsOfService": "Terms of Service",
-                    "privacyPolicy": "Privacy Policy",
-                    "cardholderAgreement": "Cardholder Agreement",
-                    "and": "and"
-                },
                 "feeSchedule": {
                     "text": "I have reviewed and agree to the",
                     "linkText": "Blink Card Fee Schedule"
                 },
-                "renew": "I understand my subscription will automatically renew in {months: number} months"
+                "renew": "I understand my subscription will automatically renew in {months: number} months",
+                "freeNotice": "I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice"
             },
-            "LoadingCard": {
-                "title": "We're working on your card",
-                "subtitle": "We'll notify you once it's here",
-                "codingBackend": "...coding the backend",
-                "buttonText": "Nice"
+            "CardVerifyIdentity": {
+                "title": "Verify your identity",
+                "description": "To activate your Blink Card, the card issuer must verify who you are (KYC). You will need:",
+                "requirements": {
+                    "governmentId": "A government-issued ID",
+                    "selfie": "A selfie / liveness check",
+                    "proofOfAddress": "Proof of address",
+                    "questions": "A few questions about you"
+                },
+                "buttonText": "Continue"
             },
             "WelcomeInvest": {
                 "welcomeMessage": {
@@ -3824,11 +3895,11 @@
                 "fields": {
                     "occupation": {
                         "label": "Occupation",
-                        "placeholder": "Select your occupation"
+                        "placeholder": "Select"
                     },
                     "annualSalaryRange": {
                         "label": "Annual salary",
-                        "placeholder": "Select your salary range"
+                        "placeholder": "Select salary"
                     },
                     "accountPurpose": {
                         "label": "Account purpose",
@@ -3839,7 +3910,6 @@
                         "placeholder": "Select your spending range"
                     }
                 },
-                "buttonText": "Submit application",
                 "select": "Select"
             },
             "Acknowledgement": {
@@ -3851,21 +3921,25 @@
                 },
                 "privacyAndTerms": {
                     "text": "I accept the",
-                    "privacyPolicyLinkText": "Issuer's Privacy Policy",
+                    "privacyPolicyLinkText": "Issuer’s Privacy Policy",
                     "and": ", and",
                     "cardTermsLinkText": "Blink Card Terms"
                 },
-                "certifyAccuracy": "I certify that the information I have provided is accurate and that I will abide by all the rules and requirements related to my Blink Visa Card",
-                "acknowledgeSolicitation": "I acknowledge that applying for the Blink Visa Card does not constitute unauthorized solicitation"
+                "certifyAccuracy": "I certify that the information I have provided is accurate and that I will abide by all the rules and requirements related to my Blink Card",
+                "acknowledgeSolicitation": "I acknowledge that applying for the Blink Card does not constitute unauthorized solicitation"
             },
             "CardPreapproved": {
-                "title": "You have been pre-approved for the Blink Visa card!",
+                "title": "Your Blink Card is ready!",
+                "subtitle": "You can now activate your card and start using it",
                 "buttonText": "Close"
+            },
+            "CardDeclined": {
+                "title": "We couldn't approve your card application",
+                "subtitle": "Your account manager will be in touch."
             },
             "CardProcessing": {
                 "title": "Processing your application",
-                "subtitle": "We will notify you once we are ready",
-                "buttonText": "Close"
+                "subtitle": "This can take up to a minute"
             }
         }
     },
@@ -3989,8 +4063,10 @@
         "migrationRequiredTitle": "Time to upgrade",
         "migrationRequiredBody": "It's time to migrate your custodial account to a non-custodial account.",
         "migrationRequiredForcedBody": "It's time to migrate your custodial account to a non-custodial account. It's required for regulatory reasons.\n\nNo need to worry, non-custodial will be better for you in the long term.",
+        "migrationRequiredForcedBodyLevelZero": "Blink is closing trial accounts. Move your balance to a non-custodial account. It only takes a few taps.",
         "migrationGateTitle": "Account not accessible",
         "migrationGateBody": "For regulatory reasons we cannot provide custodial accounts in your region. Transfer your funds to a non-custodial account with Blink by following the next steps or contact us at <link>{email}</link>",
+        "migrationGateBodyLevelZero": "Trial accounts are now closed. Your balance is safe. Move it to a non-custodial account by following the next steps, free and with no time limit, or contact us at <link>{email}</link>",
         "bitcoinBalance": "Bitcoin balance",
         "dollarBalance": "Dollar balance",
         "keepReceivingTitle": "Keep receiving as usual",
@@ -4047,17 +4123,22 @@
         "migrateNowModal": {
             "title": "Migrate now to a non-custodial account",
             "body": "You can no longer receive funds to your custodial account. Blink has discontinued custodial service in your region and this account will be inactivated by the end of {date: string}.\n\nMigrate now to a non-custodial account.",
+            "bodyLevelZero": "You can no longer receive funds to this trial account. Blink is closing trial accounts and this account will be inactivated by the end of {date: string}.\n\nMigrate now to a non-custodial account.",
             "migrateCta": "Migrate now"
         },
         "reminderBulletin": {
             "title": "Important",
             "body": "Move to a non-custodial account via guided migration, or withdraw, before {date: string}. Receiving stops {receiveStopsDate: string}.",
+            "bodySingleDate": "Move to a non-custodial account via guided migration, or withdraw, before {date: string} — everything moves in a few taps.",
+            "bodyLevelZero": "Move to a non-custodial account via guided migration, or withdraw, before {date: string}.",
             "bodyReceiveDisabled": "Receiving has stopped. Move to a non-custodial account via guided migration, or withdraw, before {date: string}.",
             "migrateCta": "Migrate"
         },
         "offboardBulletin": {
             "title": "Important",
-            "body": "Your account is registered in a region where we cannot offer accounts. Withdraw your funds before August 31. Receiving stops August 10."
+            "bodyTwoDates": "Blink cannot offer custodial accounts in your region. Withdraw your funds before {date: string} — free of any Blink charge. Receiving stops {receiveStopsDate: string}. If you believe your account has been affected in error, you can verify your current residence in the app.",
+            "bodySingleDate": "Blink cannot offer custodial accounts in your region. Withdraw your funds before {date: string} — free of any Blink charge. If you believe your account has been affected in error, you can verify your current residence in the app.",
+            "bodyReceiveOff": "Blink cannot offer custodial accounts in your region. Withdraw your funds before {date: string} — free of any Blink charge. Receiving is off. If you believe your account has been affected in error, you can verify your current residence in the app."
         },
         "contactSupport": {
             "title": "Contact support",
@@ -4126,6 +4207,8 @@
         "pasteFailed": "Couldn't read from clipboard. Please enter your backup phrase manually.",
         "enterWord": "Word",
         "invalidMnemonic": "Invalid backup phrase. Please check if the word order is correct.",
+        "invalidPhrase": "Invalid backup phrase. Please check if the word order is correct. Contact <link>Support</link> if problem persists.",
+        "invalidWord": "Invalid word, please check the spelling",
         "restoring": "Restoring your wallet...",
         "restoreSuccess": "Wallet restored successfully",
         "restoreFailed": "Failed to restore wallet. Please try again.",
@@ -4262,7 +4345,12 @@
         "belowMinimum": "Amount is below the minimum required for this payment. Try a larger amount.",
         "networkError": "Network connection problem. Check your connection and try again.",
         "invalidInput": "The payment details look invalid. Please review and try again.",
-        "generic": "The payment could not be completed. Try again in a moment, or use a smaller amount."
+        "generic": "The payment could not be completed. Try again in a moment, or use a smaller amount.",
+        "outcomeUnknown": "This payment may already have gone through. Check your transaction history before sending it again.",
+        "earlierConversionPending": "Your earlier transfer is still being confirmed. Try again in a few minutes.",
+        "earlierPaymentFound": "Your earlier payment to this destination already went through, for a different amount. Check it before sending again.",
+        "earlierConversionFound": "Your earlier transfer already went through, for a different amount. Check it in your transaction history before transferring again.",
+        "convertedMeanwhile": "A transfer of about this amount just went through. Check your balance before confirming this one again."
     },
     "SelfCustodialNetworkMismatch": {
         "toast": "This account was created on {network: string}. Switch to {network} to use it."

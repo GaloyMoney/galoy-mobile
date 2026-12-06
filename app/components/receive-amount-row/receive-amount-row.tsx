@@ -1,16 +1,13 @@
 import React, { useState } from "react"
 import { Pressable, View } from "react-native"
-import Animated from "react-native-reanimated"
-
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text } from "@rn-vui/themed"
 
 import { radius } from "@app/rne-theme/radius"
 import { AmountInputModal } from "@app/components/amount-input/amount-input-modal"
-import { useAlternatingSpin } from "@app/components/animations"
-import { CurrencyPill, useEqualPillWidth } from "@app/components/atomic/currency-pill"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { WalletCurrency } from "@app/graphql/generated"
+import { WalletSwitch } from "@app/components/wallet-switch"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
+import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
 import {
@@ -20,6 +17,9 @@ import {
   WalletOrDisplayCurrency,
 } from "@app/types/amounts"
 import { fonts } from "@app/rne-theme/fonts"
+import { haptics } from "@app/utils/haptics"
+
+export const RECEIVE_AMOUNT_ROW_TEST_ID = "receive-amount-row"
 
 type FormattedAmounts = { formattedPrimary: string; formattedSecondary: string }
 
@@ -80,18 +80,12 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
   disabled,
 }) => {
   const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
   const { LL } = useI18nContext()
+  const isSmallDevice = useIsSmallDevice()
   const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } =
     useDisplayCurrency()
   const [isPressed, setIsPressed] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth({
-    labels: { BTC: LL.common.bitcoin(), USD: LL.common.dollar() },
-  })
-  const { triggerSpin, spinStyle } = useAlternatingSpin()
 
   const { formattedPrimary, formattedSecondary } = formatAmounts({
     unitOfAccountAmount,
@@ -112,10 +106,21 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
 
   return (
     <>
-      <View style={[styles.container, isPressed && styles.pressedBg]}>
+      <View
+        testID={RECEIVE_AMOUNT_ROW_TEST_ID}
+        style={[
+          styles.container,
+          isSmallDevice && styles.containerCompact,
+          isPressed && styles.pressedBg,
+        ]}
+      >
         {disabled && <View pointerEvents="none" style={styles.disabledOverlay} />}
         <Pressable
-          style={[styles.amountSection, disabled && styles.textDisabled]}
+          style={[
+            styles.amountSection,
+            isSmallDevice && styles.sectionCompact,
+            disabled && styles.textDisabled,
+          ]}
           onPress={onPressAmount}
           onPressIn={() => setIsPressed(true)}
           onPressOut={() => setIsPressed(false)}
@@ -131,9 +136,9 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           ) : null}
         </Pressable>
         <Pressable
-          style={styles.walletSection}
+          style={[styles.walletSection, isSmallDevice && styles.sectionCompact]}
           onPress={() => {
-            triggerSpin()
+            haptics.select()
             onToggleWallet()
           }}
           onPressIn={() => setIsPressed(true)}
@@ -142,15 +147,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Toggle wallet"
         >
-          <Animated.View style={[spinStyle, !canToggleWallet && styles.iconHidden]}>
-            <GaloyIcon name="refresh" size={16} color={colors.textSecondary} />
-          </Animated.View>
-          <CurrencyPill
-            currency={walletCurrency}
-            containerSize="medium"
-            containerStyle={pillWidthStyle}
-            onLayout={onPillLayout(walletCurrency)}
-          />
+          <WalletSwitch currency={walletCurrency} canToggle={canToggleWallet} />
         </Pressable>
       </View>
       <AmountInputModal
@@ -173,6 +170,13 @@ const useStyles = makeStyles(({ colors }) => ({
     overflow: "hidden",
     backgroundColor: colors.surfaceInteractive,
   },
+  /** A short phone's row, the same 60 as the send wallet card. */
+  containerCompact: {
+    minHeight: 60,
+  },
+  sectionCompact: {
+    paddingVertical: 10,
+  },
   disabledOverlay: {
     position: "absolute",
     top: 0,
@@ -184,9 +188,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   textDisabled: {
     opacity: 0.5,
-  },
-  iconHidden: {
-    opacity: 0,
   },
   amountSection: {
     flex: 1,
@@ -215,7 +216,6 @@ const useStyles = makeStyles(({ colors }) => ({
   walletSection: {
     flexDirection: "row",
     alignItems: "center",
-    columnGap: 12,
     paddingHorizontal: 14,
     paddingVertical: 14,
   },

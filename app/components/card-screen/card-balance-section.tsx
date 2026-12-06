@@ -1,5 +1,5 @@
 import React from "react"
-import { TouchableOpacity, View } from "react-native"
+import { ActivityIndicator, TouchableOpacity, View } from "react-native"
 import { radius } from "@app/rne-theme/radius"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { Text, makeStyles } from "@rn-vui/themed"
@@ -7,14 +7,15 @@ import { Text, makeStyles } from "@rn-vui/themed"
 import { useI18nContext } from "@app/i18n/i18n-react"
 
 type CardBalanceSectionProps = {
-  balanceUsd: string
-  balanceSecondary: string
+  /** Undefined while the balance is not known, which shows a loader rather than a zero. */
+  balancePrimary: string | undefined
+  balanceSecondary: string | undefined
   isDisabled: boolean
   onAddFunds: () => void
 }
 
 export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
-  balanceUsd,
+  balancePrimary,
   balanceSecondary,
   isDisabled,
   onAddFunds,
@@ -22,16 +23,25 @@ export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
   const styles = useStyles()
   const { LL } = useI18nContext()
 
+  const isBalanceUnknown = balancePrimary === undefined
+
   return (
     <View style={styles.container}>
-      <View style={styles.balanceColumn}>
-        <Text type="p1" bold style={styles.balanceUsd}>
-          {balanceUsd}
-        </Text>
-        <Text type="p4" style={styles.balanceSecondary}>
-          {balanceSecondary}
-        </Text>
-      </View>
+      {isBalanceUnknown ? (
+        <ActivityIndicator
+          testID="card-balance-loading"
+          color={styles.primaryColor.color}
+        />
+      ) : (
+        <View style={styles.balanceColumn}>
+          <Text type="p1" bold style={styles.balancePrimary}>
+            {balancePrimary}
+          </Text>
+          <Text type="p4" style={styles.balanceSecondary}>
+            {balanceSecondary}
+          </Text>
+        </View>
+      )}
       <TouchableOpacity
         style={[styles.addFundsButton, isDisabled && styles.addFundsDisabled]}
         onPress={onAddFunds}
@@ -58,7 +68,7 @@ const useStyles = makeStyles(({ colors }) => ({
   balanceColumn: {
     flexDirection: "column",
   },
-  balanceUsd: {
+  balancePrimary: {
     color: colors.textOnBackground,
   },
   balanceSecondary: {

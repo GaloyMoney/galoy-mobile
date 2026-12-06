@@ -36,7 +36,8 @@ import ReceiveScreen from "@app/screens/receive-bitcoin-screen/receive-screen"
 import RedeemBitcoinDetailScreen from "@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen"
 import RedeemBitcoinResultScreen from "@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen"
 import SendBitcoinCompletedScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen"
-import SendBitcoinConfirmationScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen"
+import SendBitcoinPendingScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen"
+import { SendBitcoinConfirmationGated } from "@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-gated"
 import SendBitcoinDestinationScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen"
 import SendBitcoinDetailsScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-details-screen"
 import MerchantSelectionScreen from "@app/screens/send-bitcoin-screen/merchant-selection-screen"
@@ -110,6 +111,7 @@ import { CardFeeScheduleScreen } from "@app/screens/card-screen/card-fee-schedul
 import {
   defaultHeaderBack,
   headerBackControl,
+  HeaderBackOverlay,
   suppressedHeaderBack,
 } from "@app/components/header-back-control/header-back-control"
 import { headerCloseControlOptions } from "@app/components/header-close-control"
@@ -135,7 +137,7 @@ import {
   CardDetailsScreen as OnboardingCardDetailsScreen,
   WelcomeOnboardScreen,
   CardSubscriptionScreen,
-  LoadingCardScreen,
+  CardVerifyIdentityScreen,
   WelcomeInvestScreen,
   SelectInvestScreen,
   TermSheetScreen,
@@ -146,6 +148,7 @@ import {
   CardPersonalInformationScreen,
   CardAcknowledgementScreen,
   CardPreapprovedScreen,
+  CardDeclinedScreen,
   CardProcessingScreen,
   CardApprovedScreen,
 } from "@app/screens/card-screen/onboarding"
@@ -273,6 +276,15 @@ const renderTabBarLabel = ({ color, children }: { color: string; children: strin
   </RNText>
 )
 
+/** `headerBackVisible: false` hides only the native button, while the navigators here
+ *  also draw their own back through `headerLeft`, so a screen that offers only the close
+ *  button clears both. A null element leaves no left item for iOS 26 to wrap in a glass
+ *  capsule. The swipe and the hardware back are left as they are. */
+const noHeaderBack = {
+  headerBackVisible: false,
+  headerLeft: () => null,
+}
+
 /**
  * The swipe stays blocked for every entry: leaving by gesture is undirected, so the arrow is
  * the one deliberate way out, and only creation has anywhere to take it.
@@ -313,8 +325,15 @@ const withOfflineGate = <P extends object>(Screen: React.ComponentType<P>) => {
 
 const ScanningQRCodeGated = withOfflineGate(ScanningQRCodeScreen)
 const SendBitcoinDestinationGated = withOfflineGate(SendBitcoinDestinationScreen)
-const SendBitcoinDetailsGated = withOfflineGate(SendBitcoinDetailsScreen)
-const SendBitcoinConfirmationGated = withOfflineGate(SendBitcoinConfirmationScreen)
+const SendBitcoinDetailsOfflineGated = withOfflineGate(SendBitcoinDetailsScreen)
+/** Outside the gate, so the offline notice that stands in for the screen keeps its arrow. */
+const SendBitcoinDetailsGated: React.FC<
+  React.ComponentProps<typeof SendBitcoinDetailsScreen>
+> = (props) => (
+  <HeaderBackOverlay>
+    <SendBitcoinDetailsOfflineGated {...props} />
+  </HeaderBackOverlay>
+)
 const MerchantSelectionGated = withOfflineGate(MerchantSelectionScreen)
 const ReceiveOfflineGated = withOfflineGate(ReceiveScreen)
 const ReceiveGated: React.FC = () => (
@@ -552,7 +571,9 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="sendBitcoinDetails"
         component={SendBitcoinDetailsGated}
-        options={{ title: LL.SendBitcoinScreen.title() }}
+        // The hero rises into the header's band, where a native header would take its
+        // touches, so the route draws the back arrow itself (HeaderBackOverlay).
+        options={{ headerShown: false }}
       />
       <RootNavigator.Screen
         name="merchantSelection"
@@ -562,12 +583,23 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="sendBitcoinConfirmation"
         component={SendBitcoinConfirmationGated}
-        options={{ title: LL.SendBitcoinScreen.title() }}
+        // Headerless so the Sent glow can fill the screen; review draws its own back row.
+        options={{ headerShown: false }}
       />
       <RootNavigator.Screen
         name="sendBitcoinCompleted"
         component={SendBitcoinCompletedScreen}
-        options={{ title: LL.SendBitcoinScreen.title(), headerShown: false }}
+        options={({ route }) => ({
+          title: LL.SendBitcoinScreen.title(),
+          headerShown: false,
+          // Sent already played on review, so the receipt replaces it in one cut.
+          animation: route.params.hasShownSuccess ? "none" : "default",
+        })}
+      />
+      <RootNavigator.Screen
+        name="sendBitcoinPending"
+        component={SendBitcoinPendingScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
       />
       <RootNavigator.Screen
         name="receiveBitcoin"
@@ -976,27 +1008,24 @@ export const RootStack = () => {
         component={WelcomeOnboardScreen}
         options={{
           title: "",
+          ...noHeaderBack,
+          ...headerCloseControlOptions(),
         }}
       />
       <RootNavigator.Screen
         name="cardOnboardingSubscribeScreen"
         component={CardSubscriptionScreen}
         options={{
-          title: LL.CardFlow.Onboarding.CardSubscription.subscribeTitle(),
+          /** The screen sets its own title: the free offer has none. */
+          title: "",
           ...headerCloseControlOptions(),
         }}
       />
       <RootNavigator.Screen
-        name="cardOnboardingPaymentScreen"
-        component={CardSubscriptionScreen}
+        name="cardOnboardingVerifyIdentityScreen"
+        component={CardVerifyIdentityScreen}
         options={{
-          title: LL.CardFlow.Onboarding.CardSubscription.paymentTitle(),
-        }}
-      />
-      <RootNavigator.Screen
-        name="cardOnboardingLoadingScreen"
-        component={LoadingCardScreen}
-        options={{
+          /** The design leaves this step untitled. */
           title: "",
           ...headerCloseControlOptions(),
         }}
@@ -1007,9 +1036,7 @@ export const RootStack = () => {
         component={CardPersonalInformationScreen}
         options={{
           title: LL.CardFlow.Onboarding.PersonalInformation.title(),
-          // Suppresses the back button natively — an empty custom headerLeft item
-          // would still get the iOS 26 Liquid Glass capsule drawn around it.
-          headerBackVisible: false,
+          ...noHeaderBack,
           ...headerCloseControlOptions(),
         }}
       />
@@ -1025,9 +1052,8 @@ export const RootStack = () => {
         name="cardOnboardingProcessingScreen"
         component={CardProcessingScreen}
         options={{
-          title: "",
-          headerBackVisible: false,
-          ...headerCloseControlOptions(),
+          headerShown: false,
+          gestureEnabled: false,
         }}
       />
       <RootNavigator.Screen
@@ -1035,8 +1061,17 @@ export const RootStack = () => {
         component={CardPreapprovedScreen}
         options={{
           title: "",
-          headerBackVisible: false,
-          ...headerCloseControlOptions(),
+          ...noHeaderBack,
+          ...headerCloseControlOptions({ shouldPopTo: true }),
+        }}
+      />
+      <RootNavigator.Screen
+        name="cardOnboardingDeclinedScreen"
+        component={CardDeclinedScreen}
+        options={{
+          title: "",
+          ...noHeaderBack,
+          ...headerCloseControlOptions({ shouldPopTo: true }),
         }}
       />
       <RootNavigator.Screen

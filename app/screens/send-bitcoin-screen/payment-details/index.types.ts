@@ -4,6 +4,7 @@ import {
   IntraLedgerPaymentSendMutationHookResult,
   IntraLedgerUsdPaymentSendMutationHookResult,
   LnInvoicePaymentSendMutationHookResult,
+  LnInvoicePaymentSendAllMutationHookResult,
   LnNoAmountInvoicePaymentSendMutationHookResult,
   LnNoAmountUsdInvoicePaymentSendMutationHookResult,
   OnChainPaymentSendMutationHookResult,
@@ -13,6 +14,7 @@ import {
   PaymentSendResult,
   PayoutSpeed,
   useLnInvoiceFeeProbeMutation,
+  useLnInvoiceSendAllFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
   useLnNoAmountUsdInvoiceFeeProbeMutation,
   useLnUsdInvoiceFeeProbeMutation,
@@ -28,8 +30,10 @@ import {
   WalletAmount,
   WalletOrDisplayCurrency,
 } from "@app/types/amounts"
+import type { SendAttemptTarget } from "@app/types/send-attempt"
 import { PaymentType as SelfCustodialPaymentType } from "@app/types/transaction"
 import { WalletDescriptor } from "@app/types/wallets"
+import { FeeTierOption } from "@app/types/fee-tiers"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 export type ConvertMoneyAmount = <W extends WalletOrDisplayCurrency>(
@@ -54,20 +58,6 @@ export type ConvertMoneyAmount = <W extends WalletOrDisplayCurrency>(
  */
 export type IdempotencyKeyRef = { current?: string }
 
-/**
- * The attempts of a send that threw after dispatch without their payment turning up: the
- * payment hash of each invoice they paid, and when the first of them was made.
- */
-export type LostSend = { startedAtMs: number; paymentHashes: string[] }
-
-/**
- * Everything an attempt leaves behind for the next one, on one holder: the idempotency
- * key above, and the lost attempts to look for before anything is sent. Shared by every
- * rebuild the same way. The key alone starts over with a new amount or wallet; the lost
- * attempts survive either, since the payment that may have gone out is as real after it.
- */
-export type SendAttemptRef = IdempotencyKeyRef & { lostSend?: LostSend }
-
 export type BaseCreatePaymentDetailsParams<T extends WalletCurrency> = {
   convertMoneyAmount: ConvertMoneyAmount
   sendingWalletDescriptor: WalletDescriptor<T>
@@ -83,6 +73,10 @@ export type SetSendingWalletDescriptor<T extends WalletCurrency> = (
 export type GetFeeParams = {
   lnInvoiceFeeProbe: ReturnType<typeof useLnInvoiceFeeProbeMutation>["0"]
   lnNoAmountInvoiceFeeProbe: ReturnType<typeof useLnNoAmountInvoiceFeeProbeMutation>["0"]
+  lnInvoiceSendAllFeeProbe: ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>["0"]
+  /** A custodial wallet's balance as core has it now (sats for the Bitcoin wallet), or
+   *  undefined when it can't be read. Read for an LNURL send-all's quote. */
+  walletBalanceSats: (walletId: string) => Promise<number | undefined>
   lnNoAmountUsdInvoiceFeeProbe: ReturnType<
     typeof useLnNoAmountUsdInvoiceFeeProbeMutation
   >["0"]
@@ -97,10 +91,13 @@ export type GetFeeParams = {
 export type GetFee<T extends WalletCurrency> = (getFeeFns: GetFeeParams) => Promise<{
   amount?: WalletAmount<T> | null | undefined
   errors?: readonly GraphQlApplicationError[]
+  /** What the recipient gets, when the quote names it: a custodial send-all's amount. */
+  quotedAmount?: WalletAmount<T>
 }>
 
 export type SendPaymentMutationParams = {
   lnInvoicePaymentSend: LnInvoicePaymentSendMutationHookResult["0"]
+  lnInvoicePaymentSendAll: LnInvoicePaymentSendAllMutationHookResult["0"]
   lnNoAmountInvoicePaymentSend: LnNoAmountInvoicePaymentSendMutationHookResult["0"]
   lnNoAmountUsdInvoicePaymentSend: LnNoAmountUsdInvoicePaymentSendMutationHookResult["0"]
   onChainPaymentSend: OnChainPaymentSendMutationHookResult["0"]
@@ -120,10 +117,25 @@ export type SendPaymentMutation = (
   extraInfo?: PaymentSendExtraInfo
 }>
 
+/** What the self-custodial SDK says went out: the amount that reached the recipient and
+ *  the fee, in sats. */
+export type PaymentSettled = { amountSats: number; feeSats: number }
+
 export type PaymentSendExtraInfo = {
   arrivalAtMempoolEstimate?: number
   preimage?: string | null
   successAction?: LNURLPaySuccessAction
+  /** A self-custodial send found that an earlier attempt to the destination paid, for
+   *  another amount: that payment's id, for the sender to look at. It is not this send. */
+  earlierPaymentId?: string
+  /** A self-custodial send whose outcome could not be checked: the sender is pointed at
+   *  their history. */
+  checkHistory?: boolean
+  /** ...and, when their history is what can answer it, lets them send to the destination
+   *  again once they have checked. */
+  sendAnyway?: () => void
+  /** Set for a send whose fee came out of the amount, where review only had a quote. */
+  settled?: PaymentSettled
 }
 
 export type SetAmount<T extends WalletCurrency> = (
@@ -146,14 +158,16 @@ export type SetPayoutSpeed<T extends WalletCurrency> = (
   payoutSpeed: PayoutSpeed,
 ) => PaymentDetail<T>
 
+export type PaymentDetailType =
+  | typeof PaymentType.Intraledger
+  | typeof PaymentType.Onchain
+  | typeof PaymentType.Lightning
+  | typeof PaymentType.Lnurl
+  | typeof SelfCustodialPaymentType.Spark
+
 type BasePaymentDetail<T extends WalletCurrency> = {
   memo?: string
-  paymentType:
-    | typeof PaymentType.Intraledger
-    | typeof PaymentType.Onchain
-    | typeof PaymentType.Lightning
-    | typeof PaymentType.Lnurl
-    | typeof SelfCustodialPaymentType.Spark
+  paymentType: PaymentDetailType
   destination: string
   sendingWalletDescriptor: WalletDescriptor<T>
   convertMoneyAmount: ConvertMoneyAmount
@@ -161,6 +175,19 @@ type BasePaymentDetail<T extends WalletCurrency> = {
   setSendingWalletDescriptor: SetSendingWalletDescriptor<T>
   canSendMax?: boolean
   isSendingMax?: boolean
+  /** The fee comes out of the amount sent, so the recipient gets the amount less the fee:
+   *  a send-all, or a dollar send to a Lightning address. */
+  isFeeIncluded?: boolean
+  /** The send checks the balance against review's quote, so review doesn't: a custodial
+   *  Lightning send-all, which core refuses unless the balance is the quote's amount plus
+   *  its fee. */
+  isBalanceCheckedBySend?: boolean
+  /** The invoice the last send paid, when the detail's own `paymentRequest` isn't it: an
+   *  LNURL send-all pays invoice #2 from its quote. */
+  sentPaymentRequest?: () => string | undefined
+  /** The success action of the invoice the last send paid, read with `sentPaymentRequest`:
+   *  an LNURL send-all's lives in its quote, not on the detail. */
+  sentSuccessAction?: () => LNURLPaySuccessAction | undefined
   setMemo?: SetMemo<T>
   canSetMemo: boolean
   setAmount?: SetAmount<T>
@@ -170,6 +197,13 @@ type BasePaymentDetail<T extends WalletCurrency> = {
   sendPaymentMutation?: SendPaymentMutation
   canSendPayment: boolean
   idempotencyKeyRef?: IdempotencyKeyRef
+  /**
+   * What finds this custodial send in the wallet's history should its outcome be lost,
+   * read as it goes out: an LNURL send-all knows the invoice it pays only then. Left out
+   * of a self-custodial send, which guards itself. A send that answers nothing could
+   * never be looked for, so it does not go out.
+   */
+  sendAttemptTarget?: () => SendAttemptTarget | undefined
   destinationSpecifiedAmount?: BtcMoneyAmount
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency> // destinationSpecifiedAmount if the invoice has an amount, otherwise the amount that the user is denominating the payment in
   settlementAmount: WalletAmount<T> // the amount that will be subtracted from the sending wallet
@@ -208,6 +242,9 @@ export type PaymentDetailSetSuccessAction<T extends WalletCurrency> = {
 export type PaymentDetailSetPayoutSpeed<T extends WalletCurrency> = {
   setPayoutSpeed?: SetPayoutSpeed<T>
   payoutSpeed?: PayoutSpeed
+  /** Self-custodial on-chain only: the tier the fee was quoted and the send is made on.
+   *  Read-only, for the review screen; changing it means rebuilding the detail. */
+  feeTier?: FeeTierOption
 }
 
 /**

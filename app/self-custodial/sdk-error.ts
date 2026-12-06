@@ -9,7 +9,44 @@ export const SelfCustodialErrorCode = {
   NetworkError: "sc_network_error",
   InvalidInput: "sc_invalid_input",
   Generic: "sc_generic",
+  /** Not from the SDK: a send threw after dispatch and nothing can tell whether it paid,
+   *  so the app refuses to send it again until the sender has checked their history. */
+  OutcomeUnknown: "sc_outcome_unknown",
+  /** Not from the SDK: an earlier attempt to the destination turned out to have paid,
+   *  for another amount, so nothing was sent this time and the sender is shown it. */
+  EarlierPaymentFound: "sc_earlier_payment_found",
+  /** Not from the SDK: a send-all quoted again at the slide moved what arrives by the
+   *  ruled margin since review, so nothing was sent and review quotes it again
+   *  (blink-wip#2048 E4). */
+  QuoteMoved: "sc_quote_moved",
+  /** Not from the SDK: a dollar send-all would spend other USDB than review showed, as
+   *  the balance moved since, so nothing was sent and review quotes it again
+   *  (blink-wip#2426). */
+  BalanceMoved: "sc_balance_moved",
+  /** Not from the SDK: a dollar send converted its dollars and then did not pay, and the
+   *  sats stay in the Bitcoin wallet (blink-wip#2426 R6). */
+  ConvertedNotSent: "sc_converted_not_sent",
+  /** As `ConvertedNotSent`, with stable balance on: the SDK turns the sats back into
+   *  dollars, less the conversion's cost. */
+  ConvertedNotSentConvertingBack: "sc_converted_not_sent_converting_back",
 } as const
+
+/** Thrown before a send-all goes out when its fresh quote moved since review. */
+export class QuoteMovedError extends Error {
+  constructor(message = "The send-all's quote moved since review") {
+    super(message)
+    this.name = "QuoteMovedError"
+  }
+}
+
+/** A moved quote whose balance moved, not its price: a dollar send-all that would spend
+ *  other USDB than review showed. */
+export class BalanceMovedError extends QuoteMovedError {
+  constructor() {
+    super("The send-all's balance moved since review")
+    this.name = "BalanceMovedError"
+  }
+}
 
 export type SelfCustodialErrorCode =
   (typeof SelfCustodialErrorCode)[keyof typeof SelfCustodialErrorCode]
@@ -80,6 +117,8 @@ const readStringInner = (err: unknown): string | undefined => {
 }
 
 export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
+  if (err instanceof BalanceMovedError) return SelfCustodialErrorCode.BalanceMoved
+  if (err instanceof QuoteMovedError) return SelfCustodialErrorCode.QuoteMoved
   if (!SdkError.instanceOf(err)) return SelfCustodialErrorCode.Generic
   if (INNER_REFINEMENT_TAGS.has(err.tag)) {
     const inner = readStringInner(err)?.toLowerCase()

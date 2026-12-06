@@ -5,15 +5,27 @@ import { HomeAuthedDocument, PaymentSendResult } from "@app/graphql/generated"
 import { hasIdempotencyKey } from "@app/graphql/retry-policy"
 import { IdempotencyKeyRef } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import {
+  SendAttemptDraft,
+  SendAttemptRefusal,
+} from "@app/screens/send-bitcoin-screen/send-attempt"
+import {
   IDEMPOTENCY_KEY_UNAVAILABLE,
   useSendPayment,
 } from "@app/screens/send-bitcoin-screen/use-send-payment"
+import { GuardedSend, GuardSendParams, SendAnswer } from "@app/types/send-attempt"
 
-/** The nine payment mutations, by the key each one is handed to sendPaymentMutation under. */
+const mockGuardSend = jest.fn()
+
+jest.mock("@app/hooks/use-send-attempt-guard", () => ({
+  useSendAttemptGuard: () => mockGuardSend,
+}))
+
+/** The ten payment mutations, by the key each one is handed to sendPaymentMutation under. */
 const MUTATION_NAMES = [
   "intraLedgerPaymentSend",
   "intraLedgerUsdPaymentSend",
   "lnInvoicePaymentSend",
+  "lnInvoicePaymentSendAll",
   "lnNoAmountInvoicePaymentSend",
   "lnNoAmountUsdInvoicePaymentSend",
   "onChainPaymentSend",
@@ -27,7 +39,7 @@ type MutationOptions = { context?: { headers?: Record<string, string> } }
 const mockHookOptions: unknown[] = []
 const mockMutateFns: Record<string, jest.Mock> = {}
 
-// Spread the real module so every export the graph pulls in beyond these nine hooks
+// Spread the real module so every export the graph pulls in beyond these ten hooks
 // (PaymentSendResult, HomeAuthedDocument, the fee-probe hooks reached through
 // payment-details/index.types) keeps tracking codegen instead of silently becoming
 // undefined.
@@ -38,6 +50,7 @@ jest.mock("@app/graphql/generated", () => {
     intraLedgerPaymentSend: "useIntraLedgerPaymentSendMutation",
     intraLedgerUsdPaymentSend: "useIntraLedgerUsdPaymentSendMutation",
     lnInvoicePaymentSend: "useLnInvoicePaymentSendMutation",
+    lnInvoicePaymentSendAll: "useLnInvoicePaymentSendAllMutation",
     lnNoAmountInvoicePaymentSend: "useLnNoAmountInvoicePaymentSendMutation",
     lnNoAmountUsdInvoicePaymentSend: "useLnNoAmountUsdInvoicePaymentSendMutation",
     onChainPaymentSend: "useOnChainPaymentSendMutation",
@@ -70,7 +83,7 @@ const KEY_B = "22222222-2222-4222-8222-222222222222"
 // than as a confusing `undefined`.
 const KEY_C = "33333333-3333-4333-8333-333333333333"
 
-/** Drives every one of the nine mutations, the way a real payment detail drives one. */
+/** Drives every one of the ten mutations, the way a real payment detail drives one. */
 const sendAllMutations =
   (status: PaymentSendResult = PaymentSendResult.Success) =>
   async (fns: Record<string, (options: MutationOptions) => Promise<unknown>>) => {
@@ -240,6 +253,25 @@ describe("useSendPayment attempt gating", () => {
     expect(result.current.hasAttemptedSend).toBe(true)
   })
 
+  it("forgets an attempt that went nowhere, keeping its key for the next one", async () => {
+    const idempotencyKeyRef: IdempotencyKeyRef = {}
+    const { result } = renderHook(() =>
+      useSendPayment(sendAllMutations(PaymentSendResult.Failure), idempotencyKeyRef),
+    )
+    await invoke(result.current.sendPayment)
+    expect(result.current.hasAttemptedSend).toBe(true)
+
+    act(() => result.current.forgetAttempt())
+
+    expect(result.current.hasAttemptedSend).toBe(false)
+    expect(result.current.sendPayment).toBeDefined()
+    await invoke(result.current.sendPayment)
+    expect(randomUUIDMock).toHaveBeenCalledTimes(1)
+    expect(keysStampedOn("intraLedgerPaymentSend")).toEqual([KEY_A, KEY_A])
+    // A later attempt is sticky again until it, too, is forgotten.
+    expect(result.current.hasAttemptedSend).toBe(true)
+  })
+
   it("reopens the send after a thrown mutation, rethrows, and retries under the same key", async () => {
     // The ambiguous case: the request may have landed. A retry must be possible AND must
     // carry the original key, so a true duplicate comes back as a 409 the screen resolves.
@@ -298,7 +330,7 @@ describe("useSendPayment attempt gating", () => {
   })
 
   it("lets a mutation that bypasses Apollo send without stamping a key", async () => {
-    // The self-custodial rail drives its SDK directly and never touches the nine wrapped
+    // The self-custodial rail drives its SDK directly and never touches the ten wrapped
     // mutations, so nothing carries the header; the minted key is written to the ref and
     // goes unused. Replay protection on that rail is the SDK's own concern — this pins
     // that the new call shape neither breaks the rail nor pretends to cover it.
@@ -322,5 +354,208 @@ describe("useSendPayment attempt gating", () => {
     expect(sendResult).toEqual({ status: PaymentSendResult.Success })
     expect(result.current.hasAttemptedSend).toBe(true)
     expect(result.current.sendPayment).toBeUndefined()
+  })
+})
+
+describe("useSendPayment through the send guard", () => {
+  const DRAFT: SendAttemptDraft = {
+    destination: "alice",
+    target: { kind: "user", recipientWalletId: "wallet-alice", username: "alice" },
+    sendingWalletId: "wallet-btc",
+    request: { entered: "SAT:1000", settlement: "BTC:1000" },
+  }
+  const draftAttempt = () => DRAFT
+
+  type Guarded = GuardedSend<{ status: PaymentSendResult | null | undefined }>
+
+  /** A guard that answers `guarded` without sending, as one that held the send back. */
+  const guardAnswering = (guarded: Guarded) =>
+    mockGuardSend.mockImplementation(async () => guarded)
+
+  const sendingGuard = () =>
+    mockGuardSend.mockImplementation(async ({ send }: GuardSendParams<unknown>) => ({
+      kind: "sent",
+      result: await send(),
+    }))
+
+  const paymentFound = {
+    transactionId: "tx-earlier",
+    status: "SUCCESS" as const,
+    createdAt: 1_700_000_000,
+  }
+
+  beforeEach(() => {
+    mockGuardSend.mockReset()
+    Object.values(mockMutateFns).forEach((fn) => fn.mockClear())
+    randomUUIDMock.mockReset()
+    randomUUIDMock.mockReturnValue(KEY_A)
+  })
+
+  it("hands the guard the send on review under the key it went out with", async () => {
+    sendingGuard()
+    const { result } = renderHook(() =>
+      useSendPayment(sendAllMutations(), {}, draftAttempt),
+    )
+
+    await invoke(result.current.sendPayment)
+
+    expect(mockGuardSend).toHaveBeenCalledWith(
+      expect.objectContaining({ attempt: { ...DRAFT, idempotencyKey: KEY_A } }),
+    )
+    expect(keysStampedOn("intraLedgerPaymentSend")).toEqual([KEY_A])
+    expect(result.current.hasAttemptedSend).toBe(true)
+  })
+
+  const answers: [string, PaymentSendResult | null, SendAnswer][] = [
+    ["SUCCESS", PaymentSendResult.Success, SendAnswer.WentOut],
+    ["PENDING", PaymentSendResult.Pending, SendAnswer.WentOut],
+    ["FAILURE", PaymentSendResult.Failure, SendAnswer.DidNotGoOut],
+    ["ALREADY_PAID", PaymentSendResult.AlreadyPaid, SendAnswer.DidNotGoOut],
+    ["no status", null, SendAnswer.Unknown],
+  ]
+
+  answers.forEach(([label, status, answer]) => {
+    it(`tells the guard a send answered ${label} is ${answer}`, async () => {
+      sendingGuard()
+      const { result } = renderHook(() =>
+        useSendPayment(sendAllMutations(), {}, draftAttempt),
+      )
+      await invoke(result.current.sendPayment)
+
+      const [{ answerOf }] = mockGuardSend.mock.calls[0]
+      expect(answerOf({ status })).toBe(answer)
+    })
+  })
+
+  it("hands review the failure a send it let through answered with", async () => {
+    sendingGuard()
+    const sendFailing = async () => ({
+      status: PaymentSendResult.Failure,
+      errors: [
+        { __typename: "GraphQLApplicationError" as const, message: "Route not found" },
+      ],
+    })
+    const { result } = renderHook(() => useSendPayment(sendFailing, {}, draftAttempt))
+
+    const outcome = await invoke(result.current.sendPayment)
+
+    expect(outcome).toEqual({
+      status: PaymentSendResult.Failure,
+      errorsMessage: "Route not found",
+    })
+  })
+
+  it("reports the earlier payment of the same send as this send's outcome", async () => {
+    guardAnswering({ kind: "foundThisSend", payment: paymentFound })
+    const { result } = renderHook(() =>
+      useSendPayment(sendAllMutations(), {}, draftAttempt),
+    )
+
+    const outcome = await invoke(result.current.sendPayment)
+
+    expect(outcome).toEqual({
+      status: PaymentSendResult.Success,
+      transaction: { createdAt: paymentFound.createdAt },
+    })
+  })
+
+  it("reports an earlier payment still on its way as pending", async () => {
+    guardAnswering({
+      kind: "foundThisSend",
+      payment: { ...paymentFound, status: "PENDING" },
+    })
+    const { result } = renderHook(() =>
+      useSendPayment(sendAllMutations(), {}, draftAttempt),
+    )
+
+    const outcome = await invoke(result.current.sendPayment)
+
+    expect(outcome).toEqual(
+      expect.objectContaining({ status: PaymentSendResult.Pending }),
+    )
+  })
+
+  const refusals: [string, Guarded, object][] = [
+    [
+      "an earlier payment for another amount",
+      { kind: "foundEarlierPayment", payment: paymentFound },
+      {
+        errorsMessage: SendAttemptRefusal.EarlierPaymentFound,
+        extraInfo: { earlierPaymentId: "tx-earlier" },
+      },
+    ],
+    [
+      "an attempt too recent to rule out",
+      { kind: "mayStillLand" },
+      { errorsMessage: SendAttemptRefusal.MayStillLand },
+    ],
+    [
+      "a history that can't be read",
+      { kind: "historyUnreadable" },
+      {
+        errorsMessage: SendAttemptRefusal.HistoryUnreadable,
+        extraInfo: { checkHistory: true },
+      },
+    ],
+    [
+      "a send that could not be made safe",
+      { kind: "notStarted" },
+      { errorsMessage: SendAttemptRefusal.NotStarted },
+    ],
+  ]
+
+  refusals.forEach(([label, guarded, failure]) => {
+    it(`fails without sending over ${label}, and reopens the send`, async () => {
+      guardAnswering(guarded)
+      const { result } = renderHook(() =>
+        useSendPayment(sendAllMutations(), {}, draftAttempt),
+      )
+
+      const outcome = await invoke(result.current.sendPayment)
+
+      expect(outcome).toEqual({ status: PaymentSendResult.Failure, ...failure })
+      expect(mockMutateFns.intraLedgerPaymentSend).not.toHaveBeenCalled()
+      expect(result.current.hasAttemptedSend).toBe(false)
+      expect(result.current.sendPayment).toBeDefined()
+    })
+  })
+
+  it("does not send a payment that can't say what finds it this time", async () => {
+    const { result } = renderHook(() =>
+      useSendPayment(sendAllMutations(), {}, () => undefined),
+    )
+
+    const outcome = await invoke(result.current.sendPayment)
+
+    expect(mockGuardSend).not.toHaveBeenCalled()
+    expect(mockMutateFns.intraLedgerPaymentSend).not.toHaveBeenCalled()
+    expect(outcome).toEqual({
+      status: PaymentSendResult.Failure,
+      errorsMessage: SendAttemptRefusal.NotStarted,
+    })
+    expect(result.current.hasAttemptedSend).toBe(false)
+  })
+
+  it("rethrows what the guard rethrows, and reopens the send", async () => {
+    mockGuardSend.mockRejectedValue(new Error("network died"))
+    const { result } = renderHook(() =>
+      useSendPayment(sendAllMutations(), {}, draftAttempt),
+    )
+
+    await act(async () => {
+      await expect(result.current.sendPayment?.()).rejects.toThrow("network died")
+    })
+
+    expect(result.current.sendPayment).toBeDefined()
+    expect(result.current.loading).toBe(false)
+  })
+
+  it("sends a payment with nothing to find it by as it is, past the guard", async () => {
+    const { result } = renderHook(() => useSendPayment(sendAllMutations(), {}))
+
+    await invoke(result.current.sendPayment)
+
+    expect(mockGuardSend).not.toHaveBeenCalled()
+    expect(keysStampedOn("intraLedgerPaymentSend")).toEqual([KEY_A])
   })
 })

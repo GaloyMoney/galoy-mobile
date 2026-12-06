@@ -12,19 +12,24 @@ import {
 } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { usePersistentStateContext } from "@app/store/persistent-state"
-import {
-  CustodialSettingsSnapshot,
-  seedMigratedAccountSettings,
-} from "@app/store/persistent-state/migrated-account-settings"
+import { seedMigratedAccountSettings } from "@app/store/persistent-state/migrated-account-settings"
+import { chosenCustodialLanguage } from "@app/store/persistent-state/phone-language-sent"
 import { withTimeout } from "@app/utils/with-timeout"
 
 /** The settings copy must never delay or fail the migration it rides along with, so a
  *  slow server is abandoned for the cached values rather than waited out. */
 const FETCH_TIMEOUT_MS = 2000
 
-const EMPTY_SNAPSHOT: CustodialSettingsSnapshot = {
+/** The language comes with its member, since whether it is their pick or the phone's
+ *  language sent for them on Default is told by the member it was sent for. */
+type FetchedSettings = {
+  displayCurrency: string | null
+  member: { id: string; language: string } | null
+}
+
+const EMPTY_SNAPSHOT: FetchedSettings = {
   displayCurrency: null,
-  language: null,
+  member: null,
 }
 
 /** Copies the custodial account's display currency and language (and, via the local theme
@@ -47,7 +52,7 @@ export const useSeedMigratedAccountSettings = () => {
   /** Offline, timed out, or already logged out: the app-wide queries that run on every
    *  authed launch usually left the right values behind, so the cache is a real answer
    *  rather than a consolation prize. */
-  const readCachedSnapshot = useCallback((): CustodialSettingsSnapshot => {
+  const readCachedSnapshot = useCallback((): FetchedSettings => {
     try {
       const currency = client.readQuery<DisplayCurrencyQuery>({
         query: DisplayCurrencyDocument,
@@ -55,14 +60,14 @@ export const useSeedMigratedAccountSettings = () => {
       const language = client.readQuery<LanguageQuery>({ query: LanguageDocument })
       return {
         displayCurrency: currency?.me?.defaultAccount?.displayCurrency ?? null,
-        language: language?.me?.language ?? null,
+        member: language?.me ?? null,
       }
     } catch {
       return EMPTY_SNAPSHOT
     }
   }, [client])
 
-  const fetchSnapshot = useCallback(async (): Promise<CustodialSettingsSnapshot> => {
+  const fetchSnapshot = useCallback(async (): Promise<FetchedSettings> => {
     if (!isAuthed) return EMPTY_SNAPSHOT
     try {
       const [currency, language] = await withTimeout(
@@ -72,7 +77,7 @@ export const useSeedMigratedAccountSettings = () => {
       )
       return {
         displayCurrency: currency.data?.me?.defaultAccount?.displayCurrency ?? null,
-        language: language.data?.me?.language ?? null,
+        member: language.data?.me ?? null,
       }
     } catch {
       return EMPTY_SNAPSHOT
@@ -85,12 +90,15 @@ export const useSeedMigratedAccountSettings = () => {
       const cached = readCachedSnapshot()
       /** Merged per field, not per snapshot: a fetch that answered for one value and not
        *  the other still contributes what it knows. */
-      const snapshot: CustodialSettingsSnapshot = {
-        displayCurrency: fetched.displayCurrency ?? cached.displayCurrency,
-        language: fetched.language ?? cached.language,
-      }
+      const displayCurrency = fetched.displayCurrency ?? cached.displayCurrency
+      const member = fetched.member ?? cached.member
       updateState(
-        (prev) => prev && seedMigratedAccountSettings(prev, accountId, snapshot),
+        (prev) =>
+          prev &&
+          seedMigratedAccountSettings(prev, accountId, {
+            displayCurrency,
+            language: member && chosenCustodialLanguage(prev, member),
+          }),
       )
     },
     [fetchSnapshot, readCachedSnapshot, updateState],

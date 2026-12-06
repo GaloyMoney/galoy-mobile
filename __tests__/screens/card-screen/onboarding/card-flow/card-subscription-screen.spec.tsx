@@ -1,25 +1,12 @@
 import React from "react"
-import { render, fireEvent, act } from "@testing-library/react-native"
-import InAppBrowser from "react-native-inappbrowser-reborn"
+import { render, fireEvent, act, within } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { CardSubscriptionScreen } from "@app/screens/card-screen/onboarding/card-flow/card-subscription-screen"
 import { ContextForScreen } from "../../../helper"
 
-jest.mock("@react-native-community/blur", () => ({
-  BlurView: "BlurView",
-}))
-
-jest.mock("react-native-linear-gradient", () => ({
-  LinearGradient: "LinearGradient",
-}))
-
-jest.mock("@rn-vui/themed", () =>
-  jest.requireActual("../../../../helpers/card-flow-mocks").mockThemedWithCheckbox(),
-)
-
 const mockNavigate = jest.fn()
-const mockUseRoute = jest.fn()
+const mockSetOptions = jest.fn()
 
 jest.mock("@react-navigation/native", () => {
   const actualNav = jest.requireActual("@react-navigation/native")
@@ -27,365 +14,288 @@ jest.mock("@react-navigation/native", () => {
     ...actualNav,
     useNavigation: () => ({
       navigate: mockNavigate,
+      setOptions: mockSetOptions,
     }),
-    useRoute: () => mockUseRoute(),
   }
 })
 
-const mockStartKyc = jest.fn()
-
-jest.mock("@app/hooks", () => ({
-  useKycFlow: () => ({ startKyc: mockStartKyc }),
-}))
-
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
-  KycFlowType: { Card: "Card" },
   WalletCurrency: { Usd: "USD" },
 }))
 
-jest.mock("react-native-inappbrowser-reborn", () => ({
-  open: jest.fn(),
-}))
+let mockPriceUsd = 1000
 
 jest.mock("@app/config/feature-flags-context", () => ({
   useRemoteConfig: () => ({
-    cardTermsAndConditionsUrl: "https://example.com/terms",
-    cardPrivacyPolicyUrl: "https://example.com/privacy",
-    cardCardholderAgreementUrl: "https://example.com/cardholder",
-    cardSubscriptionPriceUsd: 1000,
+    cardSubscriptionPriceUsd: mockPriceUsd,
   }),
 }))
 
 jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => ({
-    formatCurrency: () => "$1,000",
+    formatCurrency: ({ amountInMajorUnits }: { amountInMajorUnits: number }) =>
+      `$${amountInMajorUnits.toFixed(2)}`,
+    formatMoneyAmount: ({
+      moneyAmount,
+      noFractionDigits,
+    }: {
+      moneyAmount: { amount: number }
+      noFractionDigits?: boolean
+    }) => `$${(moneyAmount.amount / 100).toFixed(noFractionDigits ? 0 : 2)}`,
   }),
 }))
 
-// Some app handlers log placeholder/diagnostic messages via console.log when
-// pressed (e.g. "TODO: payment flow" in card-subscription-screen); capture them so expected logs don't pollute CI logs.
-let consoleLogSpy: jest.SpyInstance
-
-beforeEach(() => {
-  consoleLogSpy = jest.spyOn(console, "log").mockImplementation(() => {})
-})
-
 afterEach(() => {
-  consoleLogSpy.mockRestore()
+  mockPriceUsd = 1000
 })
 
-const RENEW_CHECKBOX_INDEX = 0
+const NOTICE_CHECKBOX_INDEX = 0
 const FEE_SCHEDULE_CHECKBOX_INDEX = 1
 
-describe("CardSubscriptionScreen - subscribe variant", () => {
+const renderScreen = async () => {
+  const screen = render(
+    <ContextForScreen>
+      <CardSubscriptionScreen />
+    </ContextForScreen>,
+  )
+  await act(async () => {})
+  return screen
+}
+
+const checkBoxes = async (
+  getAllByRole: ReturnType<typeof render>["getAllByRole"],
+  indexes: number[],
+) => {
+  const unchecked = getAllByRole("checkbox", { checked: false })
+  await act(async () => {
+    indexes.forEach((index) => fireEvent.press(unchecked[index]))
+  })
+}
+
+describe("CardSubscriptionScreen - free offer", () => {
   beforeEach(() => {
     loadLocale("en")
     jest.clearAllMocks()
-    mockUseRoute.mockReturnValue({ name: "cardOnboardingSubscribeScreen" })
+    mockPriceUsd = 0
   })
 
-  it("renders without crashing", async () => {
-    const { toJSON } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  it("shows the membership as free for now, with nothing to pay", async () => {
+    const { getByText, getAllByText } = await renderScreen()
 
-    await act(async () => {})
-
-    expect(toJSON()).toBeTruthy()
+    expect(getByText("Free")).toBeTruthy()
+    expect(getByText("for now")).toBeTruthy()
+    expect(getByText("Blink Card")).toBeTruthy()
+    expect(getByText("Other member benefits")).toBeTruthy()
+    expect(getAllByText("$0")).toHaveLength(2)
   })
 
-  it("displays first year free status", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  it("asks to acknowledge that a fee may come later", async () => {
+    const { getByText } = await renderScreen()
 
-    await act(async () => {})
+    expect(
+      getByText(
+        "I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice",
+      ),
+    ).toBeTruthy()
+  })
 
+  it("leaves the header without a title", async () => {
+    await renderScreen()
+
+    expect(mockSetOptions).toHaveBeenCalledWith({ title: "" })
+  })
+
+  it("opens the identity check once both checkboxes are accepted", async () => {
+    const { getByText, getAllByRole } = await renderScreen()
+
+    await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX])
+    await act(async () => {
+      fireEvent.press(getByText("Accept"))
+    })
+
+    expect(mockNavigate).toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
+  })
+})
+
+describe("CardSubscriptionScreen - paid offer", () => {
+  beforeEach(() => {
+    loadLocale("en")
+    jest.clearAllMocks()
+  })
+
+  it("shows the yearly price with the first year free", async () => {
+    const { getByText } = await renderScreen()
+
+    expect(getByText("Blink Orange")).toBeTruthy()
+    expect(getByText("$1000.00")).toBeTruthy()
+    expect(getByText("per year")).toBeTruthy()
+    expect(getByText("Special offer")).toBeTruthy()
     expect(getByText("First year free")).toBeTruthy()
   })
 
-  it("displays the special offer label", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  it("titles the header Subscribe", async () => {
+    await renderScreen()
 
-    await act(async () => {})
-
-    expect(getByText("Special offer")).toBeTruthy()
+    expect(mockSetOptions).toHaveBeenCalledWith({ title: "Subscribe" })
   })
 
   it("displays renew checkbox text", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
+    const { getByText } = await renderScreen()
 
     expect(
       getByText("I understand my subscription will automatically renew in 12 months"),
     ).toBeTruthy()
   })
 
-  it("displays the fee schedule checkbox text and link", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  /** The terms moved to the acknowledgement step at the end of the flow. */
+  it("leaves the terms out of this step", async () => {
+    const { queryByText, getAllByRole } = await renderScreen()
 
-    await act(async () => {})
-
-    expect(getByText(/I have reviewed and agree to the/)).toBeTruthy()
-    expect(getByText("Blink Card Fee Schedule")).toBeTruthy()
+    expect(queryByText("Terms of Service")).toBeNull()
+    expect(getAllByRole("checkbox", { checked: false })).toHaveLength(2)
   })
 
-  it("navigates to the fee schedule screen when the link is pressed", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  /** A screen reader reaches what the box sits inside of as one element, so the link has
+   *  to stand beside the box to be read and opened on its own. */
+  it("opens the fee schedule from a link of its own, without ticking its box", async () => {
+    const feeScheduleBox = {
+      name: "I have reviewed and agree to the Blink Card Fee Schedule",
+    }
+    const { getByRole } = await renderScreen()
 
-    await act(async () => {})
+    expect(within(getByRole("checkbox", feeScheduleBox)).queryByRole("link")).toBeNull()
 
     await act(async () => {
-      fireEvent.press(getByText("Blink Card Fee Schedule"))
+      fireEvent.press(getByRole("link", { name: "Blink Card Fee Schedule" }))
     })
 
     expect(mockNavigate).toHaveBeenCalledWith("cardFeeScheduleScreen")
+    expect(getByRole("checkbox", { ...feeScheduleBox, checked: false })).toBeTruthy()
   })
 
-  it("keeps the button disabled when only the renew checkbox is checked", async () => {
-    const { getByText, getAllByTestId } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  /** The box alone is a small target, so its prose ticks it too. */
+  it("ticks the fee schedule box from its prose as well", async () => {
+    const feeScheduleBox = {
+      name: "I have reviewed and agree to the Blink Card Fee Schedule",
+    }
+    const { getByRole, getByText } = await renderScreen()
 
-    await act(async () => {})
-
-    const uncheckedBoxes = getAllByTestId("checkbox-unchecked")
+    const prose = getByText("I have reviewed and agree to the Blink Card Fee Schedule")
+    expect(prose.props.onPress).toEqual(expect.any(Function))
     await act(async () => {
-      fireEvent.press(uncheckedBoxes[0])
+      fireEvent.press(prose)
     })
 
-    const button = getByText("Accept")
-    await act(async () => {
-      fireEvent.press(button)
-    })
-
-    expect(mockStartKyc).not.toHaveBeenCalled()
-  })
-
-  it("displays accept button", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    expect(getByText("Accept")).toBeTruthy()
+    expect(getByRole("checkbox", { ...feeScheduleBox, checked: true })).toBeTruthy()
   })
 
   it("button is disabled when no checkbox is checked", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+    const { getByText } = await renderScreen()
 
-    await act(async () => {})
-
-    const button = getByText("Accept")
     await act(async () => {
-      fireEvent.press(button)
+      fireEvent.press(getByText("Accept"))
     })
 
-    expect(mockStartKyc).not.toHaveBeenCalled()
+    expect(mockNavigate).not.toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
+  })
+
+  it("keeps the button disabled when only the renew checkbox is checked", async () => {
+    const { getByText, getAllByRole } = await renderScreen()
+
+    await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX])
+    await act(async () => {
+      fireEvent.press(getByText("Accept"))
+    })
+
+    expect(mockNavigate).not.toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
   })
 
   it("keeps the button disabled when only the fee schedule checkbox is checked", async () => {
-    const { getByText, getAllByTestId } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+    const { getByText, getAllByRole } = await renderScreen()
 
-    await act(async () => {})
-
-    await act(async () => {
-      fireEvent.press(getAllByTestId("checkbox-unchecked")[FEE_SCHEDULE_CHECKBOX_INDEX])
-    })
-
+    await checkBoxes(getAllByRole, [FEE_SCHEDULE_CHECKBOX_INDEX])
     await act(async () => {
       fireEvent.press(getByText("Accept"))
     })
 
-    expect(mockStartKyc).not.toHaveBeenCalled()
+    expect(mockNavigate).not.toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
   })
 
-  it("keeps the button disabled when the terms are not accepted", async () => {
-    const { getByText, getAllByTestId } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  it("opens the identity check once renewal and fee schedule are accepted", async () => {
+    const { getByText, getAllByRole } = await renderScreen()
 
-    await act(async () => {})
-
-    const uncheckedBoxes = getAllByTestId("checkbox-unchecked")
-    await act(async () => {
-      fireEvent.press(uncheckedBoxes[RENEW_CHECKBOX_INDEX])
-      fireEvent.press(uncheckedBoxes[FEE_SCHEDULE_CHECKBOX_INDEX])
-    })
-
+    await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX])
     await act(async () => {
       fireEvent.press(getByText("Accept"))
     })
 
-    expect(mockStartKyc).not.toHaveBeenCalled()
+    expect(mockNavigate).toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
   })
 
-  it("calls startKyc when renew, fee schedule, and terms are all accepted", async () => {
-    const { getByText, getAllByTestId } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
+  it("unchecks a checkbox when pressed again", async () => {
+    const { getByText, getAllByRole, getByRole } = await renderScreen()
 
-    await act(async () => {})
-
-    const uncheckedBoxes = getAllByTestId("checkbox-unchecked")
+    await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX])
     await act(async () => {
-      uncheckedBoxes.forEach((checkbox) => fireEvent.press(checkbox))
+      fireEvent.press(getAllByRole("checkbox", { checked: true })[NOTICE_CHECKBOX_INDEX])
     })
-
     await act(async () => {
       fireEvent.press(getByText("Accept"))
     })
 
-    expect(mockStartKyc).toHaveBeenCalled()
+    expect(getByRole("checkbox", { checked: false })).toBeTruthy()
+    expect(mockNavigate).not.toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
   })
 })
 
-describe("CardSubscriptionScreen - payment variant", () => {
+describe("CardSubscriptionScreen - price change while mounted", () => {
   beforeEach(() => {
     loadLocale("en")
     jest.clearAllMocks()
-    mockUseRoute.mockReturnValue({ name: "cardOnboardingPaymentScreen" })
   })
 
-  it("renders without crashing", async () => {
-    const { toJSON } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    expect(toJSON()).toBeTruthy()
-  })
-
-  it("displays payment pending status", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    expect(getByText("Payment Pending")).toBeTruthy()
-  })
-
-  it("displays the status label", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    expect(getByText("Status")).toBeTruthy()
-  })
-
-  it("does not display renew checkbox", async () => {
-    const { queryByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    expect(
-      queryByText("I understand my subscription will automatically renew in 12 months"),
-    ).toBeNull()
-  })
-
-  it("displays continue and pay button", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    expect(getByText("Continue & Pay")).toBeTruthy()
-  })
-
-  it("does not call startKyc in payment variant", async () => {
-    const { getByText, getByTestId } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    const agreementCheckbox = getByTestId("checkbox-unchecked")
-
+  const changePrice = async (
+    rerender: ReturnType<typeof render>["rerender"],
+    priceUsd: number,
+  ) => {
+    mockPriceUsd = priceUsd
     await act(async () => {
-      fireEvent.press(agreementCheckbox)
+      rerender(
+        <ContextForScreen>
+          <CardSubscriptionScreen />
+        </ContextForScreen>,
+      )
     })
+  }
 
-    const button = getByText("Continue & Pay")
-    await act(async () => {
-      fireEvent.press(button)
+  const priceChanges = [
+    { from: "free", to: "paid", fromPriceUsd: 0, toPriceUsd: 1000 },
+    { from: "paid", to: "free", fromPriceUsd: 1000, toPriceUsd: 0 },
+  ]
+
+  priceChanges.forEach(({ from, to, fromPriceUsd, toPriceUsd }) => {
+    it(`asks again for the notice when the offer turns from ${from} to ${to}`, async () => {
+      mockPriceUsd = fromPriceUsd
+      const { getByText, getAllByRole, getByRole, rerender } = await renderScreen()
+
+      await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX])
+      await changePrice(rerender, toPriceUsd)
+      await act(async () => {
+        fireEvent.press(getByText("Accept"))
+      })
+
+      expect(getAllByRole("checkbox", { checked: false })).toHaveLength(1)
+      expect(mockNavigate).not.toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
+
+      await act(async () => {
+        fireEvent.press(getByRole("checkbox", { checked: false }))
+      })
+      await act(async () => {
+        fireEvent.press(getByText("Accept"))
+      })
+
+      expect(mockNavigate).toHaveBeenCalledWith("cardOnboardingVerifyIdentityScreen")
     })
-
-    expect(mockStartKyc).not.toHaveBeenCalled()
-  })
-
-  it("opens the agreement links when pressed", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <CardSubscriptionScreen />
-      </ContextForScreen>,
-    )
-
-    await act(async () => {})
-
-    await act(async () => {
-      fireEvent.press(getByText("Terms of Service"))
-      fireEvent.press(getByText("Privacy Policy"))
-      fireEvent.press(getByText("Cardholder Agreement"))
-    })
-
-    expect(InAppBrowser.open).toHaveBeenCalledTimes(3)
   })
 })
