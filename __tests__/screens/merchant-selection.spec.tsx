@@ -1,7 +1,7 @@
 import React from "react"
 import { Alert, StyleSheet } from "react-native"
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native"
 
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import MerchantSelectionScreen from "@app/screens/send-bitcoin-screen/merchant-selection-screen"
@@ -345,7 +345,9 @@ describe("MerchantSelectionScreen", () => {
     )
     await waitFor(() => expect(mockNotifyModal).toHaveBeenCalledTimes(1))
 
-    mockNotifyModal.mock.calls[0][0].primaryButtonAction()
+    await act(async () => {
+      mockNotifyModal.mock.calls[0][0].primaryButtonAction()
+    })
 
     await waitFor(() =>
       expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(2),
@@ -365,7 +367,9 @@ describe("MerchantSelectionScreen", () => {
     await waitFor(() => expect(mockNotifyModal).toHaveBeenCalledTimes(1))
 
     mockFocusCleanups.forEach((cleanup) => cleanup())
-    mockNotifyModal.mock.calls[0][0].primaryButtonAction()
+    await act(async () => {
+      mockNotifyModal.mock.calls[0][0].primaryButtonAction()
+    })
 
     expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(1)
   })

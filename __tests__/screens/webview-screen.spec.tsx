@@ -116,6 +116,21 @@ const simulateLoad = (webViewInstance: ReactTestInstance, url: string) => {
   webViewInstance.props.onLoadProgress({ nativeEvent: { progress: 0.8, url } })
 }
 
+/** The screen's own navigation, so what the not-ready message leads to can be seen. */
+const mockGoBack = jest.fn()
+let mockIsFocused = true
+jest.mock("@react-navigation/native", () => {
+  const actual = jest.requireActual("@react-navigation/native")
+  return {
+    ...actual,
+    useNavigation: () => ({
+      ...actual.useNavigation(),
+      goBack: mockGoBack,
+      isFocused: () => mockIsFocused,
+    }),
+  }
+})
+
 const mockNotifyModal = jest.fn()
 jest.mock("@app/components/notifications", () => ({
   ...jest.requireActual("@app/components/notifications"),
@@ -126,6 +141,7 @@ describe("WebViewScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockExposeWebViewHandle = true
+    mockIsFocused = true
   })
 
   describe("allowsInlineMediaPlayback property", () => {
@@ -224,7 +240,31 @@ describe("WebViewScreen", () => {
         primaryButtonTitle: LL.Messages.okay(),
         isRequired: true,
       })
+      expect(mockNotifyModal.mock.calls[0][0].showWhileLocked).toBeUndefined()
       expect(mockInjectJavaScript).not.toHaveBeenCalled()
+    })
+
+    it.each(["primaryButtonAction", "dismissAction"] as const)(
+      "closes the page by its %s",
+      async (wayOut) => {
+        mockExposeWebViewHandle = false
+        simulateLoad(await getWebView(mockRoute), FIAT_URL)
+
+        mockNotifyModal.mock.calls[0][0][wayOut]()
+
+        expect(mockGoBack).toHaveBeenCalledTimes(1)
+      },
+    )
+
+    /** A relock pushes the unlock screen over the page: going back would take it away. */
+    it("does not go back from under the app lock", async () => {
+      mockExposeWebViewHandle = false
+      simulateLoad(await getWebView(mockRoute), FIAT_URL)
+      mockIsFocused = false
+
+      mockNotifyModal.mock.calls[0][0].primaryButtonAction()
+
+      expect(mockGoBack).not.toHaveBeenCalled()
     })
   })
 
