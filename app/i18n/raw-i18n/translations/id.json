@@ -3800,7 +3800,7 @@
         "buttonText": "Lanjutkan"
       },
       "SelectInvest": {
-        "desiredCreditLimit": "Berapa banyak yang ingin Anda investasikan?",
+        "title": "Berapa banyak yang ingin Anda investasikan?",
         "percent": "untuk ~{percent: number}%"
       },
       "CompanyValuation": {
@@ -3821,7 +3821,21 @@
           "valuation": "Pada valuasi pre-money $10M",
           "units": "Anda menerima {units: string} unit ~{percent: number}% dari Blink"
         },
-        "buttonText": "Lanjut ke Penandatanganan"
+        "buttonText": "Lanjut ke penandatanganan"
+      },
+      "SignInvest": {
+        "loading": "Menyiapkan perjanjianmu.",
+        "notAvailable": "Penandatanganan belum tersedia. Silakan coba lagi nanti.",
+        "errors": {
+          "envelopeCreationFailed": "Perjanjian tidak dapat disiapkan. Silakan coba lagi.",
+          "networkError": "Koneksi terputus. Periksa jaringanmu dan coba lagi.",
+          "unauthorized": "Sesimu tidak lagi berlaku. Silakan masuk kembali.",
+          "sessionExpired": "Sesi penandatanganan telah berakhir. Silakan coba lagi.",
+          "providerUnavailable": "Layanan penandatanganan sedang tidak tersedia. Silakan coba lagi nanti.",
+          "routeMissing": "Penandatanganan belum tersedia di server ini. Perbarui aplikasi atau coba lagi nanti.",
+          "envelopeMismatch": "Dokumen yang ditandatangani bukan dokumen yang disiapkan langkah ini. Silakan coba lagi.",
+          "generic": "Terjadi kesalahan. Silakan coba lagi."
+        }
       },
       "TransferInvest": {
         "title": "Transfer investasi Anda",
