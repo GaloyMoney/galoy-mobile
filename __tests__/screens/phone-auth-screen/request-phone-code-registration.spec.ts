@@ -1,6 +1,9 @@
+import { it } from "@jest/globals"
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 
+import { PhoneCodeChannelType } from "@app/graphql/generated"
 import {
+  ErrorType,
   RequestPhoneCodeStatus,
   useRequestPhoneCodeRegistration,
 } from "@app/screens/phone-auth-screen/request-phone-code-registration"
@@ -15,15 +18,19 @@ jest.mock("@app/hooks/use-device-location", () => ({
   default: (options?: unknown) => mockUseDeviceLocation(options),
 }))
 
+const mockRegisterPhone = jest.fn(async (_options: unknown) => ({
+  data: { userPhoneRegistrationInitiate: { errors: [] } },
+}))
 jest.mock("@app/graphql/generated", () => ({
   PhoneCodeChannelType: { Sms: "SMS", Whatsapp: "WHATSAPP", Telegram: "TELEGRAM" },
-  useUserPhoneRegistrationInitiateMutation: () => [jest.fn()],
+  useUserPhoneRegistrationInitiateMutation: () => [mockRegisterPhone],
   useSupportedCountriesQuery: () => ({
     data: {
       globals: {
         supportedCountries: [
           { id: "SV", supportedAuthChannels: ["SMS"] },
           { id: "US", supportedAuthChannels: ["SMS", "WHATSAPP"] },
+          { id: "GM", supportedAuthChannels: ["SMS", "WHATSAPP"] },
         ],
       },
     },
@@ -101,5 +108,51 @@ describe("useRequestPhoneCodeRegistration — country detection settle", () => {
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.RequestingCode)
     expect(result.current.phoneInputInfo?.countryCode).toBe("SV")
+  })
+})
+
+// Gambia moved mobile numbers from 7 to 9 digits on 2026-09-04 by putting an
+// operator prefix (Africell 87, QCell 83, Comium 86) in front of the old number.
+// Both forms run in parallel for now.
+describe("useRequestPhoneCodeRegistration — Gambian (+220) numbers", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockDeviceLocation = { countryCode: "GM", loading: false }
+  })
+
+  const submit = async (phoneNumber: string) => {
+    const { result } = renderHook(() => useRequestPhoneCodeRegistration())
+    await waitFor(() => {
+      expect(result.current.status).toBe(RequestPhoneCodeStatus.InputtingPhoneNumber)
+    })
+    act(() => {
+      result.current.setPhoneNumber(phoneNumber)
+    })
+    await act(async () => {
+      await result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Whatsapp)
+    })
+    return result
+  }
+
+  it.each([
+    ["877012345", "+220877012345"],
+    ["833012345", "+220833012345"],
+    ["866012345", "+220866012345"],
+    ["7012345", "+2207012345"],
+  ])("requests a code for %s as %s", async (input, expected) => {
+    const result = await submit(input)
+
+    expect(result.current.error).toBeUndefined()
+    expect(result.current.validatedPhoneNumber).toBe(expected)
+    expect(mockRegisterPhone).toHaveBeenCalledWith({
+      variables: { input: { phone: expected, channel: PhoneCodeChannelType.Whatsapp } },
+    })
+  })
+
+  it("still rejects a +220 number that is too short", async () => {
+    const result = await submit("70123")
+
+    expect(result.current.error).toBe(ErrorType.InvalidPhoneNumberError)
+    expect(mockRegisterPhone).not.toHaveBeenCalled()
   })
 })

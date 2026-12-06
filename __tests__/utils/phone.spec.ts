@@ -69,6 +69,14 @@ describe("isPhoneNumber", () => {
     expect(isPhoneNumber("")).toBe(false)
   })
 
+  it("accepts both the 9-digit and the old 7-digit Gambian mobile numbers", () => {
+    expect(isPhoneNumber("+220877012345")).toBe(true)
+    expect(isPhoneNumber("+220833012345")).toBe(true)
+    expect(isPhoneNumber("+220866012345")).toBe(true)
+    expect(isPhoneNumber("+2207012345")).toBe(true)
+    expect(parseValidPhoneNumber("877012345", "GM")?.number).toBe("+220877012345")
+  })
+
   it("returns false for usernames that look like numbers", () => {
     expect(isPhoneNumber("user123")).toBe(false)
     expect(isPhoneNumber("test@blink.sv")).toBe(false)
