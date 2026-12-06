@@ -215,6 +215,27 @@ describe("classifySdkError", () => {
     ).toBe(SelfCustodialErrorCode.BelowMinimum)
   })
 
+  /** blink-wip#2126: the Spark operator's refusal of a repeat payment hash, as SDK 0.27.1
+   *  wraps it (SparkWalletError → ServiceError → OperatorRpcError → tonic Status). */
+  it("classifies the operator's duplicate preimage request as AlreadyAttempted", () => {
+    const inner =
+      'Service error: service connection error: Connection error: status: AlreadyExists, message: "preimage request already exists for paymentHash c38567f6 and transferId 0199a7c2", details: [], metadata: MetadataMap { headers: {} }'
+
+    expect(classifySdkError(sdkError("SparkError", [inner]))).toBe(
+      SelfCustodialErrorCode.AlreadyAttempted,
+    )
+  })
+
+  it("lets the duplicate refusal win over a later hint in the same text", () => {
+    expect(
+      classifySdkError(
+        sdkError("SparkError", [
+          "network: preimage request already exists for paymentHash",
+        ]),
+      ),
+    ).toBe(SelfCustodialErrorCode.AlreadyAttempted)
+  })
+
   it("falls through to tag mapping when inner is an empty string", () => {
     // The `if (inner)` falsy-check in classifySdkError treats "" the same as
     // missing inner: tag-level mapping, no refinement.

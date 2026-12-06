@@ -3,6 +3,7 @@ import { ConversionStatus, PaymentStatus } from "@breeztech/breez-sdk-spark-reac
 
 import {
   findLostConversion,
+  findSendOfPaymentHash,
   isDeliveryAsExpected,
   isPaymentOfLostConversion,
   markReceivedHistory,
@@ -717,5 +718,107 @@ describe("findLostConversion", () => {
     )
 
     expect(lookup).toEqual({ status: "unreadable", error: offline })
+  })
+})
+
+/** blink-wip#2126: what an earlier payment of an invoice became, once the operator
+ *  refused a repeat of it. */
+describe("findSendOfPaymentHash", () => {
+  const SEND = 0
+  const lightningSend = (id: string, paymentHash: string, status: PaymentStatus) => ({
+    id,
+    status,
+    timestamp: MARK_SEC,
+    details: { tag: "Lightning", inner: { htlcDetails: { paymentHash } } },
+  })
+  const sparkHtlcSend = (id: string, paymentHash: string, status: PaymentStatus) => ({
+    id,
+    status,
+    timestamp: MARK_SEC,
+    details: { tag: "Spark", inner: { htlcDetails: { paymentHash } } },
+  })
+  const walletAnswering = (payments: ReadonlyArray<unknown>) => ({
+    listPayments: jest.fn().mockResolvedValue({ payments }),
+    syncWallet: jest.fn().mockResolvedValue({}),
+  })
+  const settle = async <T>(pending: Promise<T>): Promise<T> => {
+    for (let i = 0; i < 3; i += 1) {
+      await Promise.resolve()
+      await jest.advanceTimersByTimeAsync(2000)
+    }
+    return pending
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("reads the sends from the start of the history, once the wallet caught up", async () => {
+    const sdk = walletAnswering([lightningSend("p1", "hash-1", PaymentStatus.Completed)])
+
+    await settle(findSendOfPaymentHash({ sdk: sdk as never, paymentHash: "hash-1" }))
+
+    expect(sdk.syncWallet).toHaveBeenCalled()
+    expect(sdk.listPayments).toHaveBeenCalledWith(
+      expect.objectContaining({ typeFilter: [SEND], fromTimestamp: BigInt(0) }),
+    )
+  })
+
+  it("finds the completed send of the invoice over a pending one of another", async () => {
+    const sdk = walletAnswering([
+      lightningSend("other", "hash-2", PaymentStatus.Pending),
+      lightningSend("p1", "hash-1", PaymentStatus.Completed),
+    ])
+
+    const look = await settle(
+      findSendOfPaymentHash({ sdk: sdk as never, paymentHash: "hash-1" }),
+    )
+
+    expect(look).toEqual(
+      expect.objectContaining({
+        status: "found",
+        payment: expect.objectContaining({ id: "p1" }),
+      }),
+    )
+  })
+
+  it("finds an in-flight send of the invoice", async () => {
+    const sdk = walletAnswering([lightningSend("p1", "hash-1", PaymentStatus.Pending)])
+
+    const look = await settle(
+      findSendOfPaymentHash({ sdk: sdk as never, paymentHash: "hash-1" }),
+    )
+
+    expect(look).toEqual(
+      expect.objectContaining({
+        status: "found",
+        payment: expect.objectContaining({ status: PaymentStatus.Pending }),
+      }),
+    )
+  })
+
+  it("finds the invoice paid by a Spark HTLC transfer", async () => {
+    const sdk = walletAnswering([sparkHtlcSend("p1", "hash-1", PaymentStatus.Completed)])
+
+    const look = await settle(
+      findSendOfPaymentHash({ sdk: sdk as never, paymentHash: "hash-1" }),
+    )
+
+    expect(look.status).toBe("found")
+  })
+
+  it("passes over a failed send of the invoice, which does not block a retry", async () => {
+    const sdk = walletAnswering([lightningSend("p1", "hash-1", PaymentStatus.Failed)])
+
+    const look = await settle(
+      findSendOfPaymentHash({ sdk: sdk as never, paymentHash: "hash-1" }),
+    )
+
+    expect(look.status).toBe("not-found")
   })
 })

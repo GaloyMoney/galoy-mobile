@@ -265,6 +265,25 @@ export const findLostSend = ({
   return lookForPayment({ sdk, since, matches, kind: SENT_PAYMENTS })
 }
 
+/**
+ * A send of the invoice with this payment hash, anywhere in the wallet's history: what an
+ * earlier payment of it became, once the operator refused this one as a repeat. Looked for
+ * as `findLostSend` looks, with no window, since the invoice may have been paid long ago.
+ */
+export const findSendOfPaymentHash = ({
+  sdk,
+  paymentHash,
+}: {
+  sdk: BreezSdkInterface
+  paymentHash: string
+}): Promise<LostSendLookup> =>
+  lookForPayment({
+    sdk,
+    since: BigInt(0),
+    matches: (payment) => htlcDetailsOf(payment)?.paymentHash === paymentHash,
+    kind: SENT_PAYMENTS,
+  })
+
 type LookForPaymentParams = Pick<
   ScanHistoryParams,
   "sdk" | "since" | "matches" | "kind" | "isPastLook"

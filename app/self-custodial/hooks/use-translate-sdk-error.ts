@@ -25,6 +25,12 @@ export const useTranslateSdkError = () => {
           return LL.SelfCustodialError.outcomeUnknown()
         case SelfCustodialErrorCode.EarlierPaymentFound:
           return LL.SelfCustodialError.earlierPaymentFound()
+        case SelfCustodialErrorCode.AlreadyAttempted:
+          return LL.SendBitcoinConfirmationScreen.paymentAlreadyAttempted()
+        case SelfCustodialErrorCode.AlreadyPaid:
+          return LL.SendBitcoinConfirmationScreen.invoiceAlreadyPaid()
+        case SelfCustodialErrorCode.EarlierPaymentPending:
+          return LL.SendBitcoinConfirmationScreen.paymentMayStillLand()
         default:
           return raw
       }

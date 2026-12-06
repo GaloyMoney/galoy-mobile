@@ -93,6 +93,19 @@ const cases: Case[] = [
     { raw: SelfCustodialErrorCode.Generic, outcome: "notSent" },
     "tryAgain",
   ],
+  // Refused as a repeat of its invoice (blink-wip#2126): Try again is refused the same
+  // way, so Home, like custodial ALREADY_PAID.
+  ["invoice already paid", { raw: SelfCustodialErrorCode.AlreadyPaid }, "home"],
+  [
+    "earlier payment of the invoice in flight",
+    { raw: SelfCustodialErrorCode.EarlierPaymentPending },
+    "home",
+  ],
+  [
+    "repeat refused, history can't tell",
+    { raw: SelfCustodialErrorCode.AlreadyAttempted },
+    "home",
+  ],
   [
     "amount code before a send (fee quote)",
     { raw: SelfCustodialErrorCode.BelowMinimum, outcome: "notSent" },

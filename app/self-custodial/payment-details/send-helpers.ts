@@ -88,6 +88,7 @@ import {
   CODES_RAISED_BEFORE_DISPATCH,
   findLostSend,
   findPaymentUnderKey,
+  findSendOfPaymentHash,
   htlcDetailsOf,
   isPaymentOfLostSend,
   readWalletClockSec,
@@ -812,6 +813,36 @@ const withFailedReported = (lookup: LostSendLookup): LostSendLookup => {
   return lookup
 }
 
+/**
+ * What a send the operator refused as a repeat of its invoice reports (blink-wip#2126):
+ * already paid, or still paying, when the wallet's history shows the earlier send of the
+ * invoice, and already attempted when it can't. The history may miss a send made from a
+ * restored wallet or another device; it tells nothing apart then, and the refusal stands.
+ */
+const repeatedSendOutcome = async (
+  sdk: BreezSdkInterface,
+  paymentHash: string | undefined,
+  failed: SendOutcome,
+): Promise<SendOutcome> => {
+  const code = await repeatedSendCode(sdk, paymentHash)
+  return {
+    ...failed,
+    errors: [{ __typename: "GraphQLApplicationError", message: code }],
+  }
+}
+
+const repeatedSendCode = async (
+  sdk: BreezSdkInterface,
+  paymentHash: string | undefined,
+): Promise<SelfCustodialErrorCode> => {
+  if (paymentHash === undefined) return SelfCustodialErrorCode.AlreadyAttempted
+  const look = withFailedReported(await findSendOfPaymentHash({ sdk, paymentHash }))
+  if (look.status !== "found") return SelfCustodialErrorCode.AlreadyAttempted
+  return look.payment.status === PaymentStatus.Completed
+    ? SelfCustodialErrorCode.AlreadyPaid
+    : SelfCustodialErrorCode.EarlierPaymentPending
+}
+
 type RunSelfCustodialSendParams<
   P extends PreparedTokenLegs,
   R extends { payment: Payment },
@@ -1255,5 +1286,11 @@ const sendAfterEarlierAttempts = async <
     }
   }
   attempts.update(withThisAttempt)
-  return failure(err)
+  const failed = failure(err)
+  /** Refused as a repeat of its invoice, this attempt is remembered as any other that
+   *  threw is; only what the sender is told comes from the earlier send. */
+  const isRepeatRefused =
+    classifySdkError(err) === SelfCustodialErrorCode.AlreadyAttempted
+  if (!isRepeatRefused) return failed
+  return repeatedSendOutcome(sdk, identity.paymentHash, failed)
 }
