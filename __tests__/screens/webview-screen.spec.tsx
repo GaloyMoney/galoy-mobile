@@ -116,10 +116,32 @@ const simulateLoad = (webViewInstance: ReactTestInstance, url: string) => {
   webViewInstance.props.onLoadProgress({ nativeEvent: { progress: 0.8, url } })
 }
 
+/** The screen's own navigation, so what the not-ready message leads to can be seen. */
+const mockGoBack = jest.fn()
+let mockIsFocused = true
+jest.mock("@react-navigation/native", () => {
+  const actual = jest.requireActual("@react-navigation/native")
+  return {
+    ...actual,
+    useNavigation: () => ({
+      ...actual.useNavigation(),
+      goBack: mockGoBack,
+      isFocused: () => mockIsFocused,
+    }),
+  }
+})
+
+const mockNotifyModal = jest.fn()
+jest.mock("@app/components/notifications", () => ({
+  ...jest.requireActual("@app/components/notifications"),
+  useNotifications: () => ({ notifyModal: mockNotifyModal }),
+}))
+
 describe("WebViewScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockExposeWebViewHandle = true
+    mockIsFocused = true
   })
 
   describe("allowsInlineMediaPlayback property", () => {
@@ -201,20 +223,48 @@ describe("WebViewScreen", () => {
   })
 
   describe("webview not ready", () => {
-    it("shows the translated error and injects nothing", async () => {
+    it("says the page did not load, once, and injects nothing", async () => {
       loadLocale("en")
       const LL = i18nObject("en")
       mockExposeWebViewHandle = false
-      const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
 
       const webViewInstance = await getWebView(mockRoute)
       simulateLoad(webViewInstance, FIAT_URL)
+      simulateLoad(webViewInstance, FIAT_URL)
 
-      expect(alertSpy).toHaveBeenCalledWith(
-        LL.common.error(),
-        LL.GaloyAddressScreen.somethingWentWrong(),
-      )
+      expect(mockNotifyModal).toHaveBeenCalledTimes(1)
+      expect(mockNotifyModal.mock.calls[0][0]).toMatchObject({
+        icon: "warning-circle",
+        title: LL.Messages.pageNotReadyTitle(),
+        text: LL.Messages.pageNotReadyBody(),
+        primaryButtonTitle: LL.Messages.okay(),
+        isRequired: true,
+      })
+      expect(mockNotifyModal.mock.calls[0][0].showWhileLocked).toBeUndefined()
       expect(mockInjectJavaScript).not.toHaveBeenCalled()
+    })
+
+    it.each(["primaryButtonAction", "dismissAction"] as const)(
+      "closes the page by its %s",
+      async (wayOut) => {
+        mockExposeWebViewHandle = false
+        simulateLoad(await getWebView(mockRoute), FIAT_URL)
+
+        mockNotifyModal.mock.calls[0][0][wayOut]()
+
+        expect(mockGoBack).toHaveBeenCalledTimes(1)
+      },
+    )
+
+    /** A relock pushes the unlock screen over the page: going back would take it away. */
+    it("does not go back from under the app lock", async () => {
+      mockExposeWebViewHandle = false
+      simulateLoad(await getWebView(mockRoute), FIAT_URL)
+      mockIsFocused = false
+
+      mockNotifyModal.mock.calls[0][0].primaryButtonAction()
+
+      expect(mockGoBack).not.toHaveBeenCalled()
     })
   })
 

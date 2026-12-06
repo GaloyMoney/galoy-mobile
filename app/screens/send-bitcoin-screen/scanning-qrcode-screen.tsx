@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { gql } from "@apollo/client"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
+import { MessageIcon, useNotifications } from "@app/components/notifications"
 import {
   useAccountDefaultWalletLazyQuery,
   useRealtimePriceQuery,
@@ -114,6 +115,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
   })
 
   const { LL } = useI18nContext()
+  const { notifyModal } = useNotifications()
   const insets = useSafeAreaInsets()
   const { displayCurrency } = useDisplayCurrency()
   const { sdk, connectedAccountId } = useSelfCustodialWallet()
@@ -149,9 +151,25 @@ export const ScanningQRCodeScreen: React.FC = () => {
     checkPermission()
   }, [])
 
-  const loadInBrowser = (url: string) => {
-    Linking.openURL(url).catch((err) => Alert.alert(err.toString()))
-  }
+  const loadInBrowser = React.useCallback(
+    (url: string) => {
+      Linking.openURL(url).catch(() => {
+        /** The phone's error quotes the link, which can carry a token: only the failure
+         *  is reported. */
+        reportError("scanning-qrcode", new Error("No app could open a scanned link"))
+        notifyModal({
+          icon: MessageIcon.Alert,
+          title: LL.Messages.linkFailedTitle(),
+          text: LL.Messages.linkFailedBody(),
+          primaryButtonTitle: LL.Messages.tryAgain(),
+          primaryButtonAction: () => {
+            if (navigation.isFocused()) loadInBrowser(url)
+          },
+        })
+      })
+    },
+    [LL, navigation, notifyModal],
+  )
 
   function isValidHttpUrl(input: string) {
     let url
@@ -339,6 +357,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
     connectedAccountId,
     sparkNetwork,
     lnAddressHostname,
+    loadInBrowser,
   ])
 
   const handleCodeScanned = React.useCallback(
