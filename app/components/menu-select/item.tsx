@@ -49,8 +49,11 @@ export const Item: React.FC<ItemProps> = ({
   return (
     <ListItem {...props} key={value} bottomDivider onPress={onPress}>
       <View style={styles.iconContainer}>
-        {showActivityIndicator && <ActivityIndicator />}
-        {selected && <GaloyIcon name="check-circle" size={18} color={colors.success} />}
+        {showActivityIndicator ? (
+          <ActivityIndicator size="small" />
+        ) : (
+          selected && <GaloyIcon name="check-circle" size={18} color={colors.success} />
+        )}
       </View>
       <ListItem.Title {...(testPropId ? testProps(testPropId) : {})}>
         {children}
@@ -60,5 +63,10 @@ export const Item: React.FC<ItemProps> = ({
 }
 
 const useStyles = makeStyles(() => ({
-  iconContainer: { width: 18 },
+  iconContainer: {
+    width: 18,
+    height: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 }))
