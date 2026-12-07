@@ -169,6 +169,10 @@ type RootTranslation = {
 		 * A​d​d​ ​n​o​t​e
 		 */
 		addNote: string
+		/**
+		 * C​l​e​a​r​ ​n​o​t​e
+		 */
+		clearNote: string
 	}
 	AuthenticationScreen: {
 		/**
@@ -9204,6 +9208,10 @@ type RootTranslation = {
 		 */
 		depositFee: string
 		/**
+		 * S​e​n​d​ ​f​e​e
+		 */
+		sendFee: string
+		/**
 		 * T​i​m​e
 		 */
 		time: string
@@ -9228,9 +9236,9 @@ type RootTranslation = {
 		 */
 		sentFrom: string
 		/**
-		 * A​d​d​ ​c​u​s​t​o​m​ ​n​o​t​e
+		 * A​d​d​ ​n​o​t​e​ ​t​o​ ​s​e​l​f
 		 */
-		addCustomNote: string
+		addNoteToSelf: string
 		/**
 		 * O​p​e​n​ ​i​n​ ​e​x​p​l​o​r​e​r
 		 */
@@ -9252,9 +9260,13 @@ type RootTranslation = {
 		 */
 		recipient: string
 		/**
-		 * B​i​t​c​o​i​n​ ​a​d​d​r​e​s​s
+		 * M​e​s​s​a​g​e
 		 */
-		bitcoinAddress: string
+		message: string
+		/**
+		 * A​d​d​r​e​s​s
+		 */
+		address: string
 	}
 	FeeRatesScreen: {
 		/**
@@ -14964,6 +14976,10 @@ export type TranslationFunctions = {
 		 * Add note
 		 */
 		addNote: () => LocalizedString
+		/**
+		 * Clear note
+		 */
+		clearNote: () => LocalizedString
 	}
 	AuthenticationScreen: {
 		/**
@@ -23905,6 +23921,10 @@ export type TranslationFunctions = {
 		 */
 		depositFee: () => LocalizedString
 		/**
+		 * Send fee
+		 */
+		sendFee: () => LocalizedString
+		/**
 		 * Time
 		 */
 		time: () => LocalizedString
@@ -23929,9 +23949,9 @@ export type TranslationFunctions = {
 		 */
 		sentFrom: () => LocalizedString
 		/**
-		 * Add custom note
+		 * Add note to self
 		 */
-		addCustomNote: () => LocalizedString
+		addNoteToSelf: () => LocalizedString
 		/**
 		 * Open in explorer
 		 */
@@ -23953,9 +23973,13 @@ export type TranslationFunctions = {
 		 */
 		recipient: () => LocalizedString
 		/**
-		 * Bitcoin address
+		 * Message
 		 */
-		bitcoinAddress: () => LocalizedString
+		message: () => LocalizedString
+		/**
+		 * Address
+		 */
+		address: () => LocalizedString
 	}
 	FeeRatesScreen: {
 		/**

@@ -72,7 +72,8 @@
     "bitcoinTag": "Λογαριασμός Bitcoin για μαξιμαλιστές"
   },
   "NoteInput": {
-    "addNote": "κρατήστε μια σημείωση"
+    "addNote": "κρατήστε μια σημείωση",
+    "clearNote": "Διαγραφή σημείωσης"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Πιστοποιήστε την ταυτότητα για να συνεχίσετε",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της πληρωμής. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
     "switchedForPayment": "Έγινε αλλαγή σε {identifier: string} για την εμφάνιση αυτής της πληρωμής",
     "depositFee": "Τέλος κατάθεσης",
+    "sendFee": "Τέλος αποστολής",
     "time": "Ώρα",
     "transactionId": "Αναγνωριστικό συναλλαγής",
     "hash": "Hash",
     "blinkInternalId": "Εσωτερικό αναγνωριστικό Blink",
     "receivedTo": "Λήφθηκε σε",
     "sentFrom": "Στάλθηκε από",
-    "addCustomNote": "Προσθήκη προσωπικής σημείωσης",
+    "addNoteToSelf": "Προσθήκη σημείωσης για εσάς",
     "openInExplorer": "Άνοιγμα στον explorer",
     "openInDecoder": "Άνοιγμα στον αποκωδικοποιητή",
     "sparkTransferId": "Αναγνωριστικό μεταφοράς Spark",
     "sender": "Αποστολέας",
     "recipient": "Παραλήπτης",
-    "bitcoinAddress": "Διεύθυνση Bitcoin"
+    "message": "Μήνυμα",
+    "address": "Διεύθυνση"
   },
   "FeeRatesScreen": {
     "title": "Ποσοστά τελών",

@@ -72,7 +72,8 @@
     "bitcoinTag": "Akawunti ya Bitcoin ya maximalist"
   },
   "NoteInput": {
-    "addNote": "Yongerako ekiwandiiko"
+    "addNote": "Yongerako ekiwandiiko",
+    "clearNote": "Sangula ekiwandiiko"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Kakasa okugenda mu maaso",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Tetusobodde kutikka kusasula kuno. Kebera omutimbagano gwo oddemu ogezeeko.",
     "switchedForPayment": "Tukyusizza ku {identifier: string} okulaga okusasula kuno",
     "depositFee": "Sente z'okutereka",
+    "sendFee": "Sente z'okuweereza",
     "time": "Obudde",
     "transactionId": "Namba y'okuwanyisa",
     "hash": "Hash",
     "blinkInternalId": "Namba ya Blink ey'omunda",
     "receivedTo": "Efunidde ku",
     "sentFrom": "Esindikiddwa okuva ku",
-    "addCustomNote": "Yongerako ekiwandiiko kyo",
+    "addNoteToSelf": "Yongerako ekiwandiiko kyo ggwe kennyini",
     "openInExplorer": "Ggulawo mu explorer",
     "openInDecoder": "Ggulawo mu decoder",
     "sparkTransferId": "Namba ya Spark transfer",
     "sender": "Asindika",
     "recipient": "Afuna",
-    "bitcoinAddress": "Endagiriro ya Bitcoin"
+    "message": "Obubaka",
+    "address": "Endagiriro"
   },
   "FeeRatesScreen": {
     "title": "Emiwendo gy'ebisale",

@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin-rekening vir maksimaliste"
   },
   "NoteInput": {
-    "addNote": "Voeg nota by"
+    "addNote": "Voeg nota by",
+    "clearNote": "Vee nota uit"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Bevestig om voort te gaan",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Kon nie hierdie betaling laai nie. Kontroleer jou verbinding en probeer weer.",
     "switchedForPayment": "Oorgeskakel na {identifier: string} om hierdie betaling te wys",
     "depositFee": "Depositofooi",
+    "sendFee": "Stuurfooi",
     "time": "Tyd",
     "transactionId": "Transaksie-ID",
     "hash": "Hash",
     "blinkInternalId": "Blink interne ID",
     "receivedTo": "Ontvang in",
     "sentFrom": "Gestuur vanaf",
-    "addCustomNote": "Voeg eie nota by",
+    "addNoteToSelf": "Voeg nota aan jouself by",
     "openInExplorer": "Maak oop in verkenner",
     "openInDecoder": "Maak oop in dekodeerder",
     "sparkTransferId": "Spark-oordrag-ID",
     "sender": "Sender",
     "recipient": "Ontvanger",
-    "bitcoinAddress": "Bitcoin-adres"
+    "message": "Boodskap",
+    "address": "Adres"
   },
   "FeeRatesScreen": {
     "title": "Fooitariewe",

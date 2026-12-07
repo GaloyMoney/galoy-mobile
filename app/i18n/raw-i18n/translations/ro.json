@@ -72,7 +72,8 @@
     "bitcoinTag": "Cont Bitcoin pentru maximaliști"
   },
   "NoteInput": {
-    "addNote": "Adaugă notă"
+    "addNote": "Adaugă notă",
+    "clearNote": "Șterge nota"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Autentificați-vă pentru a continua",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Nu s-a putut încărca această plată. Verificați conexiunea și încercați din nou.",
     "switchedForPayment": "S-a comutat la {identifier: string} pentru a afișa această plată",
     "depositFee": "Taxă de depunere",
+    "sendFee": "Taxă de trimitere",
     "time": "Ora",
     "transactionId": "ID tranzacție",
     "hash": "Hash",
     "blinkInternalId": "ID intern Blink",
     "receivedTo": "Primit în",
     "sentFrom": "Trimis din",
-    "addCustomNote": "Adaugă o notă personală",
+    "addNoteToSelf": "Adăugați o notă pentru dvs.",
     "openInExplorer": "Deschide în explorer",
     "openInDecoder": "Deschide în decodor",
     "sparkTransferId": "ID transfer Spark",
     "sender": "Expeditor",
     "recipient": "Destinatar",
-    "bitcoinAddress": "Adresa Bitcoin"
+    "message": "Mesaj",
+    "address": "Adresă"
   },
   "FeeRatesScreen": {
     "title": "Ratele taxelor",

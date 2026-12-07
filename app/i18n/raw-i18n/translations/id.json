@@ -72,7 +72,8 @@
     "bitcoinTag": "Akun Bitcoin untuk maksimalis"
   },
   "NoteInput": {
-    "addNote": "Tambahkan catatan"
+    "addNote": "Tambahkan catatan",
+    "clearNote": "Hapus catatan"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Autentikasi untuk melanjutkan",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Tidak dapat memuat pembayaran ini. Periksa koneksi Anda dan coba lagi.",
     "switchedForPayment": "Beralih ke {identifier: string} untuk menampilkan pembayaran ini",
     "depositFee": "Biaya deposit",
+    "sendFee": "Biaya kirim",
     "time": "Waktu",
     "transactionId": "ID transaksi",
     "hash": "Hash",
     "blinkInternalId": "ID internal Blink",
     "receivedTo": "Diterima di",
     "sentFrom": "Dikirim dari",
-    "addCustomNote": "Tambah catatan pribadi",
+    "addNoteToSelf": "Tambah catatan untuk diri sendiri",
     "openInExplorer": "Buka di explorer",
     "openInDecoder": "Buka di dekoder",
     "sparkTransferId": "ID transfer Spark",
     "sender": "Pengirim",
     "recipient": "Penerima",
-    "bitcoinAddress": "Alamat Bitcoin"
+    "message": "Pesan",
+    "address": "Alamat"
   },
   "FeeRatesScreen": {
     "title": "Tarif biaya",

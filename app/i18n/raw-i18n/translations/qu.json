@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin qillqa sutiyuq for maximalists"
   },
   "NoteInput": {
-    "addNote": "Add note"
+    "addNote": "Add note",
+    "clearNote": "Notata pichay"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Kaypi tukuyta munanki",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Kay pagota mana cargayta atikurqachu. Conexionniykita qhaway, hukmanta ruwaykuy.",
     "switchedForPayment": "{identifier: string}man tikrarqayku kay pagota rikuchinapaq",
     "depositFee": "Waqaychaypa chiqanakuynin",
+    "sendFee": "Apachiypa chiqanakuynin",
     "time": "Pacha",
     "transactionId": "Transacción ID",
     "hash": "Hash",
     "blinkInternalId": "Blink ukhu ID",
     "receivedTo": "Chaskisqa",
     "sentFrom": "Apachisqa",
-    "addCustomNote": "Notaykita yapay",
+    "addNoteToSelf": "Qampaq notata yapay",
     "openInExplorer": "Explorer-pi kichay",
     "openInDecoder": "Decoder-pi kichay",
     "sparkTransferId": "Spark apachiy ID",
     "sender": "Apachiq",
     "recipient": "Chaskiq",
-    "bitcoinAddress": "Bitcoin tiyana"
+    "message": "Willakuy",
+    "address": "Tiyana"
   },
   "FeeRatesScreen": {
     "title": "Chaninkuna",

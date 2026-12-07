@@ -72,7 +72,8 @@
     "bitcoinTag": "حساب بيتكوين للماكسيماليست"
   },
   "NoteInput": {
-    "addNote": "Add note"
+    "addNote": "Add note",
+    "clearNote": "امسح الملاحظة"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "التحقّق من اجل المتابعة",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "تعذر تحميل هذه الدفعة. تحقق من اتصالك وحاول مرة أخرى.",
     "switchedForPayment": "تم التبديل إلى {identifier: string} لعرض هذه الدفعة",
     "depositFee": "رسوم الإيداع",
+    "sendFee": "رسوم الإرسال",
     "time": "الوقت",
     "transactionId": "معرّف المعاملة",
     "hash": "الهاش",
     "blinkInternalId": "معرّف Blink الداخلي",
     "receivedTo": "استُلمت في",
     "sentFrom": "أُرسلت من",
-    "addCustomNote": "أضف ملاحظة خاصة",
+    "addNoteToSelf": "أضف ملاحظة لنفسك",
     "openInExplorer": "افتح في المستكشف",
     "openInDecoder": "افتح في أداة فك الترميز",
     "sparkTransferId": "معرّف تحويل Spark",
     "sender": "المُرسِل",
     "recipient": "المستلم",
-    "bitcoinAddress": "عنوان بيتكوين"
+    "message": "الرسالة",
+    "address": "العنوان"
   },
   "FeeRatesScreen": {
     "title": "معدلات الرسوم",

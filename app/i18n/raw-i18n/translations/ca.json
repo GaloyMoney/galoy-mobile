@@ -72,7 +72,8 @@
     "bitcoinTag": "Compte Bitcoin per a maximalistes"
   },
   "NoteInput": {
-    "addNote": "Afegir nota"
+    "addNote": "Afegir nota",
+    "clearNote": "Esborra la nota"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Confirma la teva identitat per continuar",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "No s'ha pogut carregar aquest pagament. Comprova la connexió i torna-ho a provar.",
     "switchedForPayment": "S'ha canviat a {identifier: string} per mostrar aquest pagament",
     "depositFee": "Comissió de dipòsit",
+    "sendFee": "Comissió d'enviament",
     "time": "Hora",
     "transactionId": "ID de la transacció",
     "hash": "Hash",
     "blinkInternalId": "ID intern de Blink",
     "receivedTo": "Rebut a",
     "sentFrom": "Enviat des de",
-    "addCustomNote": "Afegeix una nota personal",
+    "addNoteToSelf": "Afegeix una nota per a tu",
     "openInExplorer": "Obre a l'explorador",
     "openInDecoder": "Obre al descodificador",
     "sparkTransferId": "ID de la transferència Spark",
     "sender": "Remitent",
     "recipient": "Destinatari",
-    "bitcoinAddress": "Adreça Bitcoin"
+    "message": "Missatge",
+    "address": "Adreça"
   },
   "FeeRatesScreen": {
     "title": "Tarifes de comissions",

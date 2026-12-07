@@ -34,7 +34,8 @@
         "bitcoinTag": "Bitcoin Balance for stacking sats"
     },
     "NoteInput": {
-        "addNote": "Add note"
+        "addNote": "Add note",
+        "clearNote": "Clear note"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Authenticate to continue",
@@ -2783,19 +2784,21 @@
         "txLoadFailed": "Couldn't load this payment. Check your connection and try again.",
         "switchedForPayment": "Switched to {identifier: string} to show this payment",
         "depositFee": "Deposit fee",
+        "sendFee": "Send fee",
         "time": "Time",
         "transactionId": "Transaction ID",
         "hash": "Hash",
         "blinkInternalId": "Blink internal ID",
         "receivedTo": "Received to",
         "sentFrom": "Sent from",
-        "addCustomNote": "Add custom note",
+        "addNoteToSelf": "Add note to self",
         "openInExplorer": "Open in explorer",
         "openInDecoder": "Open in decoder",
         "sparkTransferId": "Spark transfer ID",
         "sender": "Sender",
         "recipient": "Recipient",
-        "bitcoinAddress": "Bitcoin address"
+        "message": "Message",
+        "address": "Address"
     },
     "FeeRatesScreen": {
         "title": "Fee rates",

@@ -92,7 +92,6 @@ jest.mock("@app/self-custodial/providers/wallet", () => ({
 jest.mock("@app/i18n/i18n-react", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockI18n({
     "common.advanced": "advanced",
-    "common.note": "note",
     "common.preimageProofOfPayment": "preimage",
     "common.paymentRequest": "payment-request",
     "TransactionDetailScreen.transactionId": "transaction-id",
@@ -101,8 +100,9 @@ jest.mock("@app/i18n/i18n-react", () =>
     "TransactionDetailScreen.sparkTransferId": "spark-transfer-id",
     "TransactionDetailScreen.openInExplorer": "open-in-explorer",
     "TransactionDetailScreen.openInDecoder": "open-in-decoder",
-    "TransactionDetailScreen.bitcoinAddress": "bitcoin-address",
+    "TransactionDetailScreen.address": "bitcoin-address",
     "TransactionDetailScreen.recipient": "recipient",
+    "TransactionDetailScreen.message": "message",
   }),
 )
 
@@ -184,7 +184,7 @@ const copiedContents = () =>
   mockCopyToClipboard.mock.calls.map(([{ content }]) => content)
 
 // Every Advanced row copies when tapped anywhere on it; its copy icon is only the cue.
-// Note and Sender/Recipient copy the same way, without an icon.
+// Message and Sender/Recipient copy the same way, without an icon.
 // One button under the Advanced card opens the payment: the Bitcoin transaction on
 // the block explorer, else the Spark transfer on sparkscan, else the invoice in the
 // Lightning decoder.
@@ -249,24 +249,13 @@ describe("TransactionDetailScreen row actions", () => {
       expect(queryByTestId("bitcoin-address")).toBeNull()
     })
 
-    it("still copies the note when its row is tapped", () => {
-      const { getByTestId } = renderScreenWithTx(broadcastedOnChainTx(ONCHAIN_TX_HASH))
-
-      fireEvent.press(getByTestId("note"))
-
-      expect(copiedContents()).toEqual(["some description"])
-    })
-
-    it("shows a dash for a payment without a note, and copies nothing", () => {
-      mockDescription = ""
-      const { getByTestId, getByText } = renderScreenWithTx(
+    it("has no message row: on-chain carries only the note to self", () => {
+      const { queryByTestId, queryByText } = renderScreenWithTx(
         broadcastedOnChainTx(ONCHAIN_TX_HASH),
       )
 
-      expect(getByText("-")).toBeTruthy()
-      fireEvent.press(getByTestId("note"))
-
-      expect(copiedContents()).toEqual([])
+      expect(queryByTestId("message")).toBeNull()
+      expect(queryByText("some description")).toBeNull()
     })
   })
 
@@ -334,17 +323,35 @@ describe("TransactionDetailScreen row actions", () => {
 
       expect(copiedContents()).toEqual(["alice"])
     })
+
+    it("copies the message when its row is tapped", () => {
+      const { getByTestId } = renderScreenWithTx(intraLedgerTx)
+
+      fireEvent.press(getByTestId("message"))
+
+      expect(copiedContents()).toEqual(["some description"])
+    })
+
+    it("shows a dash for a payment without a message, and copies nothing", () => {
+      mockDescription = ""
+      const { getByTestId, getByText } = renderScreenWithTx(intraLedgerTx)
+
+      expect(getByText("-")).toBeTruthy()
+      fireEvent.press(getByTestId("message"))
+
+      expect(copiedContents()).toEqual([])
+    })
   })
 
   describe("row surface", () => {
     /** The rows sit on the static details and Advanced cards; a copy row shows it can be
      *  tapped by its icon, not by its fill. */
     it("paints copy rows and plain rows on the static card", () => {
-      const { getByText } = renderExpanded(broadcastedOnChainTx(ONCHAIN_TX_HASH))
+      const { getByText } = renderExpanded(lightningTx)
 
       expect(surfaceColor(getByText("some description"))).toBe("#f9f9f9")
-      expect(surfaceColor(getByText(ONCHAIN_TX_HASH))).toBe("#f9f9f9")
-      expect(surfaceColor(getByText("OnChain"))).toBe("#f9f9f9")
+      expect(surfaceColor(getByText(LN_PAYMENT_HASH))).toBe("#f9f9f9")
+      expect(surfaceColor(getByText("Lightning"))).toBe("#f9f9f9")
     })
   })
 })

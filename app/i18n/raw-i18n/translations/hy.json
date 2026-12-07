@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin հաշիվ՝ մաքսիմալիստների համար"
   },
   "NoteInput": {
-    "addNote": "Ավելացնել նշում"
+    "addNote": "Ավելացնել նշում",
+    "clearNote": "Ջնջել նշումը"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Նույնականացնել՝ շարունակելու համար",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Չհաջողվեց բեռնել այս վճարումը։ Ստուգեք ձեր կապը և կրկին փորձեք։",
     "switchedForPayment": "Անցում կատարվեց {identifier: string} հաշվին՝ այս վճարումը ցուցադրելու համար",
     "depositFee": "Ավանդի վճար",
+    "sendFee": "Ուղարկման վճար",
     "time": "Ժամանակ",
     "transactionId": "Գործառնության ID",
     "hash": "Հեշ",
     "blinkInternalId": "Blink-ի ներքին ID",
     "receivedTo": "Ստացվել է",
     "sentFrom": "Ուղարկվել է",
-    "addCustomNote": "Ավելացնել անձնական նշում",
+    "addNoteToSelf": "Ավելացնել նշում ինքդ քեզ համար",
     "openInExplorer": "Բացել explorer-ում",
     "openInDecoder": "Բացել ապակոդավորիչում",
     "sparkTransferId": "Spark փոխանցման ID",
     "sender": "Ուղարկող",
     "recipient": "Ստացող",
-    "bitcoinAddress": "Բիթքոյն հասցե"
+    "message": "Հաղորդագրություն",
+    "address": "Հասցե"
   },
   "FeeRatesScreen": {
     "title": "Վճարների սակագներ",

@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoinsaldo voor het stapelen van sats"
   },
   "NoteInput": {
-    "addNote": "Notitie toevoegen"
+    "addNote": "Notitie toevoegen",
+    "clearNote": "Notitie wissen"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Authenticeer om verder te gaan",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Kan deze betaling niet laden. Controleer uw verbinding en probeer het opnieuw.",
     "switchedForPayment": "Overgeschakeld naar {identifier: string} om deze betaling te tonen",
     "depositFee": "Stortingskosten",
+    "sendFee": "Verzendkosten",
     "time": "Tijd",
     "transactionId": "Transactie-ID",
     "hash": "Hash",
     "blinkInternalId": "Interne Blink-ID",
     "receivedTo": "Ontvangen op",
     "sentFrom": "Verzonden vanaf",
-    "addCustomNote": "Eigen notitie toevoegen",
+    "addNoteToSelf": "Notitie voor uzelf toevoegen",
     "openInExplorer": "Openen in explorer",
     "openInDecoder": "Openen in decoder",
     "sparkTransferId": "Spark-transfer-ID",
     "sender": "Afzender",
     "recipient": "Ontvanger",
-    "bitcoinAddress": "Bitcoin-adres"
+    "message": "Bericht",
+    "address": "Adres"
   },
   "FeeRatesScreen": {
     "title": "Kostentarieven",

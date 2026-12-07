@@ -162,3 +162,39 @@ describe("NoteInput text line", () => {
     expect(inputStyle().paddingVertical).toBe(0)
   })
 })
+
+describe("NoteInput clear button", () => {
+  const renderNote = (props: { value: string; clearable?: boolean }) => {
+    const onChangeText = jest.fn()
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable onChangeText={onChangeText} {...props} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+    return onChangeText
+  }
+
+  it("empties the field from the close icon while it holds text", () => {
+    const onChangeText = renderNote({ value: "Exchange withdrawal", clearable: true })
+
+    const clear = screen.getByTestId("clear-note")
+    expect(clear.props.accessibilityLabel).toBe("Clear note")
+    fireEvent.press(clear)
+
+    expect(onChangeText).toHaveBeenCalledWith("")
+  })
+
+  it("keeps the pencil while the field is empty", () => {
+    renderNote({ value: "", clearable: true })
+
+    expect(screen.queryByTestId("clear-note")).toBeNull()
+  })
+
+  it("never shows it unless asked to", () => {
+    renderNote({ value: "Exchange withdrawal" })
+
+    expect(screen.queryByTestId("clear-note")).toBeNull()
+  })
+})

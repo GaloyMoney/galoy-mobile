@@ -72,7 +72,8 @@
     "bitcoinTag": "บัญชี Bitcoin สำหรับแม็กซิมัลลิสต์"
   },
   "NoteInput": {
-    "addNote": "Add note"
+    "addNote": "Add note",
+    "clearNote": "ล้างบันทึก"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "ยืนยันตัวตนเพื่อดำเนินการต่อ",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "ไม่สามารถโหลดการชำระเงินนี้ได้ ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง",
     "switchedForPayment": "สลับไปที่ {identifier: string} เพื่อแสดงการชำระเงินนี้",
     "depositFee": "ค่าธรรมเนียมการฝาก",
+    "sendFee": "ค่าธรรมเนียมการส่ง",
     "time": "เวลา",
     "transactionId": "รหัสธุรกรรม",
     "hash": "แฮช",
     "blinkInternalId": "รหัสภายในของ Blink",
     "receivedTo": "รับเข้า",
     "sentFrom": "ส่งจาก",
-    "addCustomNote": "เพิ่มบันทึกส่วนตัว",
+    "addNoteToSelf": "เพิ่มบันทึกสำหรับตัวเอง",
     "openInExplorer": "เปิดใน Explorer",
     "openInDecoder": "เปิดในตัวถอดรหัส",
     "sparkTransferId": "รหัสการโอน Spark",
     "sender": "ผู้ส่ง",
     "recipient": "ผู้รับ",
-    "bitcoinAddress": "แอดเดรสบิตคอยน์"
+    "message": "ข้อความ",
+    "address": "แอดเดรส"
   },
   "FeeRatesScreen": {
     "title": "อัตราค่าธรรมเนียม",

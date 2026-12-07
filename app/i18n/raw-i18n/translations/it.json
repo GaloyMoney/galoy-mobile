@@ -72,7 +72,8 @@
         "bitcoinTag": "Conto Bitcoin per i massimalisti"
     },
     "NoteInput": {
-        "addNote": "Aggiungi nota"
+        "addNote": "Aggiungi nota",
+        "clearNote": "Cancella nota"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Autenticati per continuare",
@@ -2770,19 +2771,21 @@
         "txLoadFailed": "Impossibile caricare questo pagamento. Controlla la connessione e riprova.",
         "switchedForPayment": "Passato a {identifier: string} per mostrare questo pagamento",
         "depositFee": "Commissione di deposito",
+        "sendFee": "Commissione di invio",
         "time": "Ora",
         "transactionId": "ID transazione",
         "hash": "Hash",
         "blinkInternalId": "ID interno Blink",
         "receivedTo": "Ricevuto su",
         "sentFrom": "Inviato da",
-        "addCustomNote": "Aggiungi una nota personale",
+        "addNoteToSelf": "Aggiungi una nota per te",
         "openInExplorer": "Apri nell'explorer",
         "openInDecoder": "Apri nel decoder",
         "sparkTransferId": "ID trasferimento Spark",
         "sender": "Mittente",
         "recipient": "Destinatario",
-        "bitcoinAddress": "Indirizzo Bitcoin"
+        "message": "Messaggio",
+        "address": "Indirizzo"
     },
     "FeeRatesScreen": {
         "title": "Tariffe delle commissioni",

@@ -72,7 +72,8 @@
     "bitcoinTag": "Iakhawunti ye-Bitcoin yabona bangcono"
   },
   "NoteInput": {
-    "addNote": "Yongeza inqaku"
+    "addNote": "Yongeza inqaku",
+    "clearNote": "Cima inqaku"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Qinisekisa ukuqhubeka",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Ayikwazanga ukulayisha le ntlawulo. Khangela uqhagamshelo lwakho uzame kwakhona.",
     "switchedForPayment": "Itshintshele ku-{identifier: string} ukubonisa le ntlawulo",
     "depositFee": "Umrhumo wediphozithi",
+    "sendFee": "Umrhumo wokuthumela",
     "time": "Ixesha",
     "transactionId": "I-ID yotshintshiselwano",
     "hash": "Hash",
     "blinkInternalId": "I-ID yangaphakathi ye-Blink",
     "receivedTo": "Ifunyenwe ku",
     "sentFrom": "Ithunyelwe ukusuka ku",
-    "addCustomNote": "Yongeza inqaku lakho",
+    "addNoteToSelf": "Yongeza inqaku lakho",
     "openInExplorer": "Vula kwi-explorer",
     "openInDecoder": "Vula kwi-decoder",
     "sparkTransferId": "I-ID yokudluliselwa kwe-Spark",
     "sender": "Umthumeli",
     "recipient": "Umamkeli",
-    "bitcoinAddress": "Idilesi ye-Bitcoin"
+    "message": "Umyalezo",
+    "address": "Idilesi"
   },
   "FeeRatesScreen": {
     "title": "Amazinga emirhumo",

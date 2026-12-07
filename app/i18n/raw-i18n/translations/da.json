@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin-konto for maksimalister"
   },
   "NoteInput": {
-    "addNote": "Tilføj note"
+    "addNote": "Tilføj note",
+    "clearNote": "Ryd note"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Autentificer for at fortsætte",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Kunne ikke indlæse denne betaling. Tjek din forbindelse, og prøv igen.",
     "switchedForPayment": "Skiftede til {identifier: string} for at vise denne betaling",
     "depositFee": "Indbetalingsgebyr",
+    "sendFee": "Afsendelsesgebyr",
     "time": "Tidspunkt",
     "transactionId": "Transaktions-ID",
     "hash": "Hash",
     "blinkInternalId": "Blink internt ID",
     "receivedTo": "Modtaget på",
     "sentFrom": "Sendt fra",
-    "addCustomNote": "Tilføj egen note",
+    "addNoteToSelf": "Tilføj note til dig selv",
     "openInExplorer": "Åbn i explorer",
     "openInDecoder": "Åbn i dekoder",
     "sparkTransferId": "Spark-overførsels-ID",
     "sender": "Afsender",
     "recipient": "Modtager",
-    "bitcoinAddress": "Bitcoin-adresse"
+    "message": "Besked",
+    "address": "Adresse"
   },
   "FeeRatesScreen": {
     "title": "Gebyrsatser",

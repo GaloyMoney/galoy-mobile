@@ -72,7 +72,8 @@
     "bitcoinTag": "Sats biriktirmek için Bitcoin Bakiyesi"
   },
   "NoteInput": {
-    "addNote": "Not ekle"
+    "addNote": "Not ekle",
+    "clearNote": "Notu temizle"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Devam edebilmek için doğrula",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Bu ödeme yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
     "switchedForPayment": "Bu ödemeyi göstermek için {identifier: string} hesabına geçildi",
     "depositFee": "Yatırma ücreti",
+    "sendFee": "Gönderim ücreti",
     "time": "Zaman",
     "transactionId": "İşlem kimliği",
     "hash": "Hash",
     "blinkInternalId": "Blink dahili kimliği",
     "receivedTo": "Alındığı bakiye",
     "sentFrom": "Gönderildiği bakiye",
-    "addCustomNote": "Özel not ekle",
+    "addNoteToSelf": "Kendine not ekle",
     "openInExplorer": "Explorer'da aç",
     "openInDecoder": "Kod çözücüde aç",
     "sparkTransferId": "Spark transfer kimliği",
     "sender": "Gönderen",
     "recipient": "Alıcı",
-    "bitcoinAddress": "Bitcoin adresi"
+    "message": "Mesaj",
+    "address": "Adres"
   },
   "FeeRatesScreen": {
     "title": "Ücret oranları",

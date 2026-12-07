@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin nalog za maksimaliste"
   },
   "NoteInput": {
-    "addNote": "Add note"
+    "addNote": "Add note",
+    "clearNote": "Обриши белешку"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Аутентификујте се да би сте наставили",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Ову уплату није могуће учитати. Проверите везу и покушајте поново.",
     "switchedForPayment": "Пребачено на {identifier: string} ради приказа ове уплате",
     "depositFee": "Накнада за депозит",
+    "sendFee": "Накнада за слање",
     "time": "Време",
     "transactionId": "ИД трансакције",
     "hash": "Хеш",
     "blinkInternalId": "Интерни Blink ИД",
     "receivedTo": "Примљено на",
     "sentFrom": "Послато са",
-    "addCustomNote": "Додај личну белешку",
+    "addNoteToSelf": "Додај белешку за себе",
     "openInExplorer": "Отвори у претраживачу",
     "openInDecoder": "Отвори у декодеру",
     "sparkTransferId": "ИД Spark преноса",
     "sender": "Пошиљалац",
     "recipient": "Прималац",
-    "bitcoinAddress": "Биткоин адреса"
+    "message": "Порука",
+    "address": "Адреса"
   },
   "FeeRatesScreen": {
     "title": "Стопе накнада",

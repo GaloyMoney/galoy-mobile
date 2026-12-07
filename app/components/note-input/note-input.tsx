@@ -34,6 +34,8 @@ export type NoteInputProps = {
   placeholderTextColor?: string
   maxLength?: number
   icon?: IconNamesType
+  /** While the field holds text, a close icon replaces the icon and empties the field. */
+  clearable?: boolean
 }
 
 export const NoteInput: React.FC<NoteInputProps> = ({
@@ -49,6 +51,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   placeholderTextColor,
   maxLength = 500,
   icon = "pencil",
+  clearable = false,
 }) => {
   const { LL } = useI18nContext()
   const label = placeholder ?? LL.NoteInput.addNote()
@@ -101,15 +104,27 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           maxLength={maxLength}
           ref={textInputRef}
         />
-        {/* The same target as the field, so a screen reader skips it. */}
-        <TouchableOpacity
-          style={styles.noteIconContainer}
-          onPress={focusTextInput}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <GaloyIcon name={icon} size={iconSize} color={colors.accent} />
-        </TouchableOpacity>
+        {clearable && value ? (
+          <TouchableOpacity
+            {...testProps("clear-note")}
+            style={styles.noteIconContainer}
+            onPress={() => onChangeText?.("")}
+            accessibilityRole="button"
+            accessibilityLabel={LL.NoteInput.clearNote()}
+          >
+            <GaloyIcon name="close" size={iconSize} color={colors.accent} />
+          </TouchableOpacity>
+        ) : (
+          /* The same target as the field, so a screen reader skips it. */
+          <TouchableOpacity
+            style={styles.noteIconContainer}
+            onPress={focusTextInput}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <GaloyIcon name={icon} size={iconSize} color={colors.accent} />
+          </TouchableOpacity>
+        )}
       </View>
     </Pressable>
   )

@@ -72,7 +72,8 @@
         "bitcoinTag": "マキシマリスト向けBitcoinアカウント"
     },
     "NoteInput": {
-        "addNote": "メモを追加"
+        "addNote": "メモを追加",
+        "clearNote": "メモを消去"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "認証して続ける",
@@ -2770,19 +2771,21 @@
         "txLoadFailed": "この支払いを読み込めませんでした。接続を確認して、もう一度お試しください。",
         "switchedForPayment": "この支払いを表示するため {identifier: string} に切り替えました",
         "depositFee": "入金手数料",
+        "sendFee": "送金手数料",
         "time": "時間",
         "transactionId": "取引ID",
         "hash": "ハッシュ",
         "blinkInternalId": "Blink内部ID",
         "receivedTo": "受取先",
         "sentFrom": "送金元",
-        "addCustomNote": "メモを追加",
+        "addNoteToSelf": "自分用メモを追加",
         "openInExplorer": "エクスプローラーで開く",
         "openInDecoder": "デコーダーで開く",
         "sparkTransferId": "SparkトランスファーID",
         "sender": "送信者",
         "recipient": "受取人",
-        "bitcoinAddress": "ビットコインアドレス"
+        "message": "メッセージ",
+        "address": "アドレス"
     },
     "FeeRatesScreen": {
         "title": "手数料率",

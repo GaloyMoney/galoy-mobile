@@ -72,7 +72,8 @@
     "bitcoinTag": "Số dư Bitcoin để tích lũy sats"
   },
   "NoteInput": {
-    "addNote": "Add note"
+    "addNote": "Add note",
+    "clearNote": "Xóa ghi chú"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Xác thực để tiếp tục",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Không thể tải khoản thanh toán này. Kiểm tra kết nối của bạn và thử lại.",
     "switchedForPayment": "Đã chuyển sang {identifier: string} để hiển thị khoản thanh toán này",
     "depositFee": "Phí nạp",
+    "sendFee": "Phí gửi",
     "time": "Thời gian",
     "transactionId": "Mã giao dịch",
     "hash": "Hash",
     "blinkInternalId": "Mã nội bộ Blink",
     "receivedTo": "Nhận vào",
     "sentFrom": "Gửi từ",
-    "addCustomNote": "Thêm ghi chú riêng",
+    "addNoteToSelf": "Thêm ghi chú cho bản thân",
     "openInExplorer": "Mở trong trình khám phá",
     "openInDecoder": "Mở trong trình giải mã",
     "sparkTransferId": "Mã chuyển Spark",
     "sender": "Người gửi",
     "recipient": "Người nhận",
-    "bitcoinAddress": "Địa chỉ Bitcoin"
+    "message": "Tin nhắn",
+    "address": "Địa chỉ"
   },
   "FeeRatesScreen": {
     "title": "Biểu phí",

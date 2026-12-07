@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoinový zostatok na hromadenie satov"
   },
   "NoteInput": {
-    "addNote": "Pridať poznámku"
+    "addNote": "Pridať poznámku",
+    "clearNote": "Vymazať poznámku"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Overte sa, aby ste mohli pokračovať",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Túto platbu sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
     "switchedForPayment": "Prepnuté na {identifier: string} na zobrazenie tejto platby",
     "depositFee": "Poplatok za vklad",
+    "sendFee": "Poplatok za odoslanie",
     "time": "Čas",
     "transactionId": "ID transakcie",
     "hash": "Hash",
     "blinkInternalId": "Interné ID Blink",
     "receivedTo": "Prijaté na",
     "sentFrom": "Odoslané z",
-    "addCustomNote": "Pridať vlastnú poznámku",
+    "addNoteToSelf": "Pridať poznámku pre seba",
     "openInExplorer": "Otvoriť v prieskumníkovi",
     "openInDecoder": "Otvoriť v dekodéri",
     "sparkTransferId": "ID prevodu Spark",
     "sender": "Odosielateľ",
     "recipient": "Príjemca",
-    "bitcoinAddress": "Bitcoinová adresa"
+    "message": "Správa",
+    "address": "Adresa"
   },
   "FeeRatesScreen": {
     "title": "Sadzby poplatkov",

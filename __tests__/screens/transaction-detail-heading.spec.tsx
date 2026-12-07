@@ -225,6 +225,35 @@ describe("TransactionDetailScreen heading", () => {
   })
 })
 
+// The display currency mock formats every amount unsigned, as the screen asks it to.
+describe("TransactionDetailScreen hero amounts", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockIsSelfCustodial = false
+  })
+
+  it("signs both lines of a send with a minus", () => {
+    const { tree } = renderHeading(lightningSend)
+
+    expect(tree.getByText("-$1.00")).toBeTruthy()
+    expect(tree.getByText("-1,000 sats")).toBeTruthy()
+    tree.unmount()
+  })
+
+  it("leaves a receive unsigned", () => {
+    const { tree } = renderHeading({
+      ...lightningSend,
+      direction: "RECEIVE",
+      settlementAmount: 23,
+    })
+
+    expect(tree.getByText("$1.00")).toBeTruthy()
+    expect(tree.getByText("1,000 sats")).toBeTruthy()
+    expect(tree.queryByText("-$1.00")).toBeNull()
+    tree.unmount()
+  })
+})
+
 // Self-custodial transactions reach the screen through the same Apollo fragment, written
 // there by `toTransactionFragment`, so these cases render what that mapper produces.
 describe("TransactionDetailScreen heading for a self-custodial wallet", () => {

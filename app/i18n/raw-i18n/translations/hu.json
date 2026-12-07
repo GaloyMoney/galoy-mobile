@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin Egyenleg a sats gyűjtéséhez"
   },
   "NoteInput": {
-    "addNote": "Jegyzet hozzáadása"
+    "addNote": "Jegyzet hozzáadása",
+    "clearNote": "Megjegyzés törlése"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Feloldás a folytatáshoz",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Nem sikerült betölteni ezt a fizetést. Ellenőrizze a kapcsolatot, és próbálja újra.",
     "switchedForPayment": "Átváltás erre: {identifier: string}, hogy megjelenjen ez a fizetés",
     "depositFee": "Befizetési díj",
+    "sendFee": "Küldési díj",
     "time": "Időpont",
     "transactionId": "Tranzakcióazonosító",
     "hash": "Hash",
     "blinkInternalId": "Blink belső azonosító",
     "receivedTo": "Fogadva ide",
     "sentFrom": "Küldve innen",
-    "addCustomNote": "Saját megjegyzés hozzáadása",
+    "addNoteToSelf": "Megjegyzés saját magának",
     "openInExplorer": "Megnyitás blokkböngészőben",
     "openInDecoder": "Megnyitás dekóderben",
     "sparkTransferId": "Spark-átutalás azonosítója",
     "sender": "Küldő",
     "recipient": "Címzett",
-    "bitcoinAddress": "Bitcoin-cím"
+    "message": "Üzenet",
+    "address": "Cím"
   },
   "FeeRatesScreen": {
     "title": "Díjszabás",

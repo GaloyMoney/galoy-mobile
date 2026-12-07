@@ -72,7 +72,8 @@
         "bitcoinTag": "Saldo Bitcoin para acumular sats"
     },
     "NoteInput": {
-        "addNote": "Adicione uma nota"
+        "addNote": "Adicione uma nota",
+        "clearNote": "Limpar nota"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Autenticar para continuar",
@@ -2770,19 +2771,21 @@
         "txLoadFailed": "Não foi possível carregar este pagamento. Verifique sua conexão e tente novamente.",
         "switchedForPayment": "Mudou para {identifier: string} para mostrar este pagamento",
         "depositFee": "Taxa de depósito",
+        "sendFee": "Taxa de envio",
         "time": "Hora",
         "transactionId": "ID da transação",
         "hash": "Hash",
         "blinkInternalId": "ID interno da Blink",
         "receivedTo": "Recebido em",
         "sentFrom": "Enviado de",
-        "addCustomNote": "Adicionar nota pessoal",
+        "addNoteToSelf": "Adicionar nota para você",
         "openInExplorer": "Abrir no explorador",
         "openInDecoder": "Abrir no decodificador",
         "sparkTransferId": "ID da transferência Spark",
         "sender": "Remetente",
         "recipient": "Destinatário",
-        "bitcoinAddress": "Endereço Bitcoin"
+        "message": "Mensagem",
+        "address": "Endereço"
     },
     "FeeRatesScreen": {
         "title": "Taxas",

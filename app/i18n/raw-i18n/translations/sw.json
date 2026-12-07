@@ -72,7 +72,8 @@
     "bitcoinTag": "Akaunti ya Bitcoin kwa maximalisti"
   },
   "NoteInput": {
-    "addNote": "Ongeza taarifa"
+    "addNote": "Ongeza taarifa",
+    "clearNote": "Futa dokezo"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Thibitisha ili kuendelea",
@@ -2770,19 +2771,21 @@
     "txLoadFailed": "Imeshindwa kupakia malipo haya. Angalia muunganisho wako kisha ujaribu tena.",
     "switchedForPayment": "Imebadilisha hadi {identifier: string} ili kuonyesha malipo haya",
     "depositFee": "Ada ya kuweka",
+    "sendFee": "Ada ya kutuma",
     "time": "Muda",
     "transactionId": "Kitambulisho cha muamala",
     "hash": "Hash",
     "blinkInternalId": "Kitambulisho cha ndani cha Blink",
     "receivedTo": "Imepokelewa kwenye",
     "sentFrom": "Imetumwa kutoka",
-    "addCustomNote": "Ongeza dokezo lako",
+    "addNoteToSelf": "Ongeza dokezo lako binafsi",
     "openInExplorer": "Fungua kwenye explorer",
     "openInDecoder": "Fungua kwenye decoder",
     "sparkTransferId": "Kitambulisho cha uhamisho wa Spark",
     "sender": "Mtumaji",
     "recipient": "Mpokeaji",
-    "bitcoinAddress": "Anwani ya Bitcoin"
+    "message": "Ujumbe",
+    "address": "Anwani"
   },
   "FeeRatesScreen": {
     "title": "Viwango vya ada",

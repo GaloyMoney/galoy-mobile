@@ -72,7 +72,8 @@
         "bitcoinTag": "Solde Bitcoin pour accumuler des sats"
     },
     "NoteInput": {
-        "addNote": "Ajouter une note"
+        "addNote": "Ajouter une note",
+        "clearNote": "Effacer la note"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Authentifiez-vous pour continuer",
@@ -2770,19 +2771,21 @@
         "txLoadFailed": "Impossible de charger ce paiement. Vérifiez votre connexion et réessayez.",
         "switchedForPayment": "Passage à {identifier: string} pour afficher ce paiement",
         "depositFee": "Frais de dépôt",
+        "sendFee": "Frais d'envoi",
         "time": "Heure",
         "transactionId": "ID de transaction",
         "hash": "Hash",
         "blinkInternalId": "ID interne Blink",
         "receivedTo": "Reçu sur",
         "sentFrom": "Envoyé depuis",
-        "addCustomNote": "Ajouter une note personnelle",
+        "addNoteToSelf": "Ajouter une note pour vous",
         "openInExplorer": "Ouvrir dans l'explorateur",
         "openInDecoder": "Ouvrir dans le décodeur",
         "sparkTransferId": "ID du transfert Spark",
         "sender": "Expéditeur",
         "recipient": "Destinataire",
-        "bitcoinAddress": "Adresse Bitcoin"
+        "message": "Message",
+        "address": "Adresse"
     },
     "FeeRatesScreen": {
         "title": "Taux de frais",

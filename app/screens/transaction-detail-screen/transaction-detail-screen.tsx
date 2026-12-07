@@ -379,6 +379,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const secondaryAmount =
     settlementDisplayCurrency === settlementCurrency ? undefined : walletAmount
 
+  // The hero signs what left the wallet on both lines; the shared receipt stays unsigned
+  const sign = isReceive ? "" : "-"
+  const heroAmount = sign + displayAmount
+  const heroSecondaryAmount = secondaryAmount ? sign + secondaryAmount : undefined
+
   const formattedPrimaryFeeAmount = formatCurrency({
     amountInMajorUnits: settlementDisplayFee,
     currency: settlementDisplayCurrency,
@@ -401,9 +406,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     formattedPrimaryFeeAmount +
     (formattedSecondaryFeeAmount ? ` (${formattedSecondaryFeeAmount})` : ``)
 
-  // Sends always show their fee; a receive only when it was charged one (on-chain deposits)
-  const feeLabel = isReceive ? LL.TransactionDetailScreen.depositFee() : LL.common.fees()
+  // Sends always show their fee; a receive only when it was charged one (on-chain deposits).
+  // The Network fee / Blink fee split under Send fee needs the backend to return both.
+  const feeLabel = isReceive
+    ? LL.TransactionDetailScreen.depositFee()
+    : LL.TransactionDetailScreen.sendFee()
   const showFee = !isReceive || settlementFee !== 0
+  // On-chain payments carry no message from the other side, only the note to self
+  const showMessage = settlementVia.__typename !== "SettlementViaOnChain"
 
   const handleCopyToClipboard = ({
     content,
@@ -543,11 +553,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                     accessibilityElementsHidden={hideAmount}
                   >
                     <Text type="h1" bold style={styles.centered}>
-                      {displayAmount}
+                      {heroAmount}
                     </Text>
-                    {secondaryAmount ? (
+                    {heroSecondaryAmount ? (
                       <Text type="p3" style={styles.centered}>
-                        {secondaryAmount}
+                        {heroSecondaryAmount}
                       </Text>
                     ) : null}
                   </View>
@@ -579,7 +589,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                     : LL.common.usdAccount()
                 }
               />
-              {showFee && <Row label={feeLabel} value={formattedFeeText} />}
+              <Row label={LL.common.type()} value={typeText} />
               <Row
                 label={LL.TransactionDetailScreen.time()}
                 value={
@@ -590,7 +600,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   />
                 }
               />
-              <Row label={LL.common.type()} value={typeText} />
+              {showFee && <Row label={feeLabel} value={formattedFeeText} />}
               {counterParty ? (
                 <Row
                   label={
@@ -607,12 +617,19 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   )}
                 />
               ) : null}
-              {/* Always shown; a payment without a note reads "-" and copies nothing */}
-              <Row
-                label={LL.common.note()}
-                value={description || EMPTY_VALUE}
-                onCopy={description ? copyRow(LL.common.note(), description) : undefined}
-              />
+              {/* Off chain it is always shown; a payment without one reads "-" and
+                  copies nothing */}
+              {showMessage ? (
+                <Row
+                  label={LL.TransactionDetailScreen.message()}
+                  value={description || EMPTY_VALUE}
+                  onCopy={
+                    description
+                      ? copyRow(LL.TransactionDetailScreen.message(), description)
+                      : undefined
+                  }
+                />
+              ) : null}
             </View>
 
             <NoteInput
@@ -623,7 +640,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               fontSize={14}
               icon="pencil"
               iconSize={16}
-              placeholder={LL.TransactionDetailScreen.addCustomNote()}
+              clearable
+              placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
               placeholderTextColor={colors.textMuted}
               maxLength={CUSTOM_LABEL_MAX_LENGTH}
               style={styles.labelField}
@@ -653,12 +671,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 {onChainAddress ? (
                   <Row
                     technical
-                    label={LL.TransactionDetailScreen.bitcoinAddress()}
+                    label={LL.TransactionDetailScreen.address()}
                     value={onChainAddress}
-                    onCopy={copyRow(
-                      LL.TransactionDetailScreen.bitcoinAddress(),
-                      onChainAddress,
-                    )}
+                    onCopy={copyRow(LL.TransactionDetailScreen.address(), onChainAddress)}
                   />
                 ) : null}
                 {transactionHash ? (

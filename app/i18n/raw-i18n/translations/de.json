@@ -72,7 +72,8 @@
         "bitcoinTag": "Bitcoin-Guthaben zum Sats-Stapeln"
     },
     "NoteInput": {
-        "addNote": "Notiz hinzufügen"
+        "addNote": "Notiz hinzufügen",
+        "clearNote": "Notiz löschen"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Authentifizieren zum Fortfahren",
@@ -2770,19 +2771,21 @@
         "txLoadFailed": "Diese Zahlung konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
         "switchedForPayment": "Zu {identifier: string} gewechselt, um diese Zahlung anzuzeigen",
         "depositFee": "Einzahlungsgebühr",
+        "sendFee": "Sendegebühr",
         "time": "Uhrzeit",
         "transactionId": "Transaktions-ID",
         "hash": "Hash",
         "blinkInternalId": "Blink-interne ID",
         "receivedTo": "Empfangen auf",
         "sentFrom": "Gesendet von",
-        "addCustomNote": "Eigene Notiz hinzufügen",
+        "addNoteToSelf": "Private Notiz hinzufügen",
         "openInExplorer": "Im Explorer öffnen",
         "openInDecoder": "Im Decoder öffnen",
         "sparkTransferId": "Spark-Transfer-ID",
         "sender": "Absender",
         "recipient": "Empfänger",
-        "bitcoinAddress": "Bitcoin-Adresse"
+        "message": "Nachricht",
+        "address": "Adresse"
     },
     "FeeRatesScreen": {
         "title": "Gebührensätze",
