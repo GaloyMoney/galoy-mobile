@@ -26,6 +26,7 @@ import {
   TwoFactorFlowParams,
 } from "@app/types/two-factor-enforcement"
 import { MigrationSupportOrigin, MigrationSupportReason } from "@app/types/migration"
+import type { PendingSendWatch } from "@app/types/pending-send"
 
 import { AuthenticationScreenPurpose, PinScreenPurpose } from "../utils/enum"
 
@@ -179,7 +180,15 @@ export type RootStackParamList = {
     /** Review already played Sent, so the receipt opens straight away. */
     hasShownSuccess?: boolean
   }
-  sendBitcoinPending: { paymentType?: PaymentDetailType } | undefined
+  sendBitcoinPending:
+    | {
+        paymentType?: PaymentDetailType
+        /** The Lightning send to follow while the screen is up (blink-wip#2223). */
+        watch?: PendingSendWatch
+        /** The receipt it opens if the send settles while it is up. */
+        receipt?: RootStackParamList["sendBitcoinCompleted"]
+      }
+    | undefined
   setLightningAddress: { onboarding?: boolean }
   language: undefined
   currency: undefined

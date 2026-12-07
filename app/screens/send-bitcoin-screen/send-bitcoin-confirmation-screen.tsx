@@ -76,7 +76,7 @@ import { useSettledSendHold } from "./settled-send-hold"
 import { SendHero } from "./send-hero"
 import { useSendBalances } from "./hooks/use-send-wallets"
 import { useReviewErrorSheet } from "./hooks/use-review-error-sheet"
-import { PaymentDetailType, PaymentSendExtraInfo } from "./payment-details/index.types"
+import { PaymentSendExtraInfo } from "./payment-details/index.types"
 import { useReviewFeeText } from "./review/use-review-fee-text"
 import { usePaymentFailure } from "./review/use-payment-failure"
 import { useReviewQuote } from "./review/use-review-quote"
@@ -220,12 +220,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   )
 
   const resetToPending = React.useCallback(
-    (paymentType: PaymentDetailType) =>
+    (params: RootStackParamList["sendBitcoinPending"]) =>
       navigation.dispatch((state) => {
-        const routes = [
-          { name: "Primary" },
-          { name: "sendBitcoinPending", params: { paymentType } },
-        ]
+        const routes = [{ name: "Primary" }, { name: "sendBitcoinPending", params }]
         return CommonActions.reset({
           ...state,
           routes,
@@ -452,12 +449,22 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
        *  sender has left. A send queued for the mempool keeps the receipt's countdown; any
        *  other pending send gets the pending screen, which shows no receipt for a payment
        *  that may still fail. That is a Lightning payment slower than it should be, or an
-       *  on-chain one a retry found unconfirmed, which comes back with no estimate. */
+       *  on-chain one a retry found unconfirmed, which comes back with no estimate. The
+       *  pending screen follows a send to an invoice, and opens this receipt if it settles
+       *  while the screen is up. */
       if (isMountedRef.current || isRouteLive()) {
         if (params.arrivalAtMempoolEstimate) {
           resetToCompleted(params)
         } else {
-          resetToPending(paymentType)
+          const target = paymentDetail.sendAttemptTarget?.()
+          const watch =
+            target?.kind === "invoice"
+              ? {
+                  paymentRequest: target.paymentRequest,
+                  sendingWalletId: sendingWalletDescriptor.id,
+                }
+              : undefined
+          resetToPending({ paymentType, watch, receipt: params })
         }
       }
       saveContact()
@@ -475,6 +482,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       paymentType,
       destination,
       paymentDetail,
+      sendingWalletDescriptor.id,
       note,
       currencyAmount,
       satAmount,

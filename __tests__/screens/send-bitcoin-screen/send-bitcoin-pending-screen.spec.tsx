@@ -38,6 +38,16 @@ jest.mock("@react-navigation/native", () => ({
     jest.requireActual<typeof import("react")>("react").useEffect(callback, [callback]),
 }))
 
+// The screen follows a send only when it is given one to watch; these specs give it none,
+// so nothing is looked up and the hold ends unanswered.
+jest.mock("@apollo/client", () => ({
+  ...jest.requireActual("@apollo/client"),
+  useApolloClient: () => ({}),
+}))
+jest.mock("@app/hooks/use-is-self-custodial-account", () => ({
+  useIsSelfCustodialAccount: () => false,
+}))
+
 // eslint-disable-next-line import/first
 import { SIGNAL_MS } from "@app/components/busy-state"
 // eslint-disable-next-line import/first
