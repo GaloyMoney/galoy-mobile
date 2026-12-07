@@ -2780,7 +2780,7 @@
     "sentFrom": "Odoslané z",
     "addNoteToSelf": "Pridať vlastnú poznámku",
     "labelNoticeTitle": "Vaša poznámka zostáva v tomto telefóne",
-    "labelNoticeBody": "Vlastné poznámky sa ukladajú len v tomto telefóne a neprenášajú sa do vašich ďalších zariadení. Ak aplikáciu preinštalujete, všetky sa stratia.",
+    "labelNoticeBody": "Ak aplikáciu preinštalujete, všetky sa stratia.",
     "openInExplorer": "Otvoriť v prieskumníkovi",
     "openInDecoder": "Otvoriť v dekodéri",
     "sparkTransferId": "ID prevodu Spark",

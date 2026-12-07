@@ -2780,7 +2780,7 @@
         "sentFrom": "送金元",
         "addNoteToSelf": "自分用メモを追加",
         "labelNoticeTitle": "メモはこのスマートフォンにのみ保存されます",
-        "labelNoticeBody": "自分用メモはこのスマートフォンにだけ保存され、ほかの端末には移りません。アプリを再インストールすると、すべて失われます。",
+        "labelNoticeBody": "アプリを再インストールすると、すべて失われます。",
         "openInExplorer": "エクスプローラーで開く",
         "openInDecoder": "デコーダーで開く",
         "sparkTransferId": "SparkトランスファーID",

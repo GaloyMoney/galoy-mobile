@@ -2780,7 +2780,7 @@
     "sentFrom": "Sendt fra",
     "addNoteToSelf": "Tilføj personlig note",
     "labelNoticeTitle": "Din note bliver på denne telefon",
-    "labelNoticeBody": "Personlige noter gemmes kun på denne telefon og flytter ikke med til dine andre enheder. Hvis du geninstallerer appen, går de alle tabt.",
+    "labelNoticeBody": "Hvis du geninstallerer appen, går de alle tabt.",
     "openInExplorer": "Åbn i explorer",
     "openInDecoder": "Åbn i dekoder",
     "sparkTransferId": "Spark-overførsels-ID",

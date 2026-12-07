@@ -26,7 +26,7 @@ export const TransactionLabelNoticeModal: React.FC<TransactionLabelNoticeModalPr
     <CustomModal
       isVisible={isVisible}
       toggleModal={onDismiss}
-      image={<GaloyIcon name="info" size={80} color={colors.accent} />}
+      image={<GaloyIcon name="info" size={52} color={colors.accent} />}
       title={LL.TransactionDetailScreen.labelNoticeTitle()}
       body={
         <Text style={styles.body}>{LL.TransactionDetailScreen.labelNoticeBody()}</Text>
@@ -41,7 +41,7 @@ export const TransactionLabelNoticeModal: React.FC<TransactionLabelNoticeModalPr
 const useStyles = makeStyles(({ colors }) => ({
   body: {
     fontSize: 16,
-    lineHeight: 22,
+    lineHeight: 24,
     textAlign: "center",
     color: colors.textOnBackground,
   },

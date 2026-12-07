@@ -2780,7 +2780,7 @@
         "sentFrom": "Enviado de",
         "addNoteToSelf": "Adicionar nota pessoal",
         "labelNoticeTitle": "Sua nota fica neste telefone",
-        "labelNoticeBody": "As notas pessoais são salvas apenas neste telefone e não passam para seus outros aparelhos. Se você reinstalar o app, todas serão perdidas.",
+        "labelNoticeBody": "Se você reinstalar o app, todas serão perdidas.",
         "openInExplorer": "Abrir no explorador",
         "openInDecoder": "Abrir no decodificador",
         "sparkTransferId": "ID da transferência Spark",

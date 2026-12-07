@@ -2793,7 +2793,7 @@
         "sentFrom": "Sent from",
         "addNoteToSelf": "Add note to self",
         "labelNoticeTitle": "Your note stays on this phone",
-        "labelNoticeBody": "Notes to self are saved only on this phone and don't move to your other devices. If you reinstall the app, they will all be lost.",
+        "labelNoticeBody": "If you reinstall the app, they will all be lost.",
         "openInExplorer": "Open in explorer",
         "openInDecoder": "Open in decoder",
         "sparkTransferId": "Spark transfer ID",

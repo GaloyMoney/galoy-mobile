@@ -2780,7 +2780,7 @@
     "sentFrom": "Poslano s",
     "addNoteToSelf": "Dodaj osobnu bilješku",
     "labelNoticeTitle": "Vaša bilješka ostaje na ovom telefonu",
-    "labelNoticeBody": "Osobne bilješke spremaju se samo na ovom telefonu i ne prenose se na vaše druge uređaje. Ako ponovno instalirate aplikaciju, sve će se izgubiti.",
+    "labelNoticeBody": "Ako ponovno instalirate aplikaciju, sve će se izgubiti.",
     "openInExplorer": "Otvori u pregledniku",
     "openInDecoder": "Otvori u dekoderu",
     "sparkTransferId": "ID Spark prijenosa",

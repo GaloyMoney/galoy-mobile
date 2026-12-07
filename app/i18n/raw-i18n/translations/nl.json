@@ -2780,7 +2780,7 @@
     "sentFrom": "Verzonden vanaf",
     "addNoteToSelf": "Persoonlijke notitie toevoegen",
     "labelNoticeTitle": "Uw notitie blijft op deze telefoon",
-    "labelNoticeBody": "Persoonlijke notities worden alleen op deze telefoon bewaard en gaan niet mee naar uw andere apparaten. Als u de app opnieuw installeert, gaan ze allemaal verloren.",
+    "labelNoticeBody": "Als u de app opnieuw installeert, gaan ze allemaal verloren.",
     "openInExplorer": "Openen in explorer",
     "openInDecoder": "Openen in decoder",
     "sparkTransferId": "Spark-transfer-ID",

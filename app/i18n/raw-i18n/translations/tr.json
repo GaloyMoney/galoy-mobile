@@ -2780,7 +2780,7 @@
     "sentFrom": "Gönderildiği bakiye",
     "addNoteToSelf": "Kişisel not ekle",
     "labelNoticeTitle": "Notunuz bu telefonda kalır",
-    "labelNoticeBody": "Kişisel notlar yalnızca bu telefonda saklanır ve diğer cihazlarınıza geçmez. Uygulamayı yeniden yüklerseniz hepsi kaybolur.",
+    "labelNoticeBody": "Uygulamayı yeniden yüklerseniz hepsi kaybolur.",
     "openInExplorer": "Explorer'da aç",
     "openInDecoder": "Kod çözücüde aç",
     "sparkTransferId": "Spark transfer kimliği",
