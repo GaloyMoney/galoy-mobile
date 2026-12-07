@@ -124,12 +124,19 @@ export const mockDisplayCurrency = () => ({
   }),
 })
 
-/** `getGoBack` hands over a spec's own `goBack` mock, read at render time like
- *  `getCopyToClipboard` above, so a spec can assert the screen leaves. */
-export const mockNavigation = ({ getGoBack }: { getGoBack?: () => jest.Mock } = {}) => {
+/** `getGoBack` / `getPopToTop` hand over a spec's own mocks, read at render time like
+ *  `getCopyToClipboard` above, so a spec can assert where the screen goes. */
+export const mockNavigation = ({
+  getGoBack,
+  getPopToTop,
+}: { getGoBack?: () => jest.Mock; getPopToTop?: () => jest.Mock } = {}) => {
   const unobservedGoBack = jest.fn()
+  const unobservedPopToTop = jest.fn()
   return {
-    useNavigation: () => ({ goBack: getGoBack ? getGoBack() : unobservedGoBack }),
+    useNavigation: () => ({
+      goBack: getGoBack ? getGoBack() : unobservedGoBack,
+      popToTop: getPopToTop ? getPopToTop() : unobservedPopToTop,
+    }),
   }
 }
 

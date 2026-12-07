@@ -77,10 +77,11 @@ jest.mock("@app/hooks/use-active-wallet", () => ({
 }))
 
 const mockGoBack = jest.fn()
+const mockPopToTop = jest.fn()
 jest.mock("@react-navigation/native", () =>
   jest
     .requireActual("../helpers/transaction-detail-mocks")
-    .mockNavigation({ getGoBack: () => mockGoBack }),
+    .mockNavigation({ getGoBack: () => mockGoBack, getPopToTop: () => mockPopToTop }),
 )
 
 jest.mock("@app/i18n/i18n-react", () =>
@@ -133,6 +134,15 @@ describe("TransactionDetailScreen resolver fallback", () => {
     fireEvent.press(back)
 
     expect(mockGoBack).toHaveBeenCalledTimes(1)
+  })
+
+  it("closes to Home while the transaction is looked up", () => {
+    mockPopToTop.mockClear()
+    const { getByTestId } = renderWithStatus("resolving")
+
+    fireEvent.press(getByTestId("close"))
+
+    expect(mockPopToTop).toHaveBeenCalledTimes(1)
   })
 
   it("passes txid, cache state and the payload hint to the resolver", () => {

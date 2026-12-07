@@ -148,6 +148,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
 
+  // Back steps back one screen; Close leaves the whole stack for Home
+  const closeToHome = () => navigation.popToTop()
+
   const viewInLightningDecoder = (invoice: string): Promise<Linking> =>
     Linking.openURL(LIGHTNING_DECODER_URL + invoice)
 
@@ -299,7 +302,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               </Pressable>
               <GaloyIconButton
                 name="close"
-                onPress={navigation.goBack}
+                onPress={closeToHome}
                 iconOnly={true}
                 size={"large"}
               />
@@ -800,7 +803,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             name="close"
             size="medium"
             backgroundColor={colors.surfaceInteractive}
-            onPress={navigation.goBack}
+            onPress={closeToHome}
           />
         </View>
       </View>
@@ -870,7 +873,11 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 5,
   },
 
+  /** Full width, so the line never depends on its own measured width: Android
+   *  could size the box a hair narrower than the drawn text and break "You sent"
+   *  after "You", which the one-line cap then hides. */
   centered: {
+    alignSelf: "stretch",
     textAlign: "center",
   },
 

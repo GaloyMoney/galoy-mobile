@@ -1,4 +1,5 @@
 import React from "react"
+import { StyleSheet } from "react-native"
 
 import { fireEvent, render } from "@testing-library/react-native"
 
@@ -44,10 +45,11 @@ jest.mock("@app/hooks/use-display-currency", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockDisplayCurrency(),
 )
 const mockGoBack = jest.fn()
+const mockPopToTop = jest.fn()
 jest.mock("@react-navigation/native", () =>
   jest
     .requireActual("../helpers/transaction-detail-mocks")
-    .mockNavigation({ getGoBack: () => mockGoBack }),
+    .mockNavigation({ getGoBack: () => mockGoBack, getPopToTop: () => mockPopToTop }),
 )
 
 /** The screen reads the wallet history to tell whether the transaction being shown is the
@@ -298,6 +300,24 @@ describe("TransactionDetailScreen heading for a self-custodial wallet", () => {
     fireEvent.press(back)
 
     expect(mockGoBack).toHaveBeenCalledTimes(1)
+    expect(mockPopToTop).not.toHaveBeenCalled()
+    tree.unmount()
+  })
+
+  it("closes to Home, not one screen back", () => {
+    const { tree } = renderHeading(toTransactionFragment(selfCustodialSend({})))
+
+    fireEvent.press(tree.getByTestId("close"))
+
+    expect(mockPopToTop).toHaveBeenCalledTimes(1)
+    expect(mockGoBack).not.toHaveBeenCalled()
+    tree.unmount()
+  })
+
+  it("gives the heading the full width, so its box never depends on the text", () => {
+    const { heading, tree } = renderHeading(lightningSend)
+
+    expect(StyleSheet.flatten(heading?.props.style).alignSelf).toBe("stretch")
     tree.unmount()
   })
 })
