@@ -126,7 +126,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
             accessibilityRole="button"
             accessibilityLabel={LL.NoteInput.clearNote()}
           >
-            <GaloyIcon name="close" size={iconSize} color={colors.accent} />
+            <GaloyIcon name="close" size={iconSize} color={colors.accent} weight="bold" />
           </TouchableOpacity>
         ) : (
           /* The same target as the field, so a screen reader skips it. */
