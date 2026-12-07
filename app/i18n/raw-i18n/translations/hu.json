@@ -2778,7 +2778,7 @@
     "blinkInternalId": "Blink belső azonosító",
     "receivedTo": "Fogadva ide",
     "sentFrom": "Küldve innen",
-    "addNoteToSelf": "Megjegyzés saját magának",
+    "addNoteToSelf": "Saját megjegyzés hozzáadása",
     "labelNoticeTitle": "A megjegyzése ezen a telefonon marad",
     "labelNoticeBody": "A saját megjegyzései csak ezen a telefonon tárolódnak, és nem kerülnek át a többi eszközére. Ha újratelepíti az alkalmazást, mind elvesznek.",
     "openInExplorer": "Megnyitás blokkböngészőben",
