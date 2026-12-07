@@ -2926,7 +2926,7 @@ const en: BaseTranslation = {
     addNoteToSelf: "Add note to self",
     labelNoticeTitle: "Your note stays on this phone",
     labelNoticeBody:
-      "Notes to self are saved only on this phone. They don't move to your other devices, and they're deleted if you reinstall the app.",
+      "Notes to self are saved only on this phone and don't move to your other devices. If you reinstall the app, they will all be lost.",
     openInExplorer: "Open in explorer",
     openInDecoder: "Open in decoder",
     sparkTransferId: "Spark transfer ID",

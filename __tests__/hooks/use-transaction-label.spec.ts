@@ -1,3 +1,5 @@
+import { Keyboard } from "react-native"
+
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { useTransactionLabel } from "@app/hooks/use-transaction-label"
@@ -97,6 +99,9 @@ describe("useTransactionLabel", () => {
   })
 
   describe("the on-this-phone notice", () => {
+    const dismissKeyboard = jest.spyOn(Keyboard, "dismiss")
+    beforeEach(() => dismissKeyboard.mockClear())
+
     it("opens on the first focus and marks itself seen", async () => {
       const { result } = renderHook(() => useTransactionLabel("tx-1"))
       await act(async () => {})
@@ -105,6 +110,7 @@ describe("useTransactionLabel", () => {
 
       expect(result.current.isNoticeVisible).toBe(true)
       expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1)
+      expect(dismissKeyboard).toHaveBeenCalledTimes(1)
 
       act(() => result.current.dismissNotice())
       act(() => result.current.onFocus())
@@ -122,6 +128,25 @@ describe("useTransactionLabel", () => {
 
       expect(result.current.isNoticeVisible).toBe(false)
       expect(mockMarkNoticeSeen).not.toHaveBeenCalled()
+    })
+
+    it("stays seen on every other account of the device", async () => {
+      mockMarkNoticeSeen.mockImplementation(async () => {
+        mockNoticeSeen = true
+        return true
+      })
+      const first = renderHook(() => useTransactionLabel("tx-1"))
+      await act(async () => {})
+      act(() => first.result.current.onFocus())
+      first.unmount()
+
+      mockActiveAccount = { id: "account-2", type: AccountType.SelfCustodial }
+      const { result } = renderHook(() => useTransactionLabel("tx-2"))
+      await act(async () => {})
+      act(() => result.current.onFocus())
+
+      expect(result.current.isNoticeVisible).toBe(false)
+      expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1)
     })
 
     it("waits for the flag before deciding", () => {

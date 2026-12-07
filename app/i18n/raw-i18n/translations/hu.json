@@ -2780,7 +2780,7 @@
     "sentFrom": "Küldve innen",
     "addNoteToSelf": "Megjegyzés saját magának",
     "labelNoticeTitle": "A megjegyzése ezen a telefonon marad",
-    "labelNoticeBody": "A saját megjegyzései csak ezen a telefonon tárolódnak. Nem kerülnek át a többi eszközére, és törlődnek, ha újratelepíti az alkalmazást.",
+    "labelNoticeBody": "A saját megjegyzései csak ezen a telefonon tárolódnak, és nem kerülnek át a többi eszközére. Ha újratelepíti az alkalmazást, mind elvesznek.",
     "openInExplorer": "Megnyitás blokkböngészőben",
     "openInDecoder": "Megnyitás dekóderben",
     "sparkTransferId": "Spark-átutalás azonosítója",

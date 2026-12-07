@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Keyboard } from "react-native"
 
 import { createSelfCustodialTransactionLabelStore } from "@app/self-custodial/adapters/transaction-label"
 import {
@@ -106,6 +107,8 @@ export const useTransactionLabel = (txId: string): TransactionLabelState => {
     noticeSeenRef.current = true
     // Marked as soon as it shows: closing the app over it must not bring it back.
     markTransactionLabelNoticeSeen()
+    // Over a rising keyboard the popup has no room left for its title and text.
+    Keyboard.dismiss()
     setIsNoticeVisible(true)
   }, [isSelfCustodial])
 

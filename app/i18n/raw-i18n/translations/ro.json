@@ -2780,7 +2780,7 @@
     "sentFrom": "Trimis din",
     "addNoteToSelf": "Adăugați o notă pentru dvs.",
     "labelNoticeTitle": "Nota dvs. rămâne pe acest telefon",
-    "labelNoticeBody": "Notele pentru dvs. sunt salvate doar pe acest telefon. Nu ajung pe celelalte dispozitive ale dvs. și se șterg dacă reinstalați aplicația.",
+    "labelNoticeBody": "Notele pentru dvs. sunt salvate doar pe acest telefon și nu ajung pe celelalte dispozitive ale dvs. Dacă reinstalați aplicația, se vor pierde toate.",
     "openInExplorer": "Deschide în explorer",
     "openInDecoder": "Deschide în decodor",
     "sparkTransferId": "ID transfer Spark",

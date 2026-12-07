@@ -2780,7 +2780,7 @@
     "sentFrom": "Dikirim dari",
     "addNoteToSelf": "Tambah catatan untuk diri sendiri",
     "labelNoticeTitle": "Catatan Anda tetap di ponsel ini",
-    "labelNoticeBody": "Catatan untuk diri sendiri hanya disimpan di ponsel ini. Catatan tidak berpindah ke perangkat Anda yang lain dan akan terhapus jika Anda memasang ulang aplikasi.",
+    "labelNoticeBody": "Catatan untuk diri sendiri hanya disimpan di ponsel ini dan tidak berpindah ke perangkat Anda yang lain. Jika Anda memasang ulang aplikasi, semuanya akan hilang.",
     "openInExplorer": "Buka di explorer",
     "openInDecoder": "Buka di dekoder",
     "sparkTransferId": "ID transfer Spark",

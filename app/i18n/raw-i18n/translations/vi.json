@@ -2780,7 +2780,7 @@
     "sentFrom": "Gửi từ",
     "addNoteToSelf": "Thêm ghi chú cho bản thân",
     "labelNoticeTitle": "Ghi chú của bạn chỉ ở trên điện thoại này",
-    "labelNoticeBody": "Ghi chú cho bản thân chỉ được lưu trên điện thoại này. Chúng không chuyển sang các thiết bị khác của bạn và sẽ bị xóa nếu bạn cài lại ứng dụng.",
+    "labelNoticeBody": "Ghi chú cho bản thân chỉ được lưu trên điện thoại này và không chuyển sang các thiết bị khác của bạn. Nếu bạn cài lại ứng dụng, tất cả sẽ bị mất.",
     "openInExplorer": "Mở trong trình khám phá",
     "openInDecoder": "Mở trong trình giải mã",
     "sparkTransferId": "Mã chuyển Spark",
