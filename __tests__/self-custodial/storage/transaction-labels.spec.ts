@@ -186,10 +186,29 @@ describe("self-custodial transaction labels", () => {
         readTransactionLabels(ACCOUNT),
         readTransactionLabels(ACCOUNT),
       ])
-      await writeTransactionLabel(ACCOUNT, "tx-2", "Coffee")
       await readTransactionLabels(ACCOUNT)
 
       expect(keychainReads).toBe(1)
+    })
+
+    it("never keeps the key: a write reads it from the keychain again", async () => {
+      await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      keychainReads = 0
+
+      await writeTransactionLabel(ACCOUNT, "tx-2", "Coffee")
+
+      expect(keychainReads).toBe(1)
+    })
+
+    it("lets no read that started before a write put the old labels back", async () => {
+      await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      relaunch()
+
+      const preload = preloadTransactionLabels(ACCOUNT)
+      await writeTransactionLabel(ACCOUNT, "tx-2", "Coffee")
+      await preload
+
+      expect(peekTransactionLabels(ACCOUNT)).toEqual({ "tx-1": "Rent", "tx-2": "Coffee" })
     })
 
     it("keeps every write in step", async () => {
@@ -210,6 +229,16 @@ describe("self-custodial transaction labels", () => {
 
       keychainFails = false
       expect(await readTransactionLabels(ACCOUNT)).toEqual({ "tx-1": "Rent" })
+    })
+
+    it("erases after a save still landing, so the save can't bring the labels back", async () => {
+      const save = writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      const removal = removeTransactionLabels(ACCOUNT)
+      await Promise.all([save, removal])
+
+      expect(files.has(FILE)).toBe(false)
+      expect(keychain.has(KEY_SLOT)).toBe(false)
+      expect(peekTransactionLabels(ACCOUNT)).toBeUndefined()
     })
 
     it("drops a read still in flight when the wallet is erased", async () => {
