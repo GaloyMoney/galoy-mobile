@@ -80,12 +80,54 @@ const readWithKey = async (accountId: string): Promise<LabelsRead> => {
   }
 }
 
+/**
+ * What this session has read, by account. The keychain read behind every first read
+ * takes a noticeable moment on Android, so a details screen draws its label from here
+ * instead of waiting. Every write keeps it in step, and the wallet's removal drops it.
+ * Only a readable result is kept, so an unavailable one is tried again next time.
+ */
+const cache = new Map<string, { labels: TransactionLabels; key: string | undefined }>()
+const pendingReads = new Map<string, Promise<LabelsRead>>()
+
+const readCached = (accountId: string): Promise<LabelsRead> => {
+  const cached = cache.get(accountId)
+  if (cached) return Promise.resolve({ status: "ok", ...cached })
+
+  const pending = pendingReads.get(accountId)
+  if (pending) return pending
+
+  const read: Promise<LabelsRead> = readWithKey(accountId).then((result) => {
+    // A removal while this was reading has dropped it: keep nothing.
+    if (pendingReads.get(accountId) !== read) return result
+    pendingReads.delete(accountId)
+    if (result.status === "ok") {
+      cache.set(accountId, { labels: result.labels, key: result.key })
+    }
+    return result
+  })
+  pendingReads.set(accountId, read)
+  return read
+}
+
 /** The account's labels, or undefined when they can't be read right now. Never throws. */
 export const readTransactionLabels = async (
   accountId: string,
 ): Promise<TransactionLabels | undefined> => {
-  const read = await readWithKey(accountId)
+  const read = await readCached(accountId)
   return read.status === "ok" ? read.labels : undefined
+}
+
+/** The account's labels if this session has read them already, without waiting. */
+export const peekTransactionLabels = (accountId: string): TransactionLabels | undefined =>
+  cache.get(accountId)?.labels
+
+/** Reads the account's labels ahead of time, so the first details screen has them. */
+export const preloadTransactionLabels = (accountId: string): Promise<void> =>
+  readCached(accountId).then(() => {})
+
+export const resetTransactionLabelsCacheForTests = (): void => {
+  cache.clear()
+  pendingReads.clear()
 }
 
 /** One write at a time per account, so two quick edits can't land over each other. */
@@ -111,7 +153,7 @@ export const writeTransactionLabel = (
   label: string,
 ): Promise<boolean> =>
   enqueue(accountId, async () => {
-    const read = await readWithKey(accountId)
+    const read = await readCached(accountId)
     if (read.status === "unavailable") return false
 
     const labels = { ...read.labels }
@@ -132,6 +174,7 @@ export const writeTransactionLabel = (
       }
       const encrypted = encryptAesGcm(JSON.stringify(labels), key)
       await AsyncStorage.setItem(fileKeyFor(accountId), JSON.stringify(encrypted))
+      cache.set(accountId, { labels, key })
       return true
     } catch (err) {
       recordAppError(toError(err, "Transaction labels write failed"))
@@ -141,6 +184,8 @@ export const writeTransactionLabel = (
 
 /** Erases the account's labels and their key, when the wallet leaves the device. */
 export const removeTransactionLabels = async (accountId: string): Promise<void> => {
+  cache.delete(accountId)
+  pendingReads.delete(accountId)
   await AsyncStorage.removeItem(fileKeyFor(accountId))
   await secureRemove(keySlotFor(accountId))
 }

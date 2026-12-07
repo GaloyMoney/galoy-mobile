@@ -29,6 +29,7 @@ import {
   getSelfCustodialLightningAddress,
   setSelfCustodialLightningAddress,
 } from "../storage/account-index"
+import { preloadTransactionLabels } from "../storage/transaction-labels"
 
 /**
  * The statuses a fresh start can actually clear, which is a narrower set than
@@ -180,6 +181,12 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
   useEffect(() => {
     sdkAnsweredForRef.current = null
     setLightningAddress(null)
+  }, [activeSelfCustodialAccountId])
+
+  /** Notes to self are read before any details screen asks, so they show with it. */
+  useEffect(() => {
+    if (activeSelfCustodialAccountId)
+      preloadTransactionLabels(activeSelfCustodialAccountId)
   }, [activeSelfCustodialAccountId])
 
   /**

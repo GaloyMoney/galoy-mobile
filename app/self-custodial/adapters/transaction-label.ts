@@ -1,6 +1,7 @@
 import { type TransactionLabelStore } from "@app/types/transaction-label"
 
 import {
+  peekTransactionLabels,
   readTransactionLabels,
   writeTransactionLabel,
 } from "../storage/transaction-labels"
@@ -11,6 +12,10 @@ export const createSelfCustodialTransactionLabelStore = (
 ): TransactionLabelStore => ({
   load: async (txId) => {
     const labels = await readTransactionLabels(accountId)
+    return labels ? labels[txId] ?? "" : undefined
+  },
+  cached: (txId) => {
+    const labels = peekTransactionLabels(accountId)
     return labels ? labels[txId] ?? "" : undefined
   },
   save: (txId, label) => writeTransactionLabel(accountId, txId, label),

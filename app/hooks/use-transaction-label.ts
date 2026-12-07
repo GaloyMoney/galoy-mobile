@@ -41,17 +41,26 @@ export const useTransactionLabel = (txId: string): TransactionLabelState => {
     [isSelfCustodial, accountId],
   )
 
-  const [label, setLabelState] = useState("")
-  const labelRef = useRef("")
+  /** Read once, for the first frame: a label already in memory shows with the screen. */
+  const [initialLabel] = useState(() => store?.cached(txId))
+  const [label, setLabelState] = useState(initialLabel ?? "")
+  const labelRef = useRef(initialLabel ?? "")
   /** The label the store holds: undefined until it is known, so nothing is saved blind;
    *  null after a failed write, so the next save tries again. */
-  const storedRef = useRef<string | null | undefined>(undefined)
+  const storedRef = useRef<string | null | undefined>(initialLabel)
   const hasTypedRef = useRef(false)
 
   useEffect(() => {
     storedRef.current = undefined
     hasTypedRef.current = false
     if (!store) return
+    const cached = store.cached(txId)
+    if (cached !== undefined) {
+      storedRef.current = cached
+      labelRef.current = cached
+      setLabelState(cached)
+      return
+    }
     let isCurrent = true
     store.load(txId).then((loaded) => {
       if (!isCurrent || loaded === undefined) return

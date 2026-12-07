@@ -1,6 +1,9 @@
 import {
+  peekTransactionLabels,
+  preloadTransactionLabels,
   readTransactionLabels,
   removeTransactionLabels,
+  resetTransactionLabelsCacheForTests,
   writeTransactionLabel,
 } from "@app/self-custodial/storage/transaction-labels"
 
@@ -25,8 +28,10 @@ jest.mock("@app/utils/crypto", () => ({
 
 const keychain = new Map<string, string>()
 let keychainFails = false
+let keychainReads = 0
 jest.mock("@app/utils/storage/secure-store", () => ({
   secureRead: async (slot: string) => {
+    keychainReads += 1
     if (keychainFails) return { status: "failed", err: new Error("locked") }
     const value = keychain.get(slot)
     return value ? { status: "found", value } : { status: "absent" }
@@ -61,8 +66,13 @@ describe("self-custodial transaction labels", () => {
     keychain.clear()
     files.clear()
     keychainFails = false
+    keychainReads = 0
     mockRecordAppError.mockClear()
+    resetTransactionLabelsCacheForTests()
   })
+
+  /** What a fresh launch sees: only the device's storage, nothing read yet. */
+  const relaunch = () => resetTransactionLabelsCacheForTests()
 
   it("reads back what it wrote, and never stores the text in the clear", async () => {
     expect(await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")).toBe(true)
@@ -105,6 +115,7 @@ describe("self-custodial transaction labels", () => {
     await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
     const before = files.get(FILE)
     keychainFails = true
+    relaunch()
 
     expect(await readTransactionLabels(ACCOUNT)).toBeUndefined()
     expect(await writeTransactionLabel(ACCOUNT, "tx-2", "Coffee")).toBe(false)
@@ -115,6 +126,7 @@ describe("self-custodial transaction labels", () => {
   it("drops a file whose key is gone and starts again (L7)", async () => {
     await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
     keychain.clear()
+    relaunch()
 
     expect(await readTransactionLabels(ACCOUNT)).toEqual({})
     expect(files.has(FILE)).toBe(false)
@@ -127,6 +139,7 @@ describe("self-custodial transaction labels", () => {
     await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
     const before = files.get(FILE)
     keychain.set(KEY_SLOT, "another-key")
+    relaunch()
 
     expect(await readTransactionLabels(ACCOUNT)).toBeUndefined()
     expect(mockRecordAppError).toHaveBeenCalled()
@@ -148,5 +161,66 @@ describe("self-custodial transaction labels", () => {
 
     expect(files.has(FILE)).toBe(false)
     expect(keychain.has(KEY_SLOT)).toBe(false)
+    expect(peekTransactionLabels(ACCOUNT)).toBeUndefined()
+  })
+
+  describe("the session cache", () => {
+    it("holds nothing until the labels are read", async () => {
+      await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      relaunch()
+
+      expect(peekTransactionLabels(ACCOUNT)).toBeUndefined()
+
+      await preloadTransactionLabels(ACCOUNT)
+
+      expect(peekTransactionLabels(ACCOUNT)).toEqual({ "tx-1": "Rent" })
+    })
+
+    it("reads the keychain once a session, however many screens ask", async () => {
+      await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      relaunch()
+      keychainReads = 0
+
+      await Promise.all([
+        preloadTransactionLabels(ACCOUNT),
+        readTransactionLabels(ACCOUNT),
+        readTransactionLabels(ACCOUNT),
+      ])
+      await writeTransactionLabel(ACCOUNT, "tx-2", "Coffee")
+      await readTransactionLabels(ACCOUNT)
+
+      expect(keychainReads).toBe(1)
+    })
+
+    it("keeps every write in step", async () => {
+      await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      await writeTransactionLabel(ACCOUNT, "tx-2", "Coffee")
+      await writeTransactionLabel(ACCOUNT, "tx-1", "")
+
+      expect(peekTransactionLabels(ACCOUNT)).toEqual({ "tx-2": "Coffee" })
+    })
+
+    it("keeps nothing it couldn't read, and tries again next time", async () => {
+      await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      relaunch()
+      keychainFails = true
+
+      await preloadTransactionLabels(ACCOUNT)
+      expect(peekTransactionLabels(ACCOUNT)).toBeUndefined()
+
+      keychainFails = false
+      expect(await readTransactionLabels(ACCOUNT)).toEqual({ "tx-1": "Rent" })
+    })
+
+    it("drops a read still in flight when the wallet is erased", async () => {
+      await writeTransactionLabel(ACCOUNT, "tx-1", "Rent")
+      relaunch()
+
+      const preload = preloadTransactionLabels(ACCOUNT)
+      await removeTransactionLabels(ACCOUNT)
+      await preload
+
+      expect(peekTransactionLabels(ACCOUNT)).toBeUndefined()
+    })
   })
 })

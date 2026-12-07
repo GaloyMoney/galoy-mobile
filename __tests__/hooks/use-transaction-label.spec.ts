@@ -12,10 +12,12 @@ jest.mock("@app/hooks/use-account-registry", () => ({
 
 const mockLoad = jest.fn()
 const mockSave = jest.fn()
+const mockCached = jest.fn()
 jest.mock("@app/self-custodial/adapters/transaction-label", () => ({
   createSelfCustodialTransactionLabelStore: () => ({
     load: (...args: unknown[]) => mockLoad(...args),
     save: (...args: unknown[]) => mockSave(...args),
+    cached: (...args: unknown[]) => mockCached(...args),
   }),
 }))
 
@@ -33,6 +35,20 @@ describe("useTransactionLabel", () => {
     mockActiveAccount = { id: "account-1", type: AccountType.SelfCustodial }
     mockLoad.mockReset().mockResolvedValue("")
     mockSave.mockReset().mockResolvedValue(true)
+    mockCached.mockReset().mockReturnValue(undefined)
+  })
+
+  it("shows a label already in memory on the first frame, without reading", async () => {
+    mockCached.mockReturnValue("Rent")
+    const { result } = renderHook(() => useTransactionLabel("tx-1"))
+
+    expect(result.current.label).toBe("Rent")
+    await act(async () => {})
+    expect(mockLoad).not.toHaveBeenCalled()
+
+    act(() => result.current.setLabel("Rent March"))
+    act(() => result.current.save())
+    expect(mockSave).toHaveBeenCalledWith("tx-1", "Rent March")
   })
 
   it("shows the label stored for the payment", async () => {

@@ -14,6 +14,8 @@ export const TRANSACTION_LABEL_MAX_LENGTH = 140
 export type TransactionLabelStore = {
   /** The label, "" when there is none, or undefined when the store can't be read now. */
   load: (txId: string) => Promise<string | undefined>
+  /** The label without waiting, when the store already holds it in memory; else undefined. */
+  cached: (txId: string) => string | undefined
   /** Whether the label was stored. An empty label removes it. */
   save: (txId: string, label: string) => Promise<boolean>
 }
