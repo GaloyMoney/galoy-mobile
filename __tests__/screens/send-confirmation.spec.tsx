@@ -876,7 +876,10 @@ describe("SendBitcoinConfirmationScreen", () => {
         "Primary",
         "sendBitcoinPending",
       ])
-      expect(resetRoutes()[1].params).toEqual({ paymentType: "lnurl" })
+      expect(resetRoutes()[1].params).toMatchObject({
+        paymentType: "lnurl",
+        receipt: { status: "PENDING", paymentType: "lnurl" },
+      })
     })
 
     /** An earlier attempt of the same on-chain send that a retry finds unconfirmed comes
@@ -913,7 +916,9 @@ describe("SendBitcoinConfirmationScreen", () => {
 
       const routes = resetRoutes()
       expect(routes.map(({ name }) => name)).toEqual(["Primary", "sendBitcoinPending"])
-      expect(routes[1].params).toEqual({ paymentType: "onchain" })
+      expect(routes[1].params).toMatchObject({ paymentType: "onchain" })
+      // An on-chain send is not followed: only a send to an invoice is.
+      expect(routes[1].params).not.toHaveProperty("watch.paymentRequest")
     })
 
     it("keeps the receipt's mempool countdown for a send queued for the mempool", async () => {
