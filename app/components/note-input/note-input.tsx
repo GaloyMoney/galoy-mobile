@@ -36,6 +36,8 @@ export type NoteInputProps = {
   icon?: IconNamesType
   /** While the field holds text, a close icon replaces the icon and empties the field. */
   clearable?: boolean
+  /** Draws an error border, with no message, once the text reaches maxLength. */
+  limitBorder?: boolean
 }
 
 export const NoteInput: React.FC<NoteInputProps> = ({
@@ -52,10 +54,12 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   maxLength = 500,
   icon = "pencil",
   clearable = false,
+  limitBorder = false,
 }) => {
   const { LL } = useI18nContext()
   const label = placeholder ?? LL.NoteInput.addNote()
   const [isFocused, setIsFocused] = useState(false)
+  const atLimit = limitBorder && (value?.length ?? 0) >= maxLength
   const styles = useStyles({ editable: Boolean(editable), big, isFocused })
   const {
     theme: { colors },
@@ -80,7 +84,12 @@ export const NoteInput: React.FC<NoteInputProps> = ({
     // The whole field focuses the input, since the input itself is only one line tall. Not
     // an element of its own for a screen reader, which reaches the input directly.
     <Pressable
-      style={[styles.fieldBackground, style]}
+      style={[
+        styles.fieldBackground,
+        limitBorder && styles.limitBorder,
+        atLimit && styles.limitBorderError,
+        style,
+      ]}
       onPress={focusTextInput}
       accessible={false}
     >
@@ -146,6 +155,14 @@ const useStyles = makeStyles(
       alignItems: "center",
       minHeight: big ? 60 : 50,
       opacity: editable ? 1 : 0.5,
+    },
+    /** Always 1 wide, so turning red never moves the text. */
+    limitBorder: {
+      borderWidth: 1,
+      borderColor: "transparent",
+    },
+    limitBorderError: {
+      borderColor: colors.error,
     },
     fieldContainer: {
       marginBottom: 12,

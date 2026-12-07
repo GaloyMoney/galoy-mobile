@@ -641,6 +641,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               icon="pencil"
               iconSize={16}
               clearable
+              limitBorder
               placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
               placeholderTextColor={colors.textMuted}
               maxLength={CUSTOM_LABEL_MAX_LENGTH}

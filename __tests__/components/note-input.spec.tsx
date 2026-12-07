@@ -198,3 +198,40 @@ describe("NoteInput clear button", () => {
     expect(screen.queryByTestId("clear-note")).toBeNull()
   })
 })
+
+describe("NoteInput limit border", () => {
+  const { error } = theme.lightColors ?? {}
+
+  const renderNote = (props: { value: string; limitBorder?: boolean }) =>
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable maxLength={5} onChangeText={jest.fn()} {...props} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+
+  const field = () =>
+    StyleSheet.flatten(screen.UNSAFE_getByProps({ accessible: false }).props.style)
+
+  it("turns the border red at the limit, with no message", () => {
+    renderNote({ value: "12345", limitBorder: true })
+
+    expect(field().borderColor).toBe(error)
+    expect(field().borderWidth).toBe(1)
+    expect(screen.queryByText(/characters limit/)).toBeNull()
+  })
+
+  it("keeps the same border width, transparent, under the limit", () => {
+    renderNote({ value: "1234", limitBorder: true })
+
+    expect(field().borderColor).toBe("transparent")
+    expect(field().borderWidth).toBe(1)
+  })
+
+  it("draws no border unless asked to", () => {
+    renderNote({ value: "12345" })
+
+    expect(field().borderWidth).toBeUndefined()
+  })
+})
