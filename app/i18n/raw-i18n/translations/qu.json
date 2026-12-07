@@ -2779,6 +2779,8 @@
     "receivedTo": "Chaskisqa",
     "sentFrom": "Apachisqa",
     "addNoteToSelf": "Qampaq notata yapay",
+    "labelNoticeTitle": "Notayki kay telefonopi qhepan",
+    "labelNoticeBody": "Qampaq notakunaqa kay telefonollapi waqaychasqa. Mana huk aparatoykikunaman ripunchu, app-ta hukmanta churaptiykiqa pichakunmi.",
     "openInExplorer": "Explorer-pi kichay",
     "openInDecoder": "Decoder-pi kichay",
     "sparkTransferId": "Spark apachiy ID",

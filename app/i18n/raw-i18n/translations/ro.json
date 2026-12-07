@@ -2779,6 +2779,8 @@
     "receivedTo": "Primit în",
     "sentFrom": "Trimis din",
     "addNoteToSelf": "Adăugați o notă pentru dvs.",
+    "labelNoticeTitle": "Nota dvs. rămâne pe acest telefon",
+    "labelNoticeBody": "Notele pentru dvs. sunt salvate doar pe acest telefon. Nu ajung pe celelalte dispozitive ale dvs. și se șterg dacă reinstalați aplicația.",
     "openInExplorer": "Deschide în explorer",
     "openInDecoder": "Deschide în decodor",
     "sparkTransferId": "ID transfer Spark",

@@ -2779,6 +2779,8 @@
         "receivedTo": "Recebido em",
         "sentFrom": "Enviado de",
         "addNoteToSelf": "Adicionar nota para você",
+        "labelNoticeTitle": "Sua nota fica neste telefone",
+        "labelNoticeBody": "As notas para você são salvas apenas neste telefone. Elas não passam para seus outros aparelhos e são apagadas se você reinstalar o app.",
         "openInExplorer": "Abrir no explorador",
         "openInDecoder": "Abrir no decodificador",
         "sparkTransferId": "ID da transferência Spark",

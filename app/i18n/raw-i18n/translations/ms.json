@@ -2779,6 +2779,8 @@
     "receivedTo": "Diterima ke",
     "sentFrom": "Dihantar dari",
     "addNoteToSelf": "Tambah nota untuk diri sendiri",
+    "labelNoticeTitle": "Nota anda kekal pada telefon ini",
+    "labelNoticeBody": "Nota untuk diri sendiri hanya disimpan pada telefon ini. Ia tidak berpindah ke peranti anda yang lain dan akan dipadam jika anda memasang semula aplikasi.",
     "openInExplorer": "Buka dalam explorer",
     "openInDecoder": "Buka dalam penyahkod",
     "sparkTransferId": "ID pemindahan Spark",

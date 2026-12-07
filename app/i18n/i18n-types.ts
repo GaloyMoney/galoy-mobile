@@ -9240,6 +9240,14 @@ type RootTranslation = {
 		 */
 		addNoteToSelf: string
 		/**
+		 * Y​o​u​r​ ​n​o​t​e​ ​s​t​a​y​s​ ​o​n​ ​t​h​i​s​ ​p​h​o​n​e
+		 */
+		labelNoticeTitle: string
+		/**
+		 * N​o​t​e​s​ ​t​o​ ​s​e​l​f​ ​a​r​e​ ​s​a​v​e​d​ ​o​n​l​y​ ​o​n​ ​t​h​i​s​ ​p​h​o​n​e​.​ ​T​h​e​y​ ​d​o​n​'​t​ ​m​o​v​e​ ​t​o​ ​y​o​u​r​ ​o​t​h​e​r​ ​d​e​v​i​c​e​s​,​ ​a​n​d​ ​t​h​e​y​'​r​e​ ​d​e​l​e​t​e​d​ ​i​f​ ​y​o​u​ ​r​e​i​n​s​t​a​l​l​ ​t​h​e​ ​a​p​p​.
+		 */
+		labelNoticeBody: string
+		/**
 		 * O​p​e​n​ ​i​n​ ​e​x​p​l​o​r​e​r
 		 */
 		openInExplorer: string
@@ -23952,6 +23960,14 @@ export type TranslationFunctions = {
 		 * Add note to self
 		 */
 		addNoteToSelf: () => LocalizedString
+		/**
+		 * Your note stays on this phone
+		 */
+		labelNoticeTitle: () => LocalizedString
+		/**
+		 * Notes to self are saved only on this phone. They don't move to your other devices, and they're deleted if you reinstall the app.
+		 */
+		labelNoticeBody: () => LocalizedString
 		/**
 		 * Open in explorer
 		 */

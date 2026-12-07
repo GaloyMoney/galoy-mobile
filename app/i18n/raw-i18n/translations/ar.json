@@ -2779,6 +2779,8 @@
     "receivedTo": "استُلمت في",
     "sentFrom": "أُرسلت من",
     "addNoteToSelf": "أضف ملاحظة لنفسك",
+    "labelNoticeTitle": "ملاحظتك تبقى على هذا الهاتف",
+    "labelNoticeBody": "تُحفظ ملاحظاتك لنفسك على هذا الهاتف فقط. لا تنتقل إلى أجهزتك الأخرى، وتُحذف إذا أعدت تثبيت التطبيق.",
     "openInExplorer": "افتح في المستكشف",
     "openInDecoder": "افتح في أداة فك الترميز",
     "sparkTransferId": "معرّف تحويل Spark",

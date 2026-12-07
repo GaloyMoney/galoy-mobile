@@ -2779,6 +2779,8 @@
     "receivedTo": "Fogadva ide",
     "sentFrom": "Küldve innen",
     "addNoteToSelf": "Megjegyzés saját magának",
+    "labelNoticeTitle": "A megjegyzése ezen a telefonon marad",
+    "labelNoticeBody": "A saját megjegyzései csak ezen a telefonon tárolódnak. Nem kerülnek át a többi eszközére, és törlődnek, ha újratelepíti az alkalmazást.",
     "openInExplorer": "Megnyitás blokkböngészőben",
     "openInDecoder": "Megnyitás dekóderben",
     "sparkTransferId": "Spark-átutalás azonosítója",

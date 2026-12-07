@@ -2779,6 +2779,8 @@
     "receivedTo": "Rebut a",
     "sentFrom": "Enviat des de",
     "addNoteToSelf": "Afegeix una nota per a tu",
+    "labelNoticeTitle": "La teva nota es queda en aquest telèfon",
+    "labelNoticeBody": "Les notes per a tu només es desen en aquest telèfon. No passen als teus altres dispositius i s'esborren si tornes a instal·lar l'aplicació.",
     "openInExplorer": "Obre a l'explorador",
     "openInDecoder": "Obre al descodificador",
     "sparkTransferId": "ID de la transferència Spark",

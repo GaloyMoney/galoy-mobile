@@ -235,3 +235,20 @@ describe("NoteInput limit border", () => {
     expect(field().borderWidth).toBeUndefined()
   })
 })
+
+describe("NoteInput focus callback", () => {
+  it("tells the caller when the field is focused", () => {
+    const onFocus = jest.fn()
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" onChangeText={jest.fn()} onFocus={onFocus} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+
+    fireEvent(screen.getByTestId("add-note"), "focus")
+
+    expect(onFocus).toHaveBeenCalledTimes(1)
+  })
+})

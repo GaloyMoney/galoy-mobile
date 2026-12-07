@@ -2779,6 +2779,8 @@
     "receivedTo": "Alındığı bakiye",
     "sentFrom": "Gönderildiği bakiye",
     "addNoteToSelf": "Kendine not ekle",
+    "labelNoticeTitle": "Notunuz bu telefonda kalır",
+    "labelNoticeBody": "Kendinize notlar yalnızca bu telefonda saklanır. Diğer cihazlarınıza geçmez ve uygulamayı yeniden yüklerseniz silinir.",
     "openInExplorer": "Explorer'da aç",
     "openInDecoder": "Kod çözücüde aç",
     "sparkTransferId": "Spark transfer kimliği",

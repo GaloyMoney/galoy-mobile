@@ -2779,6 +2779,8 @@
     "receivedTo": "Efunidde ku",
     "sentFrom": "Esindikiddwa okuva ku",
     "addNoteToSelf": "Yongerako ekiwandiiko kyo ggwe kennyini",
+    "labelNoticeTitle": "Ekiwandiiko kyo kisigala ku ssimu eno",
+    "labelNoticeBody": "Ebiwandiiko byo ggwe kennyini biterekebwa ku ssimu eno yokka. Tebigenda ku byuma byo ebirala, era bisangulwawo bw'oddamu okuteeka app.",
     "openInExplorer": "Ggulawo mu explorer",
     "openInDecoder": "Ggulawo mu decoder",
     "sparkTransferId": "Namba ya Spark transfer",

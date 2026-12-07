@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { createSelfCustodialTransactionLabelStore } from "@app/self-custodial/adapters/transaction-label"
+import {
+  hasSeenTransactionLabelNotice,
+  markTransactionLabelNoticeSeen,
+} from "@app/self-custodial/storage/transaction-label-notice"
 import { type TransactionLabelStore } from "@app/types/transaction-label"
 import { AccountType } from "@app/types/wallet"
 import { sanitizeTransactionLabel } from "@app/utils/transaction-label"
@@ -12,6 +16,11 @@ export type TransactionLabelState = {
   setLabel: (label: string) => void
   /** Stores the label as it stands, cleaned. Safe to call often: an unchanged one is skipped. */
   save: () => void
+  /** For the field's focus: the first one on a self-custodial account opens the notice. */
+  onFocus: () => void
+  /** The one-time notice that a self-custodial note stays on this phone. */
+  isNoticeVisible: boolean
+  dismissNotice: () => void
 }
 
 /**
@@ -77,10 +86,35 @@ export const useTransactionLabel = (txId: string): TransactionLabelState => {
     })
   }, [store, txId])
 
+  /** Unknown until read, and then shown at most once per install, whatever the account. */
+  const noticeSeenRef = useRef<boolean | undefined>(undefined)
+  const [isNoticeVisible, setIsNoticeVisible] = useState(false)
+
+  useEffect(() => {
+    if (!isSelfCustodial) return
+    let isCurrent = true
+    hasSeenTransactionLabelNotice().then((seen) => {
+      if (isCurrent) noticeSeenRef.current = seen
+    })
+    return () => {
+      isCurrent = false
+    }
+  }, [isSelfCustodial])
+
+  const onFocus = useCallback(() => {
+    if (!isSelfCustodial || noticeSeenRef.current !== false) return
+    noticeSeenRef.current = true
+    // Marked as soon as it shows: closing the app over it must not bring it back.
+    markTransactionLabelNoticeSeen()
+    setIsNoticeVisible(true)
+  }, [isSelfCustodial])
+
+  const dismissNotice = useCallback(() => setIsNoticeVisible(false), [])
+
   // Leaving the screen while typing never fires a blur: keep what was typed.
   const saveRef = useRef(save)
   saveRef.current = save
   useEffect(() => () => saveRef.current(), [])
 
-  return { label, setLabel, save }
+  return { label, setLabel, save, onFocus, isNoticeVisible, dismissNotice }
 }

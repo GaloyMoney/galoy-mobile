@@ -2779,6 +2779,8 @@
     "receivedTo": "Imepokelewa kwenye",
     "sentFrom": "Imetumwa kutoka",
     "addNoteToSelf": "Ongeza dokezo lako binafsi",
+    "labelNoticeTitle": "Dokezo lako linabaki kwenye simu hii",
+    "labelNoticeBody": "Madokezo yako binafsi huhifadhiwa kwenye simu hii pekee. Hayahamii kwenye vifaa vyako vingine, na hufutwa ukisakinisha programu upya.",
     "openInExplorer": "Fungua kwenye explorer",
     "openInDecoder": "Fungua kwenye decoder",
     "sparkTransferId": "Kitambulisho cha uhamisho wa Spark",

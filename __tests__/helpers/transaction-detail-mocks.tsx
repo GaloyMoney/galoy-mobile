@@ -129,7 +129,14 @@ export const mockDisplayCurrency = () => ({
 export const mockTransactionLabel = () => ({
   useTransactionLabel: () => {
     const [label, setLabel] = React.useState("")
-    return { label, setLabel, save: () => {} }
+    return {
+      label,
+      setLabel,
+      save: () => {},
+      onFocus: () => {},
+      isNoticeVisible: false,
+      dismissNotice: () => {},
+    }
   },
 })
 

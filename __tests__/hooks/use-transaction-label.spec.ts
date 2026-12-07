@@ -17,8 +17,17 @@ jest.mock("@app/self-custodial/adapters/transaction-label", () => ({
   }),
 }))
 
+let mockNoticeSeen = false
+const mockMarkNoticeSeen = jest.fn()
+jest.mock("@app/self-custodial/storage/transaction-label-notice", () => ({
+  hasSeenTransactionLabelNotice: async () => mockNoticeSeen,
+  markTransactionLabelNoticeSeen: (...args: unknown[]) => mockMarkNoticeSeen(...args),
+}))
+
 describe("useTransactionLabel", () => {
   beforeEach(() => {
+    mockNoticeSeen = false
+    mockMarkNoticeSeen.mockReset().mockResolvedValue(true)
     mockActiveAccount = { id: "account-1", type: AccountType.SelfCustodial }
     mockLoad.mockReset().mockResolvedValue("")
     mockSave.mockReset().mockResolvedValue(true)
@@ -85,5 +94,52 @@ describe("useTransactionLabel", () => {
     expect(result.current.label).toBe("Rent")
     expect(mockLoad).not.toHaveBeenCalled()
     expect(mockSave).not.toHaveBeenCalled()
+  })
+
+  describe("the on-this-phone notice", () => {
+    it("opens on the first focus and marks itself seen", async () => {
+      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+      await act(async () => {})
+
+      act(() => result.current.onFocus())
+
+      expect(result.current.isNoticeVisible).toBe(true)
+      expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1)
+
+      act(() => result.current.dismissNotice())
+      act(() => result.current.onFocus())
+
+      expect(result.current.isNoticeVisible).toBe(false)
+      expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1)
+    })
+
+    it("never opens again once seen on this install", async () => {
+      mockNoticeSeen = true
+      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+      await act(async () => {})
+
+      act(() => result.current.onFocus())
+
+      expect(result.current.isNoticeVisible).toBe(false)
+      expect(mockMarkNoticeSeen).not.toHaveBeenCalled()
+    })
+
+    it("waits for the flag before deciding", () => {
+      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+
+      act(() => result.current.onFocus())
+
+      expect(result.current.isNoticeVisible).toBe(false)
+    })
+
+    it("never opens on a custodial account", async () => {
+      mockActiveAccount = { id: "account-1", type: AccountType.Custodial }
+      const { result } = renderHook(() => useTransactionLabel("tx-1"))
+      await act(async () => {})
+
+      act(() => result.current.onFocus())
+
+      expect(result.current.isNoticeVisible).toBe(false)
+    })
   })
 })

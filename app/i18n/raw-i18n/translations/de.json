@@ -2779,6 +2779,8 @@
         "receivedTo": "Empfangen auf",
         "sentFrom": "Gesendet von",
         "addNoteToSelf": "Private Notiz hinzufügen",
+        "labelNoticeTitle": "Ihre Notiz bleibt auf diesem Telefon",
+        "labelNoticeBody": "Private Notizen werden nur auf diesem Telefon gespeichert. Sie werden nicht auf Ihre anderen Geräte übertragen und gelöscht, wenn Sie die App neu installieren.",
         "openInExplorer": "Im Explorer öffnen",
         "openInDecoder": "Im Decoder öffnen",
         "sparkTransferId": "Spark-Transfer-ID",

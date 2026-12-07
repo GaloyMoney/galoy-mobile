@@ -2779,6 +2779,8 @@
     "receivedTo": "Ifunyenwe ku",
     "sentFrom": "Ithunyelwe ukusuka ku",
     "addNoteToSelf": "Yongeza inqaku lakho",
+    "labelNoticeTitle": "Inqaku lakho lihlala kule fowuni",
+    "labelNoticeBody": "Amanqaku akho ogcinwa kule fowuni kuphela. Akadluleli kwezinye izixhobo zakho, kwaye ayacinywa ukuba uphinda ufake i-app.",
     "openInExplorer": "Vula kwi-explorer",
     "openInDecoder": "Vula kwi-decoder",
     "sparkTransferId": "I-ID yokudluliselwa kwe-Spark",

@@ -2779,6 +2779,8 @@
     "receivedTo": "Modtaget på",
     "sentFrom": "Sendt fra",
     "addNoteToSelf": "Tilføj note til dig selv",
+    "labelNoticeTitle": "Din note bliver på denne telefon",
+    "labelNoticeBody": "Noter til dig selv gemmes kun på denne telefon. De flytter ikke med til dine andre enheder, og de slettes, hvis du geninstallerer appen.",
     "openInExplorer": "Åbn i explorer",
     "openInDecoder": "Åbn i dekoder",
     "sparkTransferId": "Spark-overførsels-ID",
