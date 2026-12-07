@@ -124,6 +124,15 @@ export const mockDisplayCurrency = () => ({
   }),
 })
 
+/** The note-to-self field's hook as plain screen state: the screen specs don't test
+ *  where a label is kept (use-transaction-label.spec.ts does). */
+export const mockTransactionLabel = () => ({
+  useTransactionLabel: () => {
+    const [label, setLabel] = React.useState("")
+    return { label, setLabel, save: () => {} }
+  },
+})
+
 /** `getGoBack` / `getPopToTop` hand over a spec's own mocks, read at render time like
  *  `getCopyToClipboard` above, so a spec can assert where the screen goes. */
 export const mockNavigation = ({

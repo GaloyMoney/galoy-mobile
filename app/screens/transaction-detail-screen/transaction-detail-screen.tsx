@@ -27,12 +27,14 @@ import {
 import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { useAppConfig, useClipboard, useTransactionSeenState } from "@app/hooks"
 import { useScreenshot } from "@app/hooks/use-screenshot"
+import { useTransactionLabel } from "@app/hooks/use-transaction-label"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
 import { toWalletAmount } from "@app/types/amounts"
 import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
+import { TRANSACTION_LABEL_MAX_LENGTH } from "@app/types/transaction-label"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
@@ -121,7 +123,6 @@ type Props = {
   route: RouteProp<RootStackParamList, "transactionDetail">
 }
 
-const CUSTOM_LABEL_MAX_LENGTH = 140
 const LIGHTNING_DECODER_URL = "https://dev.blink.sv/decode?invoice="
 const EMPTY_VALUE = "-"
 
@@ -134,8 +135,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const viewRef = React.useRef<ViewShotRef>(null)
   const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
-  // Not saved yet: the label lives only while the screen is open
-  const [customLabel, setCustomLabel] = React.useState("")
   const [advancedOpen, setAdvancedOpen] = React.useState(false)
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -145,6 +144,12 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     appConfig: { galoyInstance },
   } = useAppConfig()
   const { txid } = route.params
+  // Saved on this device for self-custodial; custodial keeps it only while the screen is open
+  const {
+    label: customLabel,
+    setLabel: setCustomLabel,
+    save: saveLabel,
+  } = useTransactionLabel(txid)
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
 
@@ -637,7 +642,12 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
             <NoteInput
               value={customLabel}
-              onChangeText={setCustomLabel}
+              onChangeText={(text) => {
+                setCustomLabel(text)
+                // The clear icon empties the field without a blur
+                if (!text) saveLabel()
+              }}
+              onBlur={saveLabel}
               editable
               big={false}
               fontSize={14}
@@ -647,7 +657,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               limitBorder
               placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
               placeholderTextColor={colors.textMuted}
-              maxLength={CUSTOM_LABEL_MAX_LENGTH}
+              maxLength={TRANSACTION_LABEL_MAX_LENGTH}
               style={styles.labelField}
             />
           </View>
