@@ -39,6 +39,11 @@ import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import { PaymentDetailType } from "./payment-details/index.types"
 import { receiptDestination } from "./receipt-destination"
+import { ReceiptTornEdge } from "./receipt-torn-edge"
+
+/** The logo's artwork inside both logo files, so it draws at Figma's 150 x 45.5
+ *  without the files' own padding. */
+const LOGO_ARTWORK_VIEW_BOX = "112.4 93.73 769 233.44"
 
 type StatusProcessed = "SUCCESS" | "QUEUED"
 
@@ -163,6 +168,7 @@ const PaymentDetailsSection: React.FC<{
   destination?: string
   createdAt?: number
   paymentType?: PaymentDetailType
+  noteMessage: string
   LL: TranslationFunctions
 }> = ({
   currencyAmount,
@@ -173,6 +179,7 @@ const PaymentDetailsSection: React.FC<{
   destination,
   createdAt,
   paymentType,
+  noteMessage,
   LL,
 }) => {
   const styles = useStyles()
@@ -181,26 +188,33 @@ const PaymentDetailsSection: React.FC<{
     ? formatUnixTimestampYMDHM({ timestampSeconds: createdAt })
     : ""
 
+  /** Sats lead only when there is no display amount to lead with. */
+  const amountTitle = currencyAmount || satAmount
+  const amountSubtitle = currencyAmount ? satAmount : undefined
+
   return (
-    <>
-      <View style={styles.successActionFieldContainer}>
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.amount()}
-          text={currencyAmount}
-          subValue={satAmount}
-          key="amount"
-          visible={Boolean(currencyAmount)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.feeLabel()}
-          text={currencyFeeAmount}
-          subValue={satFeeAmount}
-          key="fee"
-          visible={Boolean(currencyFeeAmount)}
-        />
+    <View>
+      <View style={styles.receiptCard}>
+        {amountTitle ? (
+          <>
+            <View style={styles.amountHeader} {...testProps("Receipt Amount")}>
+              <Text type="h1" bold style={styles.amountText}>
+                {amountTitle}
+              </Text>
+              {amountSubtitle ? (
+                <Text type="p3" style={styles.amountText}>
+                  {amountSubtitle}
+                </Text>
+              ) : null}
+            </View>
+            <View style={styles.divider} />
+          </>
+        ) : null}
+
         <SuccessActionComponent
           title={LL.SendBitcoinScreen.sender()}
           text={usernameTitle}
+          titleStyle={styles.rowTitle}
           key="sender"
           visible={Boolean(usernameTitle)}
         />
@@ -211,15 +225,23 @@ const PaymentDetailsSection: React.FC<{
               ? receiptDestination(paymentType, destination)
               : destination
           }
+          titleStyle={styles.rowTitle}
           key="recipient"
           visible={Boolean(destination)}
         />
-      </View>
-
-      <View style={styles.successActionFieldContainer}>
+        <SuccessActionComponent
+          title={LL.SendBitcoinScreen.feeLabel()}
+          text={currencyFeeAmount}
+          subValue={satFeeAmount}
+          inlineSubValue
+          titleStyle={styles.rowTitle}
+          key="fee"
+          visible={Boolean(currencyFeeAmount)}
+        />
         <SuccessActionComponent
           title={LL.SendBitcoinScreen.time()}
           text={formattedTime}
+          titleStyle={styles.rowTitle}
           key="time"
           visible={Boolean(createdAt)}
         />
@@ -229,30 +251,19 @@ const PaymentDetailsSection: React.FC<{
             blinkToBlinkLabel: LL.common.blinkToBlink(),
             paymentType,
           })}
+          titleStyle={styles.rowTitle}
           key="type"
           visible={Boolean(paymentType)}
         />
+        <SuccessActionComponent
+          title={LL.SendBitcoinScreen.noteLabel()}
+          text={noteMessage}
+          titleStyle={styles.rowTitle}
+          key="note"
+          visible={Boolean(noteMessage)}
+        />
       </View>
-    </>
-  )
-}
-
-const NoteSection: React.FC<{
-  noteMessage: string
-  LL: TranslationFunctions
-}> = ({ noteMessage, LL }) => {
-  const styles = useStyles()
-
-  if (!noteMessage) return null
-
-  return (
-    <View style={styles.successActionFieldContainer}>
-      <SuccessActionComponent
-        title={LL.SendBitcoinScreen.noteLabel()}
-        text={noteMessage}
-        key="note"
-        visible={Boolean(noteMessage)}
-      />
+      <ReceiptTornEdge />
     </View>
   )
 }
@@ -373,7 +384,9 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
 
       <ViewShot ref={viewRef} style={styles.viewShot}>
         <View style={styles.screenContainer}>
-          <Logo height={110} />
+          <View style={styles.logoWrap}>
+            <Logo width={150} height={45.5} viewBox={LOGO_ARTWORK_VIEW_BOX} />
+          </View>
 
           <View style={styles.container}>
             <ScrollView>
@@ -386,10 +399,9 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
                 destination={destination}
                 createdAt={createdAt}
                 paymentType={paymentType}
+                noteMessage={noteMessage}
                 LL={LL}
               />
-
-              <NoteSection noteMessage={noteMessage} LL={LL} />
             </ScrollView>
           </View>
 
@@ -433,26 +445,42 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 20,
     marginHorizontal: 28,
   },
+  logoWrap: {
+    alignItems: "center",
+    paddingBottom: 30,
+  },
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 20,
   },
   actions: {
     gap: 10,
     marginTop: 10,
     marginBottom: 20,
   },
-  successActionFieldContainer: {
-    overflow: "hidden",
-    gap: 20,
+  receiptCard: {
+    gap: 14,
     ...staticSurface(colors),
     borderRadius: radius.default,
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 14,
-    marginBottom: 12,
+    paddingTop: 14,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
+  amountHeader: {
+    gap: 5,
+  },
+  amountText: {
+    color: colors.textOnBackground,
+    textAlign: "center",
+  },
+  divider: {
+    height: 1,
+    marginVertical: -0.5,
+    backgroundColor: colors.neutral,
+  },
+  rowTitle: {
+    color: colors.textSecondary,
+    width: 100,
+    marginRight: 5,
   },
   successViewContainer: {
     flex: 1,
