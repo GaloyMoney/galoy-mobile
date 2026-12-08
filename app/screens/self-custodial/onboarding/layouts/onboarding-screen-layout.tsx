@@ -8,6 +8,7 @@ import { makeStyles } from "@rn-vui/themed"
 import { Screen } from "@app/components/screen"
 import { useKeyboardVisible } from "@app/hooks/use-keyboard-visible"
 import { isIos } from "@app/utils/helper"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 type OnboardingScreenLayoutProps = {
   children: React.ReactNode
@@ -89,7 +90,7 @@ const useStyles = makeStyles(() => ({
   footer: {
     gap: 10,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
     paddingTop: 10,
   },
 }))

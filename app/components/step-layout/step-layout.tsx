@@ -11,6 +11,7 @@ import {
 import { makeStyles } from "@rn-vui/themed"
 
 import { Screen } from "@app/components/screen"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 /** Rounding and bounce leave the offset a hair short of the exact bottom. */
 const AT_BOTTOM_SLACK = 8
@@ -111,7 +112,7 @@ const useStyles = makeStyles(({ colors }) => ({
   buttonsContainer: {
     gap: 10,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
     paddingTop: 10,
     // The band paints its own surface rather than leaning on the screen showing
     // through: a disabled primary button is a translucent fill, so whatever is

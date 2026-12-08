@@ -5,6 +5,7 @@ import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { recordAppError } from "@app/utils/error-reporting"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, useTheme } from "@rn-vui/themed"
@@ -118,7 +119,6 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
             isResume,
           })
         }
-        containerStyle={styles.buttonContainer}
       />
     )
   } else {
@@ -132,16 +132,11 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
       <GaloySecondaryButton
         title={LL.AuthenticationScreen.forgotPin()}
         onPress={confirmRemoveWallets}
-        containerStyle={styles.buttonContainer}
       />
     )
   } else if (escape === "logout") {
     EscapeContent = (
-      <GaloySecondaryButton
-        title={LL.common.logout()}
-        onPress={confirmLogout}
-        containerStyle={styles.buttonContainer}
-      />
+      <GaloySecondaryButton title={LL.common.logout()} onPress={confirmLogout} />
     )
   } else {
     EscapeContent = null
@@ -159,7 +154,6 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
       <GaloySecondaryButton
         title={LL.AuthenticationScreen.skip()}
         onPress={() => navigation.replace("Primary")}
-        containerStyle={styles.buttonContainer}
       />
     )
   } else {
@@ -182,11 +176,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
           </View>
         </View>
         <View style={styles.bottom}>
-          <GaloyPrimaryButton
-            title={buttonTitle}
-            onPress={attemptAuthentication}
-            containerStyle={styles.buttonContainer}
-          />
+          <GaloyPrimaryButton title={buttonTitle} onPress={attemptAuthentication} />
           {AlternateContent}
         </View>
       </View>
@@ -199,14 +189,11 @@ const useStyles = makeStyles(() => ({
     flex: 1,
   },
   bottom: {
-    alignItems: "center",
     flex: 1,
     justifyContent: "flex-end",
-    marginBottom: 36,
-    width: "100%",
-  },
-  buttonContainer: {
-    marginVertical: 12,
+    marginBottom: ctaBottomGap,
+    paddingHorizontal: 20,
+    gap: 10,
   },
   logoWrapper: {
     flex: 1,

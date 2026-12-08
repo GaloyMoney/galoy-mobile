@@ -208,7 +208,7 @@ const useStyles = makeStyles(({ colors }) => ({
   buttonWrapper: {
     paddingTop: 10,
     paddingBottom: 7,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   keypadContainer: {
     paddingVertical: 14,

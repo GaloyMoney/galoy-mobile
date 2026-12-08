@@ -8,6 +8,7 @@ import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-but
 import { BlinkCard } from "@app/components/blink-card/blink-card"
 import { Screen } from "@app/components/screen"
 import { fonts } from "@app/rne-theme/fonts"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import { AddToWalletButton } from "./add-to-wallet-button"
 
@@ -149,8 +150,8 @@ const useStyles = makeStyles(({ colors }) => ({
     maxWidth: 264,
   },
   bottomSection: {
-    paddingHorizontal: 24,
-    paddingBottom: 20,
+    paddingHorizontal: 20,
+    paddingBottom: ctaBottomGap,
     gap: 10,
   },
 }))

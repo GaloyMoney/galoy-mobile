@@ -11,6 +11,7 @@ import { Screen } from "@app/components/screen"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import {
   formatUnitCount,
@@ -176,8 +177,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonsContainer: {
     justifyContent: "flex-end",
-    marginBottom: 14,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
   },
 }))

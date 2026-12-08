@@ -61,6 +61,8 @@ const useStyles = makeStyles(({ colors }, props: GaloySecondaryButtonProps) => (
     backgroundColor: colors.transparent,
   },
   buttonStyle: {
+    // Figma draws it 50 tall, the same as the primary button it stacks with.
+    minHeight: 50,
     backgroundColor: colors.transparent,
   },
   buttonTitleStyle: {

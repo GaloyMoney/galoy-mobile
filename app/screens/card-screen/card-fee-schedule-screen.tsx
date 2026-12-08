@@ -16,7 +16,7 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toUsdMoneyAmount } from "@app/types/amounts"
 import { openExternalUrl } from "@app/utils/external"
 import { staticSurface } from "@app/rne-theme/surfaces"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { ctaBottomGap, groupTitleGap } from "@app/rne-theme/tokens"
 import { fonts } from "@app/rne-theme/fonts"
 
 import { formatCalendarDate } from "./utils/card-display"
@@ -327,9 +327,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonsContainer: {
     justifyContent: "flex-end",
-    marginBottom: 14,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
     paddingTop: 10,
   },
 }))

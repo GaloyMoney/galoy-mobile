@@ -11,6 +11,7 @@ import { useAppConfig } from "@app/hooks"
 import useLogout from "@app/hooks/use-logout"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useAuthenticationContext } from "@app/navigation/navigation-container-wrapper"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 import { isIos } from "@app/utils/helper"
 import { recordAppError } from "@app/utils/error-reporting"
 import { makeStyles, Text } from "@rn-vui/themed"
@@ -77,26 +78,18 @@ export const ErrorScreen = ({
         <HoneyBadgerShovel />
       </View>
       <Text type="p1">{LL.errors.fatalError()}</Text>
-      <GaloyPrimaryButton
-        title={LL.errors.showError()}
-        onPress={() => Alert.alert(LL.common.error(), String(error))}
-        containerStyle={styles.buttonContainer}
-      />
-      <GaloyPrimaryButton
-        title={LL.support.contactUs()}
-        onPress={() => toggleIsContactModalVisible()}
-        containerStyle={styles.buttonContainer}
-      />
-      <GaloyPrimaryButton
-        title={LL.common.tryAgain()}
-        onPress={() => resetError()}
-        containerStyle={styles.buttonContainer}
-      />
-      <GaloyPrimaryButton
-        title={LL.errors.clearAppData()}
-        onPress={() => resetApp()}
-        containerStyle={styles.buttonContainer}
-      />
+      <View style={styles.buttonsContainer}>
+        <GaloyPrimaryButton
+          title={LL.errors.showError()}
+          onPress={() => Alert.alert(LL.common.error(), String(error))}
+        />
+        <GaloyPrimaryButton
+          title={LL.support.contactUs()}
+          onPress={() => toggleIsContactModalVisible()}
+        />
+        <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={() => resetError()} />
+        <GaloyPrimaryButton title={LL.errors.clearAppData()} onPress={() => resetApp()} />
+      </View>
       <ContactModal
         isVisible={isContactModalVisible}
         toggleModal={toggleIsContactModalVisible}
@@ -114,8 +107,11 @@ export const ErrorScreen = ({
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  buttonContainer: {
-    marginTop: 20,
+  buttonsContainer: {
+    flex: 1,
+    justifyContent: "flex-end",
+    gap: 10,
+    paddingTop: 20,
   },
   container: {
     flex: 1,
@@ -124,7 +120,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   screenStyle: {
     flexGrow: 1,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: ctaBottomGap,
   },
   imageContainer: {
     alignSelf: "center",

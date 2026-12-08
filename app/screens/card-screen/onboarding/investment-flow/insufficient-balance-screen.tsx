@@ -16,6 +16,7 @@ import { CloseHeader } from "@app/components/close-header"
 import { Screen } from "@app/components/screen"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import { formatUsdAmount, resolveInvestmentTerms } from "./investment-terms"
 import { useInvestmentFunding } from "./use-investment-funding"
@@ -173,8 +174,7 @@ const useStyles = makeStyles(() => ({
   },
   buttonsContainer: {
     justifyContent: "flex-end",
-    marginBottom: 14,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
   },
 }))

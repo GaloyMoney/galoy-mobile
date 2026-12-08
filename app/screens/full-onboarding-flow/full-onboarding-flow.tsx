@@ -10,6 +10,7 @@ import { ContactSupportButton } from "@app/components/contact-support-button/con
 import { useKycFlow } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { OnboardingStatus, useFullOnboardingScreenQuery } from "@app/graphql/generated"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 gql`
   query fullOnboardingScreen {
@@ -137,7 +138,9 @@ const useStyles = makeStyles(() => ({
 
   innerView: {
     flex: 1,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: ctaBottomGap,
   },
 
   textStyle: {
@@ -147,7 +150,6 @@ const useStyles = makeStyles(() => ({
   buttonContainer: {
     flex: 1,
     justifyContent: "flex-end",
-    paddingBottom: 15,
   },
 
   verticalAlignment: { flex: 1, justifyContent: "center", alignItems: "center" },

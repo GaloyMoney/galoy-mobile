@@ -17,6 +17,7 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { AccountTypeMode } from "@app/types/account"
 import { logGetStartedAction } from "@app/utils/analytics"
 import { testProps } from "@app/utils/testProps"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
@@ -181,12 +182,13 @@ const useStyles = makeStyles(() => ({
   },
   bottom: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
+    paddingBottom: ctaBottomGap,
     justifyContent: "flex-end",
   },
 
   secondaryButtonContainer: {
-    marginVertical: 15,
+    marginTop: 10,
   },
   logoWrapper: {
     flex: 1,

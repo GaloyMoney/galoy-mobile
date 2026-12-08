@@ -8,6 +8,7 @@ import { BottomSheet } from "@app/components/bottom-sheet"
 import { IconHero } from "@app/components/icon-hero"
 import { useErrorHaptic } from "@app/hooks/use-error-haptic"
 import { makeStyles, useTheme } from "@rn-vui/themed"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 type ErrorMsgBottomSheetProps = {
   isVisible: boolean
@@ -110,7 +111,7 @@ const useStyles = makeStyles((_, { bottom }: { bottom: number }) => ({
   // Figma: 20 at the sides and 20 under the CTA, above the home indicator.
   content: {
     paddingHorizontal: 20,
-    paddingBottom: bottom + 20,
+    paddingBottom: bottom + ctaBottomGap,
     gap: 24,
   },
   actions: {

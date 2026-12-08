@@ -18,15 +18,22 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 import { fonts } from "@app/rne-theme/fonts"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 const useStyles = makeStyles(({ colors }) => ({
+  screen: {
+    flexGrow: 1,
+  },
   limitWrapper: {
     padding: 20,
     backgroundColor: colors.backgroundDefault,
   },
-  increaseLimitsButtonContainer: {
-    marginVertical: 20,
-    marginHorizontal: 20,
+  buttonsContainer: {
+    flex: 1,
+    justifyContent: "flex-end",
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: ctaBottomGap,
   },
   contentTextBox: {
     flexDirection: "row",
@@ -168,7 +175,7 @@ export const TransactionLimitsScreen = () => {
   }
 
   return (
-    <Screen preset="scroll">
+    <Screen preset="scroll" style={styles.screen}>
       <View style={styles.limitWrapper}>
         <Text adjustsFontSizeToFit style={styles.valueFieldType}>
           {LL.TransactionLimitsScreen.receive()}
@@ -215,20 +222,22 @@ export const TransactionLimitsScreen = () => {
         ))}
       </View>
       {currentLevel === AccountLevel.Zero && (
-        <GaloyPrimaryButton
-          title={LL.TransactionLimitsScreen.increaseLimits()}
-          onPress={() => {
-            openUpgradeModal()
-          }}
-          containerStyle={styles.increaseLimitsButtonContainer}
-        />
+        <View style={styles.buttonsContainer}>
+          <GaloyPrimaryButton
+            title={LL.TransactionLimitsScreen.increaseLimits()}
+            onPress={() => {
+              openUpgradeModal()
+            }}
+          />
+        </View>
       )}
       {currentLevel === AccountLevel.One && (
-        <GaloyPrimaryButton
-          title={LL.TransactionLimitsScreen.increaseLimits()}
-          onPress={() => navigation.navigate("fullOnboardingFlow")}
-          containerStyle={styles.increaseLimitsButtonContainer}
-        />
+        <View style={styles.buttonsContainer}>
+          <GaloyPrimaryButton
+            title={LL.TransactionLimitsScreen.increaseLimits()}
+            onPress={() => navigation.navigate("fullOnboardingFlow")}
+          />
+        </View>
       )}
 
       <TrialAccountLimitsModal

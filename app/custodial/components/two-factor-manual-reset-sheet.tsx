@@ -11,6 +11,7 @@ import { RichText } from "@app/components/rich-text"
 import { useContactSupport } from "@app/hooks/use-contact-support"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 type TwoFactorManualResetSheetProps = {
   isVisible: boolean
@@ -83,7 +84,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
     borderTopRightRadius: 16,
     paddingHorizontal: 20,
     paddingTop: 10,
-    paddingBottom: bottomInset + 20,
+    paddingBottom: bottomInset + ctaBottomGap,
     gap: 10,
   },
   handle: {

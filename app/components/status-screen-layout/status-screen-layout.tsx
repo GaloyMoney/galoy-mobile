@@ -2,6 +2,7 @@ import React from "react"
 import { View } from "react-native"
 
 import { makeStyles } from "@rn-vui/themed"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
 
@@ -64,7 +65,7 @@ const useStyles = makeStyles(
     },
     footer: {
       paddingHorizontal: 20,
-      paddingBottom: 20,
+      paddingBottom: ctaBottomGap,
       paddingTop: 10,
     },
   }),

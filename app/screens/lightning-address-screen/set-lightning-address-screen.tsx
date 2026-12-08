@@ -26,6 +26,7 @@ import {
   MyUserIdQuery,
 } from "@app/graphql/generated"
 import { fonts } from "@app/rne-theme/fonts"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 gql`
   mutation userUpdateUsername($input: UserUpdateUsernameInput!) {
@@ -242,12 +243,11 @@ const useStyles = makeStyles(({ colors }) => ({
   bottom: {
     flex: 1,
     justifyContent: "flex-end",
-    marginBottom: 30,
-    paddingHorizontal: 24,
+    marginBottom: ctaBottomGap,
+    paddingHorizontal: 20,
   },
   secondaryButtonContainer: {
-    marginTop: 15,
-    marginBottom: -15,
+    marginTop: 10,
   },
   textInputContainerStyle: {
     flexDirection: "row",

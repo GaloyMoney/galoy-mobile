@@ -14,6 +14,7 @@ import AppLogoLightMode from "@app/assets/logo/blink-logo-light.svg"
 import { PhoneCodeChannelType } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { Screen } from "@app/components/screen"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import { PhoneLoginInitiateType, useRequestPhoneCodeLogin } from "../phone-auth-screen"
 
@@ -156,7 +157,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 20,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
   },
   header: {
     paddingTop: 20,
@@ -173,11 +174,10 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textPrimary,
   },
   buttonContainer: {
-    marginVertical: 6,
+    marginTop: 6,
   },
   bottom: {
     flex: 1,
     justifyContent: "flex-end",
-    paddingBottom: 10,
   },
 }))

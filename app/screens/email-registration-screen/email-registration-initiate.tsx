@@ -21,20 +21,21 @@ import {
   LoginMethodAddition,
   TotpStepUpErrorCode,
 } from "@app/types/two-factor-enforcement"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: ctaBottomGap,
     flexGrow: 1,
   },
   buttonsContainer: {
     flex: 1,
     justifyContent: "flex-end",
-    marginBottom: 10,
   },
   secondaryButtonContainer: {
-    marginTop: 15,
-    marginBottom: -15,
+    marginTop: 10,
   },
   inputContainer: {
     marginBottom: 20,
