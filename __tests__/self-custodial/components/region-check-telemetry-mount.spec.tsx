@@ -1,7 +1,15 @@
 /* eslint-disable camelcase */
 import React from "react"
+import axios from "axios"
 import { act, render } from "@testing-library/react-native"
 import { it } from "@jest/globals"
+import {
+  ApolloClient,
+  ApolloLink,
+  ApolloProvider,
+  InMemoryCache,
+  Observable,
+} from "@apollo/client"
 
 // React 19 react-test-renderer calls window.dispatchEvent for error
 // reporting which doesn't exist in React Native jest environment.
@@ -9,11 +17,22 @@ if (typeof window !== "undefined" && !window.dispatchEvent) {
   window.dispatchEvent = jest.fn()
 }
 
-import {
-  REGION_CHECK_SETTLE_MS,
-  RegionCheckTelemetryMount,
-} from "@app/self-custodial/components/region-check-telemetry-mount"
+import { RegionCheckTelemetryMount } from "@app/self-custodial/components/region-check-telemetry-mount"
 import { AccountMode } from "@app/types/account"
+import {
+  getIpCountryLookupGeneration,
+  resetIpCountryLookup,
+} from "@app/utils/ip-country-lookup"
+
+/**
+ * The IP lookup and the `regionCheck` query run for real here: the session lookup module
+ * over a mocked HTTP layer, and an Apollo client over a link the test answers by hand. A
+ * foreground is the real `resetIpCountryLookup`, so nothing here stands in for the pending
+ * state the restriction hooks fail to show.
+ */
+jest.mock("axios")
+jest.mock("@app/utils/error-logging", () => ({ reportError: jest.fn() }))
+const mockedAxios = axios as jest.Mocked<typeof axios>
 
 const mockMeasureOnce = jest.fn()
 let mockGeneration = 1
@@ -23,23 +42,15 @@ jest.mock("@app/self-custodial/measurement", () => ({
   measurementGeneration: () => mockGeneration,
 }))
 
-const mockSanctions = {
-  isRestrictedRegion: false,
-  isRestrictedRegionEvaluationPending: false,
+const mockLists = {
+  selfCustodialCreationBlockedCountries: ["CU"],
+  selfCustodialDollarBalanceBlockedCountries: ["AR"],
+  selfCustodialTransferBlockedCountries: ["VE"],
 }
-jest.mock("@app/components/restricted-region", () => ({
-  useRestrictedRegion: () => mockSanctions,
-}))
-
-const mockGates = {
-  dollarBalance: false,
-  transfer: false,
-  isSettled: true,
-  isRegionDetermined: true,
-}
-const mockUseAccountRestrictions = jest.fn(() => mockGates)
-jest.mock("@app/hooks/use-account-restrictions", () => ({
-  useAccountRestrictions: () => mockUseAccountRestrictions(),
+const mockFlags = { remoteConfigReady: true }
+jest.mock("@app/config/feature-flags-context", () => ({
+  useRemoteConfig: () => mockLists,
+  useFeatureFlags: () => mockFlags,
 }))
 
 const mockAccount = {
@@ -54,219 +65,311 @@ jest.mock("@app/self-custodial/hooks/use-spark-network", () => ({
   useSparkNetwork: () => 0,
 }))
 
-let mockIpGeneration = 7
-const mockIpSubscribers = new Set<() => void>()
-jest.mock("@app/utils/ip-country-lookup", () => ({
-  getIpCountryLookupGeneration: () => mockIpGeneration,
-  subscribeToIpCountryLookup: (onChange: () => void) => {
-    mockIpSubscribers.add(onChange)
-    return () => mockIpSubscribers.delete(onChange)
-  },
-}))
-
-const newSession = () => {
-  mockIpGeneration += 1
-  mockIpSubscribers.forEach((onChange) => onChange())
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void }
+const deferred = <T,>(): Deferred<T> => {
+  let resolve: (value: T) => void = () => {}
+  const promise = new Promise<T>((res) => {
+    resolve = res
+  })
+  return { promise, resolve }
 }
 
-const settle = () =>
-  act(() => {
-    jest.advanceTimersByTime(REGION_CHECK_SETTLE_MS)
+/** Every IP lookup request waits on the current answer; undefined fails it. */
+let ipAnswer = deferred<string | undefined>()
+/** Every `regionCheck` request waits on the current answer; null resolves no country,
+ *  and an Error fails the request. */
+let regionAnswer = deferred<string | null | Error>()
+
+const answerIp = (country: string | undefined) => ipAnswer.resolve(country)
+const answerRegion = (country: string | null | Error) => regionAnswer.resolve(country)
+
+let regionRequests = 0
+const link = new ApolloLink(
+  () =>
+    new Observable((observer) => {
+      regionRequests += 1
+      regionAnswer.promise.then((countryCode) => {
+        if (countryCode instanceof Error) {
+          observer.error(countryCode)
+          return
+        }
+        observer.next({
+          data: {
+            regionCheck: {
+              __typename: "RegionCheck",
+              countryCode,
+              custodialCreationAllowed: true,
+              restricted: false,
+            },
+          },
+        })
+        observer.complete()
+      })
+    }),
+)
+const client = new ApolloClient({ link, cache: new InMemoryCache() })
+
+const Mount: React.FC = () => (
+  <ApolloProvider client={client}>
+    <RegionCheckTelemetryMount />
+  </ApolloProvider>
+)
+
+/** Lets every pending promise and the renders they cause land. */
+const flush = () =>
+  act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
   })
 
 const reported = () =>
   mockMeasureOnce.mock.calls.map(([key, event, params]) => ({ key, event, params }))
 
+const keyFor = (generation: number) =>
+  `region:${generation}:${getIpCountryLookupGeneration()}`
+
+/** A foreground: the app drops the session lookup, and the reads start over. */
+const newSession = (): void => {
+  ipAnswer = deferred()
+  regionAnswer = deferred()
+  act(() => resetIpCountryLookup())
+}
+
 describe("RegionCheckTelemetryMount", () => {
   beforeEach(() => {
-    jest.useFakeTimers()
     jest.clearAllMocks()
-    mockIpSubscribers.clear()
     mockGeneration = 1
-    mockIpGeneration = 7
-    Object.assign(mockSanctions, {
-      isRestrictedRegion: false,
-      isRestrictedRegionEvaluationPending: false,
-    })
-    Object.assign(mockGates, {
-      dollarBalance: false,
-      transfer: false,
-      isSettled: true,
-      isRegionDetermined: true,
-    })
+    mockFlags.remoteConfigReady = true
     Object.assign(mockAccount, {
       activeAccountId: "sc-1",
       accountMode: AccountMode.Enhanced,
     })
-  })
-
-  afterEach(() => {
-    jest.useRealTimers()
+    regionRequests = 0
+    ipAnswer = deferred()
+    regionAnswer = deferred()
+    mockedAxios.get.mockImplementation(() =>
+      ipAnswer.promise.then((country) => {
+        if (!country) throw new Error("offline")
+        return { data: { country } }
+      }),
+    )
+    /** Each test starts a session of its own, so no lookup carries over between them. */
+    resetIpCountryLookup()
   })
 
   it.each([
     {
-      label: "allowed",
-      sanctions: {},
-      gates: {},
-      outcome: "allowed",
-      dollar: false,
-      transfer: false,
+      $label: "allowed",
+      region: "SV",
+      ip: "SV",
+      params: {
+        region_outcome: "allowed",
+        dollar_balance_restricted: false,
+        transfer_restricted: false,
+      },
     },
     {
-      label: "restricted by sanctions",
-      sanctions: { isRestrictedRegion: true },
-      gates: {},
-      outcome: "restricted",
-      dollar: false,
-      transfer: false,
+      $label: "sanctioned",
+      region: "CU",
+      ip: "SV",
+      params: {
+        region_outcome: "restricted",
+        dollar_balance_restricted: false,
+        transfer_restricted: false,
+      },
     },
     {
-      label: "restricted by a gate",
-      sanctions: {},
-      gates: { transfer: true },
-      outcome: "restricted",
-      dollar: false,
-      transfer: true,
+      $label: "gated",
+      region: "SV",
+      ip: "VE",
+      params: {
+        region_outcome: "restricted",
+        dollar_balance_restricted: false,
+        transfer_restricted: true,
+      },
     },
-    {
-      label: "unknown",
-      sanctions: {},
-      gates: { isRegionDetermined: false, dollarBalance: true },
-      outcome: "unknown",
-      dollar: true,
-      transfer: false,
-    },
-  ])("reports a settled $label verdict once, keyed to the session", (row) => {
-    Object.assign(mockSanctions, row.sanctions)
-    Object.assign(mockGates, row.gates)
+  ])("reports a $label session once, from both reads", async ({ region, ip, params }) => {
+    render(<Mount />)
+    answerRegion(region)
+    answerIp(ip)
+    await flush()
 
-    render(<RegionCheckTelemetryMount />)
-    settle()
+    expect(reported()).toEqual([{ key: keyFor(1), event: "sc_region_checked", params }])
+  })
 
+  it("reports unknown, not allowed, when the IP lookup resolves no country", async () => {
+    /** The restriction hooks would show the app's fallback country here and read it as
+     *  determined. */
+    render(<Mount />)
+    answerRegion("SV")
+    answerIp(undefined)
+    await flush()
+
+    expect(mockedAxios.get).toHaveBeenCalled()
     expect(reported()).toEqual([
       {
-        key: "region:1:7",
+        key: keyFor(1),
         event: "sc_region_checked",
         params: {
-          region_outcome: row.outcome,
-          dollar_balance_restricted: row.dollar,
-          transfer_restricted: row.transfer,
+          region_outcome: "unknown",
+          dollar_balance_restricted: false,
+          transfer_restricted: false,
         },
       },
     ])
   })
 
-  it("waits for the verdict to hold before reporting it", () => {
-    render(<RegionCheckTelemetryMount />)
+  it("reports unknown when the server resolves no country", async () => {
+    render(<Mount />)
+    answerRegion(null)
+    answerIp("SV")
+    await flush()
 
-    act(() => {
-      jest.advanceTimersByTime(REGION_CHECK_SETTLE_MS - 1)
-    })
-    expect(mockMeasureOnce).not.toHaveBeenCalled()
-
-    act(() => {
-      jest.advanceTimersByTime(1)
-    })
-    expect(mockMeasureOnce).toHaveBeenCalledTimes(1)
+    expect(reported()[0].params.region_outcome).toBe("unknown")
   })
 
-  it.each([
-    [
-      "the sanctions check",
-      () => (mockSanctions.isRestrictedRegionEvaluationPending = true),
-    ],
-    ["the feature gates", () => (mockGates.isSettled = false)],
-  ])("reports nothing while %s is pending", (_label, makePending) => {
-    makePending()
-
-    render(<RegionCheckTelemetryMount />)
-    settle()
-    settle()
-
-    expect(mockUseAccountRestrictions).toHaveBeenCalled()
-    expect(mockMeasureOnce).not.toHaveBeenCalled()
-  })
-
-  it("drops a verdict that goes back to pending before it has held", () => {
-    const view = render(<RegionCheckTelemetryMount />)
-    act(() => {
-      jest.advanceTimersByTime(REGION_CHECK_SETTLE_MS / 2)
-    })
-
-    mockGates.isSettled = false
-    view.rerender(<RegionCheckTelemetryMount />)
-    settle()
-    expect(mockMeasureOnce).not.toHaveBeenCalled()
-
-    mockGates.isSettled = true
-    mockGates.transfer = true
-    view.rerender(<RegionCheckTelemetryMount />)
-    settle()
+  it("reports unknown when the server cannot be reached", async () => {
+    render(<Mount />)
+    answerRegion(new Error("Network request failed"))
+    answerIp("SV")
+    await flush()
 
     expect(reported()).toEqual([
       expect.objectContaining({
-        params: expect.objectContaining({ region_outcome: "restricted" }),
+        key: keyFor(1),
+        params: expect.objectContaining({ region_outcome: "unknown" }),
       }),
     ])
   })
 
-  it("does not report the last session's verdict under the new session's key", () => {
-    const view = render(<RegionCheckTelemetryMount />)
-    settle()
-    expect(reported().map(({ key }) => key)).toEqual(["region:1:7"])
+  it("waits for both reads, however long they take", async () => {
+    render(<Mount />)
+    answerIp("SV")
+    await flush()
+    await flush()
+    expect(regionRequests).toBe(1)
+    expect(mockMeasureOnce).not.toHaveBeenCalled()
 
-    /** The generation moves a commit before the lookup goes back to pending. */
-    act(() => newSession())
-    mockGates.isSettled = false
-    view.rerender(<RegionCheckTelemetryMount />)
-    settle()
+    answerRegion("SV")
+    await flush()
+
+    expect(mockMeasureOnce).toHaveBeenCalledTimes(1)
+  })
+
+  it("reports a foreground session from its own reads, never the last session's verdict", async () => {
+    render(<Mount />)
+    answerRegion("SV")
+    answerIp("SV")
+    await flush()
+    const firstKey = keyFor(1)
+    expect(reported().map(({ key }) => key)).toEqual([firstKey])
+
+    newSession()
+    await flush()
+    /** Both reads went out again for the new session and are still in flight. */
+    expect(regionRequests).toBe(2)
     expect(mockMeasureOnce).toHaveBeenCalledTimes(1)
 
-    mockGates.isSettled = true
-    mockGates.dollarBalance = true
-    view.rerender(<RegionCheckTelemetryMount />)
-    settle()
+    answerIp("AR")
+    answerRegion("SV")
+    await flush()
 
-    expect(reported()[1]).toEqual({
-      key: "region:1:8",
-      event: "sc_region_checked",
-      params: {
-        region_outcome: "restricted",
-        dollar_balance_restricted: true,
-        transfer_restricted: false,
+    expect(reported()).toEqual([
+      expect.objectContaining({ key: firstKey }),
+      {
+        key: keyFor(1),
+        event: "sc_region_checked",
+        params: {
+          region_outcome: "restricted",
+          dollar_balance_restricted: true,
+          transfer_restricted: false,
+        },
       },
-    })
+    ])
+    expect(keyFor(1)).not.toBe(firstKey)
   })
 
-  it("reports again for a new session with the same verdict", () => {
-    render(<RegionCheckTelemetryMount />)
-    settle()
+  it("drops reads that land after their session has ended", async () => {
+    render(<Mount />)
+    const staleIp = ipAnswer
+    const staleRegion = regionAnswer
+    await flush()
 
-    act(() => newSession())
-    settle()
+    newSession()
+    await flush()
+    staleIp.resolve("AR")
+    staleRegion.resolve("CU")
+    await flush()
+    expect(mockMeasureOnce).not.toHaveBeenCalled()
 
-    expect(reported().map(({ key }) => key)).toEqual(["region:1:7", "region:1:8"])
+    answerIp("SV")
+    answerRegion("SV")
+    await flush()
+
+    expect(reported()).toEqual([
+      expect.objectContaining({
+        key: keyFor(1),
+        params: expect.objectContaining({ region_outcome: "allowed" }),
+      }),
+    ])
   })
 
-  it("reports again for another Enhanced account in the same session", () => {
-    const view = render(<RegionCheckTelemetryMount />)
-    settle()
+  it("reports again for a new session with the same verdict", async () => {
+    render(<Mount />)
+    answerRegion("SV")
+    answerIp("SV")
+    await flush()
+
+    newSession()
+    answerRegion("SV")
+    answerIp("SV")
+    await flush()
+
+    expect(mockMeasureOnce).toHaveBeenCalledTimes(2)
+    expect(new Set(reported().map(({ key }) => key)).size).toBe(2)
+  })
+
+  it("reads again for another Enhanced account in the same session", async () => {
+    const view = render(<Mount />)
+    answerRegion("SV")
+    answerIp("SV")
+    await flush()
 
     mockAccount.activeAccountId = "sc-2"
     mockGeneration = 2
-    view.rerender(<RegionCheckTelemetryMount />)
-    settle()
+    view.rerender(<Mount />)
+    await flush()
 
-    expect(reported().map(({ key }) => key)).toEqual(["region:1:7", "region:2:7"])
+    expect(regionRequests).toBe(2)
+    expect(reported().map(({ key }) => key)).toEqual([keyFor(1), keyFor(2)])
   })
 
-  it("does not report again on a re-render with nothing changed", () => {
-    const view = render(<RegionCheckTelemetryMount />)
-    settle()
+  it("does not read or report again on a re-render with nothing changed", async () => {
+    const view = render(<Mount />)
+    answerRegion("SV")
+    answerIp("SV")
+    await flush()
 
-    view.rerender(<RegionCheckTelemetryMount />)
-    settle()
+    view.rerender(<Mount />)
+    await flush()
+
+    expect(regionRequests).toBe(1)
+    expect(mockMeasureOnce).toHaveBeenCalledTimes(1)
+  })
+
+  it("holds the report until the block lists have loaded", async () => {
+    mockFlags.remoteConfigReady = false
+    const view = render(<Mount />)
+    answerRegion("SV")
+    answerIp("SV")
+    await flush()
+    expect(regionRequests).toBe(1)
+    expect(mockMeasureOnce).not.toHaveBeenCalled()
+
+    mockFlags.remoteConfigReady = true
+    view.rerender(<Mount />)
+    await flush()
 
     expect(mockMeasureOnce).toHaveBeenCalledTimes(1)
   })
@@ -274,24 +377,28 @@ describe("RegionCheckTelemetryMount", () => {
   it.each([
     ["Incognito", AccountMode.Anon],
     ["an unset mode", null],
-  ])("does not even evaluate the region in %s", (_label, accountMode) => {
+  ])("makes no lookup at all in %s", async (_label, accountMode) => {
     mockAccount.accountMode = accountMode
 
-    const view = render(<RegionCheckTelemetryMount />)
-    settle()
+    const view = render(<Mount />)
+    await flush()
 
     expect(view.toJSON()).toBeNull()
-    expect(mockUseAccountRestrictions).not.toHaveBeenCalled()
+    expect(regionRequests).toBe(0)
+    expect(mockedAxios.get).not.toHaveBeenCalled()
     expect(mockMeasureOnce).not.toHaveBeenCalled()
   })
 
-  it("drops a waiting verdict when the account leaves Enhanced", () => {
-    const view = render(<RegionCheckTelemetryMount />)
-    expect(mockUseAccountRestrictions).toHaveBeenCalled()
+  it("drops reads in flight when the account leaves Enhanced", async () => {
+    const view = render(<Mount />)
+    await flush()
+    expect(regionRequests).toBe(1)
 
     mockAccount.accountMode = AccountMode.Anon
-    view.rerender(<RegionCheckTelemetryMount />)
-    settle()
+    view.rerender(<Mount />)
+    answerRegion("SV")
+    answerIp("SV")
+    await flush()
 
     expect(mockMeasureOnce).not.toHaveBeenCalled()
   })
