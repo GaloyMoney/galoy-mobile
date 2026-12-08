@@ -1,7 +1,7 @@
 import React from "react"
 
 import { fireEvent, render } from "@testing-library/react-native"
-import { Linking } from "react-native"
+import { Linking, PixelRatio } from "react-native"
 
 import { TransactionDetailScreen } from "@app/screens/transaction-detail-screen/transaction-detail-screen"
 
@@ -234,6 +234,27 @@ describe("TransactionDetailScreen row actions", () => {
       const value = getByText(ONCHAIN_TX_HASH)
       expect(value.props.numberOfLines).toBe(1)
       expect(value.props.ellipsizeMode).toBe("middle")
+    })
+
+    // Android draws bold text wider than it measures it, so a native cut to the exact
+    // width loses its first glyph; the row cuts the middle itself, with room to spare.
+    it("cuts the middle itself once its box is measured, and still copies it whole", () => {
+      const fontScale = jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(1)
+      const { getByText, getByTestId } = renderExpanded(
+        broadcastedOnChainTx(ONCHAIN_TX_HASH),
+      )
+
+      fireEvent(getByText(ONCHAIN_TX_HASH), "layout", {
+        nativeEvent: { layout: { width: 150, height: 18, x: 0, y: 0 } },
+      })
+
+      // 150 / (12 × 0.6) = 20 glyphs: 10 + "…" + 9
+      expect(
+        getByText(`${ONCHAIN_TX_HASH.slice(0, 10)}…${ONCHAIN_TX_HASH.slice(-9)}`),
+      ).toBeTruthy()
+      fireEvent.press(getByTestId("transaction-id"))
+      expect(copiedContents()).toEqual([ONCHAIN_TX_HASH])
+      fontScale.mockRestore()
     })
 
     it("shows the Bitcoin address first and copies it from its row", () => {

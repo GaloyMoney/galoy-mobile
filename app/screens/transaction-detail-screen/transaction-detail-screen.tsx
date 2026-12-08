@@ -44,10 +44,12 @@ import { PaymentType as ReceiptPaymentType } from "@blinkbitcoin/blink-client"
 import { Screen } from "@app/components/screen"
 import { radius } from "@app/rne-theme/radius"
 import { staticSurface } from "@app/rne-theme/surfaces"
+import { cappedFontScale } from "@app/rne-theme/text-scaling"
 import type { RootStackParamList } from "../../navigation/stack-param-lists"
 import { ellipsizeMiddle } from "@app/utils/helper"
 import { testProps } from "@app/utils/testProps"
 import { formatTimeToMempool, timeToMempool } from "./format-time"
+import { middleCutToFit } from "./middle-cut"
 import { TransactionReceipt } from "./transaction-receipt"
 
 type RowProps = {
@@ -62,12 +64,24 @@ type RowProps = {
   technical?: boolean
 }
 
+/** The `p4` size technical values are set in */
+const TECHNICAL_FONT_SIZE = 12
+
 /** A label/value line in a details card. */
 const Row = ({ label, value, onCopy, technical }: RowProps) => {
   const styles = useStyles()
   const {
     theme: { colors },
   } = useTheme()
+  const [valueWidth, setValueWidth] = React.useState(0)
+  const shownValue =
+    technical && typeof value === "string"
+      ? middleCutToFit({
+          value,
+          width: valueWidth,
+          fontSize: TECHNICAL_FONT_SIZE * cappedFontScale(),
+        })
+      : value
 
   return (
     <Pressable
@@ -90,8 +104,11 @@ const Row = ({ label, value, onCopy, technical }: RowProps) => {
         style={styles.rowValue}
         numberOfLines={technical ? 1 : undefined}
         ellipsizeMode={technical ? "middle" : undefined}
+        onLayout={
+          technical ? (event) => setValueWidth(event.nativeEvent.layout.width) : undefined
+        }
       >
-        {value}
+        {shownValue}
       </Text>
       {technical ? <GaloyIcon name="copy-paste" size={14} color={colors.accent} /> : null}
     </Pressable>
