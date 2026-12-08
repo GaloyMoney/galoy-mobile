@@ -2,6 +2,7 @@ import { it } from "@jest/globals"
 import { act, renderHook } from "@testing-library/react-native"
 
 import { FeeTierOption } from "@app/types/fee-tiers"
+import { ConvertDirection } from "@app/types/payment"
 import {
   useOnchainFeeTiers,
   SdkFeeError,
@@ -14,6 +15,7 @@ const mockReportError = jest.fn()
 jest.mock("@app/self-custodial/bridge", () => ({
   prepareSend: (...args: unknown[]) => mockPrepareSend(...args),
   extractOnchainFees: (...args: unknown[]) => mockExtractOnchainFees(...args),
+  buildConversionType: (direction: string) => ({ tag: "ToBitcoin", direction }),
   assertFeePolicyApplied: jest.requireActual("@app/self-custodial/bridge/send")
     .assertFeePolicyApplied,
 }))
@@ -499,6 +501,66 @@ describe("useOnchainFeeTiers send-all", () => {
     expect(result.current.hasQuote).toBe(true)
 
     rerender({ isFeeIncluded: true })
+
+    expect(result.current.hasQuote).toBe(false)
+  })
+})
+
+/** blink-wip#1602: a Dollar wallet send converts USDB on the way out, so its tiers are
+ *  quoted with that conversion, or a wallet with no sats can't be quoted at all. */
+describe("useOnchainFeeTiers from the Dollar wallet", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockExtractOnchainFees.mockReturnValue(FEES)
+    mockPrepareSend.mockResolvedValue({})
+  })
+
+  const renderDollar = (isDollarSend: boolean) =>
+    renderHook(
+      ({ isDollarSend }: { isDollarSend: boolean }) =>
+        useOnchainFeeTiers({
+          sdk: mockSdk,
+          address: "bc1qtest",
+          amountSats: 50_000,
+          isDollarSend,
+        }),
+      { initialProps: { isDollarSend } },
+    )
+
+  it("quotes a Dollar wallet send with the USDB-to-sats conversion", async () => {
+    const { result } = renderDollar(true)
+    await act(async () => {
+      await result.current.quote()
+    })
+
+    expect(mockPrepareSend).toHaveBeenCalledWith(
+      mockSdk,
+      expect.objectContaining({
+        amount: BigInt(50_000),
+        conversionOptions: expect.objectContaining({
+          conversionType: { tag: "ToBitcoin", direction: ConvertDirection.UsdToBtc },
+        }),
+      }),
+    )
+  })
+
+  it("quotes a Bitcoin wallet send with no conversion", async () => {
+    const { result } = renderDollar(false)
+    await act(async () => {
+      await result.current.quote()
+    })
+
+    expect(mockPrepareSend.mock.calls[0][1].conversionOptions).toBeUndefined()
+  })
+
+  it("drops the quote on a switch between wallets", async () => {
+    const { result, rerender } = renderDollar(false)
+    await act(async () => {
+      await result.current.quote()
+    })
+    expect(result.current.hasQuote).toBe(true)
+
+    rerender({ isDollarSend: true })
 
     expect(result.current.hasQuote).toBe(false)
   })

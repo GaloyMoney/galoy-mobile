@@ -9,6 +9,7 @@ import {
 
 import {
   assertFeePolicyApplied,
+  buildConversionType,
   extractOnchainFees,
   prepareSend,
 } from "@app/self-custodial/bridge"
@@ -18,7 +19,7 @@ import {
   FeeUnit,
   type FeeTierInfo,
 } from "@app/types/fee-tiers"
-import { FEE_TIER_ETA_MINUTES } from "@app/types/payment"
+import { ConvertDirection, FEE_TIER_ETA_MINUTES } from "@app/types/payment"
 import { reportError } from "@app/utils/error-logging"
 
 import { useQuoteStatus } from "./use-quote-status"
@@ -104,6 +105,8 @@ type OnchainFeeTiersParams = {
   amountSats: number | undefined
   /** A send-all: the fee is quoted out of the amount rather than on top of it. */
   isFeeIncluded?: boolean
+  /** Paid from dollars: quoted with the USDB-to-sats conversion the send makes. */
+  isDollarSend?: boolean
 }
 
 export const useOnchainFeeTiers = ({
@@ -111,6 +114,7 @@ export const useOnchainFeeTiers = ({
   address,
   amountSats,
   isFeeIncluded = false,
+  isDollarSend = false,
 }: OnchainFeeTiersParams): OnchainFeeTiersResult => {
   const [quotedTiers, setQuotedTiers] = useState(DEFAULT_TIERS)
   /** Holds only the reason; whether it still applies is decided by the keyed failure flag. */
@@ -119,7 +123,9 @@ export const useOnchainFeeTiers = ({
   const [quotingKey, setQuotingKey] = useState<string | null>(null)
   /** The SDK instance cannot be keyed by value, so its absence gates the quote instead. */
   const inputsKey =
-    sdk && address && amountSats ? `${address}|${amountSats}|${isFeeIncluded}` : null
+    sdk && address && amountSats
+      ? `${address}|${amountSats}|${isFeeIncluded}|${isDollarSend}`
+      : null
   const { hasQuote, hasFailed, discardQuote, markQuoted, markFailed } =
     useQuoteStatus(inputsKey)
 
@@ -165,6 +171,13 @@ export const useOnchainFeeTiers = ({
           paymentRequest: address,
           amount: BigInt(amountSats),
           feePolicy: isFeeIncluded ? FeePolicy.FeesIncluded : undefined,
+          conversionOptions: isDollarSend
+            ? {
+                conversionType: buildConversionType(ConvertDirection.UsdToBtc),
+                maxSlippageBps: undefined,
+                completionTimeoutSecs: undefined,
+              }
+            : undefined,
         })
         if (isStale()) return null
         assertFeePolicyApplied(
@@ -211,7 +224,16 @@ export const useOnchainFeeTiers = ({
     const promise = previous ? previous.then(run) : run()
     inFlightRef.current = { key: inputsKey, promise }
     return promise
-  }, [sdk, address, amountSats, isFeeIncluded, inputsKey, markQuoted, markFailed])
+  }, [
+    sdk,
+    address,
+    amountSats,
+    isFeeIncluded,
+    isDollarSend,
+    inputsKey,
+    markQuoted,
+    markFailed,
+  ])
 
   /** Tiers quoted for other inputs are not this payment's, so they read as unquoted. */
   const tiers = hasQuote ? quotedTiers : DEFAULT_TIERS
