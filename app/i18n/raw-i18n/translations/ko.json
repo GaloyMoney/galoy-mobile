@@ -1394,7 +1394,7 @@
               "틀렸습니다! Lightning 네트워크가 소액 결제를 가능하게 하지만, 소액 결제는 Lightning 네트워크를 이용한 결제로만 정의되지 않습니다. 다시 시도하세요."
             ],
             "question": "소액 결제가 무엇일까요?",
-            "text": "소액 결제는 1 달러 미만과 같이 매우 적은 금액의 금융 거래를 말합니다. 전통적인 금융 시스템에서는 최소 전송 한도와 고정 수수료가 있어 이러한 소액 결제가 실질적으로 어렵습니다.\n\nLightning 네트워크는 Bitcoin을 사용한 소액 결제를 가능하게 합니다. 이 네트워크를 통해 사용자는 Bitcoin을 1 sat까지 아주 작은 단위로 전송할 수 있으며, 제 3자에게 자금 통제권을 잃는 위험('커스터디얼 리스트' 라고 불림) 없이 결제를 수행할 수 있습니다.\n\n반면 현재 Bitcoin 블록체인은 최소 거래 금액과 수수료 때문에 소액 결제가 실용적이지 않습니다. Lightning 네트워크는 실제 Bitcoin 거래를 이용해 Bitcoin 단위의 극소 결제를 가능하게 함으로써 새로운 시장을 창출하고 소액 결제를 더욱 실용적으로 만듭니다.\n",
+            "text": "소액 결제는 1 달러 미만과 같이 매우 적은 금액의 금융 거래를 말합니다. 전통적인 금융 시스템에서는 최소 전송 한도와 고정 수수료가 있어 이러한 소액 결제가 실질적으로 어렵습니다.\n\nLightning 네트워크는 Bitcoin을 사용한 소액 결제를 가능하게 합니다. 이 네트워크를 통해 사용자는 Bitcoin을 1 sat까지 아주 작은 단위로 전송할 수 있으며, 제 3자에게 자금 통제권을 잃는 위험('수탁형 리스크' 라고 불림) 없이 결제를 수행할 수 있습니다.\n\n반면 현재 Bitcoin 블록체인은 최소 거래 금액과 수수료 때문에 소액 결제가 실용적이지 않습니다. Lightning 네트워크는 실제 Bitcoin 거래를 이용해 Bitcoin 단위의 극소 결제를 가능하게 함으로써 새로운 시장을 창출하고 소액 결제를 더욱 실용적으로 만듭니다.\n",
             "title": "소액 결제"
           },
           "scalability": {
@@ -2315,7 +2315,7 @@
     "stalePrice": "Bitcoin 시세가 {timePeriod} 전에 업데이트되었습니다. 결제 전에 앱을 재시작해 주세요.",
     "title": "결제 승인",
     "totalLabel": "총액:",
-    "totalExceed": "총액이 보유 잔액 {balance: string} 을 초과합니다",
+    "totalExceed": "총액이 보유 잔액 {balance: string}을(를) 초과합니다",
     "feeExceedsAmount": "네트워크 수수료가 보내는 금액보다 많습니다",
     "maxFeeSelected": "표시된 금액은 청구될 수 있는 최대 수수료입니다. 실제 수수료는 결제 후 더 적을 수 있습니다.",
     "invoiceAlreadyPaid": "이 인보이스는 이미 결제되었습니다",
@@ -2378,7 +2378,7 @@
     "invalidAmount": "잘못된 금액이 포함돼 있습니다. 올바른 금액으로 다시 생성해 주세요.",
     "usernameDoesNotExist": "{lnAddress: string} 주소는 존재하지 않는 {bankName: string} 주소인 것 같습니다.",
     "usernameDoesNotExistAdvice": "철자를 확인하시거나, 대신 LN 인보이스나 BTC 주소를 요청해 주세요.",
-    "destinationUnverifiable": "지금은 {lnAddress: string}을 확인할 수 없습니다. {bankName: string} 서버가 응답하지 않습니다.",
+    "destinationUnverifiable": "지금은 {lnAddress: string}을(를) 확인할 수 없습니다. {bankName: string} 서버가 응답하지 않습니다.",
     "destinationUnverifiableAdvice": "주소에는 문제가 없을 가능성이 높습니다. 잠시 후 다시 시도하거나, 받는 사람에게 LN 인보이스 또는 BTC 주소를 요청하세요.",
     "selfPaymentError": "{lnAddress: string} 주소는 나의 {bankName: string} 주소입니다.",
     "selfPaymentAdvice": "본인 소유의 다른 계정으로 보내시려면 인보이스·LN·BTC 주소를 이용해 주세요.",
@@ -2414,9 +2414,9 @@
     "slideToSelectAmount": "밀어서 금액 선택",
     "lowFunds": "잔액 부족",
     "amountExceed": "사용 가능한 잔액 초과",
-    "amountExceedsLimit": "입력하신 금액이 오늘 남은 한도 {limit: string} 을 초과합니다",
-    "amountExceedsLimitUpgrade": "금액이 남은 일일 한도 {limit: string}을 초과합니다. 한도를 늘리려면 <link>업그레이드</link>하세요",
-    "amountExceedsLimitSupport": "금액이 남은 일일 한도 {limit: string}을 초과합니다. 한도를 늘리려면 <link>고객 지원에 문의</link>하세요",
+    "amountExceedsLimit": "입력하신 금액이 오늘 남은 한도 {limit: string}을(를) 초과합니다",
+    "amountExceedsLimitUpgrade": "금액이 남은 일일 한도 {limit: string}을(를) 초과합니다. 한도를 늘리려면 <link>업그레이드</link>하세요",
+    "amountExceedsLimitSupport": "금액이 남은 일일 한도 {limit: string}을(를) 초과합니다. 한도를 늘리려면 <link>고객 지원에 문의</link>하세요",
     "exceedsDailyLimit": "일일 한도 초과",
     "amountMaximum": "최대 {maxAmount: string}",
     "amountMinimum": "최소 {minAmount: string}",
@@ -2535,7 +2535,7 @@
     "woocommerce": "WooCommerce",
     "activated": "활성화됨",
     "addressScreen": "결제 받는 방법",
-    "nonCustodialAccount": "비수탁형 계정",
+    "nonCustodialAccount": "셀프 커스터디 계정",
     "custodialAccount": "수탁형 계정",
     "tapUserName": "탭하여 사용자 이름 설정",
     "notifications": "알림",
@@ -2607,7 +2607,7 @@
     "note": "메모",
     "dontShowAgain": "다시 표시하지 않기",
     "details": "세부 정보",
-    "announcement": "{amount: string}을 받았습니다",
+    "announcement": "{amount: string} 받음",
     "tapToShow": "탭하여 표시",
     "announcementHidden": "결제를 받았습니다",
     "announcementPending": "온체인 대기 중, {amount: string}",
@@ -2697,7 +2697,7 @@
     "titleSelfCustodial": "기본 수신",
     "infoBtc": "Bitcoin 잔액은 sats를 모으기 위한 잔액이며, 가치가 시장에 따라 변동됩니다.",
     "infoUsd": "달러 잔액은 Stablesats로 운영됩니다. USD 기준으로 가치가 안정되도록 헤지된 Bitcoin을 보유합니다. 항상 Bitcoin을 보유하지만 USD 가치는 변하지 않습니다.",
-    "infoUsdSelfCustodial": "비수탁형 계정에서는 달러 받기를 기본 수신 옵션으로 사용할 수 없습니다."
+    "infoUsdSelfCustodial": "셀프 커스터디 계정에서는 달러 받기를 기본 수신 옵션으로 사용할 수 없습니다."
   },
   "ThemeScreen": {
     "title": "테마",
@@ -2717,7 +2717,7 @@
     "termsAndConditions": "약관을 읽어보세요.",
     "learnMore": "달러 잔액 자세히 알아보기",
     "headerSelfCustodial": "달러 잔액 안내",
-    "bodySelfCustodial": "비수탁형 모드에서 달러 잔액은 지원되는 스테이블코인을 사용하며, USD 기준으로 같은 가치를 유지하도록 설계되어 있습니다.",
+    "bodySelfCustodial": "셀프 커스터디 모드에서 달러 잔액은 지원되는 스테이블코인을 사용하며, USD 기준으로 같은 가치를 유지하도록 설계되어 있습니다.",
     "learnMoreSelfCustodial": "자세히 알아보기"
   },
   "StablesatsRestriction": {
@@ -2736,8 +2736,8 @@
     "switchButton": "Enhanced로 전환"
   },
   "ModeSwitchSuccessScreen": {
-    "enhanced": "비수탁형 Enhanced\n모드로 전환되었습니다",
-    "anon": "비수탁형 Incognito\n모드로 전환되었습니다"
+    "enhanced": "셀프 커스터디 Enhanced\n모드로 전환되었습니다",
+    "anon": "셀프 커스터디 Incognito\n모드로 전환되었습니다"
   },
   "RestrictedRegion": {
     "title": "제한 지역이 감지되었습니다",
@@ -2840,7 +2840,7 @@
     "onlyAPhoneNumber": "빠르고 간편한 휴대전화 번호 인증",
     "letsGo": "업그레이드 시작!",
     "stayInTrialMode": "체험 모드 유지",
-    "upgradeToLevel": "레벨 {level: number} 로 업그레이드",
+    "upgradeToLevel": "레벨 {level: number}(으)로 업그레이드",
     "setUpLevelAccount": "레벨 {level: number} 계정 설정하기"
   },
   "SetAddressModal": {
@@ -2920,7 +2920,7 @@
     "supportScreen": {
       "mainTitle": "피드백을 환영합니다",
       "title": "모든 준비 완료!",
-      "description": "피드백은 언제나 환영합니다. {email}로 편하게 알려주세요.",
+      "description": "피드백은 언제나 환영합니다. {email}(으)로 편하게 알려주세요.",
       "primaryButton": "완료"
     }
   },
@@ -2930,11 +2930,11 @@
     "errorIpNotAllowed": "이 IP는 지원되지 않는 국가에 속해 계정을 만들 수 없습니다. 지원 국가에서 VPN을 사용 중이시라면 비활성화해 보세요.",
     "errorPhoneNotAllowed": "이 전화번호로는 계정을 만들 수 없습니다.",
     "errorCannotUpgradeToExistingAccount": "해당 전화 계정이 이미 존재합니다. 체험 계정에서 로그아웃 후 전화번호로 로그인해 주세요.",
-    "header": "{channel: string} 로 {phoneNumber: string} 에 방금 보낸 코드를 입력해 전화번호를 확인해 주세요",
+    "header": "{channel: string}(으)로 {phoneNumber: string} 에 방금 보낸 코드를 입력해 전화번호를 확인해 주세요",
     "placeholder": "6자리 코드",
     "sendAgain": "다시 보내기",
     "tryAgain": "다시 시도",
-    "sendViaOtherChannel": "{channel: string} 로 코드를 받기로 선택하셨습니다. 대신 {other: string} 로 받아 보실 수 있습니다"
+    "sendViaOtherChannel": "{channel: string}(으)로 코드를 받기로 선택하셨습니다. 대신 {other: string}(으)로 받아 보실 수 있습니다"
   },
   "TelegramValidationScreen": {
     "text": "Telegram 패스포트",
@@ -2970,9 +2970,9 @@
     "placeholder": "hal@finney.org"
   },
   "EmailRegistrationValidateScreen": {
-    "header": "이메일 주소를 확인하려면, 방금 {email: string} 로 보낸 코드를 입력해 주세요",
+    "header": "이메일 주소를 확인하려면, 방금 {email: string}(으)로 보낸 코드를 입력해 주세요",
     "emailVerified": "이메일이 인증되었습니다",
-    "success": "이메일 {email: string}이 성공적으로 인증되었습니다."
+    "success": "이메일 {email: string}이(가) 성공적으로 인증되었습니다."
   },
   "EmailLoginInitiateScreen": {
     "title": "이메일로 로그인",
@@ -2982,7 +2982,7 @@
   },
   "EmailLoginValidateScreen": {
     "header": "{email: string} 에 연결된 계정이 있다면, 아래에 입력할 6자리 코드를 받으셨을 것입니다.\n\n메일이 오지 않았다면 이메일이 올바르지 않거나 스팸함에 있을 수 있습니다.",
-    "success": "이메일 {email: string} 이 성공적으로 확인되었습니다"
+    "success": "이메일 {email: string}이(가) 성공적으로 확인되었습니다"
   },
   "common": {
     "country": "국가",
@@ -3171,8 +3171,8 @@
     "statusPage": "상태 페이지",
     "telegram": "Telegram",
     "defaultEmailSubject": "{bankName: string} - 지원",
-    "defaultSupportMessage": "안녕하세요! {bankName: string} 사용 중 도움이 필요합니다. {os: string}에서 버전 {version: string} 을 사용하고 있습니다.",
-    "emailCopied": "이메일 {email: string} 이 클립보드에 복사되었습니다",
+    "defaultSupportMessage": "안녕하세요! {bankName: string} 사용 중 도움이 필요합니다. {os: string}에서 버전 {version: string}을(를) 사용하고 있습니다.",
+    "emailCopied": "이메일 {email: string}이(가) 클립보드에 복사되었습니다",
     "deleteAccount": "계정 해지",
     "delete": "삭제",
     "typeDelete": "계정 해지를 확인하려면 \"{delete: string}\"을(를) 입력하세요",
@@ -3181,7 +3181,7 @@
     "deleteAccountBalanceWarning": "계정을 해지하면 현재 잔액에 접근할 수 없게 됩니다. 계속하시겠습니까?",
     "deleteAccountConfirmation": "계정이 해지되었습니다.\n\n법률 및 보관 의무에 따라 일부 기록은 보관될 수 있습니다.",
     "deleteAccountFromPhone": "안녕하세요. 제 계정을 해지해 주세요. 제 전화번호는 {phoneNumber: string}입니다.",
-    "deleteAccountError": "문제가 발생했습니다. 추가 지원이 필요하시면 {email: string} 으로 문의해 주세요.",
+    "deleteAccountError": "문제가 발생했습니다. 추가 지원이 필요하시면 {email: string}(으)로 문의해 주세요.",
     "bye": "안녕히 가세요!",
     "deleteAccountWarning": "주의: 계정 해지는 되돌릴 수 없습니다!\n해지하기 전에 지갑에 자금이 없는지 확인하세요.\n해지된 계정은 복원할 수 없습니다.\n법률에 따라 일부 기록은 보관될 수 있습니다.",
     "downloadLogs": "로그 다운로드",
@@ -3203,7 +3203,7 @@
   "AmountInputScreen": {
     "enterAmount": "금액 입력",
     "setAmount": "금액 설정",
-    "maxAmountExceeded": "금액은 {maxAmount: string} 을 초과할 수 없습니다.",
+    "maxAmountExceeded": "금액은 {maxAmount: string}을(를) 초과할 수 없습니다.",
     "exceedsAvailableBalance": "사용 가능한 잔액을 초과했습니다: {maxAmount: string}",
     "minAmountNotMet": "금액은 최소 {minAmount: string}이어야 합니다."
   },
@@ -3219,7 +3219,7 @@
     "switchToWallet": "{wallet: string}(으)로 전환"
   },
   "AppUpdate": {
-    "needToUpdateSupportMessage": "앱을 최신 버전으로 업데이트해야 합니다. {os: string} 앱 버전 {version: string} 을 사용 중입니다.",
+    "needToUpdateSupportMessage": "앱을 최신 버전으로 업데이트해야 합니다. {os: string} 앱 버전 {version: string}을(를) 사용 중입니다.",
     "versionNotSupported": "이 모바일 버전은 더 이상 지원되지 않습니다.",
     "updateMandatory": "업데이트가 필요합니다.",
     "tapHereUpdate": "지금 업데이트하려면 탭하세요.",
@@ -3836,7 +3836,7 @@
         "title": "투자금 이체",
         "paragraphs": {
           "body1": "Blink {units: string}주에 대한 청약 계약서에 서명하셨습니다.",
-          "body2": "이제 투자금 {amount: string}을 이체할 차례입니다. Bitcoin으로 결제합니다."
+          "body2": "이제 투자금 {amount: string}을(를) 이체할 차례입니다. Bitcoin으로 결제합니다."
         },
         "buttonText": "계속",
         "paymentsUnavailable": "아직 투자금 결제를 받지 않습니다. 나중에 다시 시도해 주세요."
@@ -3995,16 +3995,16 @@
         "incorrectWord": "단어가 올바르지 않습니다. 순서를 확인하세요"
       },
       "Success": {
-        "title": "비수탁형 Blink에 오신 것을 환영합니다",
+        "title": "셀프 커스터디 Blink에 오신 것을 환영합니다",
         "testSuccess": "백업 문구가 올바릅니다"
       }
     }
   },
   "AccountMigration": {
-    "moveToNonCustodial": "비수탁형으로 이전",
-    "explainerTitle": "비수탁형으로 이전한다는 것은 무슨 뜻입니까?",
-    "explainerCheck1": "Spark 프로토콜에 비수탁형 계정을 만듭니다",
-    "explainerCheck2": "자금을 새 비수탁형 계정으로 이체합니다",
+    "moveToNonCustodial": "셀프 커스터디로 이전",
+    "explainerTitle": "셀프 커스터디로 이전한다는 것은 무슨 뜻입니까?",
+    "explainerCheck1": "Spark 프로토콜에 셀프 커스터디 계정을 만듭니다",
+    "explainerCheck2": "자금을 새 셀프 커스터디 계정으로 이체합니다",
     "explainerCheck3": "현재 계정과 거래 내역을 포함한 모든 데이터가 종료됩니다",
     "explainerCheck4": "Blink API를 사용할 수 없게 됩니다",
     "explainerCheck5": "계정에서 Spark 네트워크 수수료가 차감됩니다",
@@ -4030,16 +4030,16 @@
     },
     "closeUnavailable": "자금은 새 지갑에 안전하게 있습니다. 기존 계정을 아직 종료하는 중이니 잠시 후 다시 시도해 주세요.",
     "migrationRequiredTitle": "업그레이드할 시간입니다",
-    "migrationRequiredBody": "수탁형 계정을 비수탁형 계정으로 이전할 시간입니다.",
-    "migrationRequiredForcedBody": "수탁형 계정을 비수탁형 계정으로 이전할 시간입니다. 규제상의 이유로 필요합니다.\n\n걱정하지 마세요. 장기적으로는 비수탁형이 더 좋습니다.",
-    "migrationRequiredForcedBodyLevelZero": "Blink는 체험 계정을 종료합니다. 잔액을 비수탁형 계정으로 옮기세요. 몇 번만 탭하면 됩니다.",
+    "migrationRequiredBody": "수탁형 계정을 셀프 커스터디 계정으로 이전할 시간입니다.",
+    "migrationRequiredForcedBody": "수탁형 계정을 셀프 커스터디 계정으로 이전할 시간입니다. 규제상의 이유로 필요합니다.\n\n걱정하지 마세요. 장기적으로는 셀프 커스터디가 더 좋습니다.",
+    "migrationRequiredForcedBodyLevelZero": "Blink는 체험 계정을 종료합니다. 잔액을 셀프 커스터디 계정으로 옮기세요. 몇 번만 탭하면 됩니다.",
     "migrationGateTitle": "계정에 접근할 수 없습니다",
-    "migrationGateBody": "규제상의 이유로 내 지역에서는 수탁형 계정을 제공할 수 없습니다. 다음 단계에 따라 자금을 Blink 비수탁형 계정으로 이체하거나 <link>{email}</link>로 문의하세요",
-    "migrationGateBodyLevelZero": "체험 계정은 이제 종료되었습니다. 잔액은 안전합니다. 다음 단계에 따라 무료로, 기한 없이 비수탁형 계정으로 옮기거나 <link>{email}</link>로 문의하세요",
+    "migrationGateBody": "규제상의 이유로 내 지역에서는 수탁형 계정을 제공할 수 없습니다. 다음 단계에 따라 자금을 Blink 셀프 커스터디 계정으로 이체하거나 <link>{email}</link>로 문의하세요",
+    "migrationGateBodyLevelZero": "체험 계정은 이제 종료되었습니다. 잔액은 안전합니다. 다음 단계에 따라 무료로, 기한 없이 셀프 커스터디 계정으로 옮기거나 <link>{email}</link>로 문의하세요",
     "bitcoinBalance": "Bitcoin 잔액",
     "dollarBalance": "달러 잔액",
     "keepReceivingTitle": "평소처럼 계속 받기",
-    "keepReceivingBody": "Lightning 주소가 새 비수탁형 계정으로 이전됩니다.",
+    "keepReceivingBody": "Lightning 주소가 새 셀프 커스터디 계정으로 이전됩니다.",
     "keepReceivingLnAddressLabel": "내 LN 주소",
     "keepReceivingCta": "좋습니다",
     "receivingDisabledToast": "현재 받기가 비활성화되어 있습니다.",
@@ -4047,7 +4047,7 @@
     "downloadHistoryBody": "새 계정은 처음부터 시작합니다. 거래 기록을 보관하려면 지금 CSV로 다운로드하세요.",
     "downloadHistoryDownloadCta": "다운로드",
     "apiServiceTitle": "API 키 안내",
-    "apiServiceBody": "계정에 활성 API 키가 있습니다. 비수탁형으로 이전하면 API를 사용할 수 없습니다.\n\nBlink에는 보내기를 제외한 API 기능 대부분을 대신하는 비수탁형 앱이 있습니다. 설정 메뉴에서 찾을 수 있습니다.\n\nAPI로 보내기를 사용하고 있다면 안타깝게도 더 이상 사용할 수 없습니다.",
+    "apiServiceBody": "계정에 활성 API 키가 있습니다. 셀프 커스터디로 이전하면 API를 사용할 수 없습니다.\n\nBlink에는 보내기를 제외한 API 기능 대부분을 대신하는 셀프 커스터디 앱이 있습니다. 설정 메뉴에서 찾을 수 있습니다.\n\nAPI로 보내기를 사용하고 있다면 안타깝게도 더 이상 사용할 수 없습니다.",
     "apiServiceContactCta": "문의하기",
     "apiServiceContinueCta": "이전 계속하기",
     "merchantTools": {
@@ -4090,17 +4090,17 @@
       "stillConfirming": "입금이 아직 확인되지 않았습니다. 몇 분 후에 다시 시도하세요."
     },
     "migrateNowModal": {
-      "title": "지금 비수탁형 계정으로 이전하세요",
-      "body": "더 이상 수탁형 계정으로 자금을 받을 수 없습니다. Blink는 내 지역에서 수탁형 서비스를 중단했으며, 이 계정은 {date: string}까지 비활성화됩니다.\n\n지금 비수탁형 계정으로 이전하세요.",
-      "bodyLevelZero": "더 이상 이 체험 계정으로 자금을 받을 수 없습니다. Blink는 체험 계정을 종료하며, 이 계정은 {date: string}까지 비활성화됩니다.\n\n지금 비수탁형 계정으로 이전하세요.",
+      "title": "지금 셀프 커스터디 계정으로 이전하세요",
+      "body": "더 이상 수탁형 계정으로 자금을 받을 수 없습니다. Blink는 내 지역에서 수탁형 서비스를 중단했으며, 이 계정은 {date: string}까지 비활성화됩니다.\n\n지금 셀프 커스터디 계정으로 이전하세요.",
+      "bodyLevelZero": "더 이상 이 체험 계정으로 자금을 받을 수 없습니다. Blink는 체험 계정을 종료하며, 이 계정은 {date: string}까지 비활성화됩니다.\n\n지금 셀프 커스터디 계정으로 이전하세요.",
       "migrateCta": "지금 이전"
     },
     "reminderBulletin": {
       "title": "중요",
-      "body": "{date: string} 전에 안내에 따라 비수탁형 계정으로 이전하거나 출금하세요. 받기는 {receiveStopsDate: string}에 중단됩니다.",
-      "bodySingleDate": "{date: string} 전에 안내에 따라 비수탁형 계정으로 이전하거나 출금하세요. 몇 번만 탭하면 모두 이전됩니다.",
-      "bodyLevelZero": "{date: string} 전에 안내에 따라 비수탁형 계정으로 이전하거나 출금하세요.",
-      "bodyReceiveDisabled": "받기가 중단되었습니다. {date: string} 전에 안내에 따라 비수탁형 계정으로 이전하거나 출금하세요.",
+      "body": "{date: string} 전에 안내에 따라 셀프 커스터디 계정으로 이전하거나 출금하세요. 받기는 {receiveStopsDate: string}에 중단됩니다.",
+      "bodySingleDate": "{date: string} 전에 안내에 따라 셀프 커스터디 계정으로 이전하거나 출금하세요. 몇 번만 탭하면 모두 이전됩니다.",
+      "bodyLevelZero": "{date: string} 전에 안내에 따라 셀프 커스터디 계정으로 이전하거나 출금하세요.",
+      "bodyReceiveDisabled": "받기가 중단되었습니다. {date: string} 전에 안내에 따라 셀프 커스터디 계정으로 이전하거나 출금하세요.",
       "migrateCta": "이전"
     },
     "offboardBulletin": {
@@ -4138,18 +4138,18 @@
     "descriptionDefault": "원하는 Blink 유형을 선택하세요.",
     "descriptionSelected": "계정 유형을 선택하세요.",
     "custodialLabel": "수탁형",
-    "selfCustodialLabel": "비수탁형",
+    "selfCustodialLabel": "셀프 커스터디",
     "custodialDescription": "Blink가 자금을 대신 보관합니다",
     "selfCustodialDescription": "본인만 자금에 접근할 수 있습니다",
     "chooseMethod": "방법 선택",
     "continueButton": "계속",
-    "selfCustodialDisabled": "비수탁형은 일시적으로 사용할 수 없습니다.",
+    "selfCustodialDisabled": "셀프 커스터디는 일시적으로 사용할 수 없습니다.",
     "restoreComingSoonTitle": "곧 제공됩니다",
     "restoreComingSoonDescription": "복구 기능은 향후 업데이트에서 제공됩니다.",
     "createFailed": "지갑을 만들지 못했습니다. 다시 시도해 주세요."
   },
   "ChooseExperienceScreen": {
-    "title": "비수탁형 모드 선택",
+    "title": "셀프 커스터디 모드 선택",
     "subtitle": "선택에 따라 사용할 수 있는 기능이 달라집니다. 언제든지 전환할 수 있습니다.",
     "enhancedLabel": "Enhanced\n모드",
     "enhancedDescription": "사용자의 지역 정보를 이용해 현재 위치에서 제공되는 유용한 서비스를 사용할 수 있게 합니다.",
@@ -4160,7 +4160,7 @@
   "UnsupportedRegionScreen": {
     "title": "지원되지 않는 지역",
     "description": "죄송하지만 현재 지역의 사용자에게는 서비스를 제공할 수 없습니다.",
-    "custodialSignupDescription": "죄송하지만 현재 지역에서는 새 수탁형 계정을 만들 수 없습니다. 대신 비수탁형 계정을 사용할 수 있습니다.",
+    "custodialSignupDescription": "죄송하지만 현재 지역에서는 새 수탁형 계정을 만들 수 없습니다. 대신 셀프 커스터디 계정을 사용할 수 있습니다.",
     "custodialSignupOnlyDescription": "죄송하지만 현재 지역에서는 새 수탁형 계정을 만들 수 없습니다.",
     "unknownRegionTitle": "지역을 확인할 수 없음",
     "unknownRegionDescription": "지역을 확인하지 못했습니다. 연결 상태를 확인하고 다시 시도하세요."
@@ -4222,11 +4222,11 @@
     "dismissLast": "이 안내를 닫을 수 있는 마지막 기회입니다.",
     "setNow": "지금 설정",
     "dontWantTo": "원하지 않습니다",
-    "highBalanceTitle": "잔액이 {amount: string}을 넘었습니다. 추가 보호 기능을 설정하세요",
+    "highBalanceTitle": "잔액이 {amount: string}을(를) 넘었습니다. 추가 보호 기능을 설정하세요",
     "protectionRequiredTitle": "Blink를 계속 사용하려면 추가 보호 기능을 설정하세요",
     "protectionRequiredBody": "자금이 많을수록 더 강력한 보안이 중요합니다. Blink를 계속 사용하려면 인증 앱을 추가하세요.",
     "nonCustodialTitle": "2단계 인증을 설정하고 싶지 않다면",
-    "nonCustodialBody": "다른 방법은 비수탁형으로 이전하는 것입니다. 이 경우 자금은 본인이 직접 책임집니다."
+    "nonCustodialBody": "다른 방법은 셀프 커스터디로 이전하는 것입니다. 이 경우 자금은 본인이 직접 책임집니다."
   },
   "AuthenticatorOnboarding": {
     "introTitle": "인증 앱으로 자금을 보호하세요",
@@ -4288,7 +4288,7 @@
     "backupNow": "지갑 백업"
   },
   "NonCustodialInfoBulletin": {
-    "title": "비수탁형 계정입니다",
+    "title": "셀프 커스터디 계정입니다",
     "body": "자세한 내용은 블로그 글을 읽어 보세요",
     "cta": "읽기"
   },
@@ -4306,7 +4306,7 @@
   },
   "SelfCustodialOffline": {
     "title": "지갑이 오프라인 상태입니다",
-    "description": "비수탁형 지갑이 지금 네트워크에 연결할 수 없습니다. 다시 온라인 상태가 되면 시도하세요.",
+    "description": "셀프 커스터디 지갑이 지금 네트워크에 연결할 수 없습니다. 다시 온라인 상태가 되면 시도하세요.",
     "retry": "다시 시도"
   },
   "SelfCustodialError": {
@@ -4361,7 +4361,7 @@
     "activationLabel": "사용",
     "activeHint": "지갑이 USDB로 USD를 보유하고 있습니다.",
     "inactiveHint": "지갑이 BTC만 보유하고 있습니다.",
-    "deactivateWarningBody": "아직 {amount:string}이 남아 있습니다. 먼저 BTC로 전환하세요. 그렇지 않으면 Stable Balance를 다시 활성화할 때까지 USD 잔액이 숨겨집니다.",
+    "deactivateWarningBody": "아직 {amount:string}이(가) 남아 있습니다. 먼저 BTC로 전환하세요. 그렇지 않으면 Stable Balance를 다시 활성화할 때까지 USD 잔액이 숨겨집니다.",
     "toggleFailedToast": "Stable Balance를 업데이트하지 못했습니다. 다시 시도해 주세요.",
     "toggleModal": {
       "activateTitle": "Stable Balance 활성화",
@@ -4397,7 +4397,7 @@
   "FeatureUnavailable": {
     "SelfCustodial": {
       "title": "일시적으로 사용할 수 없음",
-      "description": "비수탁형 지갑 기능이 일시적으로 중지되었습니다. 지갑과 자금은 안전합니다. 나중에 다시 확인해 주세요."
+      "description": "셀프 커스터디 지갑 기능이 일시적으로 중지되었습니다. 지갑과 자금은 안전합니다. 나중에 다시 확인해 주세요."
     }
   },
   "NetworkStatus": {
@@ -4416,6 +4416,6 @@
     "hasFundsWarningHelper": "삭제하려면 계정을 비우거나 순환 경제 커뮤니티에 기부하세요.",
     "hasFundsWarningButton": "돌아가기",
     "removalFailed": "{identifier: string} 계정을 제거하지 못했습니다. 다시 시도해 주세요.",
-    "removalIncomplete": "{identifier: string} 계정을 완전히 제거하지 못했습니다. {email: string}로 도움을 요청하세요."
+    "removalIncomplete": "{identifier: string} 계정을 완전히 제거하지 못했습니다. {email: string}(으)로 도움을 요청하세요."
   }
 }
