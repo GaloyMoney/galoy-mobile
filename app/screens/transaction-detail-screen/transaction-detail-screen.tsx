@@ -476,12 +476,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const lnPaymentHash =
     initiationVia?.__typename === "InitiationViaLn" ? initiationVia.paymentHash : ""
   const isSpark = selfCustodialPaymentType === PaymentType.Spark
-  // Self-custodial payments carry the Spark transfer UUID where custodial ones carry
-  // the hash: a Spark payment's payment hash, and an on-chain payment's transaction
-  // hash until the mapper keeps the Bitcoin txid.
-  const sparkTransferId = isSpark ? lnPaymentHash : isSelfCustodial ? onChainHash : ""
-  const transactionHash = isSelfCustodial ? "" : onChainHash
-  const paymentHash = isSpark ? "" : lnPaymentHash
+  // A self-custodial Spark or on-chain payment is a Spark transfer, named by its id. An
+  // on-chain one without a Bitcoin txid repeats that id as its hash, shown only once.
+  const sparkTransferId = isSelfCustodial && (isSpark || onChainHash) && id ? id : ""
+  const transactionHash = onChainHash === sparkTransferId ? "" : onChainHash
+  const paymentHash = lnPaymentHash
   const paymentRequest =
     initiationVia?.__typename === "InitiationViaLn" ? initiationVia.paymentRequest : ""
   const preImage =
@@ -495,7 +494,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       ? settlementVia.counterPartyUsername || galoyInstance.name
       : ""
   const internalId = id && !isSelfCustodial ? id : ""
-  // Self-custodial payments carry no address on the fragment yet (blink-wip#2105)
+  // Self-custodial payments carry no address: the wallet keeps only the txid
   const onChainAddress =
     initiationVia?.__typename === "InitiationViaOnChain" ? initiationVia.address : ""
   const typeText = typeDisplay(settlementVia, selfCustodialPaymentType)

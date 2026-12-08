@@ -97,13 +97,24 @@ const computeDisplay = ({
   }
 }
 
+/**
+ * A conversion keeps its Spark transfer id where the payment hash goes and no preimage,
+ * as it always has; how its IDs are labelled is blink-wip#2108.
+ */
+const isConversion = (tx: NormalizedTransaction): boolean =>
+  tx.paymentType === PaymentType.Conversion
+
 const createInitiationVia = (
   tx: NormalizedTransaction,
 ): TransactionFragment["initiationVia"] => {
   if (tx.paymentType === PaymentType.Onchain) {
     return { __typename: "InitiationViaOnChain", address: "" }
   }
-  return { __typename: "InitiationViaLn", paymentHash: tx.id, paymentRequest: "" }
+  return {
+    __typename: "InitiationViaLn",
+    paymentHash: isConversion(tx) ? tx.id : tx.paymentHash ?? "",
+    paymentRequest: tx.invoice ?? "",
+  }
 }
 
 const createSettlementVia = (
@@ -112,11 +123,16 @@ const createSettlementVia = (
   if (tx.paymentType === PaymentType.Onchain) {
     return {
       __typename: "SettlementViaOnChain",
-      transactionHash: tx.id,
+      // Without a Bitcoin txid the Spark transfer id stands in, never null: null reads
+      // as "not broadcast yet" (Sending…, the queued banner and a refetch timer)
+      transactionHash: tx.onchainTxId ?? tx.id,
       arrivalInMempoolEstimatedAt: null,
     }
   }
-  return { __typename: "SettlementViaLn", preImage: null }
+  return {
+    __typename: "SettlementViaLn",
+    preImage: isConversion(tx) ? null : tx.preimage ?? null,
+  }
 }
 
 type FeeConversionInput = {
