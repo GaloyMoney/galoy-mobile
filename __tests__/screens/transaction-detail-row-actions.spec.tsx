@@ -413,6 +413,18 @@ describe("TransactionDetailScreen row actions", () => {
 
       expect(copiedContents()).toEqual([TX_ID])
     })
+
+    it("shows a Spark conversion leg's id once, as its transfer ID, as before", () => {
+      const { getByTestId, queryByTestId } = selfCustodialPayment(
+        "spark",
+        withLn(TX_ID, null),
+      )
+
+      expect(queryByTestId("hash")).toBeNull()
+      fireEvent.press(getByTestId("spark-transfer-id"))
+
+      expect(copiedContents()).toEqual([TX_ID])
+    })
   })
 
   describe("lightning transaction", () => {

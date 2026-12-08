@@ -477,10 +477,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     initiationVia?.__typename === "InitiationViaLn" ? initiationVia.paymentHash : ""
   const isSpark = selfCustodialPaymentType === PaymentType.Spark
   // A self-custodial Spark or on-chain payment is a Spark transfer, named by its id. An
-  // on-chain one without a Bitcoin txid repeats that id as its hash, shown only once.
+  // on-chain one without a Bitcoin txid repeats that id as its hash, and a Spark conversion
+  // leg as its payment hash; either is shown only once.
   const sparkTransferId = isSelfCustodial && (isSpark || onChainHash) && id ? id : ""
   const transactionHash = onChainHash === sparkTransferId ? "" : onChainHash
-  const paymentHash = lnPaymentHash
+  const paymentHash = lnPaymentHash === sparkTransferId ? "" : lnPaymentHash
   const paymentRequest =
     initiationVia?.__typename === "InitiationViaLn" ? initiationVia.paymentRequest : ""
   const preImage =

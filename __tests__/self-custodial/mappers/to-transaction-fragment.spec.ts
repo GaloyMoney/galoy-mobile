@@ -1,3 +1,5 @@
+import { it } from "@jest/globals"
+
 import { TxDirection, TxStatus, WalletCurrency } from "@app/graphql/generated"
 import { DisplayCurrency } from "@app/types/amounts"
 import {
@@ -399,6 +401,31 @@ describe("toTransactionFragment technical IDs", () => {
       preImage: null,
     })
   })
+
+  it.each([PaymentType.Lightning, PaymentType.Spark])(
+    "keeps a %s conversion leg's IDs exactly as before",
+    (paymentType) => {
+      const result = toTransactionFragment(
+        createTx({
+          paymentType,
+          isConversion: true,
+          paymentHash: "h",
+          invoice: "lnbcrt1invoice",
+          preimage: "p",
+        }),
+      )
+
+      expect(result.initiationVia).toEqual({
+        __typename: "InitiationViaLn",
+        paymentHash: "tx-1",
+        paymentRequest: "",
+      })
+      expect(result.settlementVia).toEqual({
+        __typename: "SettlementViaLn",
+        preImage: null,
+      })
+    },
+  )
 
   it("carries the Bitcoin txid of an on-chain payment", () => {
     const result = toTransactionFragment(

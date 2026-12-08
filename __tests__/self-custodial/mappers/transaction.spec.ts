@@ -11,6 +11,7 @@ import {
   mapSelfCustodialTransaction,
   mapSelfCustodialTransactions,
 } from "@app/self-custodial/mappers/transaction"
+import { toTransactionFragment } from "@app/self-custodial/mappers/to-transaction-fragment"
 
 const mockRecordError = jest.fn()
 jest.mock("@react-native-firebase/crashlytics", () => () => ({
@@ -406,5 +407,54 @@ describe("mapSelfCustodialTransaction technical IDs", () => {
     expect(result.preimage).toBeUndefined()
     expect(result.invoice).toBeUndefined()
     expect(result.onchainTxId).toBeUndefined()
+  })
+})
+
+describe("a conversion leg on the Lightning or Spark rail", () => {
+  const htlcDetails = { paymentHash: "convhash", preimage: "convpre" }
+
+  it("keeps its Lightning leg's IDs as before", () => {
+    const tx = mapSelfCustodialTransaction(
+      createPayment({
+        conversionDetails: { status: 0, conversions: [] },
+        details: { tag: "Lightning", inner: { invoice: "lnbcrt1conv", htlcDetails } },
+      }),
+    )
+    const fragment = toTransactionFragment(tx)
+
+    expect(tx.paymentType).toBe(PaymentType.Lightning)
+    expect(fragment.initiationVia).toEqual({
+      __typename: "InitiationViaLn",
+      paymentHash: "pay-1",
+      paymentRequest: "",
+    })
+    expect(fragment.settlementVia).toEqual({
+      __typename: "SettlementViaLn",
+      preImage: null,
+    })
+  })
+
+  it("keeps its Spark leg's IDs as before", () => {
+    const tx = mapSelfCustodialTransaction(
+      createPayment({
+        method: 1,
+        details: {
+          tag: "Spark",
+          inner: { conversionInfo: { poolId: "p" }, htlcDetails },
+        },
+      }),
+    )
+    const fragment = toTransactionFragment(tx)
+
+    expect(tx.paymentType).toBe(PaymentType.Spark)
+    expect(fragment.initiationVia).toEqual({
+      __typename: "InitiationViaLn",
+      paymentHash: "pay-1",
+      paymentRequest: "",
+    })
+    expect(fragment.settlementVia).toEqual({
+      __typename: "SettlementViaLn",
+      preImage: null,
+    })
   })
 })
