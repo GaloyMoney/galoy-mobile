@@ -162,6 +162,11 @@ const BUTTON_GAPS: [string, string, string][] = [
   ],
 ]
 
+const BUTTON_FILES = [
+  "app/components/atomic/galoy-primary-button/galoy-primary-button.tsx",
+  "app/components/atomic/galoy-secondary-button/galoy-secondary-button.tsx",
+]
+
 const BOTTOM_SPACING =
   /^\s*(margin|padding|marginVertical|paddingVertical|marginBottom|paddingBottom):/m
 
@@ -227,6 +232,14 @@ describe("CTA bottom gap", () => {
   BUTTON_GAPS.forEach(([file, key, prop]) => {
     it(`${file} ${key} puts 10 between the buttons`, () => {
       expect(styleBlock(file, key)).toMatch(new RegExp(`^\\s*${prop}: 10,$`, "m"))
+    })
+  })
+
+  // Figma draws both 50 tall. The secondary was 40, so a stack ending in "Not now"
+  // came out 10 shorter than the design.
+  BUTTON_FILES.forEach((file) => {
+    it(`${file} is at least 50 tall`, () => {
+      expect(styleBlock(file, "buttonStyle")).toMatch(/^\s*minHeight: 50,$/m)
     })
   })
 
