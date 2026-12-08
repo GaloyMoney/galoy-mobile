@@ -246,19 +246,11 @@ export const Delete = () => {
     </Modal>
   )
 
-  const bulletItems = [
-    LL.support.closeAccountBulletReinstated(),
-    LL.support.closeAccountBulletPermanent(),
-    LL.support.closeAccountBulletEmpty(),
-    LL.support.closeAccountBulletRecords(),
-  ]
-
   return (
     <View style={styles.container}>
       <InfoCard
-        title={LL.support.closeAccountImportantTitle()}
-        bulletItems={bulletItems}
-        bulletSpacing={4}
+        title={LL.support.closeAccountAttentionTitle()}
+        description={LL.support.closeAccountWarning()}
       />
       <SettingsButton
         loading={loading}
@@ -274,8 +266,8 @@ export const Delete = () => {
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     flexDirection: "column",
-    rowGap: 18,
-    marginTop: 8,
+    rowGap: 20,
+    marginTop: 10,
   },
   view: {
     marginHorizontal: 20,

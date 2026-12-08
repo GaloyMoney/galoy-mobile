@@ -3339,11 +3339,8 @@ const en: BaseTranslation = {
     deleteAccountError:
       "Something went wrong. Contact {email: string} for further assistance.",
     bye: "Bye!",
-    closeAccountImportantTitle: "Important",
-    closeAccountBulletReinstated: "A closed account cannot be reinstated",
-    closeAccountBulletPermanent: "Closing your account is permanent",
-    closeAccountBulletEmpty: "Make sure wallets have no funds before closing",
-    closeAccountBulletRecords: "We may retain certain records as required by law",
+    closeAccountAttentionTitle: "Attention",
+    closeAccountWarning: "Closing your account is permanent!\nMake sure wallets have no funds before closing.\nA closed account cannot be reinstated.\nWe may retain certain records as required by law.",
     downloadLogs: "Download logs",
     exportLogsTitle: "Share your wallet logs",
     exportLogsBody:

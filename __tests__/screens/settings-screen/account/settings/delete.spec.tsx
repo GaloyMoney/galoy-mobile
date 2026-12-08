@@ -111,11 +111,8 @@ jest.mock("@app/i18n/i18n-react", () => ({
         deleteAccountBalanceWarning: () => "You still hold a balance",
         deleteAccountConfirmation: () => "Your account has been deleted",
         deleteAccountError: ({ email }: { email: string }) => `Write to ${email}`,
-        closeAccountImportantTitle: () => "Important",
-        closeAccountBulletReinstated: () => "Cannot be reinstated",
-        closeAccountBulletPermanent: () => "Closing is permanent",
-        closeAccountBulletEmpty: () => "Empty the wallets",
-        closeAccountBulletRecords: () => "Records may be retained",
+        closeAccountAttentionTitle: () => "Attention",
+        closeAccountWarning: () => "Closing your account is permanent!",
         finalConfirmationAccountDeletionTitle: () => "Are you sure?",
         finalConfirmationAccountDeletionMessage: () => "This is permanent",
         typeDelete: ({ delete: word }: { delete: string }) => `Type ${word}`,
@@ -205,18 +202,15 @@ describe("Delete", () => {
     expect(screen.queryByText("Delete account")).toBeNull()
   })
 
-  it("shows the Important banner with every bullet above the button", () => {
+  it("shows the Attention card above the button", () => {
     renderDelete()
 
     const texts = screen.root
       .findAll((node) => typeof node.props.children === "string")
       .map((node) => node.props.children)
     const order = [
-      "Important",
-      "Cannot be reinstated",
-      "Closing is permanent",
-      "Empty the wallets",
-      "Records may be retained",
+      "Attention",
+      "Closing your account is permanent!",
       "Delete account",
     ].map((text) => texts.indexOf(text))
 
