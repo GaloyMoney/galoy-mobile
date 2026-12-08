@@ -2354,15 +2354,57 @@
     "title": "تأكيد الدفع",
     "totalLabel": "المجموع :",
     "totalExceed": "الإجمالي أكبر من ميزانيتك التي تبلغ {balance: string}",
+    "feeExceedsAmount": "عمولة الشبكة أكبر من المبلغ الذي ترسله",
     "maxFeeSelected": "هذا هو الحد الأقصى للرسوم التي ستُقتضى منك لهذه المعاملة. قد تكون أقل من ذلك عند إتمام الدفع.",
     "invoiceAlreadyPaid": "تم دفع هذه الفاتورة بالفعل",
     "somethingWentWrong": "حدث خطأ ما",
+    "priceUpdated": "تغيّر السعر، لذلك تم تحديث المبالغ. راجعها قبل الإرسال.",
+    "priceMovedTitle": "تغيّر السعر",
+    "priceMovedBody": "تغيّر السعر، لذلك لم يُرسَل أي شيء. تحقّق من المبلغ الجديد واسحب مرة أخرى.",
+    "priceMovedAction": "تحقّق من المبلغ الجديد",
+    "unpaidConversionTitle": "لم يتم الدفع",
+    "unpaidConversionBody": "لم يُرسَل أي شيء. دولاراتك الآن بيتكوين في محفظة البيتكوين.",
+    "unpaidConversionConvertingBackBody": "لم يُرسَل أي شيء. يجري تحويل دولاراتك مرة أخرى، ناقص بضعة سنتات.",
+    "convertToDollars": "حوّل إلى دولارات",
+    "balanceUpdated": "تغيّر المبلغ بعد إعادة حساب العمولة.",
+    "feeUpdated": "تغيّرت العمولة، لذلك تم تحديث المبالغ.",
+    "sendAllKeepsMoving": "استمر رصيدك في التغيّر، لذلك لم يُرسل أي شيء. حاول مرة أخرى بعد قليل.",
+    "sendAllFeeChanged": "تغيّرت العمولة، لذلك لم يُرسل أي شيء. حاول مرة أخرى بعد قليل.",
+    "sendAllUnavailable": "إرسال رصيدك بالكامل غير متاح حاليًا. أدخل مبلغًا بدلًا من ذلك.",
+    "sendAllAddressCantReceive": "لا يمكن لهذا العنوان استلام رصيدك بالكامل. أدخل مبلغًا أصغر.",
+    "sendAllAddressMaximum": "لا يمكن لهذا العنوان استلام رصيدك بالكامل. يقبل حتى {maxAmount: string}.",
+    "sendAllBelowMinimum": "بعد خصم العمولة، يصبح المبلغ المتبقي للإرسال أقل من الحد الأدنى لهذا العنوان وهو {minAmount: string}.",
+    "sendAllBalanceTooLow": "رصيدك صغير جدًا لتغطية العمولة.",
     "paymentAlreadyAttempted": "تمت محاولة الدفع بالفعل.\n\nإذا أردت إرسال هذه الدفعة مرة أخرى، ابدأ من جديد.",
-    "slideToConfirm": "اسحب للتأكيد",
+    "paymentMayStillLand": "انتظر قليلاً، من المرجح أن تتم الدفعة قريباً. ستصل أموالك بأمان أو ستبقى معك.",
     "slideConfirming": "جارٍ التأكيد...",
+    "slideToSend": "اسحب للإرسال",
+    "calculatingFee": "جارٍ حساب العمولة…",
+    "sendProgress": {
+      "reviewing": "جارٍ المراجعة",
+      "signing": "جارٍ التوقيع",
+      "findingRoute": "جارٍ البحث عن مسار",
+      "broadcasting": "جارٍ البث",
+      "checkingDelivery": "جارٍ التحقق من التسليم",
+      "almostThere": "أوشكنا على الانتهاء",
+      "anyTimeNow": "في أي لحظة الآن",
+      "hangTight": "انتظر قليلاً",
+      "stillOnItsWay": "لا تزال في الطريق"
+    },
     "copiedDestination": "تم نسخ الوجهة إلى الحافظة",
-    "lightningRecommended": "رسوم مرتفعة! نوصي باستخدام Lightning.",
-    "usdRemainderSweep": "الرصيد المتبقي {remaining: string} ({remainingSats: string}) سيتم تحويله إلى بيتكوين. الحد الأدنى للدولار الأمريكي: {minimum: string}."
+    "lightningRecommended": "رسوم مرتفعة. نوصي باستخدام Lightning.",
+    "sending": "جارٍ الإرسال",
+    "sent": "تم الإرسال",
+    "receipt": "الإيصال",
+    "sentAnnouncement": "تم الإرسال، {amount: string}",
+    "fromBalance": "من الرصيد",
+    "details": "التفاصيل",
+    "changeAmount": "تغيير المبلغ",
+    "tryAgain": "حاول مرة أخرى",
+    "home": "الرئيسية",
+    "dustSweepSheetTitle": "قبل أن ترسل",
+    "usdRemainderSweep": "الرصيد المتبقي {remaining: string} ({remainingSats: string}) سيتم تحويله إلى بيتكوين. الحد الأدنى للدولار الأمريكي: {minimum: string}.",
+    "sendAnyway": "تحققت من سجلي، أرسل على أي حال"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "أسماء المستخدمين في {bankName: string} أصبحت عناوين في {bankName: string}",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "قد يكون العنوان صحيحًا تمامًا. أعد المحاولة بعد قليل، أو اطلب من المستلم فاتورة LN أو عنوان BTC بدلاً من ذلك.",
     "selfPaymentError": "عنوان البرق هذا ({lnAddress: string}) هو عنوانك في {bankName: string}.",
     "selfPaymentAdvice": "إذا أردت إرسال النقد إلى حساب آخر لك، يمكنك أن تستعمل فاتورة في شبكة البرق أو عنوان بيتكوين.",
+    "ownOnchainAddress": "هذا عنوان محفظتك الخاصة. لا يمكنك إرسال دفعة على السلسلة إلى نفسك.",
     "lnAddressError": "لم نستطع بلوغ عنوان البرق هذا. إن كنت متأكدًا من وجوده، جرّب مرة أخرى لاحقًا.",
     "lnurlServiceError": "لم نتمكن من معالجة هذا الرمز. ربما انتهت صلاحيته، أو أن الخدمة غير متاحة مؤقتًا.",
     "lnAddressAdvice": "تحقق من صحة الكتابة أو اطلب من المتلقّي فاتورة برق أو عنوان بيتكوين بدلًا من ذلك.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "يجب إرسال المعاملة إلى mempool",
     "amount": "الكمية",
-    "amountExceed": "المقدار أعلى من ميزانيتك التي تبلغ {balance: string}",
+    "addAmount": "أضف المبلغ",
+    "slideToSelectAmount": "اسحب لاختيار المبلغ",
+    "lowFunds": "أموال غير كافية",
+    "amountExceed": "يتجاوز الرصيد المتاح",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
+    "amountExceedsLimitUpgrade": "المبلغ يتجاوز حدك اليومي المتبقي البالغ {limit: string}. لزيادة حدك، <link>قم بالترقية</link>",
+    "amountExceedsLimitSupport": "المبلغ يتجاوز حدك اليومي المتبقي البالغ {limit: string}. لزيادة حدك، <link>تواصل مع الدعم</link>",
+    "exceedsDailyLimit": "يتجاوز حدك اليومي",
+    "amountMaximum": "الحد الأقصى {maxAmount: string}",
+    "amountMinimum": "الحد الأدنى {minAmount: string}",
+    "errorLineHint": "يعرض التفاصيل",
+    "limitsUnavailable": "تعذّر علينا التحقق من حدك اليومي. حاول مرة أخرى بعد قليل.",
+    "problemSheetTitle": "مشكلة صغيرة",
+    "changeDestination": "تغيير الوجهة",
+    "recipientUnreachableTitle": "تعذّر الوصول إلى المستلم",
+    "recipientWrongAmountTitle": "حدّد المستلم مبلغاً خاطئاً",
     "upgradeAccountToIncreaseLimit": "Upgrade your account to increase your limit",
     "amountIsRequired": "المبلغ مطلوب",
     "cost": "التكلفة",
@@ -2425,13 +2482,15 @@
     "title": "أرسل بيتكوين",
     "failedToFetchLnurlInvoice": "فشل في جلب فاتورة lnurl",
     "lnurlInvoiceIncorrectAmount": "استجاب الخادم بفاتورة ذات مقدار غير صحيح.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "تنبيه رسوم مرتفعة!",
-      "content": "الرسوم أكثر من 50% من المبلغ المُرسل. هل أنت متأكد أنك تريد المتابعة؟\n\nلتقليل الرسوم، اطلب من المستلم قبول المعاملة عبر Lightning",
-      "confirmButton": "أنا متأكد 100%"
+      "body": "رسومك أكثر من 25% من المبلغ الذي ترسله. هل أنت متأكد أنك تريد المتابعة؟",
+      "cancelPayment": "إلغاء الدفع",
+      "acceptFee": "قبول الرسوم"
     },
     "copiedDestination": "تم نسخ الوجهة إلى الحافظة",
-    "pendingPayment": "تم إرسال الدفعة، لكنها لم تُؤكَّد بعد.\n\nمن الممكن ألا تتم الموافقة على الدفعة، وفي هذه الحالة ستُعاد الأموال إلى حسابك.",
+    "pendingTitle": "المعاملة قيد الانتظار",
+    "pendingBody": "امنحها لحظة، من المفترض أن تكتمل قريبًا.",
     "copySuccessMessage": "نسخ رسالة النجاح إلى الحافظة",
     "openSuccessUrl": "فتح رابط النجاح في المتصفح",
     "copySecretMessage": "نسخ الرسالة السرية إلى الحافظة",
@@ -2453,10 +2512,11 @@
     "slow": "اقتصادي",
     "recommended": "موصى به",
     "walletOffline": "محفظتك غير متصلة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
-    "sdkInsufficientFunds": "لا توجد أموال كافية لهذه المعاملة.",
-    "sdkAmountTooLow": "المبلغ منخفض جدًا لمعاملة على السلسلة.",
+    "sdkInsufficientFunds": "رصيد غير كافٍ",
+    "sdkAmountTooLow": "منخفض جدًا لمعاملة على السلسلة",
     "sdkNetworkError": "خطأ في الشبكة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
-    "sdkGenericError": "تعذّر تقدير الرسوم. يرجى تجربة مبلغ مختلف."
+    "sdkGenericError": "تعذّر تقدير الرسوم. يرجى تجربة مبلغ مختلف.",
+    "onchainSelfPayment": "هذا عنوان محفظتك الخاصة. لا يمكنك إرسال دفعة على السلسلة إلى نفسك."
   },
   "SettingsScreen": {
     "createAddress": "إنشاء عنوان Lightning",
@@ -2536,7 +2596,23 @@
         "title": "تغيّرات الأسعار",
         "description": "إشعارات حول سعر Bitcoin."
       }
-    }
+    },
+    "splashGroup": "شاشة الدفعة المستلمة",
+    "incomingTransactionSplash": "إظهار الشاشة",
+    "splashMinimum": "الحد الأدنى (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "استلمت",
+    "pendingOnchain": "قيد الانتظار على السلسلة",
+    "note": "ملاحظة",
+    "dontShowAgain": "لا تُظهر هذا مرة أخرى",
+    "details": "التفاصيل",
+    "announcement": "استلمت {amount}",
+    "tapToShow": "انقر للعرض",
+    "announcementHidden": "تم استلام دفعة",
+    "announcementPending": "قيد الانتظار على السلسلة، {amount}",
+    "toastOn": "شاشة الدفعة المستلمة مفعّلة",
+    "toastOff": "شاشة الدفعة المستلمة معطّلة"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "حسابك يحتوي على أكثر من 5$",
@@ -2758,6 +2834,7 @@
     "title": "Set {bankName: string} address",
     "mainTitle": "اختر عنوان Lightning",
     "setLightningAddress": "تعيين عنوان Lightning",
+    "addressSet": "تم تعيين عنوان Lightning",
     "Errors": {
       "tooShort": "Address must be at least 3 characters long",
       "tooLong": "Address must be at most 50 characters long",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "To confirm your email address, enter the code we just sent you on {email: string}",
+    "emailVerified": "تم التحقق من البريد الإلكتروني",
     "success": "Email {email: string} confirmed successfully"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "ملاحظة ",
     "notification": "إشعار",
     "ok": "كل شيء على مايرام 👍",
+    "okay": "حسنًا",
     "or": "or",
     "openWallet": "افتح المحفظة",
     "onchain": "على السلسلة",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Set amount"
   },
+  "Accessibility": {
+    "deleteKey": "حذف",
+    "swapCurrencyHint": "يبدّل العملة التي تكتب بها المبلغ",
+    "switchToWallet": "التبديل إلى {wallet: string}",
+    "copy": "نسخ",
+    "balanceHidden": "الرصيد مخفي",
+    "revealBalanceHint": "يعرض رصيدك في هذه الشاشة"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "أحتاج إلى تحديث تطبيقي إلى أحدث إصدار. أنا أستخدم تطبيق {os: string} مع الإصدار {version: string}.",
     "versionNotSupported": "لم يعد إصدار جوالك هذا مدعومًا",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "لا توجد معاملات بعد",
       "addFunds": "إضافة أموال",
       "transactionsTitle": "المعاملات",
-      "title": "بطاقة Visa",
+      "title": "بطاقة Blink",
       "noCardAvailable": "لا توجد بطاقات متاحة",
       "cardNotUsable": "هذه البطاقة غير متاحة للاستخدام حاليًا",
       "cardUpdateError": "تعذر تحديث حالة البطاقة"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "جدول رسوم بطاقة Blink",
-      "effectiveDate": "ساري المفعول من 1 يوليو 2026",
+      "effectiveDate": "ساري المفعول من {date}",
       "sections": {
         "cardFees": "رسوم البطاقة",
         "transactionFees": "رسوم المعاملات",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "الرسوم السنوية",
-          "subtitle": "معفاة للسنة الأولى من تاريخ إصدار البطاقة",
-          "value": "{amount: string} / سنة"
+          "subtitle": "لا توجد رسوم سنوية على بطاقة Blink"
         },
         "cardReplacement": {
           "title": "استبدال البطاقة"
@@ -3283,13 +3369,9 @@
           "title": "رسوم المعاملات الأجنبية",
           "subtitle": "تُطبق على كل معاملة بعملة غير الدولار الأمريكي"
         },
-        "maximumOverdraft": {
-          "title": "الحد الأقصى للسحب على المكشوف",
-          "subtitle": "يجب سداده خلال 7 أيام"
-        },
-        "lateRepaymentFee": {
-          "title": "رسوم السداد المتأخر",
-          "subtitle": "تُفرض إذا لم يُسدد السحب على المكشوف خلال 7 أيام"
+        "noOverdraft": {
+          "title": "لا يُسمح بالسحب على المكشوف",
+          "value": "لا ينطبق"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "عندما تتطلب المعاملة تحويل BTC إلى USD، يُنفَّذ التحويل بسعر الصرف السائد، والذي قد يتضمن هامشًا يعكس تكلفة التحويل."
       },
       "feesUpdateNotice": {
-        "text": "قد يتم تحديث الرسوم من وقت لآخر. ستقدم Blink إشعارًا قبل 30 يومًا على الأقل قبل سريان أي تغييرات في الرسوم، وفقًا لـ",
+        "text": "رسوم عضوية Blink Orange، إن وُجدت، تخص Blink وليست جزءًا من هذا الجدول. قد يتم تحديث رسوم البطاقة من وقت لآخر بإشعار مسبق لا يقل عن 30 يومًا، وفقًا لـ",
         "linkText": "اتفاقية حامل البطاقة"
       },
       "creditModeNotice": "وضع الائتمان غير مُفعَّل حاليًا. في حال تفعيل وضع الائتمان، ستُقدَّم أسعار الفائدة والرسوم وإفصاحات حقوق الفوترة المعمول بها قبل التفعيل.",
       "additionalDetails": {
         "title": "تفاصيل إضافية عن الرسوم",
-        "overdraft": {
-          "label": "السحب على المكشوف",
-          "text": ". في ظروف معينة، قد تتم الموافقة على معاملة تؤدي إلى انخفاض رصيد بطاقتك دون الصفر. الحد الأقصى للسحب على المكشوف هو {maxOverdraft: string}. يجب عليك سداد السحب على المكشوف خلال 7 أيام عن طريق تحويل أموال إضافية إلى رصيد بطاقتك."
-        },
         "foreignCurrency": {
           "label": "العملة الأجنبية",
           "text": ". إذا أجريت معاملة بعملة أجنبية، تقوم شبكة البطاقة بتحويلها إلى USD باستخدام إجراءات التحويل الخاصة بها. قد يختلف السعر في تاريخ المعالجة عن تاريخ المعاملة."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "شروط وأحكام البطاقة",
       "privacyPolicy": "سياسة خصوصية البطاقة",
       "closeCardAccount": "إغلاق حساب البطاقة",
-      "closeCardAccountDescription": "أغلق بطاقة Visa الخاصة بك نهائياً",
+      "closeCardAccountDescription": "أغلق بطاقة Blink الخاصة بك نهائياً",
       "addToAppleWallet": "اضافة الى Apple Wallet",
       "notificationToggleError": "فشل في تحديث إعدادات الإشعارات",
-      "closeCardWarning": "هذا الإجراء نهائي. سيتم إلغاء بطاقة فيزا الخاصة بك ولا يمكن إعادة تفعيلها.",
+      "closeCardWarning": "هذا الإجراء نهائي. سيتم إلغاء بطاقة Blink الخاصة بك ولا يمكن إعادة تفعيلها.",
       "closeCardTypeClose": "يرجى كتابة \"{close}\" للتأكيد",
       "closeCardClose": "إغلاق",
       "closeCardFinalConfirmTitle": "التأكيد النهائي",
       "closeCardFinalConfirmMessage": "هل أنت متأكد أنك تريد إغلاق حساب بطاقتك؟ لا يمكن التراجع عن هذا.",
       "closeCardPendingTransactions": "لديك معاملات معلقة. يرجى الانتظار حتى تتم تسويتها قبل إغلاق بطاقتك.",
-      "closeCardBalanceWarning": "بطاقتك بها رصيد قدره {balance}. يرجى سحب أموالك قبل الإغلاق. هل تريد المتابعة على أي حال؟",
+      "closeCardBalanceWarning": "بطاقتك بها رصيد قدره {balance}. يرجى سحب أموالك قبل الإغلاق.",
+      "closeCardBalanceUnknown": "لم نتمكن من التحقق من رصيد بطاقتك. يرجى المحاولة مرة أخرى بعد قليل.",
       "closeCardSuccessTitle": "تم إغلاق حساب البطاقة",
-      "closeCardSuccessSubtitle": "تم إغلاق بطاقة فيزا الخاصة بك نهائياً.",
+      "closeCardSuccessSubtitle": "تم إغلاق بطاقة Blink الخاصة بك نهائياً.",
       "closeCardSuccessButton": "العودة إلى الرئيسية",
       "closeCardError": "فشل إغلاق حساب البطاقة. يرجى الاتصال بالدعم."
     },
@@ -3399,7 +3478,25 @@
       "time": "الوقت",
       "transactionId": "المعرف",
       "cardUsed": "البطاقة المستخدمة",
+      "cardUsedValue": "بطاقة Blink •••• {lastFour}",
       "paymentMethod": "طريقة الدفع",
+      "PaymentMethods": {
+        "contactless": "بدون تلامس",
+        "chip": "الشريحة",
+        "swipe": "تمرير البطاقة",
+        "online": "عبر الإنترنت",
+        "other": "أخرى"
+      },
+      "declineReason": "سبب الرفض",
+      "DeclineReasons": {
+        "insufficientFunds": "رصيد غير كافٍ",
+        "limitExceeded": "تم بلوغ حد البطاقة",
+        "incorrectPin": "رقم PIN غير صحيح",
+        "cardExpired": "انتهت صلاحية البطاقة",
+        "cardLocked": "البطاقة مجمّدة",
+        "suspectedFraud": "اشتباه في احتيال",
+        "other": "رفضتها شبكة البطاقات"
+      },
       "merchantInformation": "معلومات التاجر",
       "merchant": "التاجر",
       "category": "الفئة",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "البيانات الشخصية",
-      "blinkVisaCardholder": "حامل بطاقة Blink Visa",
+      "blinkCardholder": "حامل بطاقة Blink",
       "kycVerifiedInformation": "معلومات KYC موثقة",
       "kycVerifiedDescription": "تم التحقق من اسمك وتاريخ ميلادك وعنوانك من خلال عملية KYC. يمكنك تغيير المعلومات بإعادة عملية KYC. لا نضمن الموافقة.",
       "changeKycInformation": "تغيير معلومات KYC",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "اضافة الى المحفظة",
       "addYourCard": "اضف بطاقتك",
-      "addYourCardDescription": "اضف بطاقة Blink Visa الى محفظتك للدفع السريع والامن",
-      "addTo": "اضافة الى",
-      "Benefits": {
-        "title": "مزايا المحفظة",
-        "contactless": "مدفوعات بدون تلامس في ملايين المواقع",
-        "security": "امان محسن مع المصادقة البيومترية",
-        "noPhysicalCard": "لا حاجة لحمل بطاقتك الفعلية",
-        "worksLocked": "تعمل حتى عندما يكون هاتفك مقفلا"
-      }
+      "addYourCardDescription": "أضف بطاقة Blink إلى محفظتك للدفع السريع والآمن",
+      "addTo": "اضافة الى"
     },
     "CardStatus": {
-      "title": "بطاقة فيزا",
+      "title": "بطاقة Blink",
       "CardApproved": {
         "title": "تهانينا!",
-        "subtitle": "تم تفعيل بطاقة Blink Visa الخاصة بك.",
+        "subtitle": "تم تفعيل بطاقة Blink الخاصة بك.",
         "buttonLabel": "اطلب البطاقة الفعلية",
         "buttonLabelDashboard": "لوحة التحكم"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "يرجى التأكد من أن عنوانك دقيق وكامل.",
       "noPOBoxes": "لا يمكن توصيل البطاقات إلى صناديق البريد",
       "signatureRequired": "قد يكون التوقيع مطلوبًا عند التسليم",
-      "supportedRegions": "يجب أن يكون العنوان ضمن مناطق الشحن المدعومة"
+      "supportedRegions": "يجب أن يكون العنوان ضمن مناطق الشحن المدعومة",
+      "useKycAddress": "استخدم عنوان KYC كعنوان للشحن",
+      "kycAddress": "عنوان KYC",
+      "PrivacyTip": {
+        "title": "نصيحة للخصوصية",
+        "description": "سيتم إرسال البطاقة إلى هذا العنوان في ظرف لا يلفت الانتباه. لمزيد من الخصوصية، قد ترغب في إرسالها إلى عنوان غير منزلك."
+      }
+    },
+    "Delivery": {
+      "courier": "التوصيل عبر شركة شحن",
+      "snailMail": "التوصيل بالبريد العادي",
+      "snailMailUnavailable": "غير موثوق بما يكفي لدعمه",
+      "businessDays": "{day1}-{day2} أيام عمل",
+      "free": "مجاني"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "اختر سرعة التوصيل",
-        "subtitle": "اختر مدى سرعة استلام بطاقتك الجديدة",
-        "standardDelivery": "توصيل عادي",
-        "expressDelivery": "توصيل سريع",
-        "businessDays": "{day1}-{day2} أيام عمل",
-        "free": "مجاني",
-        "shippingAddress": "عنوان الشحن",
-        "useRegisteredAddress": "استخدم العنوان المسجل كعنوان شحن",
-        "chooseDeliverySpeed": "اختر سرعة التوصيل"
+        "subtitle": "اختر مدى سرعة استلام بطاقتك الجديدة"
       },
       "Confirm": {
         "title": "راجع طلبك",
@@ -3577,24 +3673,15 @@
         "delivery": "التوصيل",
         "submitRequest": "إرسال الطلب",
         "importantInformation": "معلومات مهمة",
+        "samePin": "ستحمل بطاقتك الجديدة رمز PIN نفسه",
         "issueType": "السبب",
         "deliveryTime": "وقت التسليم",
-        "shippingCost": "تكلفة التوصيل",
-        "DamagedInfo": {
-          "bullet1": "ستبقى بطاقتك الحالية نشطة حتى وصول البطاقة الجديدة",
-          "bullet2": "ستحصل بطاقتك الجديدة على رقم بطاقة جديد",
-          "bullet3": "أتلف بطاقتك التالفة عند وصول البطاقة الجديدة"
-        },
-        "LostStolenInfo": {
-          "bullet1": "تم قفل بطاقتك لحمايتك",
-          "bullet2": "ستحصل بطاقتك الجديدة على رقم بطاقة جديد",
-          "bullet3": "سيتم إلغاء بطاقتك القديمة نهائياً"
-        }
+        "shippingCost": "تكلفة التوصيل"
       },
       "Status": {
         "title": "بطاقتك الجديدة في الطريق!",
         "subtitle": "تم تقديم طلب توصيل بطاقة Blink الخاصة بك.",
-        "buttonLabel": "لوحة التحكم"
+        "buttonLabel": "العودة إلى لوحة التحكم"
       },
       "title": "استبدال البطاقة",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "اطلب بطاقتك الفعلية",
-        "subtitle": "احصل على بطاقة Blink Visa الخاصة بك مُسلَّمة إلى عنوانك.",
-        "registeredAddress": "العنوان المسجّل",
-        "useRegisteredAddress": "استخدم العنوان المسجّل كعنوان للشحن",
-        "delivery": "التسليم",
-        "standardDelivery": "تسليم قياسي",
-        "expressDelivery": "تسليم سريع",
-        "businessDays": "{day1}-{day2} أيام عمل",
-        "free": "مجاني",
-        "deliveryInformation": "معلومات التسليم",
-        "bullet1": "ستتلقى معلومات التتبع عبر البريد الإلكتروني",
-        "bullet2": "قد يُطلب توقيع عند التسليم",
-        "bullet3": "سيتم شحن البطاقة في عبوة غير لافتة",
-        "bullet4": "فعّل بطاقتك عند وصولها",
-        "cardFeatures": "ميزات البطاقة",
-        "feature1": "تقنية الدفع بدون تلامس",
-        "feature2": "شريحة EMV لتعزيز الأمان",
-        "feature3": "شريط مغناطيسي للقبول العالمي",
-        "feature4": "سيتم نقش اسمك على البطاقة",
-        "important": "مهم"
+        "delivery": "التسليم"
       },
       "Confirm": {
         "title": "أكد طلبك",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "وقت التسليم",
         "shippingCost": "تكلفة الشحن",
         "shippingAddress": "عنوان الشحن",
-        "placeOrder": "أرسل الطلب",
-        "important": "مهم",
-        "bullet1": "ستظل بطاقتك الافتراضية نشطة أثناء انتظار البطاقة الفعلية",
-        "bullet2": "ستحتاج إلى تفعيل بطاقتك الفعلية عند وصولها",
-        "bullet3": "ستحمل كلتا البطاقتين نفس رقم البطاقة والتفاصيل",
-        "bullet4": "لا يمكن تغيير عنوان الشحن بعد تقديم الطلب"
+        "placeOrder": "أرسل الطلب"
       },
       "errors": {
         "createFailed": "فشل طلب بطاقتك الفعلية. يرجى المحاولة مرة أخرى."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "التحقق",
       "CardSubscription": {
         "subscribeTitle": "اشتراك",
-        "paymentTitle": "الدفع",
         "acceptButton": "قبول",
-        "payButton": "متابعة والدفع",
-        "cardTitle": "بلينك الخاصة",
+        "cardTitle": "Blink Orange",
+        "free": "مجاني",
+        "forNow": "حاليًا",
         "perYear": "سنوياً",
+        "freeBreakdown": {
+          "card": "بطاقة Blink",
+          "memberBenefits": "مزايا العضوية الأخرى"
+        },
         "status": {
-          "label": "الحالة",
           "specialOfferLabel": "عرض خاص",
-          "paymentPending": "الدفع معلق",
           "firstYearFree": "السنة الأولى مجانية"
         },
         "renewalDate": {
           "label": "تاريخ التجديد"
         },
-        "agreement": {
-          "text": "أوافق على",
-          "termsOfService": "شروط الخدمة",
-          "privacyPolicy": "سياسة الخصوصية",
-          "cardholderAgreement": "اتفاقية حامل البطاقة",
-          "and": "و"
-        },
         "feeSchedule": {
           "text": "لقد راجعتُ وأوافق على",
           "linkText": "جدول رسوم Blink Card"
         },
-        "renew": "أفهم أن اشتراكي سيتجدد تلقائيًا خلال {months: number} شهرًا"
+        "renew": "أفهم أن اشتراكي سيتجدد تلقائيًا خلال {months: number} شهرًا",
+        "freeNotice": "أفهم أن Blink Orange مجاني حاليًا، وأنه قد تُفرض رسوم عضوية لاحقًا مع إشعار مسبق"
+      },
+      "CardVerifyIdentity": {
+        "title": "تحقق من هويتك",
+        "description": "لتفعيل بطاقة Blink، يجب على جهة إصدار البطاقة التحقق من هويتك (KYC). ستحتاج إلى:",
+        "requirements": {
+          "governmentId": "هوية صادرة عن جهة حكومية",
+          "selfie": "صورة سيلفي / فحص الحيوية",
+          "proofOfAddress": "إثبات العنوان",
+          "questions": "بعض الأسئلة عنك"
+        },
+        "buttonText": "متابعة"
       },
       "CardIntroducing": {
         "title": "تقديم",
         "cardInfo": {
-          "bitcoinCard": "بطاقة Blink Visa",
+          "bitcoinCard": "بطاقة Blink",
           "for": "لـ",
-          "maximalist": "أنصار البيتكوين"
+          "bitcoiners": "مستخدمي البيتكوين"
         },
         "buttonText": "متابعة"
       },
       "CardDetails": {
-        "title": "مزايا إضافية",
+        "title": "ما الذي يتضمنه",
         "features": {
-          "accountManager": "مدير حساب مخصص",
-          "support": "دعم ذو أولوية",
-          "onchainDeposits": "استرداد 50% على رسوم المعاملات",
-          "circularEconomies": "100$ للاقتصادات الدائرية"
+          "card": {
+            "title": "بطاقة Blink",
+            "subtitle": "بطاقة Visa الخاصة بك، جاهزة اليوم"
+          },
+          "accountManager": {
+            "title": "مدير حساب شخصي",
+            "subtitle": "ودعم ذو أولوية"
+          },
+          "onOffRamping": "إدخال الأموال وإخراجها"
         },
-        "andMore": "... والمزيد قادم في 2026",
+        "availableIn": "خلال {months} شهرًا",
+        "footnote": "ستتوفر بعض الميزات خلال {months} شهرًا. البطاقة جاهزة اليوم.",
         "buttonText": "متابعة"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "مرحباً بك على متن",
-          "subtitle": "إلى Blink الخاصة",
+          "subtitle": "إلى Blink Orange",
           "paragraphs": {
-            "body1": "فكر فيك شخص ما واقترح أن ندعوك إلى Blink الخاصة. ربما لأنك بيتكويني رائع.",
-            "body2": "هدفنا لعام 2026 هو ملء البرنامج بالكثير من المزايا بحيث سيكون من الواضح التجديد في العام القادم."
+            "body1": "فكر فيك شخص ما واقترح أن ندعوك إلى Blink Orange. ربما لأنك بيتكويني رائع.",
+            "body2": "Blink Orange هي المستوى الأول من عضوية Blink لمستخدمي البيتكوين، بالدعوة فقط. بطاقة Blink ومدير حسابك الشخصي هما من أولى الخدمات التي نقدمها — والباقي نبنيه حتى عام 2027."
           }
         },
         "buttonText": "هيا بنا"
-      },
-      "LoadingCard": {
-        "title": "نعمل على بطاقتك",
-        "subtitle": "سنبلغك عندما تكون جاهزة",
-        "codingBackend": "...نبرمج الخلفية",
-        "buttonText": "رائع"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "المهنة",
-            "placeholder": "اختر مهنتك"
+            "placeholder": "اختر"
           },
           "annualSalaryRange": {
             "label": "الراتب السنوي",
-            "placeholder": "اختر نطاق راتبك"
+            "placeholder": "اختر الراتب"
           },
           "accountPurpose": {
             "label": "غرض الحساب",
@@ -3800,7 +3871,6 @@
             "placeholder": "اختر نطاق إنفاقك"
           }
         },
-        "buttonText": "تقديم الطلب",
         "select": "اختر"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": "، و",
           "cardTermsLinkText": "شروط بطاقة Blink"
         },
-        "certifyAccuracy": "أُقر بأن المعلومات التي قدمتها دقيقة وأنني سألتزم بجميع القواعد والمتطلبات المتعلقة ببطاقة Blink Visa الخاصة بي",
-        "acknowledgeSolicitation": "أُقر بأن التقدم بطلب للحصول على بطاقة Blink Visa لا يشكل التماسًا غير مصرح به"
+        "certifyAccuracy": "أُقر بأن المعلومات التي قدمتها دقيقة وأنني سألتزم بجميع القواعد والمتطلبات المتعلقة ببطاقة Blink الخاصة بي",
+        "acknowledgeSolicitation": "أُقر بأن التقدم بطلب للحصول على بطاقة Blink لا يشكل التماسًا غير مصرح به"
       },
       "CardPreapproved": {
-        "title": "لقد تمت الموافقة المسبقة على بطاقة Blink Visa الخاصة بك!",
+        "title": "بطاقة Blink الخاصة بك جاهزة!",
+        "subtitle": "يمكنك الآن تفعيل بطاقتك والبدء في استخدامها",
         "buttonText": "إغلاق"
+      },
+      "CardDeclined": {
+        "title": "لم نتمكن من الموافقة على طلب بطاقتك",
+        "subtitle": "سيتواصل معك مدير حسابك."
       },
       "CardProcessing": {
         "title": "جارٍ معالجة طلبك",
-        "subtitle": "سنُعلمك بمجرد أن نكون جاهزين",
-        "buttonText": "إغلاق"
+        "subtitle": "قد يستغرق هذا ما يصل إلى دقيقة"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "رحّل الآن إلى حساب غير حافظ",
       "body": "لم يعد بإمكانك استقبال الأموال في حسابك الحافظ. أوقفت Blink خدمة الحفظ في منطقتك وسيتم تعطيل هذا الحساب بحلول نهاية {date}.\n\nرحّل الآن إلى حساب غير حافظ.",
+      "bodyLevelZero": "لم يعد بإمكانك استقبال الأموال في هذا الحساب التجريبي. تُغلق Blink الحسابات التجريبية وسيتم تعطيل هذا الحساب بحلول نهاية {date}.\n\nرحّل الآن إلى حساب غير حافظ.",
       "migrateCta": "رحّل الآن"
     },
     "reminderBulletin": {
       "title": "مهم",
       "body": "انتقل إلى حساب غير حافظ عبر الترحيل الموجّه، أو اسحب أموالك، قبل {date}. يتوقف الاستلام في {receiveStopsDate}.",
+      "bodySingleDate": "انتقل إلى حساب غير حافظ عبر الترحيل الموجّه، أو اسحب أموالك، قبل {date} — كل شيء ينتقل ببضع نقرات.",
+      "bodyLevelZero": "انتقل إلى حساب غير حافظ عبر الترحيل الموجّه، أو اسحب أموالك، قبل {date}.",
       "bodyReceiveDisabled": "توقف الاستلام. انتقل إلى حساب غير حافظ عبر الترحيل الموجّه، أو اسحب أموالك، قبل {date}.",
       "migrateCta": "رحّل"
     },
     "offboardBulletin": {
       "title": "مهم",
-      "body": "حسابك مُسجَّل في منطقة لا يمكننا تقديم الحسابات فيها. اسحب أموالك قبل 31 أغسطس. يتوقف الاستلام في 10 أغسطس."
+      "bodyTwoDates": "لا يمكن لـ Blink تقديم حسابات حافظة في منطقتك. اسحب أموالك قبل {date} — دون أي رسوم من Blink. يتوقف الاستلام في {receiveStopsDate}. إذا كنت تعتقد أن حسابك تأثر عن طريق الخطأ، يمكنك التحقق من مكان إقامتك الحالي في التطبيق.",
+      "bodySingleDate": "لا يمكن لـ Blink تقديم حسابات حافظة في منطقتك. اسحب أموالك قبل {date} — دون أي رسوم من Blink. إذا كنت تعتقد أن حسابك تأثر عن طريق الخطأ، يمكنك التحقق من مكان إقامتك الحالي في التطبيق.",
+      "bodyReceiveOff": "لا يمكن لـ Blink تقديم حسابات حافظة في منطقتك. اسحب أموالك قبل {date} — دون أي رسوم من Blink. الاستلام متوقف. إذا كنت تعتقد أن حسابك تأثر عن طريق الخطأ، يمكنك التحقق من مكان إقامتك الحالي في التطبيق."
     },
     "dollarBalanceModal": {
       "title": "لا يمكننا ترحيل رصيدك بالدولار",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "حدث خطأ ما أثناء استئناف ترحيلك. يرجى البدء من جديد.",
     "migrationRequiredBody": "حان الوقت لترحيل حسابك الحافظ إلى حساب غير حافظ.",
     "migrationRequiredForcedBody": "حان الوقت لترحيل حسابك الحافظ إلى حساب غير حافظ. هذا مطلوب لأسباب تنظيمية.\n\nلا داعي للقلق، سيكون الوضع غير الحفظي أفضل لك على المدى الطويل.",
+    "migrationRequiredForcedBodyLevelZero": "تُغلق Blink الحسابات التجريبية. انقل رصيدك إلى حساب غير حافظ. لا يستغرق الأمر سوى بضع نقرات.",
     "migrationGateTitle": "الحساب غير متاح",
     "migrationGateBody": "لأسباب تنظيمية لا يمكننا توفير حسابات حفظية في منطقتك. حوّل أموالك إلى حساب غير حفظي مع Blink باتباع الخطوات التالية أو تواصل معنا على <link>{email}</link>",
+    "migrationGateBodyLevelZero": "تم إغلاق الحسابات التجريبية. رصيدك في أمان. انقله إلى حساب غير حافظ باتباع الخطوات التالية، مجانًا ودون أي مهلة زمنية، أو تواصل معنا على <link>{email}</link>",
     "bitcoinBalance": "رصيد البيتكوين",
     "dollarBalance": "رصيد الدولار",
     "moveToNonCustodial": "الانتقال إلى غير حفظي",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "تعذّرت القراءة من الحافظة. يرجى إدخال عبارة النسخ الاحتياطي يدويًا.",
     "enterWord": "كلمة",
     "invalidMnemonic": "عبارة نسخ احتياطي غير صحيحة. يرجى التحقق من صحة ترتيب الكلمات.",
+    "invalidPhrase": "عبارة نسخ احتياطي غير صحيحة. يرجى التحقق من صحة ترتيب الكلمات. تواصل مع <link>الدعم</link> إذا استمرت المشكلة.",
+    "invalidWord": "كلمة غير صالحة، يرجى التحقق من الإملاء",
     "restoring": "جاري استعادة محفظتك...",
     "restoreSuccess": "تمت استعادة المحفظة بنجاح",
     "restoreFailed": "فشل في استعادة المحفظة. يرجى المحاولة مرة أخرى.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "المبلغ أقل من الحد الأدنى المطلوب لهذه الدفعة. حاول بمبلغ أكبر.",
     "networkError": "مشكلة في اتصال الشبكة. تحقق من اتصالك وحاول مرة أخرى.",
     "invalidInput": "تبدو تفاصيل الدفع غير صالحة. يرجى المراجعة والمحاولة مرة أخرى.",
-    "generic": "تعذر إكمال الدفع. حاول مرة أخرى بعد لحظة، أو استخدم مبلغًا أصغر."
+    "generic": "تعذر إكمال الدفع. حاول مرة أخرى بعد لحظة، أو استخدم مبلغًا أصغر.",
+    "outcomeUnknown": "ربما تمت هذه الدفعة بالفعل. تحقق من سجل معاملاتك قبل إرسالها مرة أخرى.",
+    "earlierConversionPending": "لا يزال تحويلك السابق قيد التأكيد. حاول مرة أخرى بعد بضع دقائق.",
+    "earlierPaymentFound": "تمت دفعتك السابقة إلى هذه الوجهة بالفعل، بمبلغ مختلف. تحقق منها قبل الإرسال مرة أخرى.",
+    "earlierConversionFound": "تم التحويل السابق بالفعل، بمبلغ مختلف. تحقق منه في سجل معاملاتك قبل التحويل مرة أخرى.",
+    "convertedMeanwhile": "تم للتو تحويل بمبلغ قريب من هذا المبلغ. تحقق من رصيدك قبل تأكيد هذا التحويل مرة أخرى."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "تم إنشاء هذا الحساب على {network}. بدّل إلى {network} لاستخدامه."

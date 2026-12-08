@@ -1,8 +1,13 @@
 import React from "react"
-import { Text as RNText, View } from "react-native"
-import { render } from "@testing-library/react-native"
+import { StyleSheet, Text as RNText, View } from "react-native"
+import { ReactTestInstance } from "react-test-renderer"
+import { render, screen } from "@testing-library/react-native"
 
-import { InfoSection } from "@app/components/card-screen/info-section"
+import { InfoRow } from "@app/components/card-screen/info-row"
+import {
+  INFO_SECTION_OUTLINE_TEST_ID,
+  InfoSection,
+} from "@app/components/card-screen/info-section"
 
 jest.mock("@rn-vui/themed", () => ({
   Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
@@ -18,7 +23,15 @@ jest.mock("@rn-vui/themed", () => ({
   makeStyles: () => () => ({
     container: {},
     title: {},
-    card: {},
+    card: { backgroundColor: "#F5F5F5", padding: 14 },
+    outline: {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      borderWidth: 1,
+    },
   }),
 }))
 
@@ -54,6 +67,16 @@ describe("InfoSection", () => {
       const { toJSON } = render(<InfoSection {...defaultProps} />)
 
       expect(toJSON()).toBeTruthy()
+    })
+
+    /** Send's review card stands on its own, untitled as drawn (blink-wip#2354). */
+    it("draws no title row without a title", () => {
+      const { title: _title, ...untitled } = defaultProps
+      render(<InfoSection {...untitled} />)
+
+      expect(
+        screen.UNSAFE_getAllByType(RNText).map((text) => text.props.children),
+      ).toEqual(["Amount", "-$12.50", "Time", "Jan 30, 10:58 AM"])
     })
 
     it("displays the section title", () => {
@@ -248,6 +271,68 @@ describe("InfoSection", () => {
       )
 
       expect(getByTestId("value-Empty").props.children).toBe("")
+    })
+  })
+
+  /** The card is the one View carrying the card padding in the style mock. */
+  const cardStyle = (views: ReactTestInstance[]) =>
+    views
+      .map((view) => StyleSheet.flatten(view.props.style))
+      .find((style) => style?.padding === 14)
+
+  describe("outline", () => {
+    it("draws no outline without an outlineColor", () => {
+      const { queryByTestId } = render(<InfoSection {...defaultProps} />)
+
+      expect(queryByTestId(INFO_SECTION_OUTLINE_TEST_ID)).toBeNull()
+    })
+
+    it("draws the outline in the given colour", () => {
+      const { getByTestId } = render(
+        <InfoSection {...defaultProps} outlineColor="#DC2626" />,
+      )
+
+      const outline = StyleSheet.flatten(
+        getByTestId(INFO_SECTION_OUTLINE_TEST_ID).props.style,
+      )
+      expect(outline.borderColor).toBe("#DC2626")
+      expect(outline.borderWidth).toBe(1)
+    })
+
+    /** Drawn over the card rather than as its border, so the rows don't move when an error
+     *  outlines the card. */
+    it("overlays the card instead of bordering it, so the rows keep their place", () => {
+      const { getByTestId } = render(
+        <InfoSection {...defaultProps} outlineColor="#DC2626" />,
+      )
+
+      const outline = getByTestId(INFO_SECTION_OUTLINE_TEST_ID)
+      expect(StyleSheet.flatten(outline.props.style).position).toBe("absolute")
+      expect(outline.props.pointerEvents).toBe("none")
+      expect(cardStyle(screen.UNSAFE_getAllByType(View))?.borderWidth).toBeUndefined()
+    })
+  })
+
+  /** Send review asks for caption labels; every other section keeps the rows' own. */
+  describe("label style", () => {
+    const rowProps = () => screen.UNSAFE_getAllByType(InfoRow).map((row) => row.props)
+
+    it("hands every row a regular label in the colour given", () => {
+      render(<InfoSection {...defaultProps} isLabelRegular labelColor="#E9E8E8" />)
+
+      expect(rowProps()).toEqual([
+        expect.objectContaining({ isLabelRegular: true, labelColor: "#E9E8E8" }),
+        expect.objectContaining({ isLabelRegular: true, labelColor: "#E9E8E8" }),
+      ])
+    })
+
+    it("leaves the rows' own label style by default", () => {
+      render(<InfoSection {...defaultProps} />)
+
+      for (const props of rowProps()) {
+        expect(props.isLabelRegular).toBeUndefined()
+        expect(props.labelColor).toBeUndefined()
+      }
     })
   })
 })

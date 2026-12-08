@@ -1,10 +1,12 @@
-import React from "react"
+import React, { useState } from "react"
 import { Platform, View } from "react-native"
-import { HeaderBackButton } from "@react-navigation/elements"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { HeaderBackButton, HeaderHeightContext } from "@react-navigation/elements"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackHeaderBackProps } from "@react-navigation/native-stack"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
+import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 
 import { headerIconTouchArea } from "../header-no-glass"
@@ -56,7 +58,8 @@ type HeaderBackButtonWithThemeProps = React.ComponentProps<typeof HeaderBackButt
   onBack?: () => void
 }
 
-const HeaderBackButtonWithTheme = ({
+/** Also rendered inside a headerless screen that draws its own header row (send review). */
+export const HeaderBackButtonWithTheme = ({
   onBack,
   ...props
 }: HeaderBackButtonWithThemeProps): React.ReactNode => {
@@ -69,6 +72,11 @@ const HeaderBackButtonWithTheme = ({
   return (
     <HeaderBackButton
       {...props}
+      // HeaderBackButton hands its tint to the icon even when it is undefined, which
+      // overrides the icon's theme default and leaves the raw black glyph: invisible on a
+      // dark background. The native header passes headerTintColor; a bare render must not
+      // depend on that.
+      tintColor={props.tintColor ?? colors.textOnBackground}
       onPress={handleBack}
       pressColor={colors.surfaceInteractive}
       pressOpacity={1}
@@ -115,6 +123,82 @@ export const defaultHeaderBack = headerBackControl()
  *  shows the platform's own back arrow, which pops the screen natively. */
 export const suppressedHeaderBack = headerBackControl({ canGoBack: false })
 
+/** The native header's height on a phone in portrait, under the status bar, and its
+ *  leading inset (the toolbar's 16 on Android, the navigation bar's 8 on iOS). Read per
+ *  call for the same reason the styles below read the platform per render. */
+const nativeHeaderRowHeight = (): number => (Platform.OS === "android" ? 56 : 44)
+const nativeHeaderLeadingInset = (): number => (Platform.OS === "android" ? 16 : 8)
+
+/**
+ * How far in from the safe area's leading edge the back control reaches, for content that
+ * shares the header's band and has to keep clear of it. Counted from the same edge as the
+ * screen's content, which sits inside the side insets too (a display cutout or the
+ * navigation bar on a phone turned on its side). Measured, since iOS draws the back label
+ * beside the arrow and its length follows the language. 0 outside an overlay.
+ */
+export const HeaderBackExtentContext = React.createContext(0)
+
+/**
+ * Stands in for the default header on a headerless route whose content rises into the
+ * header's band (the send amount step). A native header, transparent or not, takes every
+ * touch in its band, so content under it can't be pressed. Here only the arrow takes
+ * touches.
+ *
+ * The arrow is the default header's own control, given the props native-stack gives it,
+ * on a row of the native header's height and leading inset, so it sits exactly where the
+ * native one does. The row keeps inside the side insets as the screen's content does, so
+ * on a phone turned on its side the arrow stays clear of a cutout. It is drawn over whatever the route shows (the screen, its loading
+ * states, the offline notice), first in screen-reader order as the native header is, and
+ * it hands its height on through HeaderHeightContext as the native header does, and how
+ * far the control reaches through HeaderBackExtentContext.
+ */
+export const HeaderBackOverlay = ({
+  children,
+}: {
+  children: React.ReactNode
+}): React.ReactNode => {
+  const styles = useStyles()
+  const {
+    theme: { colors },
+  } = useTheme()
+  const { LL } = useI18nContext()
+  const { top, left, right } = useSafeAreaInsets()
+  const [backExtent, setBackExtent] = useState(0)
+  return (
+    <HeaderHeightContext.Provider value={top + nativeHeaderRowHeight()}>
+      <HeaderBackExtentContext.Provider value={backExtent}>
+        <View style={styles.overlayContainer}>
+          <View
+            style={[
+              styles.overlay,
+              { paddingTop: top, paddingLeft: left, paddingRight: right },
+            ]}
+            pointerEvents="box-none"
+          >
+            <View style={styles.overlayRow} pointerEvents="box-none">
+              {/* Its width takes in the control's own margins, so the inset before it
+                  is all that is added to reach the far edge of its touch box. */}
+              <View
+                pointerEvents="box-none"
+                onLayout={({ nativeEvent: { layout } }) =>
+                  setBackExtent(nativeHeaderLeadingInset() + layout.width)
+                }
+              >
+                {defaultHeaderBack({
+                  tintColor: colors.textOnBackground,
+                  canGoBack: true,
+                  label: LL.common.back(),
+                })}
+              </View>
+            </View>
+          </View>
+          {children}
+        </View>
+      </HeaderBackExtentContext.Provider>
+    </HeaderHeightContext.Provider>
+  )
+}
+
 /** The platform check sits inside the factory rather than in a module constant so the
  *  spec can vary `Platform.OS` per case without re-importing the module. makeStyles
  *  memoizes per hook instance, so a fresh render always re-reads it. */
@@ -125,6 +209,24 @@ const useStyles = makeStyles(() => {
   return {
     container: {
       opacity: 0,
+    },
+    overlayContainer: {
+      flex: 1,
+    },
+    /** Over the route's content, which it is rendered before. */
+    overlay: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 1,
+    },
+    /** The native header's row. */
+    overlayRow: {
+      height: nativeHeaderRowHeight(),
+      flexDirection: "row",
+      alignItems: "center",
+      paddingStart: nativeHeaderLeadingInset(),
     },
     backButton: {
       marginLeft: backButtonInsetCorrection,

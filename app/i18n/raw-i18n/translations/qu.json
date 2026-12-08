@@ -2354,15 +2354,57 @@
     "title": "Kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi",
     "totalLabel": "Suma:",
     "totalExceed": "Kaniyta rikuyta munanpi, kaniyta rikuyta munanpi ch'usaq kayniyta rikuy munanpi kawsayniyta qillqata sutichinaqinmi. Chaynamanta kaniyta rikuyta munanpi, {balance: string} kawsayniyta qillqata sutichinaqinmi ch'usaq kayniyta rikuy munanpi ch'usaqta munanpi kawsayniyta qillqata sutichinaqinmi.",
+    "feeExceedsAmount": "Llika qullqi chaninqa kachasqayki suma nisqamanta aswan hatunmi",
     "maxFeeSelected": "Chaynamanta kaniyta rikuyta munanpi, kaniyta rikuyta munanpi ch'usaq kayniyta rikuy munanpi kawsayniyta qillqata sutichinaqinmi. Kaniytaikuyta munanpi kawsayniyta qillqata sutichinaqinmi chaypi ch'usaq kayniyta rikuy munanpi ch'usaqta munanpi kawsayniyta qillqata sutichinaqinmi.",
     "invoiceAlreadyPaid": "Kay facturata pagasqañam",
     "somethingWentWrong": "Imapas mana allinchu kasqa",
+    "priceUpdated": "Chanin tikrakurqan, chaymi yupaykuna musuqchasqa. Manaraq kachaspa qhaway.",
+    "priceMovedTitle": "Chanin tikrarqan",
+    "priceMovedBody": "Chanin tikrarqan, chayrayku mana imapas kachasqachu. Musuq qullqita qhaway hinaspa wakmanta llunk'uy.",
+    "priceMovedAction": "Musuq qullqita qhaway",
+    "unpaidConversionTitle": "Qullqi kachayqa mana atikurqanchu",
+    "unpaidConversionBody": "Mana imapas kachasqachu. Dolarniykiqa kunan bitcoinmi Bitcoin billeteraykipi.",
+    "unpaidConversionConvertingBackBody": "Mana imapas kachasqachu. Dolarniykiqa kutichisqam kachkan, huk iskay centavos pisiyuq.",
+    "convertToDollars": "Dolarman tikray",
+    "balanceUpdated": "Yupayqa tikrakurqan pagu wakmanta yupasqa kaptin.",
+    "feeUpdated": "Pagu tikrakurqan, chaymi yupaykuna musuqchasqa.",
+    "sendAllKeepsMoving": "Qullqiyki tikrakuspallam karqan, chaymi mana imapas kachasqachu. Huk ratumanta yapamanta ruray.",
+    "sendAllFeeChanged": "Pagu tikrakurqan, chaymi mana imapas kachasqachu. Huk ratumanta yapamanta ruray.",
+    "sendAllUnavailable": "Llapa qullqiykita kachayqa manam kunan kanchu. Aswanpas huk yupayta qillqay.",
+    "sendAllAddressCantReceive": "Kay tinkunaqa manam llapa qullqiykita chaskiyta atinchu. Aswan pisi yupayta qillqay.",
+    "sendAllAddressMaximum": "Kay tinkunaqa manam llapa qullqiykita chaskiyta atinchu. {maxAmount: string} kamallam chaskin.",
+    "sendAllBelowMinimum": "Pagu qhepaman, kachanaykipaq puchuq yupayqa kay tinkunap aswan pisi {minAmount: string} yupayninmanta urallanmi.",
+    "sendAllBalanceTooLow": "Qullqiykiqa ancha pisim pagupaq.",
     "paymentAlreadyAttempted": "Pagota ruwasqaña kanku.\n\nWatiqmanta kay pagota apachiyta munaspaykiqa, qallarimanta qallariy.",
-    "slideToConfirm": "Aysay chiqapchanapaq",
+    "paymentMayStillLand": "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
     "slideConfirming": "Chiqapchashanku...",
+    "slideToSend": "Aysay kachanapaq",
+    "calculatingFee": "Chiqanakuyta yupashan…",
+    "sendProgress": {
+      "reviewing": "Qhawashan",
+      "signing": "Silq'ushan",
+      "findingRoute": "Ñanta maskhashan",
+      "broadcasting": "Willashan",
+      "checkingDelivery": "Chayasqanta qhawashan",
+      "almostThere": "Yaqañam",
+      "anyTimeNow": "Kunanpacha",
+      "hangTight": "Suyakuy",
+      "stillOnItsWay": "Ñanpiraqmi"
+    },
     "copiedDestination": "Mayman rinanta clipboard nisqaman churasqa",
-    "lightningRecommended": "¡Hatun comisión! Lightning nisqata yuyaychayku.",
-    "usdRemainderSweep": "Puchurqan {remaining: string} ({remainingSats: string}) Bitcoin-man tikrachisqa kanqa. USD pisi: {minimum: string}."
+    "lightningRecommended": "Hatun comisión. Lightning nisqata yuyaychayku.",
+    "sending": "Apachishaspa",
+    "sent": "Kachasqa",
+    "receipt": "Chaskisqa qillqa",
+    "sentAnnouncement": "Kachasqa, {amount: string}",
+    "fromBalance": "Saldomanta",
+    "details": "Detalles",
+    "changeAmount": "Sumata tikray",
+    "tryAgain": "Try again",
+    "home": "Ayllu",
+    "dustSweepSheetTitle": "Before you send",
+    "usdRemainderSweep": "Puchurqan {remaining: string} ({remainingSats: string}) Bitcoin-man tikrachisqa kanqa. USD pisi: {minimum: string}.",
+    "sendAnyway": "Willakuyniyta qhawarqanim, chaypas kachay"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "{bankName: string} kaniyta yachanakuyta sutichinaqinmi, {bankName: string} kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Direccionqa allinpunichá. Pisi pachamanta yapamanta ruray, icha chaskiqmanta LN invoice utaq BTC direccion mañakuy.",
     "selfPaymentError": "{lnAddress: string} kaniyta rikuyta munanpi, kawsayniyta qillqata sutichinaqinmi {bankName: string} kaniyta rikuyta munanpi.",
     "selfPaymentAdvice": "Ñuqaqa kaniyta rikuyta munanpi, ñuqaqa kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi kaniyta yachanakuyta sutichinaqinmi, invoice, LN kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi BTC kaniyta rikuyta munanpi yachanakuyta sutichqinmi.",
+    "ownOnchainAddress": "Kayqa kikiykipa billeteraykiq direccionninmi. Manam on-chain qullqita kikiykiman apachiyta atinkichu.",
     "lnAddressError": "Chaynamanta kaniyta rikuyta munanpi, Lightning kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi impuyta. Ñuqaqa kaniyta rikuyta munanpi kayniyta qillqata sutichinaqinmi, chaynamanta kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi kaniyta rikuchiy.",
     "lnurlServiceError": "Kay kodigota mana llamk'apuyta atirqanikuchu. Ichapas pacharqun, otaq servicio pisi pachalla mana kanchu.",
     "lnAddressAdvice": "Kaniyta yachanakuyta sutichinaqinmi k'anchaypi yachanakuyta sutichqinmi, invoice kaniyta rikuyta munanpi kawsayniyta qillqata sutichinaqinmi BTC kaniyta rikuyta munanpi yachanakuyta sutichqinmi.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Ruwaynin mempool nisqaman apachisqa kanan kachkan",
     "amount": "Suma",
-    "amountExceed": "Mana kaniyta rikuchiy {balance: string}",
+    "addAmount": "Suma yapay",
+    "slideToSelectAmount": "Aysay suma akllanapaq",
+    "lowFunds": "Mana kaniyuqchu",
+    "amountExceed": "Kaqlla qullqi atipan",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
+    "amountExceedsLimitUpgrade": "Qullqiqa sapa p'unchaw puchuq limitykita {limit: string} llallin. Limitykita yapanaykipaq, <link>Wiñachiy</link>",
+    "amountExceedsLimitSupport": "Qullqiqa sapa p'unchaw puchuq limitykita {limit: string} llallin. Limitykita yapanaykipaq, <link>Yanapaqwan rimanakuy</link>",
+    "exceedsDailyLimit": "Sapa p'unchaw limitykita llallin",
+    "amountMaximum": "Aswan hatun: {maxAmount: string}",
+    "amountMinimum": "Aswan aslla: {minAmount: string}",
+    "errorLineHint": "Imakunachus kasqanta rikuchin",
+    "limitsUnavailable": "We couldn't check your daily limit. Try again in a moment.",
+    "problemSheetTitle": "A small problem",
+    "changeDestination": "Maymanta tikray",
+    "recipientUnreachableTitle": "Couldn't reach the recipient",
+    "recipientWrongAmountTitle": "Recipient sent the wrong amount",
     "upgradeAccountToIncreaseLimit": "Upgrade your account to increase your limit",
     "amountIsRequired": "Kawsayniy kiti kaniyta rikuchiy",
     "cost": "Kawsayniyta qillqata sutichinaqinmi",
@@ -2425,13 +2482,15 @@
     "title": "Bitcoin kawsayniyta qillqata sutichinaqinmi kaniyta rikuchiy",
     "failedToFetchLnurlInvoice": "Lnurl kawsayniyta qillqata sutichinaqinmi chimpuyta mana kaniyta rikuchiy.",
     "lnurlInvoiceIncorrectAmount": "Lnurl serverpi kawsayniyta qillqata sutichqinmi, ñuqaqa ch'usaqiy kawsayniyta qillqata sutichinaqinmi kaniyta rikuyta munanpi, chaynamanta k'anchaypi mana kaniyta rikuchiy.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "¡Hatun comisión willakuy!",
-      "content": "Comisiónniyki apachisqa yupaymanta 50% aswan hatunmi. ¿Chiqaptachu qatipayta munankí?\n\nComisionkunata pisiyachinapaq, chaskiqta Lightning nisqapi chaskikunanta mañay",
-      "confirmButton": "100% seguro kashani"
+      "body": "Comisiónniyki 25% nisqamanta aswanmi kachasqayki qullqimanta. ¿Chiqachu purichiyta munanki?",
+      "cancelPayment": "Pagota t'akuy",
+      "acceptFee": "Comisiónta chaskiy"
     },
     "copiedDestination": "Mayman rinanta clipboard nisqaman churasqa",
-    "pendingPayment": "Pagota apachisqaña, ichaqa manaraq chiqapchasqachu.\n\nPagoqa mana chiqapchakuyta atinmanchu, chaypiqa qullqiqa cuentaykiman kutinqa.",
+    "pendingTitle": "Transacción suyachkan",
+    "pendingBody": "Huk ratuta suyay, qayllaqa tukukunqam.",
     "copySuccessMessage": "Allin willakuyta clipboard nisqaman churay",
     "openSuccessUrl": "Allin URL nisqata navegador kichaypi kichay",
     "copySecretMessage": "Pakasqa willakuyta clipboard nisqaman churay",
@@ -2453,10 +2512,11 @@
     "slow": "Pisi chaniyuq",
     "recommended": "Allin",
     "walletOffline": "Qullqi wasi offline kachkan. Ama hina t'inkisqaykita qhaway hinaspa wakmanta ñit'iy.",
-    "sdkInsufficientFunds": "Mana kaniyuqchu kay ruwaykunapaq.",
-    "sdkAmountTooLow": "Yupayqa pisillam on-chain ruwaykunapaq.",
+    "sdkInsufficientFunds": "Mana aypaq qullqi",
+    "sdkAmountTooLow": "Pisillam on-chain-paq",
     "sdkNetworkError": "Llika pantay. Tinkisqaykita qhaway hinaspa watiqmanta ruway.",
-    "sdkGenericError": "Mana chaninchayta atinichu. Huk yupaywan watiqmanta ruway."
+    "sdkGenericError": "Mana chaninchayta atinichu. Huk yupaywan watiqmanta ruway.",
+    "onchainSelfPayment": "Kayqa kikiykipa billeteraykiq direccionninmi. Manam on-chain qullqita kikiykiman apachiyta atinkichu."
   },
   "SettingsScreen": {
     "createAddress": "Lightning tinkunata ruray",
@@ -2536,7 +2596,23 @@
         "title": "Chanin tikrakuykuna",
         "description": "Bitcoin chaninmanta willanakuykuna."
       }
-    }
+    },
+    "splashGroup": "Haywarisqa qullqi pantalla",
+    "incomingTransactionSplash": "Pantallata rikuchiy",
+    "splashMinimum": "Asllaqa chanin (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Chaskirqanki",
+    "pendingOnchain": "Onchain kanqaqmi",
+    "note": "Willay",
+    "dontShowAgain": "Ama kayta yapamanta rikuchiychu",
+    "details": "Willakuykuna",
+    "announcement": "{amount} chaskirqanki",
+    "tapToShow": "Ñit'iy rikunaykipaq",
+    "announcementHidden": "Qullqi chaskisqa",
+    "announcementPending": "Onchain kanqaqmi, {amount}",
+    "toastOn": "Pantalla kichasqa",
+    "toastOff": "Pantalla wichqasqa"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Cuentaykipi $5 aswan qullqi kachkan",
@@ -2758,6 +2834,7 @@
     "title": "Set {bankName: string} address",
     "mainTitle": "Lightning tinkunata akllay",
     "setLightningAddress": "Lightning tinkunata churay",
+    "addressSet": "Lightning tinkunata churasqa",
     "Errors": {
       "tooShort": "Address must be at least 3 characters long",
       "tooLong": "Address must be at most 50 characters long",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "To confirm your email address, enter the code we just sent you on {email: string}",
+    "emailVerified": "Email chiqaqchasqa",
     "success": "Email {email: string} confirmed successfully"
   },
   "EmailLoginInitiateScreen": {
@@ -2950,7 +3028,7 @@
     "fee": "chiqanakuy",
     "Fee": "Chiqanakuy",
     "fees": "Chiqanakuy",
-    "feeError": "Chaynamanta kaniyta rikuyta munanpi, ch'usaq kayniyta rikuyta munanpi ch'usaqta munanpi kawsayniyta qillqata sutichinaqin.",
+    "feeError": "Manam comisionta yupayta atikunchu",
     "firstName": "Hanay sutiyuq",
     "from": "Kayman",
     "hour": "P'unchaw",
@@ -2972,6 +3050,7 @@
     "note": "Willana",
     "notification": "Willanakuy",
     "ok": "Ay",
+    "okay": "Ay",
     "or": "or",
     "openWallet": "Qipi qillqayniy",
     "onchain": "Onchain",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Set amount"
   },
+  "Accessibility": {
+    "deleteKey": "Pichay",
+    "swapCurrencyHint": "Chaninta qillqanaykipaq qullqita tikran",
+    "switchToWallet": "{wallet: string}-man tikray",
+    "copy": "Kopiay",
+    "balanceHidden": "Puchuq qullqi pakasqa",
+    "revealBalanceHint": "Kay pantallapi puchuq qullqiykita rikuchin"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Kaypiyta yachayninta munanichu, hamut'a kachun {os: string} app qallarichkanmi, versiyonqa {version: string} nisqan.",
     "versionNotSupported": "Kay warmi versiónqa kanmanmi kaypiyta munanki",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Aún no hay transacciones",
       "addFunds": "Agregar fondos",
       "transactionsTitle": "Transacciones",
-      "title": "Tarjeta Visa",
+      "title": "Blink tarjeta",
       "noCardAvailable": "Manan tarjetakuna kanchu",
       "cardNotUsable": "Kay tarjeta kunan mana atikunchu ruwakunapaq",
       "cardUpdateError": "Tarjetap kaynin mana hukchayta atinchu"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink tarjeta pagana lista",
-      "effectiveDate": "Julio 1, 2026 manta puriq",
+      "effectiveDate": "{date} manta puriq",
       "sections": {
         "cardFees": "Tarjeta paganakuna",
         "transactionFees": "Ranti-rantikuy paganakuna",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Watapaq pagana",
-          "subtitle": "Ñawpaq watapi mana pagana tarjeta qusqan p'unchawmanta",
-          "value": "{amount: string} / wata"
+          "subtitle": "Blink tarjetaqa mana watapaq paganayuqchu"
         },
         "cardReplacement": {
           "title": "Tarjeta rantipuy"
@@ -3283,13 +3369,9 @@
           "title": "Hawa suyu ranti-rantikuy pagana",
           "subtitle": "Sapa ranti-rantikuypi USD dolarmanta huk qullqipi churasqa"
         },
-        "maximumOverdraft": {
-          "title": "Aswan hatun sobregiro",
-          "subtitle": "7 p'unchawpi kutichina"
-        },
-        "lateRepaymentFee": {
-          "title": "Qhipaman kutichiy pagana",
-          "subtitle": "Cobrakun sichus sobregiro mana 7 p'unchawpi kutichisqachu"
+        "noOverdraft": {
+          "title": "Sobregiroqa mana saqillasqachu",
+          "value": "Mana kanchu"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Ranti-rantikuy BTC-ta USD-man tikrayta munaptin, tikray kunan pacha cambio precio-wan ruwakun, chaymi tikray costo-ta rikuchiq marga-ta churayta atin."
       },
       "feesUpdateNotice": {
-        "text": "Paganakunaqa mit'anmanta mit'anmanta musuqchakuyta atinku. Blink-qa 30 p'unchaw ñawpaqta willanqa ima pagana tikraypas ruwakunanpaq, kayman hina:",
+        "text": "Blink Orange nisqapa socio paganan, kanman chayqa, Blink-pam, manataq kay paganakuna listapichu. Tarjetapa paganankunaqa mit'anmanta mit'anmanta musuqchakuyta atinku, 30 p'unchaw ñawpaqta willaspa, kayman hina:",
         "linkText": "Tarjeta apaq rimanakuy"
       },
       "creditModeNotice": "Kredito ruway kunan mana purichkanchu. Sichus Kredito ruway purichisqa, chay interes precios, paganakuna, factura derechos willakuykuna qusqa kanqa ruway ñawpaqta.",
       "additionalDetails": {
         "title": "Paganakunamanta yapa willakuykuna",
-        "overdraft": {
-          "label": "Sobregiro",
-          "text": ". Wakin kutikunapi, huk ranti-rantikuy chaskisqa kanman tarjetayki qullqi ziro urapi urmananpaq. Aswan hatun sobregiro {maxOverdraft: string} kan. Sobregiro-ta 7 p'unchawpi kutichina tarjetayki qullqiman yapa qullqi apachispa."
-        },
         "foreignCurrency": {
           "label": "Hawa suyu qullqi",
           "text": ". Sichus hawa suyu qullqipi ranti-rantikuy ruwanki, tarjeta red-qa USD-man tikran kikin tikray procedimientos-wan. Ruway p'unchaw precio ranti-rantikuy p'unchawmanta huk kanman."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Tarjeta kamachiykuna",
       "privacyPolicy": "Tarjeta pakasqa kamachiy",
       "closeCardAccount": "Tarjeta kuntata wisqay",
-      "closeCardAccountDescription": "Visa tarjetaykita wiñaypaq wisqay",
+      "closeCardAccountDescription": "Blink tarjetaykita wiñaypaq wisqay",
       "addToAppleWallet": "Yapaykuy Apple Wallet nisqaman",
       "notificationToggleError": "Mana atikurqachu willanakuy churanakuykunata",
-      "closeCardWarning": "Kay ruwayqa wiñaypaqmi. Visa tarjetaykiqa chinkachisqa kanqa, manam kutichiyta atikunkichu.",
+      "closeCardWarning": "Kay ruwayqa wiñaypaqmi. Blink tarjetaykiqa chinkachisqa kanqa, manam kutichiyta atikunkichu.",
       "closeCardTypeClose": "Ama hina kaspa \"{close}\" nispa qillqay takyachinapaq",
       "closeCardClose": "wisq'ay",
       "closeCardFinalConfirmTitle": "Qhipa Takyachiy",
       "closeCardFinalConfirmMessage": "¿Chiqaqtachu tarjeta cuentaykita wisq'ayta munanki? Kayqa manam kutichiy atikun.",
       "closeCardPendingTransactions": "Suyachkaq ruwanakuna kapusunki. Ama hina kaspa suyay chaykunata tukurunankama tarjetaykita wisq'anaykipaq.",
-      "closeCardBalanceWarning": "Tarjetaykipi {balance} saldo kachkan. Ama hina kaspa qullqiykita hurquy wisq'anaykipaq. ¿Ñawpaqman riyta munankichu?",
+      "closeCardBalanceWarning": "Tarjetaykipi {balance} saldo kachkan. Ama hina kaspa qullqiykita hurquy wisq'anaykipaq.",
+      "closeCardBalanceUnknown": "Manam tarjetaykipa saldonta qhawayta atirqaykuchu. Ama hina kaspa, huk ratumanta wakmanta kallpachakuy.",
       "closeCardSuccessTitle": "Tarjeta Cuenta Wisq'asqa",
-      "closeCardSuccessSubtitle": "Visa tarjetaykiqa wiñaypaq wisq'asqa.",
+      "closeCardSuccessSubtitle": "Blink tarjetaykiqa wiñaypaq wisq'asqa.",
       "closeCardSuccessButton": "Qallariy panaman kutiy",
       "closeCardError": "Manam atikurqachu tarjeta cuentata wisq'ayta. Ama hina kaspa yanapakuqwan rimanakuy."
     },
@@ -3399,7 +3478,25 @@
       "time": "Pacha",
       "transactionId": "ID",
       "cardUsed": "Tarjeta llamkasqa",
+      "cardUsedValue": "Blink tarjeta •••• {lastFour}",
       "paymentMethod": "Pagay ñan",
+      "PaymentMethods": {
+        "contactless": "Mana llamiykuspa",
+        "chip": "Chip",
+        "swipe": "Kaartata qhatachispa",
+        "online": "Internetpi",
+        "other": "Huk"
+      },
+      "declineReason": "Mana chaskisqa kasqanpa imanasqan",
+      "DeclineReasons": {
+        "insufficientFunds": "Qullqi mana aypanchu",
+        "limitExceeded": "Kaartapa tukukuynin aypasqa",
+        "incorrectPin": "PIN mana allinchu",
+        "cardExpired": "Kaartapa pachan tukukun",
+        "cardLocked": "Kaarta chiriyachisqa",
+        "suspectedFraud": "Suwakuy hina rikhurin",
+        "other": "Kaartapa llikan mana chaskirqanchu"
+      },
       "merchantInformation": "Ranqhaq willakuy",
       "merchant": "Ranqhaq",
       "category": "Rikch'aq",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Kikinpa willakuyninkuna",
-      "blinkVisaCardholder": "Blink Visa tarjeta hap'iq",
+      "blinkCardholder": "Blink tarjeta hap'iq",
       "kycVerifiedInformation": "KYC taripasqa willakuykuna",
       "kycVerifiedDescription": "Sutiyki, paqarisqa p'unchayniyki hinaspa tiyanayki KYC ruwayninchikwan taripasqa. Willakuykunata kutichiy atinki KYC ruwayta kutichispan. Mana ari ninata quwayku.",
       "changeKycInformation": "KYC willakuykunata tikray",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Yapaykuy qullqi walitaman",
       "addYourCard": "Tarjetaykita yapaykuy",
-      "addYourCardDescription": "Blink Visa tarjetaykita yapaykuy qullqi walitaman utqaylla pagaypaq",
-      "addTo": "Yapaykuy",
-      "Benefits": {
-        "title": "Qullqi walitap allin kayninkunan",
-        "contactless": "Mana llamiyspa pagay waranqa waranqa cheqaspi",
-        "security": "Aswan allin waqaychay biometrico nisqawan",
-        "noPhysicalCard": "Mana tarjetaykita apanaykichu tiyan",
-        "worksLocked": "Llamkan telefonoyki wisqasqa kaptinpas"
-      }
+      "addYourCardDescription": "Blink tarjetaykita yapaykuy qullqi walitaman utqaylla pagaypaq",
+      "addTo": "Yapaykuy"
     },
     "CardStatus": {
-      "title": "Visa tarjeta",
+      "title": "Blink tarjeta",
       "CardApproved": {
         "title": "¡Kusikuyki!",
-        "subtitle": "Blink Visa tarjetayki qallarisqa.",
+        "subtitle": "Blink tarjetayki qallarisqa.",
         "buttonLabel": "Tarjeta físicata mañakuy",
         "buttonLabelDashboard": "Ñawpaq panqa"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Please ensure your address is accurate and complete.",
       "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
       "signatureRequired": "Signature may be required upon delivery",
-      "supportedRegions": "Address must be within supported shipping regions"
+      "supportedRegions": "Address must be within supported shipping regions",
+      "useKycAddress": "KYC tiyakuyta apachina tiyakuy hina llamk'achiy",
+      "kycAddress": "KYC tiyakuy",
+      "PrivacyTip": {
+        "title": "Pakasqa kawsaypaq yuyaychay",
+        "description": "Tarjetaqa kay tiyakuyman mana rikuchikuq sobreypi apachisqa kanqa. Aswan pakasqa kananpaq, wasiykimanta hukniray tiyakuyman apachiyta munawaq."
+      }
+    },
+    "Delivery": {
+      "courier": "Kuriyerwan apachiy",
+      "snailMail": "Postawan apachiy",
+      "snailMailUnavailable": "Mana iñiy atinachu, manam qunchikchu",
+      "businessDays": "{day1}-{day2} llamk'ana p'unchaykuna",
+      "free": "MANA QULLQI"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Akllay imaynapin apachimunki",
-        "subtitle": "Akllay mayk'aqpin musuq tarjetaykita chaskiyta munanki",
-        "standardDelivery": "Sapaq apachiy",
-        "expressDelivery": "Usqhay apachiy",
-        "businessDays": "{day1}-{day2} llamk'ay p'unchawkuna",
-        "free": "QHASILLA",
-        "shippingAddress": "Apachina dirección",
-        "useRegisteredAddress": "Qillqasqa direcciónta apachina dirección hina llamk'achiy",
-        "chooseDeliverySpeed": "Apachiyta ajllay"
+        "subtitle": "Akllay mayk'aqpin musuq tarjetaykita chaskiyta munanki"
       },
       "Confirm": {
         "title": "Mañakusqaykita qhaway",
@@ -3577,24 +3673,15 @@
         "delivery": "Apachiy",
         "submitRequest": "Mañakuyta apachiy",
         "importantInformation": "Allin yuyaykuna",
+        "samePin": "Musuq tarjetaykiqa kikin PIN-niyuqmi kanqa",
         "issueType": "Imarayku",
         "deliveryTime": "Apachiy pacha",
-        "shippingCost": "Apachiy chanin",
-        "DamagedInfo": {
-          "bullet1": "Kunan tarjetayki kawsaqlla kanqa musuq chayamunankama",
-          "bullet2": "Musuq tarjetayki musuq yupayniyuq kanqa",
-          "bullet3": "Waqlisqa tarjetaykita chinkachiy musuq chayamuptin"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Tarjetayki wichqasqa karqan qamta waqaychasunaykirayku",
-          "bullet2": "Musuq tarjetayki musuq yupayniyuq kanqa",
-          "bullet3": "Ñawpa tarjetayki wiñaypaq huchusqa kanqa"
-        }
+        "shippingCost": "Apachiy chanin"
       },
       "Status": {
         "title": "Musuq tarjetayki ñanpim kachkan!",
         "subtitle": "Blink tarjetaykipa apachiy kamachikuyqa kachisqañam.",
-        "buttonLabel": "Ñawpaq panqa"
+        "buttonLabel": "Ñawpaq panqaman kutiy"
       },
       "title": "Tarjetata tikray",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Tarjeta física mañakuy",
-        "subtitle": "Blink Visa tarjetaykiqa direcciónta apachisqa kanqa.",
-        "registeredAddress": "Qillqasqa dirección",
-        "useRegisteredAddress": "Qillqasqa direcciónta apachina dirección hina llamk'achiy",
-        "delivery": "Apachiy",
-        "standardDelivery": "Estándar apachiy",
-        "expressDelivery": "Express apachiy",
-        "businessDays": "{day1}-{day2} llamk'ana p'unchaykuna",
-        "free": "MANA QULLQI",
-        "deliveryInformation": "Apachiy willakuy",
-        "bullet1": "Email-manta qhawariy willakuyta chaskinki",
-        "bullet2": "Apachiykuchkanqa firmayta munachkanman",
-        "bullet3": "Tarjetaqa pakasqa envoltura-pi apachisqa kanqa",
-        "bullet4": "Chayamupataq tarjetaykita llamk'achiy",
-        "cardFeatures": "Tarjetap ruwasqankuna",
-        "feature1": "Mana llalliywan pagay teknuluxiya",
-        "feature2": "EMV chip aswan allin waqaychaypaq",
-        "feature3": "Magnetic stripe llapanwan chaskiypaq",
-        "feature4": "Sutiyki tarjeta patapi reliefe-wan",
-        "important": "Allin yuyaykuna"
+        "delivery": "Apachiy"
       },
       "Confirm": {
         "title": "Mañakuyta takyachiy",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Apachiy pacha",
         "shippingCost": "Apachiy chanin",
         "shippingAddress": "Apachina dirección",
-        "placeOrder": "Mañakuyta apachiy",
-        "important": "Allin yuyaykuna",
-        "bullet1": "Virtual tarjetayki kawsaqllam kanqa físico tarjetata suyaykuchkanki",
-        "bullet2": "Físico tarjetata chayamupataq llamk'achiyta munanki",
-        "bullet3": "Iskay tarjetakuna kikin yupayniyuqmi kanqa",
-        "bullet4": "Apachiy suti mana tikrayta atinchu rantiyta ruwasqamanta qhipaman"
+        "placeOrder": "Mañakuyta apachiy"
       },
       "errors": {
         "createFailed": "Mana atinichu tarjeta físicaykita mañayta. Ama hina kaspa, musuqmanta ruway."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Verificación",
       "CardSubscription": {
         "subscribeTitle": "Qillqakuy",
-        "paymentTitle": "Pagay",
         "acceptButton": "Chaskiy",
-        "payButton": "Ñawpaqman rispa Pagay",
-        "cardTitle": "Blink Sapalla",
+        "cardTitle": "Blink Orange",
+        "free": "Mana qullqiyuq",
+        "forNow": "kunanpaq",
         "perYear": "watanpi",
+        "freeBreakdown": {
+          "card": "Blink tarjeta",
+          "memberBenefits": "Huk ayllu allinkunakuna"
+        },
         "status": {
-          "label": "Kayninpi",
           "specialOfferLabel": "Sapaq ofrecimiento",
-          "paymentPending": "Pagay Suyachkan",
           "firstYearFree": "Ñawpaq wata qhasilla"
         },
         "renewalDate": {
           "label": "Musuqyachiy punchaw"
         },
-        "agreement": {
-          "text": "Ari nispa nisani",
-          "termsOfService": "Yanapay Kamachikuykuna",
-          "privacyPolicy": "Pakasqa Kamachikuy",
-          "cardholderAgreement": "Tarjeta Hap'iq Rimanakuy",
-          "and": "chaymanta"
-        },
         "feeSchedule": {
           "text": "Qhawarini hinaspa arinini",
           "linkText": "Blink Card qullqi tabla"
         },
-        "renew": "Yachani suscripciónníy {months: number} killapi automáticamente musuqchakunanta"
+        "renew": "Yachani suscripciónníy {months: number} killapi automáticamente musuqchakunanta",
+        "freeNotice": "Hamut'ani Blink Orange kunanpaq mana qullqiyuq kasqanta, qhipamanmi ayllu qullqi churakunman, ñawpaqta willaspa"
+      },
+      "CardVerifyIdentity": {
+        "title": "Pi kasqaykita chiqaqchay",
+        "description": "Blink tarjetaykita kawsachinapaq, tarjeta qukuqmi pi kasqaykita chiqaqchanan (KYC). Kaykunatam munanki:",
+        "requirements": {
+          "governmentId": "Gobiernopa qusqan DNI",
+          "selfie": "Selfie / kawsasqa kasqayki qhawarichiy",
+          "proofOfAddress": "Maypi tiyasqaykipa pruebaqnin",
+          "questions": "Wakin tapukuykuna qammanta"
+        },
+        "buttonText": "Ñawpaqman"
       },
       "CardIntroducing": {
         "title": "Riqsichispa",
         "cardInfo": {
-          "bitcoinCard": "Blink Visa tarjeta",
+          "bitcoinCard": "Blink tarjeta",
           "for": "kaqpaq",
-          "maximalist": "Bitcoin Maximalistakuna"
+          "bitcoiners": "Bitcoinerkuna"
         },
         "buttonText": "Ñawpaqman"
       },
       "CardDetails": {
-        "title": "Yapay allinkunakuna",
+        "title": "Ima kachkan",
         "features": {
-          "accountManager": "Sapaq kawaq akawuntapaq",
-          "support": "Ñawpaq yanapay",
-          "onchainDeposits": "50% kutichiy comisión transacciónmanta",
-          "circularEconomies": "$100 muyuq ekonomiyakunapaq"
+          "card": {
+            "title": "Blink tarjeta",
+            "subtitle": "Visa tarjetayki, kunan p'unchaw wakichisqa"
+          },
+          "accountManager": {
+            "title": "Sapan cuenta kamachiq",
+            "subtitle": "ñawpaq yanapaywan"
+          },
+          "onOffRamping": "Qullqi yaykuchiy hurquypas"
         },
-        "andMore": "... astawanraq 2026-pi hamushan",
+        "availableIn": "{months} killapi",
+        "footnote": "Wakin ruraykunaqa {months} killa ukhupi kanqa. Tarjetaqa kunan p'unchaw wakichisqa.",
         "buttonText": "Ñawpaqman"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Allin hamusqa",
-          "subtitle": "Blink Sapallaman",
+          "subtitle": "Blink Orangeman",
           "paragraphs": {
-            "body1": "Pipas qanpi yuyarqa chaymanta nirqa Blink Sapallaman waqyanaykuta. Ichapas huk allin Bitcoiner kasqaykirayku.",
-            "body2": "2026 watapaq munayninchisqa programata allin kaqkunawan huntachiymi, chayna hamuq watapi musuqyachinapaq allinmi kanqa."
+            "body1": "Pipas qanpi yuyarqa chaymanta nirqa Blink Orangeman waqyanaykuta. Ichapas huk allin Bitcoiner kasqaykirayku.",
+            "body2": "Blink Orangeqa Bitcoinerkunapaq Blink ayllupa ñawpaq patanmi, waqyasqakunallapaq. Blink tarjetapas sapan cuenta kamachiqniykipas ñawpaq llamkaykunamanta iskaymi — kaqnintaqa 2027 watakama ruraykuchkaniku."
           }
         },
         "buttonText": "Haku"
-      },
-      "LoadingCard": {
-        "title": "Tarjetaykipi llamkachkayku",
-        "subtitle": "Willasqayku listona kaptinña",
-        "codingBackend": "...backend-ta programachkayku",
-        "buttonText": "Allinmi"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Llamk'ay",
-            "placeholder": "Llamk'ayniykita akllay"
+            "placeholder": "Akllay"
           },
           "annualSalaryRange": {
             "label": "Watantin qullqi",
-            "placeholder": "Qullqi rakinniykita akllay"
+            "placeholder": "Qullqiykita akllay"
           },
           "accountPurpose": {
             "label": "Akawunta munay",
@@ -3800,7 +3871,6 @@
             "placeholder": "Gastay rakinniykita akllay"
           }
         },
-        "buttonText": "Mañakuyta apachiy",
         "select": "akllay"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": ", chaymanta",
           "cardTermsLinkText": "Blink tarjeta kamachikuykuna"
         },
-        "certifyAccuracy": "Willakuni chay willayniykuna cheqaq kasqanta, Blink Visa tarjetaywan tupaq llapan kamachikuykunata hunt'anaytawan",
-        "acknowledgeSolicitation": "Riqsini Blink Visa tarjetata mañakuyqa mana saqisqa mañakuychu kasqanta"
+        "certifyAccuracy": "Willakuni chay willayniykuna cheqaq kasqanta, Blink tarjetaywan tupaq llapan kamachikuykunata hunt'anaytawan",
+        "acknowledgeSolicitation": "Riqsini Blink tarjetata mañakuyqa mana saqisqa mañakuychu kasqanta"
       },
       "CardPreapproved": {
-        "title": "Blink Visa tarjetapaq ñawpaqta aprobado kasqanki!",
+        "title": "Blink tarjetaykiqa listañam!",
+        "subtitle": "Kunanqa tarjetaykita activayta atinkiñam, hinaspa llamk'achiyta qallariy",
         "buttonText": "Wisq'ay"
+      },
+      "CardDeclined": {
+        "title": "Manam tarjeta mañakuyniykita chaskiyta atirqaykuchu",
+        "subtitle": "Cuentaykita kamachiqmi rimapayasunki."
       },
       "CardProcessing": {
         "title": "Mañakuyniykita rurachkanku",
-        "subtitle": "Wakichasqa kaptiyku willasqaykiku",
-        "buttonText": "Wisq'ay"
+        "subtitle": "Kayqa huk minutokama unanmanmi"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Kunan astakuy mana waqaychasqa kuentaman",
       "body": "Manañam qullqita chaskiyta atinkichu waqaychasqa kuentaykipi. Blink-qa waqaychay ruwayta tukurqun llaqtaykipi, kay kuentaqa {date} tukukuyninpi wichq'asqa kanqa.\n\nKunan astakuy mana waqaychasqa kuentaman.",
+      "bodyLevelZero": "Manañam qullqita chaskiyta atinkichu kay prueba kuentapi. Blink-qa prueba kuentakunata wichq'achkan, kay kuentaqa {date} tukukuyninpi wichq'asqa kanqa.\n\nKunan astakuy mana waqaychasqa kuentaman.",
       "migrateCta": "Kunan astakuy"
     },
     "reminderBulletin": {
       "title": "Ancha allin",
       "body": "Astakuy mana waqaychasqa kuentaman pusaykachasqa astakuywan, otaq qullqiykita hurquy, {date} manaraq chayamuchkaptin. Chaskiyqa {receiveStopsDate}-pi tukukunqa.",
+      "bodySingleDate": "Astakuy mana waqaychasqa kuentaman pusaykachasqa astakuywan, otaq qullqiykita hurquy, {date} manaraq chayamuchkaptin — llapanmi pisi llamiykunallawan astakun.",
+      "bodyLevelZero": "Astakuy mana waqaychasqa kuentaman pusaykachasqa astakuywan, otaq qullqiykita hurquy, {date} manaraq chayamuchkaptin.",
       "bodyReceiveDisabled": "Chaskiyqa tukukunñam. Astakuy mana waqaychasqa kuentaman pusaykachasqa astakuywan, otaq qullqiykita hurquy, {date} manaraq chayamuchkaptin.",
       "migrateCta": "Astakuy"
     },
     "offboardBulletin": {
       "title": "Ancha allin",
-      "body": "Cuentaykiqa mana cuentakunata qoyta atinayku suyupim qelqasqa kashan. Qolqeykita horqokuy 31 Agosto manaraq chayamuchkaptin. Chaskiyqa 10 Agostopi sayan."
+      "bodyTwoDates": "Blink-qa manam waqaychasqa kuentakunata suyuykipi qoyta atinchu. Qullqiykita hurquy {date} manaraq chayamuchkaptin — mana ima Blink cobroyuq. Chaskiyqa {receiveStopsDate}-pi tukukunqa. Pantaywan kuentayki chayasqa kanman nispa yuyaspaqa, app-pi kunan tiyasqaykita chiqapchayta atinki.",
+      "bodySingleDate": "Blink-qa manam waqaychasqa kuentakunata suyuykipi qoyta atinchu. Qullqiykita hurquy {date} manaraq chayamuchkaptin — mana ima Blink cobroyuq. Pantaywan kuentayki chayasqa kanman nispa yuyaspaqa, app-pi kunan tiyasqaykita chiqapchayta atinki.",
+      "bodyReceiveOff": "Blink-qa manam waqaychasqa kuentakunata suyuykipi qoyta atinchu. Qullqiykita hurquy {date} manaraq chayamuchkaptin — mana ima Blink cobroyuq. Chaskiyqa harkasqam. Pantaywan kuentayki chayasqa kanman nispa yuyaspaqa, app-pi kunan tiyasqaykita chiqapchayta atinki."
     },
     "dollarBalanceModal": {
       "title": "Manam dólar qullqiykita astayta atinikuchu",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Astakuyniykita qatichiypi imapas mana allinchu rikhurirqan. Ama hina kaspa, musuqmanta qallariy.",
     "migrationRequiredBody": "Waqaychasqa kuentaykita mana waqaychasqa kuentaman astanaykipaq pachan.",
     "migrationRequiredForcedBody": "Waqaychasqa kuentaykita mana waqaychasqa kuentaman astanaykipaq pachan. Kamachiykuna raykumi necesitakun.\n\nAma llakikuychu, non-custodial nisqaqa unay pachapaqmi aswan allin kanqa qanpaq.",
+    "migrationRequiredForcedBodyLevelZero": "Blink-qa prueba kuentakunata wichq'achkan. Qullqiykita mana waqaychasqa kuentaman astay. Pisi llamiykunallam.",
     "migrationGateTitle": "Cuentaqa mana haykunallachu",
     "migrationGateBody": "Kamachiykuna raykumi mana atinikuchu custodial cuentakunata qan kasqaykipi qoyta. Qullqiykikunata Blink non-custodial cuentaman apachiy kay qatiq ruwaykunata qatispa utaq ñuqaykuwan rimay <link>{email}</link> nisqapi",
+    "migrationGateBodyLevelZero": "Prueba kuentakunaqa kunanqa wichq'asqañam. Qullqiykiqa allinmi kachkan. Mana waqaychasqa kuentaman astay kay qatiq ruwaykunata qatispa, mana qullqiyuq, mana pacha tupuyuq, utaq ñuqaykuwan rimay <link>{email}</link> nisqapi",
     "bitcoinBalance": "Bitcoin saldo",
     "dollarBalance": "Dólar saldo",
     "moveToNonCustodial": "Non-custodial nisqaman kutiy",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Mana atikunchu clipboard nisqamanta ñawiriyta. Backup frase nisqaykita makiwan qillqay.",
     "enterWord": "Simi",
     "invalidMnemonic": "Mana allin waqaychana rimay. Simikunaq ñiqinta kawariy.",
+    "invalidPhrase": "Mana allin waqaychana rimay. Simikunaq ñiqinta kawariy. Sasachakuy qhipakuptin <link>Yanapaywan</link> rimay.",
+    "invalidWord": "Mana allin simi, qillqayninta kawariy",
     "restoring": "Walletniykita kutichichkani...",
     "restoreSuccess": "Wallet allinmi kutichimusqa",
     "restoreFailed": "Mana atinichu walletta kutichiy. Watiqmanta ruway.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Qullqiqa kay quypaq mañasqa ñut'u qullqi sayanmantaqa pisinmanmi. Aswan hatun qullqitaqa rikuychis.",
     "networkError": "Conexión sasachakuy. Conexión qhawariy hinaspa kaqmanta rurariy.",
     "invalidInput": "Quy yachayninkuna mana allinmi kashan. Ama hina kaspa qhawariy hinaspa kaqmanta rurariy.",
-    "generic": "Quy mana tukukuyta atinmi. Pisi kutilla suyay hinaspa kaqmanta rurariy, utaq aswan huch'uy qullqitaqa rurariy."
+    "generic": "Quy mana tukukuyta atinmi. Pisi kutilla suyay hinaspa kaqmanta rurariy, utaq aswan huch'uy qullqitaqa rurariy.",
+    "outcomeUnknown": "Kay qullqi kutichiyqa ñachá rirqanña. Manaraq kaqmanta kachaspa, transaccionniykikunap willakuyninta qhaway.",
+    "earlierConversionPending": "Ñawpaq tukuyniykiqa manaraqmi takyachisqachu. Huk iskay minutomanta kaqmanta ruraykuy.",
+    "earlierPaymentFound": "Ñawpaq qullqi kachasqaykiqa kay maymanqa ñam rirqanña, huk chaninwan. Manaraq kaqmanta kachaspa qhaway.",
+    "earlierConversionFound": "Ñawpaq tukuyniykiqa ñam rirqanña, huk chaninwan. Manaraq kaqmanta tukuspa, rurasqaykikunapi qhaway.",
+    "convertedMeanwhile": "Kay chaninman rikchakuq tukuyqa kunallanmi rirqan. Kaykunata kaqmanta manaraq takyachispa, qullqiykita qhaway."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Kay cuentaqa {network} pi kamarisqa karqan. Llamk'achinapaq {network} man tikray."

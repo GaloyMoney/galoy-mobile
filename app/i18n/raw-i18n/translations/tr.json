@@ -2354,15 +2354,57 @@
     "title": "Ödemeyi Onayla",
     "totalLabel": "Toplam:",
     "totalExceed": "Toplam tutar {balance: string} bakiyenizi aşıyor",
+    "feeExceedsAmount": "Ağ ücreti gönderdiğiniz tutardan fazla",
     "maxFeeSelected": "Bu, bu işlem için sizden tahsil edilecek maksimum ücrettir. Ödeme yapıldıktan sonra daha az olabilir.",
     "invoiceAlreadyPaid": "Bu fatura zaten ödenmiştir",
     "somethingWentWrong": "Bir şeyler ters gitti",
+    "priceUpdated": "Fiyat değişti, bu yüzden tutarlar güncellendi. Göndermeden önce kontrol edin.",
+    "priceMovedTitle": "Fiyat değişti",
+    "priceMovedBody": "Fiyat değişti, bu yüzden hiçbir şey gönderilmedi. Yeni tutarı kontrol et ve tekrar kaydır.",
+    "priceMovedAction": "Yeni tutarı kontrol et",
+    "unpaidConversionTitle": "Ödeme gerçekleşmedi",
+    "unpaidConversionBody": "Hiçbir şey gönderilmedi. Dolarların artık Bitcoin cüzdanında bitcoin olarak duruyor.",
+    "unpaidConversionConvertingBackBody": "Hiçbir şey gönderilmedi. Dolarların geri çevriliyor, birkaç sent eksiğiyle.",
+    "convertToDollars": "Dolara çevir",
+    "balanceUpdated": "Ücret yeniden hesaplandıktan sonra tutar değişti.",
+    "feeUpdated": "Ücret değişti, bu yüzden tutarlar güncellendi.",
+    "sendAllKeepsMoving": "Bakiyeniz değişmeye devam etti, bu yüzden hiçbir şey gönderilmedi. Biraz sonra tekrar deneyin.",
+    "sendAllFeeChanged": "Ücret değişti, bu yüzden hiçbir şey gönderilmedi. Biraz sonra tekrar deneyin.",
+    "sendAllUnavailable": "Tüm bakiyenizi göndermek şu anda kullanılamıyor. Bunun yerine bir tutar girin.",
+    "sendAllAddressCantReceive": "Bu adres tüm bakiyenizi alamaz. Daha küçük bir tutar girin.",
+    "sendAllAddressMaximum": "Bu adres tüm bakiyenizi alamaz. En fazla {maxAmount: string} kabul ediyor.",
+    "sendAllBelowMinimum": "Ücret düşüldükten sonra gönderilecek kalan tutar, bu adresin {minAmount: string} olan alt sınırının altında.",
+    "sendAllBalanceTooLow": "Bakiyeniz ücreti karşılamak için çok düşük.",
     "paymentAlreadyAttempted": "Ödeme zaten denendi.\n\nBu ödemeyi tekrar göndermek istiyorsanız, sıfırdan başlayın.",
-    "slideToConfirm": "Onaylamak için kaydırın",
+    "paymentMayStillLand": "Biraz bekleyin, büyük ihtimalle yakında gerçekleşecek. Paranız ya güvenle ulaşacak ya da sizde kalacak.",
     "slideConfirming": "Onaylanıyor...",
+    "slideToSend": "Göndermek için kaydırın",
+    "calculatingFee": "Ücret hesaplanıyor…",
+    "sendProgress": {
+      "reviewing": "İnceleniyor",
+      "signing": "İmzalanıyor",
+      "findingRoute": "Rota aranıyor",
+      "broadcasting": "Yayınlanıyor",
+      "checkingDelivery": "Teslimat kontrol ediliyor",
+      "almostThere": "Neredeyse bitti",
+      "anyTimeNow": "Her an",
+      "hangTight": "Biraz sabır",
+      "stillOnItsWay": "Hâlâ yolda"
+    },
     "copiedDestination": "Hedefi panoya kopyalama",
-    "lightningRecommended": "Yüksek komisyon! Lightning kullanmanızı öneriyoruz.",
-    "usdRemainderSweep": "Kalan {remaining: string} ({remainingSats: string}) Bitcoin'e dönüştürülecek. USD minimumu: {minimum: string}."
+    "lightningRecommended": "Yüksek komisyon. Lightning kullanmanızı öneriyoruz.",
+    "sending": "Gönderiliyor",
+    "sent": "Gönderildi",
+    "receipt": "Makbuz",
+    "sentAnnouncement": "Gönderildi, {amount: string}",
+    "fromBalance": "Bakiyeden",
+    "details": "Detaylar",
+    "changeAmount": "Tutarı değiştir",
+    "tryAgain": "Tekrar deneyin",
+    "home": "Ev",
+    "dustSweepSheetTitle": "Göndermeden önce",
+    "usdRemainderSweep": "Kalan {remaining: string} ({remainingSats: string}) Bitcoin'e dönüştürülecek. USD minimumu: {minimum: string}.",
+    "sendAnyway": "Geçmişimi kontrol ettim, yine de gönder"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "{bankName: string} kullanıcı adları artık {bankName: string} adresleridir.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Adres büyük olasılıkla doğrudur. Birazdan tekrar deneyin ya da alıcıdan bir LN faturası veya BTC adresi isteyin.",
     "selfPaymentError": "{lnAddress: string} sizin {bankName: string} adresinizdir.",
     "selfPaymentAdvice": "Sahip olduğunuz başka bir hesaba para göndermek istiyorsanız, bunun yerine bir fatura, LN veya BTC adresi kullanabilirsiniz.",
+    "ownOnchainAddress": "Bu, kendi cüzdanınızın adresi. Kendinize on-chain ödeme gönderemezsiniz.",
     "lnAddressError": "Bu Lightning adresine ulaşamıyoruz. Var olduğundan eminseniz, daha sonra tekrar deneyebilirsiniz.",
     "lnurlServiceError": "Bu kodu işleyemedik. Süresi dolmuş olabilir veya hizmet geçici olarak kullanılamıyor olabilir.",
     "lnAddressAdvice": "Ya yazımın doğru olduğundan emin olun ya da alıcıdan bunun yerine bir fatura veya BTC adresi isteyin.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "İşlem mempool'a gönderilmelidir",
     "amount": "Miktar",
-    "amountExceed": "Göndermek istediğin miktar, bakiyenin {balance: string} üstünde.",
+    "addAmount": "Tutar ekle",
+    "slideToSelectAmount": "Tutarı seçmek için kaydırın",
+    "lowFunds": "Yetersiz bakiye",
+    "amountExceed": "Mevcut bakiyeyi aşıyor",
     "amountExceedsLimit": "Tutar, kalan günlük {limit: string} limitinizi aşıyor",
+    "amountExceedsLimitUpgrade": "Tutar, kalan günlük {limit: string} limitinizi aşıyor. Limitinizi artırmak için <link>Yükseltin</link>",
+    "amountExceedsLimitSupport": "Tutar, kalan günlük {limit: string} limitinizi aşıyor. Limitinizi artırmak için <link>Destekle iletişime geçin</link>",
+    "exceedsDailyLimit": "Günlük limitinizi aşıyor",
+    "amountMaximum": "En fazla {maxAmount: string}",
+    "amountMinimum": "En az {minAmount: string}",
+    "errorLineHint": "Ayrıntıları gösterir",
+    "limitsUnavailable": "Günlük limitinizi kontrol edemedik. Birazdan tekrar deneyin.",
+    "problemSheetTitle": "Küçük bir sorun",
+    "changeDestination": "Alıcıyı değiştir",
+    "recipientUnreachableTitle": "Alıcıya ulaşılamadı",
+    "recipientWrongAmountTitle": "Alıcı yanlış tutar belirtti",
     "upgradeAccountToIncreaseLimit": "Limitinizi artırmak için hesabınızı yükseltin",
     "amountIsRequired": "Miktar girilmesi gerekli",
     "cost": "Maliyet",
@@ -2425,13 +2482,15 @@
     "title": "Bitcoin Gönder",
     "failedToFetchLnurlInvoice": "LnUrl adresini alırken hata oluştu. ",
     "lnurlInvoiceIncorrectAmount": "lnurl sunucusu yanlış tutarlı bir fatura ile yanıt verdi.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Yüksek ücret uyarısı!",
-      "content": "Ücretiniz gönderilen miktardan %50 daha fazla. Devam etmek istediğinizden emin misiniz?\n\nÜcretleri azaltmak için alıcıdan işlemi Lightning aracılığıyla kabul etmesini isteyin",
-      "confirmButton": "%100 eminim"
+      "body": "Ücretiniz gönderdiğiniz tutarın %25'inden fazla. Devam etmek istediğinizden emin misiniz?",
+      "cancelPayment": "Ödemeyi iptal et",
+      "acceptFee": "Ücreti kabul et"
     },
     "copiedDestination": "Hedefi panoya kopyalama",
-    "pendingPayment": "Ödeme gönderildi, ancak henüz onaylanmadı.\n\nÖdemenin onaylanmaması mümkündür, bu durumda para hesabınıza iade edilecektir.",
+    "pendingTitle": "İşlem beklemede",
+    "pendingBody": "Biraz bekle, yakında tamamlanmalı.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Open success URL in browser",
     "copySecretMessage": "Copy secret message to clipboard",
@@ -2453,10 +2512,11 @@
     "slow": "Ekonomik",
     "recommended": "Önerilen",
     "walletOffline": "Cüzdanınız çevrimdışı. Lütfen bağlantınızı kontrol edin ve tekrar deneyin.",
-    "sdkInsufficientFunds": "Bu işlem için yeterli bakiye yok.",
-    "sdkAmountTooLow": "Tutar, bir on-chain işlemi için çok düşük.",
+    "sdkInsufficientFunds": "Yetersiz bakiye",
+    "sdkAmountTooLow": "On-chain için çok düşük",
     "sdkNetworkError": "Ağ hatası. Bağlantınızı kontrol edin ve tekrar deneyin.",
-    "sdkGenericError": "Ücretler tahmin edilemiyor. Lütfen farklı bir tutar deneyin."
+    "sdkGenericError": "Ücretler tahmin edilemiyor. Lütfen farklı bir tutar deneyin.",
+    "onchainSelfPayment": "Bu, kendi cüzdanınızın adresi. Kendinize on-chain ödeme gönderemezsiniz."
   },
   "SettingsScreen": {
     "createAddress": "Lightning adresi oluştur",
@@ -2536,7 +2596,23 @@
         "title": "Fiyat değişiklikleri",
         "description": "Bitcoin fiyatı hakkında bildirimler."
       }
-    }
+    },
+    "splashGroup": "Alınan ödeme ekranı",
+    "incomingTransactionSplash": "Ekranı göster",
+    "splashMinimum": "En düşük tutar (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Aldınız",
+    "pendingOnchain": "Onchain beklemede",
+    "note": "Not",
+    "dontShowAgain": "Bunu bir daha gösterme",
+    "details": "Ayrıntılar",
+    "announcement": "{amount} aldınız",
+    "tapToShow": "Göstermek için dokunun",
+    "announcementHidden": "Ödeme alındı",
+    "announcementPending": "Onchain beklemede, {amount}",
+    "toastOn": "Alınan ödeme ekranı açık",
+    "toastOff": "Alınan ödeme ekranı kapalı"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Hesabınızda 5 dolardan fazla para var",
@@ -2758,6 +2834,7 @@
     "title": "{bankName: string} adresini belirle",
     "mainTitle": "Lightning Adresi Seç",
     "setLightningAddress": " Lightning adresini ayarla",
+    "addressSet": "Lightning adresi ayarlandı",
     "Errors": {
       "tooShort": "Adres en azından 3 karakter uzunluğunda olabilir",
       "tooLong": "Adres en fazla 50 karakter uzunluğunda olabilir",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "E-posta adresinizi onaylamak için, size az önce gönderdiğimiz kodu {email: string} adresine girin",
+    "emailVerified": "E-posta doğrulandı",
     "success": "E-posta {email: string} başarıyla onaylandı"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "Not",
     "notification": "Bildirim",
     "ok": "Tamam",
+    "okay": "Tamam",
     "or": "ya da",
     "openWallet": "Cüzdanı aç",
     "onchain": "Onchain",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Miktarı belirle"
   },
+  "Accessibility": {
+    "deleteKey": "Sil",
+    "swapCurrencyHint": "Tutarı girdiğiniz para birimini değiştirir",
+    "switchToWallet": "{wallet: string} seçeneğine geç",
+    "copy": "Kopyala",
+    "balanceHidden": "Bakiye gizli",
+    "revealBalanceHint": "Bakiyenizi bu ekranda gösterir"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Uygulamamı en son sürüme güncellemem gerekiyor. {os: string} uygulamasının {version: string} sürümünü kullanıyorum.",
     "versionNotSupported": "Bu mobil sürüm artık desteklenmiyor",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Henüz işlem yok",
       "addFunds": "Para ekle",
       "transactionsTitle": "İşlemler",
-      "title": "Visa Kartı",
+      "title": "Blink Kartı",
       "noCardAvailable": "Kullanılabilir kart yok",
       "cardNotUsable": "Bu kart şu anda kullanım için uygun değil",
       "cardUpdateError": "Kart durumu güncellenemedi"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Blink Kart ücret çizelgesi",
-      "effectiveDate": "1 Temmuz 2026 tarihinden itibaren geçerlidir",
+      "effectiveDate": "{date} tarihinden itibaren geçerlidir",
       "sections": {
         "cardFees": "Kart ücretleri",
         "transactionFees": "İşlem ücretleri",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Yıllık ücret",
-          "subtitle": "Kartın verildiği tarihten itibaren ilk yıl için muaf",
-          "value": "{amount: string} / yıl"
+          "subtitle": "Blink Kart için yıllık ücret alınmaz"
         },
         "cardReplacement": {
           "title": "Kart değişimi"
@@ -3283,13 +3369,9 @@
           "title": "Yurt dışı işlem ücreti",
           "subtitle": "ABD doları dışındaki bir para biriminde yapılan her işleme uygulanır"
         },
-        "maximumOverdraft": {
-          "title": "Maksimum ek hesap",
-          "subtitle": "7 gün içinde geri ödenmelidir"
-        },
-        "lateRepaymentFee": {
-          "title": "Geç ödeme ücreti",
-          "subtitle": "Ek hesap 7 gün içinde geri ödenmezse tahsil edilir"
+        "noOverdraft": {
+          "title": "Ek hesaba izin verilmez",
+          "value": "Yok"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Bir işlem BTC'nin USD'ye dönüştürülmesini gerektirdiğinde, dönüşüm geçerli döviz kuru üzerinden gerçekleştirilir ve bu, dönüşüm maliyetini yansıtan bir spread içerebilir."
       },
       "feesUpdateNotice": {
-        "text": "Ücretler zaman zaman güncellenebilir. Blink, herhangi bir ücret değişikliği yürürlüğe girmeden önce en az 30 gün önceden bildirimde bulunacaktır;",
+        "text": "Blink Orange üyelik ücreti, varsa, Blink'e aittir ve bu tarifenin bir parçası değildir. Kart ücretleri, en az 30 gün önceden bildirimde bulunularak zaman zaman güncellenebilir;",
         "linkText": "Kart Sahibi Sözleşmesi"
       },
       "creditModeNotice": "Kredi Modu şu anda etkin değil. Kredi Modu etkinleştirilirse, geçerli faiz oranları, ücretler ve faturalandırma hakları açıklamaları etkinleştirmeden önce sağlanacaktır.",
       "additionalDetails": {
         "title": "Ek ücret ayrıntıları",
-        "overdraft": {
-          "label": "Ek hesap",
-          "text": ". Belirli durumlarda, Kart Bakiyenizin sıfırın altına düşmesine neden olan bir işlem onaylanabilir. Maksimum ek hesap {maxOverdraft: string}'dur. Ek hesabı, Kart Bakiyenize ek fon aktararak 7 gün içinde geri ödemelisiniz."
-        },
         "foreignCurrency": {
           "label": "Yabancı para birimi",
           "text": ". Yabancı bir para biriminde işlem yaparsanız, kart ağı kendi dönüşüm prosedürlerini kullanarak bunu USD'ye dönüştürür. İşlem tarihindeki kur, işlem tarihinden farklı olabilir."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Kart şartları ve koşulları",
       "privacyPolicy": "Kart gizlilik politikası",
       "closeCardAccount": "Kart hesabını kapat",
-      "closeCardAccountDescription": "Visa kartınızı kalıcı olarak kapatın",
+      "closeCardAccountDescription": "Blink kartınızı kalıcı olarak kapatın",
       "addToAppleWallet": "Apple Wallet'a ekle",
       "notificationToggleError": "Bildirim ayarları güncellenemedi",
-      "closeCardWarning": "Bu işlem kalıcıdır. Visa kartınız iptal edilecek ve yeniden etkinleştirilemez.",
+      "closeCardWarning": "Bu işlem kalıcıdır. Blink kartınız iptal edilecek ve yeniden etkinleştirilemez.",
       "closeCardTypeClose": "Onaylamak için lütfen \"{close}\" yazın",
       "closeCardClose": "kapat",
       "closeCardFinalConfirmTitle": "Son Onay",
       "closeCardFinalConfirmMessage": "Kart hesabınızı kapatmak istediğinizden emin misiniz? Bu geri alınamaz.",
       "closeCardPendingTransactions": "Bekleyen işlemleriniz var. Kartınızı kapatmadan önce lütfen bunların tamamlanmasını bekleyin.",
-      "closeCardBalanceWarning": "Kartınızda {balance} bakiye var. Lütfen kapatmadan önce paranızı çekin. Yine de devam etmek istiyor musunuz?",
+      "closeCardBalanceWarning": "Kartınızda {balance} bakiye var. Lütfen kapatmadan önce paranızı çekin.",
+      "closeCardBalanceUnknown": "Kartınızın bakiyesini kontrol edemedik. Lütfen biraz sonra tekrar deneyin.",
       "closeCardSuccessTitle": "Kart Hesabı Kapatıldı",
-      "closeCardSuccessSubtitle": "Visa kartınız kalıcı olarak kapatıldı.",
+      "closeCardSuccessSubtitle": "Blink kartınız kalıcı olarak kapatıldı.",
       "closeCardSuccessButton": "Ana Sayfaya Dön",
       "closeCardError": "Kart hesabı kapatılamadı. Lütfen destek ile iletişime geçin."
     },
@@ -3399,7 +3478,25 @@
       "time": "Zaman",
       "transactionId": "ID",
       "cardUsed": "Kullanılan kart",
+      "cardUsedValue": "Blink Kartı •••• {lastFour}",
       "paymentMethod": "Ödeme yöntemi",
+      "PaymentMethods": {
+        "contactless": "Temassız",
+        "chip": "Çip",
+        "swipe": "Manyetik şerit",
+        "online": "Çevrim içi",
+        "other": "Diğer"
+      },
+      "declineReason": "Ret nedeni",
+      "DeclineReasons": {
+        "insufficientFunds": "Yetersiz bakiye",
+        "limitExceeded": "Kart limitine ulaşıldı",
+        "incorrectPin": "Yanlış PIN",
+        "cardExpired": "Kartın süresi doldu",
+        "cardLocked": "Kart donduruldu",
+        "suspectedFraud": "Dolandırıcılık şüphesi",
+        "other": "Kart ağı tarafından reddedildi"
+      },
       "merchantInformation": "Satıcı bilgileri",
       "merchant": "Satıcı",
       "category": "Kategori",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Kişisel bilgiler",
-      "blinkVisaCardholder": "Blink Visa Kart Sahibi",
+      "blinkCardholder": "Blink Kart Sahibi",
       "kycVerifiedInformation": "KYC doğrulanmış bilgiler",
       "kycVerifiedDescription": "Adınız, doğum tarihiniz ve adresiniz KYC sürecimiz aracılığıyla doğrulanmıştır. KYC sürecini tekrarlayarak bilgileri değiştirebilirsiniz. Onay garantisi vermiyoruz.",
       "changeKycInformation": "KYC bilgilerini değiştir",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Mobil cuzdana ekle",
       "addYourCard": "Kartinizi ekleyin",
-      "addYourCardDescription": "Hizli ve guvenli odemeler icin Blink Visa kartinizi mobil cuzdaniniza ekleyin",
-      "addTo": "Ekle",
-      "Benefits": {
-        "title": "Mobil cuzdanin avantajlari",
-        "contactless": "Milyonlarca konumda temassiz odeme",
-        "security": "Biyometrik kimlik dogrulama ile gelistirilmis guvenlik",
-        "noPhysicalCard": "Fiziksel kartinizi tasimaniza gerek yok",
-        "worksLocked": "Telefonunuz kilitliyken bile calisir"
-      }
+      "addYourCardDescription": "Hızlı ve güvenli ödemeler için Blink kartınızı mobil cüzdanınıza ekleyin",
+      "addTo": "Ekle"
     },
     "CardStatus": {
-      "title": "Visa Kartı",
+      "title": "Blink Kartı",
       "CardApproved": {
         "title": "Tebrikler!",
-        "subtitle": "Blink Visa kartınız etkinleştirildi.",
+        "subtitle": "Blink kartınız etkinleştirildi.",
         "buttonLabel": "Fiziksel kart sipariş et",
         "buttonLabelDashboard": "Gösterge Paneli"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Lütfen adresinizin doğru ve eksiksiz olduğundan emin olun.",
       "noPOBoxes": "Kartlar posta kutularına teslim edilemez",
       "signatureRequired": "Teslimatta imza gerekebilir",
-      "supportedRegions": "Adres desteklenen gönderi bölgeleri içinde olmalıdır"
+      "supportedRegions": "Adres desteklenen gönderi bölgeleri içinde olmalıdır",
+      "useKycAddress": "KYC adresini teslimat adresi olarak kullan",
+      "kycAddress": "KYC adresi",
+      "PrivacyTip": {
+        "title": "Gizlilik ipucu",
+        "description": "Kart bu adrese dikkat çekmeyen bir zarfla gönderilecek. Daha fazla gizlilik için evinizden farklı bir adrese göndermek isteyebilirsiniz."
+      }
+    },
+    "Delivery": {
+      "courier": "Kurye ile teslimat",
+      "snailMail": "Normal posta ile teslimat",
+      "snailMailUnavailable": "Desteklenemeyecek kadar güvenilmez",
+      "businessDays": "{day1}-{day2} iş günü",
+      "free": "ÜCRETSİZ"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Teslimat hızınızı seçin",
-        "subtitle": "Yeni kartınızı ne kadar hızlı almak istediğinizi seçin",
-        "standardDelivery": "Standart teslimat",
-        "expressDelivery": "Ekspres teslimat",
-        "businessDays": "{day1}-{day2} iş günü",
-        "free": "ÜCRETSİZ",
-        "shippingAddress": "Teslimat adresi",
-        "useRegisteredAddress": "Kayıtlı adresi teslimat adresi olarak kullan",
-        "chooseDeliverySpeed": "Teslimat hızını seçin"
+        "subtitle": "Yeni kartınızı ne kadar hızlı almak istediğinizi seçin"
       },
       "Confirm": {
         "title": "Talebinizi gözden geçirin",
@@ -3577,24 +3673,15 @@
         "delivery": "Teslimat",
         "submitRequest": "Talebi gönder",
         "importantInformation": "Önemli bilgiler",
+        "samePin": "Yeni kartınız aynı PIN'e sahip olacak",
         "issueType": "Neden",
         "deliveryTime": "Teslimat süresi",
-        "shippingCost": "Teslimat ücreti",
-        "DamagedInfo": {
-          "bullet1": "Mevcut kartınız yenisi gelene kadar aktif kalacak",
-          "bullet2": "Yeni kartınız yeni bir kart numarasına sahip olacak",
-          "bullet3": "Yenisi geldiğinde hasarlı kartınızı imha edin"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Kartınız korumanız için kilitlendi",
-          "bullet2": "Yeni kartınız yeni bir kart numarasına sahip olacak",
-          "bullet3": "Eski kartınız kalıcı olarak iptal edilecek"
-        }
+        "shippingCost": "Teslimat ücreti"
       },
       "Status": {
         "title": "Yeni kartınız yolda!",
         "subtitle": "Blink kartınızın teslimat siparişi gönderildi.",
-        "buttonLabel": "Gösterge Paneli"
+        "buttonLabel": "Gösterge Paneline dön"
       },
       "title": "Kartı değiştir",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Fiziksel kartını sipariş et",
-        "subtitle": "Blink Visa kartını adresine teslim al.",
-        "registeredAddress": "Kayıtlı adres",
-        "useRegisteredAddress": "Kayıtlı adresi kargo adresi olarak kullan",
-        "delivery": "Teslimat",
-        "standardDelivery": "Standart teslimat",
-        "expressDelivery": "Ekspres teslimat",
-        "businessDays": "{day1}-{day2} iş günü",
-        "free": "ÜCRETSİZ",
-        "deliveryInformation": "Teslimat bilgileri",
-        "bullet1": "Takip bilgilerini e-posta ile alacaksın",
-        "bullet2": "Teslimatta imza gerekebilir",
-        "bullet3": "Kart gizli bir ambalajda gönderilecektir",
-        "bullet4": "Kartın geldiğinde etkinleştir",
-        "cardFeatures": "Kart özellikleri",
-        "feature1": "Temassız ödeme teknolojisi",
-        "feature2": "Gelişmiş güvenlik için EMV çipi",
-        "feature3": "Evrensel kabul için manyetik şerit",
-        "feature4": "İsmin kartın üzerinde kabartmalı",
-        "important": "Önemli"
+        "delivery": "Teslimat"
       },
       "Confirm": {
         "title": "Siparişini onayla",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Teslimat süresi",
         "shippingCost": "Kargo ücreti",
         "shippingAddress": "Kargo adresi",
-        "placeOrder": "Sipariş ver",
-        "important": "Önemli",
-        "bullet1": "Fiziksel kartı beklerken sanal kartın aktif kalacak",
-        "bullet2": "Fiziksel kartın geldiğinde etkinleştirmen gerekecek",
-        "bullet3": "Her iki kart da aynı kart numarası ve detaylara sahip olacak",
-        "bullet4": "Kargo adresi sipariş verildikten sonra değiştirilemez"
+        "placeOrder": "Sipariş ver"
       },
       "errors": {
         "createFailed": "Fiziksel kartınız sipariş edilemedi. Lütfen tekrar deneyin."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Doğrulama",
       "CardSubscription": {
         "subscribeTitle": "Abone Ol",
-        "paymentTitle": "Ödeme",
         "acceptButton": "Kabul Et",
-        "payButton": "Devam Et ve Öde",
-        "cardTitle": "Blink Özel",
+        "cardTitle": "Blink Orange",
+        "free": "Ücretsiz",
+        "forNow": "şimdilik",
         "perYear": "yıllık",
+        "freeBreakdown": {
+          "card": "Blink kartı",
+          "memberBenefits": "Diğer üyelik avantajları"
+        },
         "status": {
-          "label": "Durum",
           "specialOfferLabel": "Özel teklif",
-          "paymentPending": "Ödeme Bekliyor",
           "firstYearFree": "İlk yıl ücretsiz"
         },
         "renewalDate": {
           "label": "Yenileme tarihi"
         },
-        "agreement": {
-          "text": "Kabul ediyorum",
-          "termsOfService": "Hizmet Şartları",
-          "privacyPolicy": "Gizlilik Politikası",
-          "cardholderAgreement": "Kart Sahibi Sözleşmesi",
-          "and": "ve"
-        },
         "feeSchedule": {
           "text": "İnceledim ve şunu kabul ediyorum:",
           "linkText": "Blink Card Ücret Çizelgesi"
         },
-        "renew": "Aboneliğimin {months: number} ay içinde otomatik olarak yenileneceğini anlıyorum"
+        "renew": "Aboneliğimin {months: number} ay içinde otomatik olarak yenileneceğini anlıyorum",
+        "freeNotice": "Blink Orange'ın şimdilik ücretsiz olduğunu ve ileride önceden bildirilerek bir üyelik ücreti getirilebileceğini anlıyorum"
+      },
+      "CardVerifyIdentity": {
+        "title": "Kimliğinizi doğrulayın",
+        "description": "Blink kartınızı etkinleştirmek için kart sağlayıcısının kim olduğunuzu doğrulaması gerekir (KYC). İhtiyacınız olanlar:",
+        "requirements": {
+          "governmentId": "Resmi bir kimlik belgesi",
+          "selfie": "Bir selfie / canlılık kontrolü",
+          "proofOfAddress": "Adres kanıtı",
+          "questions": "Hakkınızda birkaç soru"
+        },
+        "buttonText": "Devam Et"
       },
       "CardIntroducing": {
         "title": "Tanıtım",
         "cardInfo": {
-          "bitcoinCard": "Blink Visa kartı",
+          "bitcoinCard": "Blink kartı",
           "for": "için",
-          "maximalist": "Bitcoin Maksimalistleri"
+          "bitcoiners": "Bitcoiner'lar"
         },
         "buttonText": "Devam Et"
       },
       "CardDetails": {
-        "title": "Ek avantajlar",
+        "title": "Neler dahil",
         "features": {
-          "accountManager": "Özel hesap yöneticisi",
-          "support": "Öncelikli destek",
-          "onchainDeposits": "İşlem ücretlerinden %50 geri ödeme",
-          "circularEconomies": "Döngüsel ekonomilere 100 $"
+          "card": {
+            "title": "Blink kartı",
+            "subtitle": "Visa kartınız, bugün hazır"
+          },
+          "accountManager": {
+            "title": "Kişisel hesap yöneticisi",
+            "subtitle": "ve öncelikli destek"
+          },
+          "onOffRamping": "Para girişi ve çıkışı"
         },
-        "andMore": "... ve 2026'da daha fazlası geliyor",
+        "availableIn": "{months} ay içinde",
+        "footnote": "Bazı özellikler {months} ay içinde kullanıma sunulacak. Kart bugün hazır.",
         "buttonText": "Devam Et"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Hoş geldiniz",
-          "subtitle": "Blink Özel'e",
+          "subtitle": "Blink Orange'a",
           "paragraphs": {
-            "body1": "Biri sizi düşündü ve sizi Blink Özel'e davet etmemizi önerdi. Muhtemelen harika bir Bitcoiner olduğunuz için.",
-            "body2": "2026 hedefimiz programı o kadar çok avantajla doldurmak ki gelecek yıl yenilemenin mantıklı olacağı açık olsun."
+            "body1": "Biri sizi düşündü ve sizi Blink Orange'a davet etmemizi önerdi. Muhtemelen harika bir Bitcoiner olduğunuz için.",
+            "body2": "Blink Orange, Blink'in Bitcoiner'lara yönelik, yalnızca davetle katılınan üyeliğinin ilk seviyesidir. Blink kartı ve kişisel hesap yöneticiniz sunduğumuz ilk hizmetlerden ikisidir — geri kalanını 2027'ye kadar inşa ediyoruz."
           }
         },
         "buttonText": "Hadi başlayalım"
-      },
-      "LoadingCard": {
-        "title": "Kartınız üzerinde çalışıyoruz",
-        "subtitle": "Hazır olduğunda size bildireceğiz",
-        "codingBackend": "...backend kodlanıyor",
-        "buttonText": "Güzel"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Meslek",
-            "placeholder": "Mesleğinizi seçin"
+            "placeholder": "Seçin"
           },
           "annualSalaryRange": {
             "label": "Yıllık maaş",
-            "placeholder": "Maaş aralığınızı seçin"
+            "placeholder": "Maaş seçin"
           },
           "accountPurpose": {
             "label": "Hesap amacı",
@@ -3800,7 +3871,6 @@
             "placeholder": "Harcama aralığınızı seçin"
           }
         },
-        "buttonText": "Başvuruyu gönder",
         "select": "seç"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": " ve",
           "cardTermsLinkText": "Blink Kart Koşulları'nı"
         },
-        "certifyAccuracy": "Sağladığım bilgilerin doğru olduğunu ve Blink Visa Kartımla ilgili tüm kural ve gerekliliklere uyacağımı beyan ederim",
-        "acknowledgeSolicitation": "Blink Visa Kartı için başvurmanın yetkisiz bir talep oluşturmadığını kabul ediyorum"
+        "certifyAccuracy": "Sağladığım bilgilerin doğru olduğunu ve Blink Kartımla ilgili tüm kural ve gerekliliklere uyacağımı beyan ederim",
+        "acknowledgeSolicitation": "Blink Kartı için başvurmanın yetkisiz bir talep oluşturmadığını kabul ediyorum"
       },
       "CardPreapproved": {
-        "title": "Blink Visa kartı için ön onay aldınız!",
+        "title": "Blink kartınız hazır!",
+        "subtitle": "Artık kartınızı etkinleştirip kullanmaya başlayabilirsiniz",
         "buttonText": "Kapat"
+      },
+      "CardDeclined": {
+        "title": "Kart başvurunuzu onaylayamadık",
+        "subtitle": "Hesap yöneticiniz sizinle iletişime geçecek."
       },
       "CardProcessing": {
         "title": "Başvurunuz işleniyor",
-        "subtitle": "Hazır olduğumuzda sizi bilgilendireceğiz",
-        "buttonText": "Kapat"
+        "subtitle": "Bu işlem bir dakikaya kadar sürebilir"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Şimdi saklamasız bir hesaba taşının",
       "body": "Saklamalı hesabınıza artık para alamazsınız. Blink bölgenizde saklama hizmetini sonlandırdı ve bu hesap {date} sonuna kadar devre dışı bırakılacak.\n\nŞimdi saklamasız bir hesaba taşının.",
+      "bodyLevelZero": "Bu deneme hesabına artık para alamazsınız. Blink deneme hesaplarını kapatıyor ve bu hesap {date} sonuna kadar devre dışı bırakılacak.\n\nŞimdi saklamasız bir hesaba taşının.",
       "migrateCta": "Şimdi taşı"
     },
     "reminderBulletin": {
       "title": "Önemli",
       "body": "{date} tarihinden önce rehberli taşıma ile saklamasız bir hesaba geçin veya paranızı çekin. Alma, {receiveStopsDate} tarihinde durur.",
+      "bodySingleDate": "{date} tarihinden önce rehberli taşıma ile saklamasız bir hesaba geçin veya paranızı çekin — her şey birkaç dokunuşla taşınır.",
+      "bodyLevelZero": "{date} tarihinden önce rehberli taşıma ile saklamasız bir hesaba geçin veya paranızı çekin.",
       "bodyReceiveDisabled": "Alma durdu. {date} tarihinden önce rehberli taşıma ile saklamasız bir hesaba geçin veya paranızı çekin.",
       "migrateCta": "Taşı"
     },
     "offboardBulletin": {
       "title": "Önemli",
-      "body": "Hesabınız, hesap sunamadığımız bir bölgede kayıtlı. Paranızı 31 Ağustos'tan önce çekin. Para alımı 10 Ağustos'ta duruyor."
+      "bodyTwoDates": "Blink bölgenizde saklamalı hesap sunamıyor. Paranızı {date} tarihinden önce çekin — Blink hiçbir ücret almaz. Para alımı {receiveStopsDate} tarihinde durur. Hesabınızın yanlışlıkla etkilendiğini düşünüyorsanız, uygulamada mevcut ikametinizi doğrulayabilirsiniz.",
+      "bodySingleDate": "Blink bölgenizde saklamalı hesap sunamıyor. Paranızı {date} tarihinden önce çekin — Blink hiçbir ücret almaz. Hesabınızın yanlışlıkla etkilendiğini düşünüyorsanız, uygulamada mevcut ikametinizi doğrulayabilirsiniz.",
+      "bodyReceiveOff": "Blink bölgenizde saklamalı hesap sunamıyor. Paranızı {date} tarihinden önce çekin — Blink hiçbir ücret almaz. Para alımı kapalı. Hesabınızın yanlışlıkla etkilendiğini düşünüyorsanız, uygulamada mevcut ikametinizi doğrulayabilirsiniz."
     },
     "dollarBalanceModal": {
       "title": "Dolar bakiyenizi taşıyamıyoruz",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Taşıma işleminiz devam ettirilirken bir sorun oluştu. Lütfen yeniden başlatın.",
     "migrationRequiredBody": "Saklamalı hesabınızı saklamasız bir hesaba taşımanın zamanı geldi.",
     "migrationRequiredForcedBody": "Saklamalı hesabınızı saklamasız bir hesaba taşımanın zamanı geldi. Bu, düzenleyici nedenlerle zorunludur.\n\nEndişelenme, non-custodial uzun vadede senin için daha iyi olacak.",
+    "migrationRequiredForcedBodyLevelZero": "Blink deneme hesaplarını kapatıyor. Bakiyenizi saklamasız bir hesaba taşıyın. Yalnızca birkaç dokunuş sürer.",
     "migrationGateTitle": "Hesap erişilebilir değil",
     "migrationGateBody": "Düzenleyici nedenlerle bölgende custodial hesaplar sağlayamıyoruz. Sonraki adımları izleyerek fonlarını Blink'te bir non-custodial hesaba aktar ya da <link>{email}</link> adresinden bize ulaş",
+    "migrationGateBodyLevelZero": "Deneme hesapları artık kapatıldı. Bakiyeniz güvende. Sonraki adımları izleyerek bakiyenizi ücretsiz ve süre sınırı olmadan saklamasız bir hesaba taşıyın ya da <link>{email}</link> adresinden bize ulaşın",
     "bitcoinBalance": "Bitcoin bakiyesi",
     "dollarBalance": "Dolar bakiyesi",
     "moveToNonCustodial": "Non-custodial'a geç",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Panodan okunamadı. Lütfen yedekleme ifadenizi elle girin.",
     "enterWord": "Kelime",
     "invalidMnemonic": "Geçersiz yedekleme ifadesi. Lütfen kelime sırasının doğru olup olmadığını kontrol edin.",
+    "invalidPhrase": "Geçersiz yedekleme ifadesi. Lütfen kelime sırasının doğru olup olmadığını kontrol edin. Sorun devam ederse <link>Destek</link> ile iletişime geçin.",
+    "invalidWord": "Geçersiz kelime, lütfen yazımını kontrol edin",
     "restoring": "Cüzdanınız geri yükleniyor...",
     "restoreSuccess": "Cüzdan başarıyla geri yüklendi",
     "restoreFailed": "Cüzdan geri yüklenemedi. Lütfen tekrar deneyin.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Tutar bu ödeme için gereken minimumun altında. Daha büyük bir tutar deneyin.",
     "networkError": "Ağ bağlantısı sorunu. Bağlantınızı kontrol edip tekrar deneyin.",
     "invalidInput": "Ödeme bilgileri geçersiz görünüyor. Lütfen gözden geçirip tekrar deneyin.",
-    "generic": "Ödeme tamamlanamadı. Bir an sonra tekrar deneyin veya daha küçük bir tutar kullanın."
+    "generic": "Ödeme tamamlanamadı. Bir an sonra tekrar deneyin veya daha küçük bir tutar kullanın.",
+    "outcomeUnknown": "Bu ödeme zaten gerçekleşmiş olabilir. Tekrar göndermeden önce işlem geçmişini kontrol et.",
+    "earlierConversionPending": "Önceki çevirme işlemin hâlâ onaylanıyor. Birkaç dakika sonra tekrar dene.",
+    "earlierPaymentFound": "Bu hedefe yaptığın önceki ödeme farklı bir tutarla zaten gerçekleşti. Tekrar göndermeden önce kontrol et.",
+    "earlierConversionFound": "Önceki çevirme işlemin farklı bir tutarla zaten gerçekleşti. Tekrar çevirmeden önce işlem geçmişinde kontrol et.",
+    "convertedMeanwhile": "Yaklaşık bu tutarda bir çevirme işlemi az önce gerçekleşti. Bunu tekrar onaylamadan önce bakiyeni kontrol et."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Bu hesap {network} ağında oluşturuldu. Kullanmak için {network} ağına geçin."

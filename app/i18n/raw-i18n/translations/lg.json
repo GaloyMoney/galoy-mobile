@@ -2354,15 +2354,57 @@
     "title": "Kakasa Okusasula",
     "totalLabel": "Omugatte:",
     "totalExceed": "Omugatte gusuka bbaansi wo eya {balance: string}",
+    "feeExceedsAmount": "Ebisale by'omukutu bisinga omuwendo gw'osindika",
     "maxFeeSelected": "Eno ye ssente ezisinga obunene z’ogenda okusasula ku mpanyisa eno. Kiyinza okumaliriza nga kitono nga okusasula kukoleddwa.",
     "invoiceAlreadyPaid": "Yinivoyisi eno yasasuddwa dda",
     "somethingWentWrong": "Waliwo ekikyamu ekigenze mumaso",
+    "priceUpdated": "Bbeeyi ekyuse, n'olwekyo omuwendo gukyusiddwa. Gukebere nga tonnasindika.",
+    "priceMovedTitle": "Ebbeeyi ekyuse",
+    "priceMovedBody": "Ebbeeyi ekyuse, n'olwekyo tewali kisindikiddwa. Kebera omuwendo omupya oddemu osereze.",
+    "priceMovedAction": "Kebera omuwendo omupya",
+    "unpaidConversionTitle": "Okusasula tekwagenze",
+    "unpaidConversionBody": "Tewali kisindikiddwa. Doola zo kati ziri bitcoin mu wallet yo eya Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Tewali kisindikiddwa. Doola zo zikyusibwa okudda, nga zikendeddwako ssente ntono.",
+    "convertToDollars": "Kyusa okudda mu doola",
+    "balanceUpdated": "Omuwendo gukyuse oluvannyuma lw'ebisale okubalibwa obuggya.",
+    "feeUpdated": "Ebisale bikyuse, n'olwekyo omuwendo gukyusiddwa.",
+    "sendAllKeepsMoving": "Bbaansi yo ebadde ekyuka buli kaseera, n'olwekyo tewali kisindikiddwa. Gezaako nate oluvannyuma lw'akaseera.",
+    "sendAllFeeChanged": "Ebisale bikyuse, n'olwekyo tewali kisindikiddwa. Gezaako nate oluvannyuma lw'akaseera.",
+    "sendAllUnavailable": "Okusindika bbaansi yo yonna tekisoboka kati. Yingiza omuwendo mu kifo ky'ekyo.",
+    "sendAllAddressCantReceive": "Endagiriro eno tesobola kufuna bbaansi yo yonna. Yingiza omuwendo omutono.",
+    "sendAllAddressMaximum": "Endagiriro eno tesobola kufuna bbaansi yo yonna. Efuna okutuuka ku {maxAmount: string}.",
+    "sendAllBelowMinimum": "Oluvannyuma lw'ebisale, omuwendo ogusigadde okusindika guli wansi w'ekitono endagiriro eno ky'efuna, {minAmount: string}.",
+    "sendAllBalanceTooLow": "Bbaansi yo ntono nnyo okusasula ebisale.",
     "paymentAlreadyAttempted": "Okusasula kwagezaako dda.\n\nBw’oba ​​oyagala okuddamu okusindika ssente zino, tandika okuva ku ntobo.",
-    "slideToConfirm": "Seereza Okukakasa",
+    "paymentMayStillLand": "Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.",
     "slideConfirming": "Okukakasa",
+    "slideToSend": "Seereza Okusindika",
+    "calculatingFee": "Kubala ssente…",
+    "sendProgress": {
+      "reviewing": "Okwekebejja",
+      "signing": "Okussaako omukono",
+      "findingRoute": "Okunoonya ekkubo",
+      "broadcasting": "Okusaasaanya",
+      "checkingDelivery": "Okukebera okutuuka",
+      "almostThere": "Kumpi tutuuse",
+      "anyTimeNow": "Essaawa yonna kati",
+      "hangTight": "Gumiikiriza katono",
+      "stillOnItsWay": "Akyali mu kkubo"
+    },
     "copiedDestination": "Gy'eziraga wawanduukuluddwa ku lutimbe",
-    "lightningRecommended": "Ebisale ebingi! Tukukubiriza okukozesa Lightning.",
-    "usdRemainderSweep": "Ekisigaddewo {remaining: string} ({remainingSats: string}) kijja kufuulibwa Bitcoin. Ekitundu ekisembayo eky'USD: {minimum: string}."
+    "lightningRecommended": "Ebisale ebingi. Tukukubiriza okukozesa Lightning.",
+    "sending": "Okusindika",
+    "sent": "Kisindikiddwa",
+    "receipt": "Lisiiti",
+    "sentAnnouncement": "Kisindikiddwa, {amount: string}",
+    "fromBalance": "Okuva ku Balance",
+    "details": "Ebisingawo",
+    "changeAmount": "Kyusa omuwendo",
+    "tryAgain": "Try again",
+    "home": "Ewaka",
+    "dustSweepSheetTitle": "Before you send",
+    "usdRemainderSweep": "Ekisigaddewo {remaining: string} ({remainingSats: string}) kijja kufuulibwa Bitcoin. Ekitundu ekisembayo eky'USD: {minimum: string}.",
+    "sendAnyway": "Nkebedde ebyafaayo byange, weereza wadde kiri kityo"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "{bankName: string} amannya g'omukozesa endagiriro ya {bankName: string}.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Endagiriro eyinza okuba nga ntuufu. Ddamu ogezeeko mu kaseera katono, oba saba omufuna LN invoice oba endagiriro ya BTC.",
     "selfPaymentError": "{lnAddress: string} ye ndagiriro yo eya {bankName: string}.",
     "selfPaymentAdvice": "Bwoba oyagala okusindika ssente ku akawunti endala gy'olina, osobola okukozesa yinivoyisi, LN oba endagiriro eya BTC.",
+    "ownOnchainAddress": "Eno ye ndagiriro ya wallet yo. Tosobola kwesindikira ssente ku on-chain.",
     "lnAddressError": "Tetusobola kutuuka ku ndagiriro eno eya Lightning. Bw’oba ​​okakasa nti kiriwo, osobola okuddamu okugezaako oluvannyuma.",
     "lnurlServiceError": "Tetusobodde kukola ku koodi eno. Oboolyawo ebbanga lyayo liweddeko, oba obuweereza tebuliiwo kaseera.",
     "lnAddressAdvice": "Kakasa nti enjawulo mu mpandiika ntuufu oba saba oyo afuna yinivoyisi oba endagiriro ya BTC.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Okuwaanyisa kulina okuweebwayo mu mempool",
     "amount": "Omuwendo",
-    "amountExceed": "Omuwendo gusukka bbalansi yo eya {balance: string}",
+    "addAmount": "Yongerako omuwendo",
+    "slideToSelectAmount": "Seereza okulonda omuwendo",
+    "lowFunds": "Ssente tezimala",
+    "amountExceed": "Eyitawo omuwendo ogusigadde",
     "amountExceedsLimit": "Omuwendo gusukka ekkomo lyo erisigaddewo buli lunaku erya {limit: string}",
+    "amountExceedsLimitUpgrade": "Omuwendo gusukka ekkomo lyo erisigaddewo buli lunaku erya {limit: string}. Okwongera ku kkomo lyo, <link>Kyusa omutendera</link>",
+    "amountExceedsLimitSupport": "Omuwendo gusukka ekkomo lyo erisigaddewo buli lunaku erya {limit: string}. Okwongera ku kkomo lyo, <link>Tuukirira abayambi</link>",
+    "exceedsDailyLimit": "Gusukka ekkomo lyo erya buli lunaku",
+    "amountMaximum": "Ennyo: {maxAmount: string}",
+    "amountMinimum": "Ekitono: {minAmount: string}",
+    "errorLineHint": "Kiraga ebikwata ku nsonga",
+    "limitsUnavailable": "We couldn't check your daily limit. Try again in a moment.",
+    "problemSheetTitle": "A small problem",
+    "changeDestination": "Kyusa ekigobero",
+    "recipientUnreachableTitle": "Couldn't reach the recipient",
+    "recipientWrongAmountTitle": "Recipient sent the wrong amount",
     "upgradeAccountToIncreaseLimit": "Yongesa omutindo gwa akawunti yo okwongera ku kkomo lyo",
     "amountIsRequired": "Omuwendo gwetagisa",
     "cost": "Omuwendo",
@@ -2425,13 +2482,15 @@
     "title": "Sindika Bitcoin",
     "failedToFetchLnurlInvoice": "Tulemereddwa okufuna yinivoyisi ya lnurl",
     "lnurlInvoiceIncorrectAmount": "Server ya lnurl yazzeemu ne yinivoyisi n'omuwendo ogutali mutuufu.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Okulabula ku bisale ebingi!",
-      "content": "Ssente zo zisukka ebitundu 50% okusinga ssente eziweerezeddwa. Okakasa nti oyagala kugenda mu maaso?\n\nOkukendeeza ku bisale, saba oyo afuna ssente akkirize okutunda ng’oyita mu Lightning",
-      "confirmButton": "Nkakasa ebitundu 100%"
+      "body": "Ssente z'osasula zisukka 25% ku ssente z'oweereza. Okakasa nti oyagala okugenda mu maaso?",
+      "cancelPayment": "Sazaamu okusasula",
+      "acceptFee": "Kkiriza sente"
     },
     "copiedDestination": "Gy'eziraga wawanduukuluddwa ku lutimbe",
-    "pendingPayment": "Ensasula eno eweerezeddwa, naye tennaba kukakasa.\n\nKisoboka okusasula tekujja kukakasa, mu mbeera eyo ssente zijja kuddizibwa ku akawunti yo.",
+    "pendingTitle": "Ensasula ekyalindirira",
+    "pendingBody": "Lindako katono, esaanidde okuyita mangu.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Open success URL in browser",
     "copySecretMessage": "Copy secret message to clipboard",
@@ -2453,10 +2512,11 @@
     "slow": "Ey'omuwendo omutono",
     "recommended": "Kirungi",
     "walletOffline": "Wallet yo eri offline. Kebera ennyukuta yo oddemu ogezeko.",
-    "sdkInsufficientFunds": "Ssente tezimala ku mulimu guno.",
-    "sdkAmountTooLow": "Omuwendo guli wansi ennyo olw'okukola on-chain.",
+    "sdkInsufficientFunds": "Ssente tezimala",
+    "sdkAmountTooLow": "Wansi nnyo ku on-chain",
     "sdkNetworkError": "Ensobi y'ennyonnyola. Kebera ennyonnyola yo oddemu okugezaako.",
-    "sdkGenericError": "Tesobola kusoma ssente z'obukozi. Gezaako omuwendo omulala."
+    "sdkGenericError": "Tesobola kusoma ssente z'obukozi. Gezaako omuwendo omulala.",
+    "onchainSelfPayment": "Eno ye ndagiriro ya wallet yo. Tosobola kwesindikira ssente ku on-chain."
   },
   "SettingsScreen": {
     "createAddress": "Kola endagiriro ya Lightning",
@@ -2536,7 +2596,23 @@
         "title": "Enkyukakyuka mu bbeeyi",
         "description": "Okumanyisibwa ku bbeeyi ya Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Olupapula lw'ensimbi ezijja",
+    "incomingTransactionSplash": "Laga olupapula",
+    "splashMinimum": "Omuwendo omutono (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Wafunye",
+    "pendingOnchain": "Tekinagwa ku lujegere",
+    "note": "Ekiwandiiko",
+    "dontShowAgain": "Tolaga kino nate",
+    "details": "Ebikwata ku nsonga",
+    "announcement": "Wafunye {amount}",
+    "tapToShow": "Nyiga okulaba",
+    "announcementHidden": "Wafunye ensimbi",
+    "announcementPending": "Tekinagwa ku lujegere, {amount}",
+    "toastOn": "Olupapula luno lukoleddwa",
+    "toastOff": "Olupapula luno luggiddwako"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Akawunti yo erina omuwendo ogusoba mu $5",
@@ -2758,6 +2834,7 @@
     "title": "Teeka {bankName: string} endagiriro",
     "mainTitle": "Londa Endagiriro ya Lightning",
     "setLightningAddress": "Kola endagiriro ya Lightning",
+    "addressSet": "Endagiriro ya Lightning ekoleddwa",
     "Errors": {
       "tooShort": "Endagiriro eteekwa okuba ekitono n'ennukuta nga 3 obuwanvu",
       "tooLong": "Endagiriro eteekwa ennyo okuba n'ennukuta 50",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Okukakasa email yo, yingiza koodi gy'etukusindikidde ku {email: string}",
+    "emailVerified": "Email ekakasiddwa",
     "success": "Email {email: string} ekakasiddwa bulungi"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "Ebbaluwa",
     "notification": "Ekilango",
     "ok": "kale",
+    "okay": "Kale",
     "or": "oba",
     "openWallet": "Waleti Enzigule",
     "onchain": "Ku lujegere",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Teekawo omuwendo"
   },
+  "Accessibility": {
+    "deleteKey": "Sazaamu",
+    "swapCurrencyHint": "Kyusa ensimbi z'owandiikamu omuwendo",
+    "switchToWallet": "Kyusa ku {wallet: string}",
+    "copy": "Koppa",
+    "balanceHidden": "Ssente ezisigaddewo zikwekeddwa",
+    "revealBalanceHint": "Kiraga ssente zo ezisigaddewo ku lupapula luno"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Nneetaaga okukyuusa app yange okutuuka ku nkyusa eyasembyeyo. Ndi mukozesa {os: string} eya app n'e nkyusa eya {version: string}.",
     "versionNotSupported": "Enkyusa eno ey'oku ssimu tekyawagiddwa",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Tewali byokukola ku nsimbi",
       "addFunds": "Yongera sente",
       "transactionsTitle": "Ebyokukola ku nsimbi",
-      "title": "Kaadi ya Visa",
+      "title": "Kaadi ya Blink",
       "noCardAvailable": "Tewali kaadi zikola",
       "cardNotUsable": "Kaadi eno tekulinkwa kukozesebwa kati",
       "cardUpdateError": "Tekisobose kukyusa embeera ya kaadi"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Enteekera y'ebisale bya kaadi ya Blink",
-      "effectiveDate": "Etandika ku Julaayi 1, 2026",
+      "effectiveDate": "Etandika ku {date}",
       "sections": {
         "cardFees": "Ebisale bya kaadi",
         "transactionFees": "Ebisale by'entambula",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Ekisale ky'omwaka",
-          "subtitle": "Kisonyiyiddwa omwaka ogusooka okuva ku lunaku kaadi lwe yaweebwa",
-          "value": "{amount: string} / omwaka"
+          "subtitle": "Kaadi ya Blink terina kisale kya mwaka"
         },
         "cardReplacement": {
           "title": "Okuzza kaadi"
@@ -3283,13 +3369,9 @@
           "title": "Ekisale ky'entambula ey'ebweru",
           "subtitle": "Kikozesebwa ku buli ntambula mu ssente ezitali ddoola za Amerika"
         },
-        "maximumOverdraft": {
-          "title": "Okusukkirira okusinga obungi",
-          "subtitle": "Kiteekwa okusasulwa mu nnaku 7"
-        },
-        "lateRepaymentFee": {
-          "title": "Ekisale ky'okusasula mu kkerezo",
-          "subtitle": "Kisasulwa singa okusukkirira tekusasulwa mu nnaku 7"
+        "noOverdraft": {
+          "title": "Okusukkirira tekukkirizibwa",
+          "value": "Tekikwatagana"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Entambula bw'eyetaagisa okukyusa BTC okudda mu USD, okukyusa kukolebwa ku muwendo gw'okuwanyisiganya oguliwo, oguyinza okuli n'omugabo ogulaga omuwendo gw'okukyusa."
       },
       "feesUpdateNotice": {
-        "text": "Ebisale biyinza okukyusibwa okuva ku kiseera okutuuka ku kiseera. Blink ajja kuwa obubaka nga wakyasigadde ennaku 30 nga tebinnaba kufuuka bikyukakyuka byonna eby'ebisale, okusinziira ku",
+        "text": "Ssente z'obwammemba bwa Blink Orange, bwe ziba nga weeziri, za Blink era teziri mu nteekateeka eno. Ebisale bya kaadi biyinza okukyusibwa okuva ku kiseera okutuuka ku kiseera nga wabaddewo obubaka obw'ennaku 30 waakiri, okusinziira ku",
         "linkText": "Endagaano y'omukozesa wa kaadi"
       },
       "creditModeNotice": "Enkola ya Kredit tekyakola kati. Singa Enkola ya Kredit ekola, emiwendo gy'amagoba, ebisale, n'okubikkula ku ddembe ly'okusasula biraweebwa nga tekinnaba kukola.",
       "additionalDetails": {
         "title": "Ebisingawo ku bisale",
-        "overdraft": {
-          "label": "Okusukkirira",
-          "text": ". Mu mbeera ezimu, entambula eyinza okukkirizibwa ereeta ssente eziri ku kaadi yo okukka wansi wa ziro. Okusukkirira okusinga obungi ye {maxOverdraft: string}. Oteekwa okusasula okusukkirira mu nnaku 7 nga otambuza ssente ezongerezeddwa ku ssente eziri ku kaadi yo."
-        },
         "foreignCurrency": {
           "label": "Ssente z'ebweru",
           "text": ". Bw'okola entambula mu ssente z'ebweru, omukutu gwa kaadi gukyusa mu USD nga gukozesa enkola zaagwo ez'okukyusa. Omuwendo ku lunaku olw'okukola guyinza okuba ogw'enjawulo ku lunaku lw'entambula."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Amateeka g ekkaadi",
       "privacyPolicy": "Enkola y ekyama ey ekkaadi",
       "closeCardAccount": "Ggala akawunti y ekkaadi",
-      "closeCardAccountDescription": "Ggala ekkaadi yo eya Visa emirembe gyonna",
+      "closeCardAccountDescription": "Ggala ekkaadi yo eya Blink emirembe gyonna",
       "addToAppleWallet": "Yongera ku Apple Wallet",
       "notificationToggleError": "Ensobi okukyusa entegeka z'obubaka",
-      "closeCardWarning": "Ekikolwa kino kya bwereere. Kaadi yo eya Visa ejja kusazibwamu era tesobola kuddamu kugikozeesa.",
+      "closeCardWarning": "Ekikolwa kino kya bwereere. Kaadi yo eya Blink ejja kusazibwamu era tesobola kuddamu kugikozeesa.",
       "closeCardTypeClose": "Wandiika \"{close}\" okukakasa",
       "closeCardClose": "ggala",
       "closeCardFinalConfirmTitle": "Okukakasa Okusembayo",
       "closeCardFinalConfirmMessage": "Oli mukakafu nti oyagala okuggala akawunti ya kaadi yo? Kino tekisobola kuddibwamu.",
       "closeCardPendingTransactions": "Olina eby'enfuna ebyali bitannatuukirizibwa. Linda okutuukiririzibwa nga tonnaba kuggala kaadi yo.",
-      "closeCardBalanceWarning": "Kaadi yo erina ebbikka eby'obuwuuzi {balance}. Ggyamu ssente zo nga tonnaba kuggala. Oyagala okweyongera?",
+      "closeCardBalanceWarning": "Kaadi yo erina ebbikka eby'obuwuuzi {balance}. Ggyamu ssente zo nga tonnaba kuggala.",
+      "closeCardBalanceUnknown": "Tetusobodde kukebera ssente eziri ku kaadi yo. Gezaako nate mu kaseera katono.",
       "closeCardSuccessTitle": "Akawunti ya Kaadi Eggadde",
-      "closeCardSuccessSubtitle": "Kaadi yo eya Visa eggaddwa bwereere.",
+      "closeCardSuccessSubtitle": "Kaadi yo eya Blink eggaddwa bwereere.",
       "closeCardSuccessButton": "Ddayo ku Maka",
       "closeCardError": "Tewaasobodde kuggala akawunti ya kaadi. Tuukiriza obuyambi."
     },
@@ -3399,7 +3478,25 @@
       "time": "Obudde",
       "transactionId": "ID",
       "cardUsed": "Kaadi eyakozesebwa",
+      "cardUsedValue": "Kaadi ya Blink •••• {lastFour}",
       "paymentMethod": "Enkola y'okusasula",
+      "PaymentMethods": {
+        "contactless": "Awatali kukwata",
+        "chip": "Chip",
+        "swipe": "Okusiiga kaadi",
+        "online": "Ku mutimbagano",
+        "other": "Ebirala"
+      },
+      "declineReason": "Ensonga y'okugaanibwa",
+      "DeclineReasons": {
+        "insufficientFunds": "Ssente tezimala",
+        "limitExceeded": "Ekkomo lya kaadi lituuse",
+        "incorrectPin": "PIN si ntuufu",
+        "cardExpired": "Kaadi eweddeko obudde",
+        "cardLocked": "Kaadi esibiddwa",
+        "suspectedFraud": "Kiteeberezebwa okuba obufere",
+        "other": "Kigaaniddwa omukutu gwa kaadi"
+      },
       "merchantInformation": "Ebikwata ku musuubuzi",
       "merchant": "Omusuubuzi",
       "category": "Ekika",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Ebikwata ku muntu",
-      "blinkVisaCardholder": "Nannyini kaadi ya Blink Visa",
+      "blinkCardholder": "Nannyini kaadi ya Blink",
       "kycVerifiedInformation": "Ebikwata ku KYC ebikakasiddwa",
       "kycVerifiedDescription": "Erinnya lyo, ennaku z'okuzaalibwa n'endagiriro bikakasiddwa okuyita mu nkola yaffe eya KYC. Osobola okukyusa ebikwata ku by'okolera KYC buto. Tetukakasa kwemesa.",
       "changeKycInformation": "Kyusa ebikwata ku KYC",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Yongera ku ssaamu ya simu",
       "addYourCard": "Yongera kaadi yo",
-      "addYourCardDescription": "Yongera kaadi yo eya Blink Visa ku ssaamu ya simu okusasula amangu era n'obukuumi",
-      "addTo": "Yongera ku",
-      "Benefits": {
-        "title": "Ebirungi by'essaamu ya simu",
-        "contactless": "Okusasula awatali kukwata mu bifo obukadde",
-        "security": "Obukuumi obulungi n'okukakasa kw'omubiri",
-        "noPhysicalCard": "Teweetaaga kutambula na kaadi yo",
-        "worksLocked": "Ekola ne singa simu yo erikuggaliddwa"
-      }
+      "addYourCardDescription": "Yongera kaadi yo eya Blink ku ssaamu ya simu okusasula amangu era n'obukuumi",
+      "addTo": "Yongera ku"
     },
     "CardStatus": {
-      "title": "Kaadi ya Visa",
+      "title": "Kaadi ya Blink",
       "CardApproved": {
         "title": "Weebale!",
-        "subtitle": "Kaadi yo eya Blink Visa etandise okukola.",
+        "subtitle": "Kaadi yo eya Blink etandise okukola.",
         "buttonLabel": "Tegeka kaadi ey'ekikula",
         "buttonLabelDashboard": "Dashiboodi"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Please ensure your address is accurate and complete.",
       "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
       "signatureRequired": "Signature may be required upon delivery",
-      "supportedRegions": "Address must be within supported shipping regions"
+      "supportedRegions": "Address must be within supported shipping regions",
+      "useKycAddress": "Kozesa endagiriro ya KYC ng'endagiriro y'okutuusibwako",
+      "kycAddress": "Endagiriro ya KYC",
+      "PrivacyTip": {
+        "title": "Amagezi ku by'ekyama",
+        "description": "Kaadi ejja kuweerezebwa ku ndagiriro eno mu bbaasa etali ya kweyoleka. Okwongera ku by'ekyama, oyinza okugiweereza ku ndagiriro etali ya waka wo."
+      }
+    },
+    "Delivery": {
+      "courier": "Okutuusibwa kuliya",
+      "snailMail": "Okutuusibwa mu posita eya bulijjo",
+      "snailMailUnavailable": "Tekyesigika kimala okukikozesa",
+      "businessDays": "{day1}-{day2} ennaku z'emirimu",
+      "free": "BWERERE"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Londa embiro z'okutwala",
-        "subtitle": "Londa bw'omanyi oyagala okufuna kaadi yo empya",
-        "standardDelivery": "Okutwala okwa bulijjo",
-        "expressDelivery": "Okutwala okw'amangu",
-        "businessDays": "Ennaku {day1}-{day2} ez'omulimu",
-        "free": "BWEREERE",
-        "shippingAddress": "Endagiriro y'okutuma",
-        "useRegisteredAddress": "Kozesa endagiriro ewandiikiddwa ng'endagiriro y'okutuma",
-        "chooseDeliverySpeed": "Londa embiro y'okutumya"
+        "subtitle": "Londa bw'omanyi oyagala okufuna kaadi yo empya"
       },
       "Confirm": {
         "title": "Kebera okusaba kwo",
@@ -3577,24 +3673,15 @@
         "delivery": "Okutwala",
         "submitRequest": "Weereza okusaba",
         "importantInformation": "Amawulire ag'omugaso",
+        "samePin": "Kaadi yo empya ejja kuba ne PIN y'emu",
         "issueType": "Ensonga",
         "deliveryTime": "Obudde bw'okutuusa",
-        "shippingCost": "Bbeeyi y'okutwala",
-        "DamagedInfo": {
-          "bullet1": "Kaadi yo ey'obukakafu ejja kusigala nga ekola okutuusa empya lw'ejja",
-          "bullet2": "Kaadi yo empya ejja kuba n'enamba empya",
-          "bullet3": "Zikiriza kaadi yo eyonoonese empya bw'ejja"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Kaadi yo ekkomeddwa okukulabirira",
-          "bullet2": "Kaadi yo empya ejja kuba n'enamba empya",
-          "bullet3": "Kaadi yo enkadde ejja kusazibwamu ddala"
-        }
+        "shippingCost": "Bbeeyi y'okutwala"
       },
       "Status": {
         "title": "Kaadi yo empya eri mu kkubo!",
         "subtitle": "Oda y'okutuma kaadi yo eya Blink eweereddwa.",
-        "buttonLabel": "Dashiboodi"
+        "buttonLabel": "Ddayo ku dashiboodi"
       },
       "title": "Kyusa kaadi",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Saba kaadi yo ey'omubiri",
-        "subtitle": "Funa kaadi yo eya Blink Visa ekutuuke ku ndagiriro yo.",
-        "registeredAddress": "Endagiriro eyateekebwa",
-        "useRegisteredAddress": "Kozesa endagiriro eyateekebwa ng'ey'okutwalirako",
-        "delivery": "Okutuusa",
-        "standardDelivery": "Okutuusa kwa bulijjo",
-        "expressDelivery": "Okutuusa kw'amangu",
-        "businessDays": "{day1}-{day2} ennaku z'emirimu",
-        "free": "BWERERE",
-        "deliveryInformation": "Obubaka ku kutuusa",
-        "bullet1": "Ojja kufuna ebikwata ku kulondoola ku email",
-        "bullet2": "Obubonero buyinza okwetaagisa wakati w'okutuusa",
-        "bullet3": "Kaadi erisindikibwa mu pakka etaboneka",
-        "bullet4": "Aktiva kaadi yo ng'etuuse",
-        "cardFeatures": "Ebintu ebiri ku kaadi",
-        "feature1": "Tekinologiya y'okusasula nga togukwata",
-        "feature2": "EMV chip olw'obukuumi obulungi",
-        "feature3": "Magnetic stripe olw'okukkirizibwa buli wansi",
-        "feature4": "Erinnya lyo liryanga ku kaadi",
-        "important": "Kikulu"
+        "delivery": "Okutuusa"
       },
       "Confirm": {
         "title": "Kakasa oda yo",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Obudde bw'okutuusa",
         "shippingCost": "Ebyetaagisa okutuusa",
         "shippingAddress": "Endagiriro y'okutuusa",
-        "placeOrder": "Teeka oda",
-        "important": "Kikulu",
-        "bullet1": "Kaadi yo ya virtual ejja kusigala nga erimu emirimu ng'owuliriza kaadi ey'omubiri",
-        "bullet2": "Ojja kwetaaga okukola aktivesoni ya kaadi ey'omubiri ng'etuuse",
-        "bullet3": "Kaadi zombi zijja kuba n'omuwendo n'obubaka obw'ekimu",
-        "bullet4": "Endereesi y'okutumira tesobola kukyusibwa oluvannyuma lw'okuteeka ekiragiro"
+        "placeOrder": "Teeka oda"
       },
       "errors": {
         "createFailed": "Tekulemezeka kuteekawo kaadi yo eyiriimu. Gezaako nate."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Okukakasa",
       "CardSubscription": {
         "subscribeTitle": "Wewandise",
-        "paymentTitle": "Okusasula",
         "acceptButton": "Kkiriza",
-        "payButton": "Weyongere era Osasula",
-        "cardTitle": "Blink Ekyama",
+        "cardTitle": "Blink Orange",
+        "free": "Bwereere",
+        "forNow": "kati",
         "perYear": "buli mwaka",
+        "freeBreakdown": {
+          "card": "Kaadi ya Blink",
+          "memberBenefits": "Ebirungi ebirala eby'obwammemba"
+        },
         "status": {
-          "label": "Embeera",
           "specialOfferLabel": "Ekirabo eky'enjawulo",
-          "paymentPending": "Okusasula Kulindirira",
           "firstYearFree": "Omwaka ogusooka ogw'obwereere"
         },
         "renewalDate": {
           "label": "Ennaku ey'okuddamu okuwandiisa"
         },
-        "agreement": {
-          "text": "Nzikiriza",
-          "termsOfService": "Amateeka g'Obuweereza",
-          "privacyPolicy": "Enkola y'Ekyama",
-          "cardholderAgreement": "Endagaano y'Omukozesa Kaadi",
-          "and": "ne"
-        },
         "feeSchedule": {
           "text": "Nkakasizza era nkkiriza",
           "linkText": "Oluwendo lw'ebisale bya Blink Card"
         },
-        "renew": "Ntegeera nti okwewandiisa kwange kujja kuddaabirizibwa okwokwokka nga wayiseewo emyezi {months: number}"
+        "renew": "Ntegeera nti okwewandiisa kwange kujja kuddaabirizibwa okwokwokka nga wayiseewo emyezi {months: number}",
+        "freeNotice": "Ntegeera nti Blink Orange ya bwereere kati, era nti ssente z'obwammemba ziyinza okutandikibwawo oluvannyuma, nga tutegeezeddwa"
+      },
+      "CardVerifyIdentity": {
+        "title": "Kakasa ebikukwatako",
+        "description": "Okusobola okukozesa Kaadi yo eya Blink, akola kaadi alina okukakasa ggwe ani (KYC). Ojja kwetaaga:",
+        "requirements": {
+          "governmentId": "Endagamuntu eyagabibwa gavumenti",
+          "selfie": "Ekifaananyi kya selfie / okukebera nti oli mulamu",
+          "proofOfAddress": "Obukakafu bw'ekifo w'obeera",
+          "questions": "Ebibuuzo bitono ebikukwatako"
+        },
+        "buttonText": "Weyongere"
       },
       "CardIntroducing": {
         "title": "Okwanjula",
         "cardInfo": {
-          "bitcoinCard": "Kaadi ya Blink Visa",
+          "bitcoinCard": "Kaadi ya Blink",
           "for": "ya",
-          "maximalist": "Abantu ba Bitcoin"
+          "bitcoiners": "Ba Bitcoiner"
         },
         "buttonText": "Weyongere"
       },
       "CardDetails": {
-        "title": "Ebirala ebirungi",
+        "title": "Ebigirimu",
         "features": {
-          "accountManager": "Omukozi w'akawunti ow'enjawulo",
-          "support": "Obuyambi obw'okusooka",
-          "onchainDeposits": "50% okuddizibwa ku ssente z'okutambula",
-          "circularEconomies": "$100 eri ekonomiya ezeetooloola"
+          "card": {
+            "title": "Kaadi ya Blink",
+            "subtitle": "kaadi yo eya Visa, etegese leero"
+          },
+          "accountManager": {
+            "title": "Omuddukanya w'akawunti yo ey'enjawulo",
+            "subtitle": "n'obuyambi obukulembezebwa"
+          },
+          "onOffRamping": "Okuyingiza n'okuggyayo ssente"
         },
-        "andMore": "... n'ebirala bijja mu 2026",
+        "availableIn": "mu myezi {months}",
+        "footnote": "Ebimu ku bintu bijja kubaawo mu myezi {months}. Kaadi etegese leero.",
         "buttonText": "Weyongere"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Tukusanyukidde",
-          "subtitle": "Mu Blink Ekyama",
+          "subtitle": "Mu Blink Orange",
           "paragraphs": {
-            "body1": "Omuntu eyalowooza ku ggwe era n'ateesa nti tusaanye okukuyita mu Blink Ekyama. Oboolyawo kubanga oli Bitcoiner omulungi nnyo.",
-            "body2": "Ekigendererwa kyaffe mu 2026 kwe kutekamu pulogulamu ebirungi ebingi nti kiriba kirabika okuddamu okuwandiisa omwaka ogujja."
+            "body1": "Omuntu eyalowooza ku ggwe era n'ateesa nti tusaanye okukuyita mu Blink Orange. Oboolyawo kubanga oli Bitcoiner omulungi nnyo.",
+            "body2": "Blink Orange gwe mutendera ogusooka ogw'obwammemba bwa Blink eri ba Bitcoiner, ku kuyitibwa kwokka. Kaadi ya Blink n'omuddukanya w'akawunti yo ey'enjawulo ze mpeereza bbiri ku ezisooka ze tuwaayo — ebisigadde tubizimba okutuusa mu 2027."
           }
         },
         "buttonText": "Ka tugende"
-      },
-      "LoadingCard": {
-        "title": "Tukola ku kaadi yo",
-        "subtitle": "Tujja kukumanya nga efunze",
-        "codingBackend": "...kukola backend",
-        "buttonText": "Kirungi"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Omulimu",
-            "placeholder": "Londa omulimu gwo"
+            "placeholder": "Londa"
           },
           "annualSalaryRange": {
             "label": "Omusaala gw'omwaka",
-            "placeholder": "Londa ebbanga ly'omusaala gwo"
+            "placeholder": "Londa omusaala"
           },
           "accountPurpose": {
             "label": "Ekigendererwa ky'akawunti",
@@ -3800,7 +3871,6 @@
             "placeholder": "Londa ebbanga ly'enfuna yo"
           }
         },
-        "buttonText": "Sindika esabibu",
         "select": "londa"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": ", ne",
           "cardTermsLinkText": "Ebiragiro bya kaadi ya Blink"
         },
-        "certifyAccuracy": "Nkakasa nti amawulire ge mpadeeyo matuufu era nti nnaagobereranga amateeka gonna n'ebyetaagisa ebikwata ku kaadi yange eya Blink Visa",
-        "acknowledgeSolicitation": "Ntegeera nti okusaba kaadi ya Blink Visa tekitegeeza kusaba okutakkirizibwa"
+        "certifyAccuracy": "Nkakasa nti amawulire ge mpadeeyo matuufu era nti nnaagobereranga amateeka gonna n'ebyetaagisa ebikwata ku kaadi yange eya Blink",
+        "acknowledgeSolicitation": "Ntegeera nti okusaba kaadi ya Blink tekitegeeza kusaba okutakkirizibwa"
       },
       "CardPreapproved": {
-        "title": "Okakasiddwa okusookera ku kaadi ya Blink Visa!",
+        "title": "Kaadi yo eya Blink etegese!",
+        "subtitle": "Kati osobola okuggulawo kaadi yo n'otandika okugikozesa",
         "buttonText": "Ggalawo"
+      },
+      "CardDeclined": {
+        "title": "Tetusobodde kukkiriza kusaba kwo okwa kaadi",
+        "subtitle": "Omuddukanya wa akawunti yo ajja kukutuukirira."
       },
       "CardProcessing": {
         "title": "Tukola ku sabiibu yo",
-        "subtitle": "Tujja kukumanyisa nga tumaze okuteekateeka",
-        "buttonText": "Ggala"
+        "subtitle": "Kino kiyinza okutwala eddakiika emu"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Kyusa kaakano ogende ku akawunti etakuumibwa",
       "body": "Tokyasobola kufuna ssente ku akawunti yo ekuumibwa. Blink evuddeyo mu mpeereza y'okukuuma ssente mu kitundu kyo, era akawunti eno ejja kuggalwawo nga {date} ewedde.\n\nKyusa kaakano ogende ku akawunti etakuumibwa.",
+      "bodyLevelZero": "Tokyasobola kufuna ssente ku akawunti eno ey'okugezesebwa. Blink eggala akawunti z'okugezesebwa era akawunti eno ejja kuggalwawo nga {date} ewedde.\n\nKyusa kaakano ogende ku akawunti etakuumibwa.",
       "migrateCta": "Kyusa kaakano"
     },
     "reminderBulletin": {
       "title": "Kikulu",
       "body": "Kyusa ogende ku akawunti etakuumibwa ng'oyita mu ntambuza erungamizibwa, oba oggyeyo ssente zo, nga {date} tennatuuka. Okufuna kukoma nga {receiveStopsDate}.",
+      "bodySingleDate": "Kyusa ogende ku akawunti etakuumibwa ng'oyita mu ntambuza erungamizibwa, oba oggyeyo ssente zo, nga {date} tennatuuka — byonna bikyuka mu kunyiga emirundi mitono.",
+      "bodyLevelZero": "Kyusa ogende ku akawunti etakuumibwa ng'oyita mu ntambuza erungamizibwa, oba oggyeyo ssente zo, nga {date} tennatuuka.",
       "bodyReceiveDisabled": "Okufuna kukomye. Kyusa ogende ku akawunti etakuumibwa ng'oyita mu ntambuza erungamizibwa, oba oggyeyo ssente zo, nga {date} tennatuuka.",
       "migrateCta": "Kyusa"
     },
     "offboardBulletin": {
       "title": "Kikulu",
-      "body": "Akkawunti yo ewandiisiddwa mu kitundu gye tutasobola kuwaayo kkawunti. Ggyamu ssente zo nga tennatuuka nga 31 Agusito. Okufuna kuyimirira nga 10 Agusito."
+      "bodyTwoDates": "Blink tesobola kuwa akawunti ezikuumibwa mu kitundu kyo. Ggyamu ssente zo nga {date} tennatuuka — awatali kusasula Blink kintu kyonna. Okufuna kuyimirira nga {receiveStopsDate}. Bw'oba olowooza nti akawunti yo ekoseddwa mu bukyamu, osobola okukakasa gy'obeera kati mu app.",
+      "bodySingleDate": "Blink tesobola kuwa akawunti ezikuumibwa mu kitundu kyo. Ggyamu ssente zo nga {date} tennatuuka — awatali kusasula Blink kintu kyonna. Bw'oba olowooza nti akawunti yo ekoseddwa mu bukyamu, osobola okukakasa gy'obeera kati mu app.",
+      "bodyReceiveOff": "Blink tesobola kuwa akawunti ezikuumibwa mu kitundu kyo. Ggyamu ssente zo nga {date} tennatuuka — awatali kusasula Blink kintu kyonna. Okufuna kuggaddwa. Bw'oba olowooza nti akawunti yo ekoseddwa mu bukyamu, osobola okukakasa gy'obeera kati mu app."
     },
     "dollarBalanceModal": {
       "title": "Tetusobola kutambuza ssente zo eza doola",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Waliwo ekitagenze bulungi nga tuddamu okukyusa kwo. Bambi ddamu okitandike.",
     "migrationRequiredBody": "Kiseera ky'okujja akawunti yo ekuumibwa ogigirre mu akawunti etakuumibwa.",
     "migrationRequiredForcedBody": "Kiseera ky'okujja akawunti yo ekuumibwa ogigirre mu akawunti etakuumibwa. Kyetaagisa olw'ensonga z'amateeka.\n\nTeweeraliikirira, non-custodial ejja kuba nnungi gy'oli mu kiseera ekiwanvu.",
+    "migrationRequiredForcedBodyLevelZero": "Blink eggala akawunti z'okugezesebwa. Tambuza ssente zo ku akawunti etakuumibwa. Kitwala kunyiga emirundi mitono bwokka.",
     "migrationGateTitle": "Akawunti tesobola kutuukirirwa",
     "migrationGateBody": "Olw'ensonga z'amateeka tetusobola kuwa bakawunti za custodial mu kitundu kyo. Tambuza ssente zo ku kawunti eya non-custodial ne Blink ng'ogoberera emitendera egiddako oba otuukirire ku <link>{email}</link>",
+    "migrationGateBodyLevelZero": "Akawunti z'okugezesebwa kati ziggaddwa. Ssente zo tezirina bulabe. Zitambuze ku akawunti etakuumibwa ng'ogoberera emitendera egiddako, bwereere era awatali kkomo ku budde, oba otuukirire ku <link>{email}</link>",
     "bitcoinBalance": "Bbalansi ya Bitcoin",
     "dollarBalance": "Bbalansi ya doola",
     "moveToNonCustodial": "Tuuka ku non-custodial",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Tetusobodde kusoma ku lutimbe. Bambi yingiza ekigambo kyo eky'okukuuma ggwe kennyini.",
     "enterWord": "Ekigambo",
     "invalidMnemonic": "Ebigambo by'enkalakkalira tebituufu. Kakasa nti omulongo gw'ebigambo gwa kituufu.",
+    "invalidPhrase": "Ebigambo by'enkalakkalira tebituufu. Kakasa nti omulongo gw'ebigambo gwa kituufu. Tuukirira <link>Obuyambi</link> singa obuzibu busigalawo.",
+    "invalidWord": "Ekigambo si kituufu, kebera empandiika yaakyo",
     "restoring": "Ezzaawo wallet yo...",
     "restoreSuccess": "Wallet eddiziddwamu bulungi",
     "restoreFailed": "Okuzzaawo wallet kulemye. Gezaako nate.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Omuwendo guli wansi w'omuwendo omutono ogwetagisa eby'okusasula kuno. Gezaako omuwendo omunene.",
     "networkError": "Ekizibu ky'okuyungibwa ku mukutu. Kebera enkolagana yo oddemu ogezeeko.",
     "invalidInput": "Ebikwata ku kusasula bifaanana nga si bituufu. Wonna obyebibebule oddemu ogezeeko.",
-    "generic": "Okusasula tekuyinzizza kuwedwa. Ddamu ogezeeko mu kaseera, oba kozesa omuwendo omutono."
+    "generic": "Okusasula tekuyinzizza kuwedwa. Ddamu ogezeeko mu kaseera, oba kozesa omuwendo omutono.",
+    "outcomeUnknown": "Okusasula kuno kuyinza okuba nga kwatambula dda. Kebera ebyafaayo by'enkolagana zo nga tonnakuweereza nate.",
+    "earlierConversionPending": "Okukyusa kwo okwasooka kukyakakasibwa. Ddamu ogezeeko oluvannyuma lw'eddakiika ntono.",
+    "earlierPaymentFound": "Okusasula kwo okwasooka eri ekifo kino kwatambula dda, naye ku muwendo omulala. Kikebere nga tonnaweereza nate.",
+    "earlierConversionFound": "Okukyusa kwo okwasooka kwatambula dda, naye ku muwendo omulala. Kikebere mu byafaayo by'ensimbi zo nga tonnakyusa nate.",
+    "convertedMeanwhile": "Okukyusa okw'omuwendo ogufaanana guno kwakatambula. Kebera ssente zo ezisigaddewo nga tonnakakasa kuno nate."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Akawunti eno yakolebwa ku {network}. Kyuka odde ku {network} okugikozesa."

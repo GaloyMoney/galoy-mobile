@@ -79,9 +79,10 @@ export const ScEvent = {
   SwapCompleted: "sc_swap_completed",
   SwapFailed: "sc_swap_failed",
   BlinkPaymentSent: "sc_blink_payment_sent",
-  /** Once per Enhanced session, when the region verdict has settled; never a country
-   *  (`region-check-outcome.ts`). */
+  /** Once per Enhanced session and account, from that session's own reads; never a
+   *  country (`region-check-outcome.ts`). */
   RegionChecked: "sc_region_checked",
+  IncomingTxSplashOptedOut: "sc_incoming_tx_splash_opted_out",
 } as const
 
 export type ScEvent = (typeof ScEvent)[keyof typeof ScEvent]

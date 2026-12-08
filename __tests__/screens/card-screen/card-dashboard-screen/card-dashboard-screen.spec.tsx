@@ -44,7 +44,7 @@ jest.mock("@app/hooks/use-card-data", () => ({
 
 const mockUseCardBalance = jest.fn()
 jest.mock("@app/hooks/use-card-balance", () => ({
-  useCardBalance: (cardId: string | undefined) => mockUseCardBalance(cardId),
+  useCardBalance: (options: { skip?: boolean }) => mockUseCardBalance(options),
 }))
 
 const mockUseCardFreeze = jest.fn()
@@ -94,8 +94,8 @@ const defaultCardData = {
 }
 
 const defaultBalance = {
-  balancePrimary: "$100.00",
-  balanceSecondary: "~ 0.0015 BTC",
+  balancePrimary: "150,000 SAT",
+  balanceSecondary: "~ $100.00",
   loading: false,
   error: undefined,
 }
@@ -252,8 +252,29 @@ describe("CardDashboardScreen", () => {
 
       await act(async () => {})
 
-      expect(getByText("$100.00")).toBeTruthy()
-      expect(getByText("~ 0.0015 BTC")).toBeTruthy()
+      expect(getByText("150,000 SAT")).toBeTruthy()
+      expect(getByText("~ $100.00")).toBeTruthy()
+    })
+
+    it("shows a loader, and no zero, while the balance is loading", async () => {
+      setupMocks({
+        balance: {
+          balancePrimary: undefined,
+          balanceSecondary: undefined,
+          loading: true,
+        },
+      })
+
+      const { getByTestId, queryByText } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByTestId("card-balance-loading")).toBeTruthy()
+      expect(queryByText(/^0|SAT|\$0/)).toBeNull()
     })
 
     it("displays all action buttons", async () => {
@@ -523,6 +544,32 @@ describe("CardDashboardScreen", () => {
         expect.objectContaining({ message: "Balance failed" }),
       )
     })
+
+    it("shows no zero when the balance failed to load", async () => {
+      setupMocks({
+        balance: {
+          balancePrimary: undefined,
+          balanceSecondary: undefined,
+          error: new Error("Balance failed") as ReturnType<
+            typeof mockUseCardBalance
+          >["error"],
+        },
+      })
+
+      const { getByTestId, queryByText } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByTestId("card-balance-loading")).toBeTruthy()
+      expect(queryByText(/^0|SAT|\$0/)).toBeNull()
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Balance failed" }),
+      )
+    })
   })
 
   describe("scroll pagination", () => {
@@ -542,7 +589,7 @@ describe("CardDashboardScreen", () => {
   })
 
   describe("hook calls", () => {
-    it("passes card id to useCardBalance", async () => {
+    it("reads the Card Balance for a member with a card", async () => {
       render(
         <ContextForScreen>
           <CardDashboardScreen />
@@ -551,7 +598,7 @@ describe("CardDashboardScreen", () => {
 
       await act(async () => {})
 
-      expect(mockUseCardBalance).toHaveBeenCalledWith("card-1")
+      expect(mockUseCardBalance).toHaveBeenCalledWith({ skip: false })
     })
 
     it("passes card id to useCardTransactions", async () => {
@@ -577,7 +624,7 @@ describe("CardDashboardScreen", () => {
 
       await act(async () => {})
 
-      expect(mockUseCardBalance).toHaveBeenCalledWith(undefined)
+      expect(mockUseCardBalance).toHaveBeenCalledWith({ skip: true })
       expect(mockUseCardTransactions).toHaveBeenCalledWith(undefined)
     })
   })
@@ -609,7 +656,7 @@ describe("CardDashboardScreen", () => {
       await act(async () => {})
 
       expect(getByText("•••• •••• •••• 4242")).toBeTruthy()
-      expect(getByText("$100.00")).toBeTruthy()
+      expect(getByText("150,000 SAT")).toBeTruthy()
       expect(getByText("Details")).toBeTruthy()
       expect(getByText("Transactions")).toBeTruthy()
       expect(getByText("Coffee Shop")).toBeTruthy()
@@ -630,6 +677,7 @@ describe("CardDashboardScreen", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith("cardTransactionDetailsScreen", {
         transactionId: "tx-1",
+        cardId: "card-1",
       })
     })
   })

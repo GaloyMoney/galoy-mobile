@@ -2354,15 +2354,57 @@
     "title": "Pastikan bayaran anda",
     "totalLabel": "Jumlah:",
     "totalExceed": "Jumlah yang melebihi baki anda {balance: string}",
+    "feeExceedsAmount": "Cas rangkaian melebihi amaun yang anda hantar",
     "maxFeeSelected": "Ini adalah cas bayaran maksimum yang akan dikenakan untuk transaksi ini. Tapi cas ni mungkin akan lagi rendah bila bayaran telah dibuat.",
     "invoiceAlreadyPaid": "Invois ini telah pun dibayar",
     "somethingWentWrong": "Sesuatu tidak kena",
+    "priceUpdated": "Harga berubah, jadi jumlah telah dikemas kini. Semak sebelum anda hantar.",
+    "priceMovedTitle": "Harga telah berubah",
+    "priceMovedBody": "Harga telah berubah, jadi tiada apa-apa dihantar. Semak amaun baharu dan leret sekali lagi.",
+    "priceMovedAction": "Semak amaun baharu",
+    "unpaidConversionTitle": "Pembayaran tidak berjaya",
+    "unpaidConversionBody": "Tiada apa-apa dihantar. Dolar anda kini menjadi bitcoin dalam dompet Bitcoin anda.",
+    "unpaidConversionConvertingBackBody": "Tiada apa-apa dihantar. Dolar anda sedang ditukar semula, ditolak beberapa sen.",
+    "convertToDollars": "Tukar kepada dolar",
+    "balanceUpdated": "Jumlah telah berubah selepas cas dikira semula.",
+    "feeUpdated": "Cas berubah, jadi jumlah telah dikemas kini.",
+    "sendAllKeepsMoving": "Baki anda terus berubah, jadi tiada apa-apa dihantar. Cuba lagi sebentar lagi.",
+    "sendAllFeeChanged": "Cas berubah, jadi tiada apa-apa dihantar. Cuba lagi sebentar lagi.",
+    "sendAllUnavailable": "Menghantar keseluruhan baki anda tidak tersedia sekarang. Masukkan amaun sebaliknya.",
+    "sendAllAddressCantReceive": "Alamat ini tidak dapat menerima keseluruhan baki anda. Masukkan amaun yang lebih kecil.",
+    "sendAllAddressMaximum": "Alamat ini tidak dapat menerima keseluruhan baki anda. Ia menerima sehingga {maxAmount: string}.",
+    "sendAllBelowMinimum": "Selepas cas, amaun yang tinggal untuk dihantar adalah di bawah minimum alamat ini iaitu {minAmount: string}.",
+    "sendAllBalanceTooLow": "Baki anda terlalu kecil untuk menampung cas.",
     "paymentAlreadyAttempted": "Bayaran telah pun dicuba.\n\nJika anda mahu menghantar bayaran ini semula, mulakan dari awal.",
-    "slideToConfirm": "Leret untuk Sahkan",
+    "paymentMayStillLand": "Tunggu sebentar, ia mungkin akan berjaya tidak lama lagi. Wang anda akan sampai dengan selamat atau kekal bersama anda.",
     "slideConfirming": "Mengesahkan...",
+    "slideToSend": "Leret untuk Hantar",
+    "calculatingFee": "Mengira cas…",
+    "sendProgress": {
+      "reviewing": "Menyemak",
+      "signing": "Menandatangani",
+      "findingRoute": "Mencari laluan",
+      "broadcasting": "Menyiarkan",
+      "checkingDelivery": "Menyemak penghantaran",
+      "almostThere": "Hampir siap",
+      "anyTimeNow": "Bila-bila masa sekarang",
+      "hangTight": "Tunggu sekejap",
+      "stillOnItsWay": "Masih dalam perjalanan"
+    },
     "copiedDestination": "Destinasi telah disalin ke clipboard",
-    "lightningRecommended": "Yuran tinggi! Kami mengesyorkan Lightning.",
-    "usdRemainderSweep": "Baki {remaining: string} ({remainingSats: string}) akan ditukar kepada Bitcoin. Minimum USD: {minimum: string}."
+    "lightningRecommended": "Yuran tinggi. Kami mengesyorkan Lightning.",
+    "sending": "Menghantar",
+    "sent": "Dihantar",
+    "receipt": "Resit",
+    "sentAnnouncement": "Dihantar, {amount: string}",
+    "fromBalance": "Daripada Baki",
+    "details": "Butiran",
+    "changeAmount": "Tukar amaun",
+    "tryAgain": "Cuba lagi",
+    "home": "Rumah",
+    "dustSweepSheetTitle": "Sebelum anda menghantar",
+    "usdRemainderSweep": "Baki {remaining: string} ({remainingSats: string}) akan ditukar kepada Bitcoin. Minimum USD: {minimum: string}.",
+    "sendAnyway": "Saya telah menyemak sejarah, hantar juga"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "{bankName: string} id pengguna sekarang adalah {bankName: string} alamatnya.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Alamat itu berkemungkinan besar betul. Cuba lagi sebentar, atau minta penerima memberikan invois LN atau alamat BTC.",
     "selfPaymentError": "{lnAddress: string} adalah alamat {bankName: string} anda",
     "selfPaymentAdvice": "Jika anda nak hantar wang kepada akaun lain kepunyaan anda, anda boleh gunakan invois, LN atau alamat BTC ",
+    "ownOnchainAddress": "Ini ialah alamat dompet anda sendiri. Anda tidak boleh menghantar pembayaran on-chain kepada diri sendiri.",
     "lnAddressError": "Kami tak dapat nak capai alamat LN ini. Jika anda pasti alamat ini betul, sila cuba lagi.",
     "lnurlServiceError": "Kami tidak dapat memproses kod ini. Ia mungkin telah tamat tempoh, atau perkhidmatan tidak tersedia buat sementara waktu.",
     "lnAddressAdvice": "Pastikan ejaan anda betul atau minta penerima beri invois atau alamat BTC",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Transaksi sepatutnya dihantar ke mempool",
     "amount": "Amaun",
-    "amountExceed": "Amaun ini telah melebihi baki {balance: string}",
+    "addAmount": "Tambah amaun",
+    "slideToSelectAmount": "Leret untuk memilih amaun",
+    "lowFunds": "Dana tidak mencukupi",
+    "amountExceed": "Melebihi baki yang tersedia",
     "amountExceedsLimit": "Amaun ini telah melebihi baki transaksi harian {limit: string}",
+    "amountExceedsLimitUpgrade": "Amaun ini telah melebihi baki transaksi harian {limit: string}. Untuk menaikkan had anda, <link>Naik taraf</link>",
+    "amountExceedsLimitSupport": "Amaun ini telah melebihi baki transaksi harian {limit: string}. Untuk menaikkan had anda, <link>Hubungi sokongan</link>",
+    "exceedsDailyLimit": "Melebihi had harian anda",
+    "amountMaximum": "Maksimum {maxAmount: string}",
+    "amountMinimum": "Minimum {minAmount: string}",
+    "errorLineHint": "Menunjukkan butiran",
+    "limitsUnavailable": "Kami tidak dapat menyemak had harian anda. Cuba lagi sebentar lagi.",
+    "problemSheetTitle": "Masalah kecil",
+    "changeDestination": "Tukar destinasi",
+    "recipientUnreachableTitle": "Tidak dapat menghubungi penerima",
+    "recipientWrongAmountTitle": "Penerima menyatakan jumlah yang salah",
     "upgradeAccountToIncreaseLimit": "Naik taraf akaun anda untuk tambahkan had",
     "amountIsRequired": "Jumlah diperlukan",
     "cost": "Kos",
@@ -2425,13 +2482,15 @@
     "title": "Hantar bitcoin",
     "failedToFetchLnurlInvoice": "Gagal untuk dapatkan invois lnurl ",
     "lnurlInvoiceIncorrectAmount": "Server lnurl telah beri respon invois tersebut salah amaunnya",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Amaran yuran tinggi!",
-      "content": "Yuran anda melebihi 50% daripada jumlah yang dihantar. Adakah anda pasti mahu meneruskan?\n\nUntuk mengurangkan yuran, minta penerima menerima transaksi melalui Lightning",
-      "confirmButton": "Saya 100% pasti"
+      "body": "Cas anda melebihi 25% daripada jumlah yang anda hantar. Adakah anda pasti mahu meneruskan?",
+      "cancelPayment": "Batalkan pembayaran",
+      "acceptFee": "Terima cas"
     },
     "copiedDestination": "Destinasi telah disalin ke clipboard",
-    "pendingPayment": "Bayaran telah dihantar, tetapi belum disahkan lagi.\n\nKemungkinan bayaran tidak akan disahkan, dan dalam kes itu dana akan dikembalikan ke akaun anda.",
+    "pendingTitle": "Transaksi sedang menunggu",
+    "pendingBody": "Tunggu sebentar, ia sepatutnya berjaya tidak lama lagi.",
     "copySuccessMessage": "Salin mesej berjaya ke clipboard",
     "openSuccessUrl": "Buka URL kejayaan dalam pelayar",
     "copySecretMessage": "Salin mesej rahsia ke clipboard",
@@ -2453,10 +2512,11 @@
     "slow": "Ekonomi",
     "recommended": "Disyorkan",
     "walletOffline": "Dompet anda di luar talian. Sila semak sambungan anda dan cuba lagi.",
-    "sdkInsufficientFunds": "Dana tidak mencukupi untuk transaksi ini.",
-    "sdkAmountTooLow": "Jumlah terlalu rendah untuk transaksi on-chain.",
+    "sdkInsufficientFunds": "Dana tidak mencukupi",
+    "sdkAmountTooLow": "Terlalu rendah untuk on-chain",
     "sdkNetworkError": "Ralat rangkaian. Sila semak sambungan anda dan cuba lagi.",
-    "sdkGenericError": "Tidak dapat menganggarkan yuran. Sila cuba jumlah yang berbeza."
+    "sdkGenericError": "Tidak dapat menganggarkan yuran. Sila cuba jumlah yang berbeza.",
+    "onchainSelfPayment": "Ini ialah alamat dompet anda sendiri. Anda tidak boleh menghantar pembayaran on-chain kepada diri sendiri."
   },
   "SettingsScreen": {
     "createAddress": "Cipta alamat Lightning",
@@ -2536,7 +2596,23 @@
         "title": "Perubahan harga",
         "description": "Notifikasi tentang harga Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Skrin bayaran diterima",
+    "incomingTransactionSplash": "Tunjukkan skrin",
+    "splashMinimum": "Amaun minimum (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Anda menerima",
+    "pendingOnchain": "Onchain belum selesai",
+    "note": "Nota",
+    "dontShowAgain": "Jangan tunjukkan lagi",
+    "details": "Butiran",
+    "announcement": "Anda menerima {amount}",
+    "tapToShow": "Tekan untuk tunjuk",
+    "announcementHidden": "Bayaran diterima",
+    "announcementPending": "Onchain belum selesai, {amount}",
+    "toastOn": "Skrin bayaran diterima dihidupkan",
+    "toastOff": "Skrin bayaran diterima dimatikan"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Akaun anda mempunyai lebih daripada $5",
@@ -2758,6 +2834,7 @@
     "title": "Tetapkan alamat {bankName: string}",
     "mainTitle": "Pilih Alamat Lightning",
     "setLightningAddress": "Tetapkan alamat Lightning",
+    "addressSet": "Alamat Lightning ditetapkan",
     "Errors": {
       "tooShort": "Alamat mesti melebihi 3 huruf",
       "tooLong": "Panjang alamat maksimum adalah 50 aksara",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Untuk sahkan emel anda, sila masukkan kod yang baru sahaja kami hantar ke {email: string}",
+    "emailVerified": "Emel disahkan",
     "success": "Emel {email: string} telah berjaya disahkan"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "Nota",
     "notification": "Pemberitahuan",
     "ok": "Baiklah",
+    "okay": "Baiklah",
     "or": "atau",
     "openWallet": "Buka Dompet",
     "onchain": "Onchain",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Tetapkan amaun"
   },
+  "Accessibility": {
+    "deleteKey": "Padam",
+    "swapCurrencyHint": "Menukar mata wang untuk menaip amaun",
+    "switchToWallet": "Tukar kepada {wallet: string}",
+    "copy": "Salin",
+    "balanceHidden": "Baki disembunyikan",
+    "revealBalanceHint": "Menunjukkan baki anda pada skrin ini"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Aku perlu kemaskini aplikasi ini kepada yang terkini. Aku gunakan {os: string} dengan versi aplikasi {version: string}",
     "versionNotSupported": "Telefon pintar ini tidak lagi boleh gunakan aplikasi ini",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Belum ada transaksi",
       "addFunds": "Tambah dana",
       "transactionsTitle": "Transaksi",
-      "title": "Kad Visa",
+      "title": "Kad Blink",
       "noCardAvailable": "Tiada kad tersedia",
       "cardNotUsable": "Kad ini tidak tersedia untuk digunakan pada masa ini",
       "cardUpdateError": "Tidak dapat mengemas kini status kad"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Jadual yuran Kad Blink",
-      "effectiveDate": "Berkuat kuasa mulai 1 Julai 2026",
+      "effectiveDate": "Berkuat kuasa mulai {date}",
       "sections": {
         "cardFees": "Yuran kad",
         "transactionFees": "Yuran transaksi",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Yuran tahunan",
-          "subtitle": "Dikecualikan untuk tahun pertama dari tarikh pengeluaran Kad",
-          "value": "{amount: string} / tahun"
+          "subtitle": "Kad Blink tiada yuran tahunan"
         },
         "cardReplacement": {
           "title": "Penggantian kad"
@@ -3283,13 +3369,9 @@
           "title": "Yuran transaksi asing",
           "subtitle": "Dikenakan pada setiap transaksi dalam mata wang selain dolar AS"
         },
-        "maximumOverdraft": {
-          "title": "Overdraf maksimum",
-          "subtitle": "Mesti dibayar balik dalam 7 hari"
-        },
-        "lateRepaymentFee": {
-          "title": "Yuran pembayaran lewat",
-          "subtitle": "Dikenakan jika overdraf tidak dibayar balik dalam 7 hari"
+        "noOverdraft": {
+          "title": "Overdraf tidak dibenarkan",
+          "value": "T/B"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Apabila transaksi memerlukan penukaran BTC kepada USD, penukaran dilaksanakan pada kadar pertukaran semasa, yang mungkin termasuk spread yang mencerminkan kos penukaran."
       },
       "feesUpdateNotice": {
-        "text": "Yuran boleh dikemas kini dari semasa ke semasa. Blink akan memberi notis sekurang-kurangnya 30 hari sebelum sebarang perubahan yuran berkuat kuasa, selaras dengan",
+        "text": "Yuran keahlian Blink Orange, jika ada, adalah milik Blink dan bukan sebahagian daripada jadual ini. Yuran kad boleh dikemas kini dari semasa ke semasa dengan notis sekurang-kurangnya 30 hari, selaras dengan",
         "linkText": "Perjanjian Pemegang Kad"
       },
       "creditModeNotice": "Mod Kredit tidak aktif buat masa ini. Jika Mod Kredit diaktifkan, kadar faedah, yuran dan pendedahan hak pengebilan yang berkenaan akan disediakan sebelum pengaktifan.",
       "additionalDetails": {
         "title": "Butiran yuran tambahan",
-        "overdraft": {
-          "label": "Overdraf",
-          "text": ". Dalam keadaan tertentu, transaksi mungkin diluluskan yang menyebabkan Baki Kad anda jatuh di bawah sifar. Overdraf maksimum ialah {maxOverdraft: string}. Anda mesti membayar balik overdraf dalam 7 hari dengan memindahkan dana tambahan ke Baki Kad anda."
-        },
         "foreignCurrency": {
           "label": "Mata wang asing",
           "text": ". Jika anda membuat transaksi dalam mata wang asing, rangkaian kad menukarkannya kepada USD menggunakan prosedur penukarannya sendiri. Kadar pada tarikh pemprosesan mungkin berbeza daripada tarikh transaksi."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Terma dan syarat kad",
       "privacyPolicy": "Dasar privasi kad",
       "closeCardAccount": "Tutup akaun kad",
-      "closeCardAccountDescription": "Tutup kad Visa anda secara kekal",
+      "closeCardAccountDescription": "Tutup Kad Blink anda secara kekal",
       "addToAppleWallet": "Tambah ke Apple Wallet",
       "notificationToggleError": "Gagal mengemas kini tetapan pemberitahuan",
-      "closeCardWarning": "Tindakan ini kekal. Kad Visa anda akan dibatalkan dan tidak boleh diaktifkan semula.",
+      "closeCardWarning": "Tindakan ini kekal. Kad Blink anda akan dibatalkan dan tidak boleh diaktifkan semula.",
       "closeCardTypeClose": "Sila taip \"{close}\" untuk mengesahkan",
       "closeCardClose": "tutup",
       "closeCardFinalConfirmTitle": "Pengesahan Akhir",
       "closeCardFinalConfirmMessage": "Adakah anda pasti mahu menutup akaun kad anda? Ini tidak boleh dibatalkan.",
       "closeCardPendingTransactions": "Anda mempunyai transaksi tertangguh. Sila tunggu sehingga ia diselesaikan sebelum menutup kad anda.",
-      "closeCardBalanceWarning": "Kad anda mempunyai baki {balance}. Sila keluarkan dana anda sebelum menutup. Adakah anda mahu teruskan?",
+      "closeCardBalanceWarning": "Kad anda mempunyai baki {balance}. Sila keluarkan dana anda sebelum menutup.",
+      "closeCardBalanceUnknown": "Kami tidak dapat menyemak baki kad anda. Sila cuba lagi sebentar lagi.",
       "closeCardSuccessTitle": "Akaun Kad Ditutup",
-      "closeCardSuccessSubtitle": "Kad Visa anda telah ditutup secara kekal.",
+      "closeCardSuccessSubtitle": "Kad Blink anda telah ditutup secara kekal.",
       "closeCardSuccessButton": "Kembali ke Laman Utama",
       "closeCardError": "Gagal menutup akaun kad. Sila hubungi sokongan."
     },
@@ -3399,7 +3478,25 @@
       "time": "Masa",
       "transactionId": "ID",
       "cardUsed": "Kad digunakan",
+      "cardUsedValue": "Kad Blink •••• {lastFour}",
       "paymentMethod": "Kaedah pembayaran",
+      "PaymentMethods": {
+        "contactless": "Tanpa sentuh",
+        "chip": "Cip",
+        "swipe": "Leret",
+        "online": "Dalam talian",
+        "other": "Lain-lain"
+      },
+      "declineReason": "Sebab penolakan",
+      "DeclineReasons": {
+        "insufficientFunds": "Dana tidak mencukupi",
+        "limitExceeded": "Had kad dicapai",
+        "incorrectPin": "PIN salah",
+        "cardExpired": "Kad tamat tempoh",
+        "cardLocked": "Kad dibekukan",
+        "suspectedFraud": "Disyaki penipuan",
+        "other": "Ditolak oleh rangkaian kad"
+      },
       "merchantInformation": "Maklumat peniaga",
       "merchant": "Peniaga",
       "category": "Kategori",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Butiran peribadi",
-      "blinkVisaCardholder": "Pemegang Kad Blink Visa",
+      "blinkCardholder": "Pemegang Kad Blink",
       "kycVerifiedInformation": "Maklumat KYC disahkan",
       "kycVerifiedDescription": "Nama, tarikh lahir dan alamat anda disahkan melalui proses KYC kami. Anda boleh menukar maklumat dengan mengulangi proses KYC. Kami tidak menjamin kelulusan.",
       "changeKycInformation": "Tukar maklumat KYC",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Tambah ke dompet mudah alih",
       "addYourCard": "Tambah kad anda",
-      "addYourCardDescription": "Tambah kad Blink Visa ke dompet mudah alih untuk pembayaran pantas dan selamat",
-      "addTo": "Tambah ke",
-      "Benefits": {
-        "title": "Manfaat dompet mudah alih",
-        "contactless": "Pembayaran tanpa sentuh di jutaan lokasi",
-        "security": "Keselamatan dipertingkat dengan pengesahan biometrik",
-        "noPhysicalCard": "Tidak perlu membawa kad fizikal",
-        "worksLocked": "Berfungsi walaupun telefon dikunci"
-      }
+      "addYourCardDescription": "Tambah Kad Blink ke dompet mudah alih untuk pembayaran pantas dan selamat",
+      "addTo": "Tambah ke"
     },
     "CardStatus": {
-      "title": "Kad Visa",
+      "title": "Kad Blink",
       "CardApproved": {
         "title": "Tahniah!",
-        "subtitle": "Kad Blink Visa anda telah diaktifkan.",
+        "subtitle": "Kad Blink anda telah diaktifkan.",
         "buttonLabel": "Pesan kad fizikal",
         "buttonLabelDashboard": "Papan Pemuka"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Sila pastikan alamat anda tepat dan lengkap.",
       "noPOBoxes": "Kad tidak boleh dihantar ke peti surat",
       "signatureRequired": "Tandatangan mungkin diperlukan semasa penghantaran",
-      "supportedRegions": "Alamat mesti berada dalam kawasan penghantaran yang disokong"
+      "supportedRegions": "Alamat mesti berada dalam kawasan penghantaran yang disokong",
+      "useKycAddress": "Gunakan alamat KYC sebagai alamat penghantaran",
+      "kycAddress": "Alamat KYC",
+      "PrivacyTip": {
+        "title": "Petua privasi",
+        "description": "Kad akan dihantar ke alamat ini dalam sampul yang tidak menarik perhatian. Untuk privasi yang lebih baik, anda mungkin mahu menghantarnya ke alamat selain rumah anda."
+      }
+    },
+    "Delivery": {
+      "courier": "Penghantaran kurier",
+      "snailMail": "Penghantaran pos biasa",
+      "snailMailUnavailable": "Terlalu tidak boleh dipercayai untuk disokong",
+      "businessDays": "{day1}-{day2} hari bekerja",
+      "free": "PERCUMA"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Pilih kelajuan penghantaran anda",
-        "subtitle": "Pilih berapa cepat anda ingin menerima kad baharu",
-        "standardDelivery": "Penghantaran standard",
-        "expressDelivery": "Penghantaran ekspres",
-        "businessDays": "{day1}-{day2} hari bekerja",
-        "free": "PERCUMA",
-        "shippingAddress": "Alamat penghantaran",
-        "useRegisteredAddress": "Gunakan alamat berdaftar sebagai alamat penghantaran",
-        "chooseDeliverySpeed": "Pilih kelajuan penghantaran"
+        "subtitle": "Pilih berapa cepat anda ingin menerima kad baharu"
       },
       "Confirm": {
         "title": "Semak permintaan anda",
@@ -3577,24 +3673,15 @@
         "delivery": "Penghantaran",
         "submitRequest": "Hantar permintaan",
         "importantInformation": "Maklumat penting",
+        "samePin": "Kad baru anda akan mempunyai PIN yang sama",
         "issueType": "Sebab",
         "deliveryTime": "Masa penghantaran",
-        "shippingCost": "Kos penghantaran",
-        "DamagedInfo": {
-          "bullet1": "Kad semasa anda akan kekal aktif sehingga kad baru tiba",
-          "bullet2": "Kad baru anda akan mempunyai nombor kad baru",
-          "bullet3": "Musnahkan kad rosak anda apabila kad baru tiba"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Kad anda telah dikunci untuk perlindungan anda",
-          "bullet2": "Kad baru anda akan mempunyai nombor kad baru",
-          "bullet3": "Kad lama anda akan dibatalkan secara kekal"
-        }
+        "shippingCost": "Kos penghantaran"
       },
       "Status": {
         "title": "Kad baharu anda sedang dalam perjalanan!",
         "subtitle": "Pesanan untuk penghantaran kad Blink anda telah dihantar.",
-        "buttonLabel": "Papan Pemuka"
+        "buttonLabel": "Kembali ke papan pemuka"
       },
       "title": "Ganti kad",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Pesan kad fizikal anda",
-        "subtitle": "Dapatkan kad Blink Visa anda dihantar ke alamat anda.",
-        "registeredAddress": "Alamat berdaftar",
-        "useRegisteredAddress": "Gunakan alamat berdaftar sebagai alamat penghantaran",
-        "delivery": "Penghantaran",
-        "standardDelivery": "Penghantaran standard",
-        "expressDelivery": "Penghantaran ekspres",
-        "businessDays": "{day1}-{day2} hari bekerja",
-        "free": "PERCUMA",
-        "deliveryInformation": "Maklumat penghantaran",
-        "bullet1": "Anda akan menerima maklumat penjejakan melalui e-mel",
-        "bullet2": "Tandatangan mungkin diperlukan semasa penghantaran",
-        "bullet3": "Kad akan dihantar dalam pembungkusan yang tidak menonjol",
-        "bullet4": "Aktifkan kad anda apabila ia tiba",
-        "cardFeatures": "Ciri-ciri kad",
-        "feature1": "Teknologi pembayaran tanpa sentuh",
-        "feature2": "Cip EMV untuk keselamatan yang dipertingkatkan",
-        "feature3": "Jalur magnet untuk penerimaan sejagat",
-        "feature4": "Nama anda timbul pada kad",
-        "important": "Penting"
+        "delivery": "Penghantaran"
       },
       "Confirm": {
         "title": "Sahkan pesanan anda",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Masa penghantaran",
         "shippingCost": "Kos penghantaran",
         "shippingAddress": "Alamat penghantaran",
-        "placeOrder": "Buat pesanan",
-        "important": "Penting",
-        "bullet1": "Kad maya anda akan kekal aktif sementara menunggu kad fizikal",
-        "bullet2": "Anda perlu mengaktifkan kad fizikal apabila ia tiba",
-        "bullet3": "Kedua-dua kad akan mempunyai nombor dan butiran yang sama",
-        "bullet4": "Alamat penghantaran tidak boleh ditukar selepas pesanan dibuat"
+        "placeOrder": "Buat pesanan"
       },
       "errors": {
         "createFailed": "Gagal membuat pesanan kad fizikal anda. Sila cuba lagi."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Pengesahan",
       "CardSubscription": {
         "subscribeTitle": "Langgan",
-        "paymentTitle": "Pembayaran",
         "acceptButton": "Terima",
-        "payButton": "Teruskan dan Bayar",
-        "cardTitle": "Blink Peribadi",
+        "cardTitle": "Blink Orange",
+        "free": "Percuma",
+        "forNow": "buat masa ini",
         "perYear": "setahun",
+        "freeBreakdown": {
+          "card": "Kad Blink",
+          "memberBenefits": "Faedah ahli lain"
+        },
         "status": {
-          "label": "Status",
           "specialOfferLabel": "Tawaran istimewa",
-          "paymentPending": "Pembayaran Tertangguh",
           "firstYearFree": "Tahun pertama percuma"
         },
         "renewalDate": {
           "label": "Tarikh pembaharuan"
         },
-        "agreement": {
-          "text": "Saya bersetuju dengan",
-          "termsOfService": "Terma Perkhidmatan",
-          "privacyPolicy": "Dasar Privasi",
-          "cardholderAgreement": "Perjanjian Pemegang Kad",
-          "and": "dan"
-        },
         "feeSchedule": {
           "text": "Saya telah menyemak dan bersetuju dengan",
           "linkText": "Jadual Fi Blink Card"
         },
-        "renew": "Saya faham bahawa langganan saya akan diperbaharui secara automatik dalam {months: number} bulan"
+        "renew": "Saya faham bahawa langganan saya akan diperbaharui secara automatik dalam {months: number} bulan",
+        "freeNotice": "Saya faham bahawa Blink Orange percuma buat masa ini, dan yuran keahlian mungkin diperkenalkan kemudian, dengan notis"
+      },
+      "CardVerifyIdentity": {
+        "title": "Sahkan identiti anda",
+        "description": "Untuk mengaktifkan Kad Blink anda, pengeluar kad perlu mengesahkan siapa anda (KYC). Anda akan memerlukan:",
+        "requirements": {
+          "governmentId": "ID yang dikeluarkan kerajaan",
+          "selfie": "Swafoto / semakan keaktifan",
+          "proofOfAddress": "Bukti alamat",
+          "questions": "Beberapa soalan tentang anda"
+        },
+        "buttonText": "Teruskan"
       },
       "CardIntroducing": {
         "title": "Memperkenalkan",
         "cardInfo": {
-          "bitcoinCard": "Kad Visa Blink",
+          "bitcoinCard": "Kad Blink",
           "for": "untuk",
-          "maximalist": "Maximalis Bitcoin"
+          "bitcoiners": "Bitcoiner"
         },
         "buttonText": "Teruskan"
       },
       "CardDetails": {
-        "title": "Faedah tambahan",
+        "title": "Apa yang disertakan",
         "features": {
-          "accountManager": "Pengurus akaun khusus",
-          "support": "Sokongan keutamaan",
-          "onchainDeposits": "50% pulangan yuran transaksi",
-          "circularEconomies": "$100 untuk ekonomi pekeliling"
+          "card": {
+            "title": "Kad Blink",
+            "subtitle": "kad Visa anda, sedia hari ini"
+          },
+          "accountManager": {
+            "title": "Pengurus akaun peribadi",
+            "subtitle": "dan sokongan keutamaan"
+          },
+          "onOffRamping": "Wang masuk dan keluar"
         },
-        "andMore": "... dan lagi akan datang pada 2026",
+        "availableIn": "dalam {months} bulan",
+        "footnote": "Sesetengah ciri akan tersedia dalam tempoh {months} bulan. Kad sedia hari ini.",
         "buttonText": "Teruskan"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Selamat datang",
-          "subtitle": "Di Blink Peribadi",
+          "subtitle": "Di Blink Orange",
           "paragraphs": {
-            "body1": "Seseorang memikirkan anda dan mencadangkan agar kami menjemput anda ke Blink Peribadi. Mungkin kerana anda seorang Bitcoiner yang hebat.",
-            "body2": "Matlamat kami untuk 2026 adalah mengisi program dengan begitu banyak kebaikan sehingga jelas untuk memperbaharui tahun depan."
+            "body1": "Seseorang memikirkan anda dan mencadangkan agar kami menjemput anda ke Blink Orange. Mungkin kerana anda seorang Bitcoiner yang hebat.",
+            "body2": "Blink Orange ialah peringkat pertama keahlian Blink untuk Bitcoiner, melalui jemputan sahaja. Kad Blink dan pengurus akaun peribadi anda ialah dua daripada perkhidmatan pertama yang kami tawarkan — selebihnya sedang kami bina sehingga 2027."
           }
         },
         "buttonText": "Jom mulakan"
-      },
-      "LoadingCard": {
-        "title": "Kami sedang mengusahakan kad anda",
-        "subtitle": "Kami akan memberitahu anda apabila sudah siap",
-        "codingBackend": "...mengekod bahagian belakang",
-        "buttonText": "Bagus"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Pekerjaan",
-            "placeholder": "Pilih pekerjaan anda"
+            "placeholder": "Pilih"
           },
           "annualSalaryRange": {
             "label": "Gaji tahunan",
-            "placeholder": "Pilih julat gaji anda"
+            "placeholder": "Pilih gaji"
           },
           "accountPurpose": {
             "label": "Tujuan akaun",
@@ -3800,7 +3871,6 @@
             "placeholder": "Pilih julat perbelanjaan anda"
           }
         },
-        "buttonText": "Hantar permohonan",
         "select": "pilih"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": ", dan",
           "cardTermsLinkText": "Terma Kad Blink"
         },
-        "certifyAccuracy": "Saya mengesahkan bahawa maklumat yang saya berikan adalah tepat dan bahawa saya akan mematuhi semua peraturan dan keperluan berkaitan Kad Blink Visa saya",
-        "acknowledgeSolicitation": "Saya mengakui bahawa memohon Kad Blink Visa bukan merupakan permohonan yang tidak dibenarkan"
+        "certifyAccuracy": "Saya mengesahkan bahawa maklumat yang saya berikan adalah tepat dan bahawa saya akan mematuhi semua peraturan dan keperluan berkaitan Kad Blink saya",
+        "acknowledgeSolicitation": "Saya mengakui bahawa memohon Kad Blink bukan merupakan permohonan yang tidak dibenarkan"
       },
       "CardPreapproved": {
-        "title": "Anda telah dipra-luluskan untuk kad Blink Visa!",
+        "title": "Kad Blink anda sudah sedia!",
+        "subtitle": "Anda kini boleh mengaktifkan kad anda dan mula menggunakannya",
         "buttonText": "Tutup"
+      },
+      "CardDeclined": {
+        "title": "Kami tidak dapat meluluskan permohonan kad anda",
+        "subtitle": "Pengurus akaun anda akan menghubungi anda."
       },
       "CardProcessing": {
         "title": "Memproses permohonan anda",
-        "subtitle": "Kami akan memberitahu anda sebaik sahaja kami bersedia",
-        "buttonText": "Tutup"
+        "subtitle": "Ini boleh mengambil masa sehingga satu minit"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Berpindah sekarang ke akaun bukan kustodial",
       "body": "Anda tidak lagi boleh menerima dana ke akaun kustodial anda. Blink telah menghentikan perkhidmatan kustodial di wilayah anda dan akaun ini akan dinyahaktifkan menjelang akhir {date}.\n\nBerpindah sekarang ke akaun bukan kustodial.",
+      "bodyLevelZero": "Anda tidak lagi boleh menerima dana ke akaun percubaan ini. Blink sedang menutup akaun percubaan dan akaun ini akan dinyahaktifkan menjelang akhir {date}.\n\nBerpindah sekarang ke akaun bukan kustodial.",
       "migrateCta": "Pindah sekarang"
     },
     "reminderBulletin": {
       "title": "Penting",
       "body": "Beralih kepada akaun bukan kustodial melalui migrasi berpandu, atau keluarkan dana anda, sebelum {date}. Penerimaan berhenti pada {receiveStopsDate}.",
+      "bodySingleDate": "Beralih kepada akaun bukan kustodial melalui migrasi berpandu, atau keluarkan dana anda, sebelum {date} — semuanya berpindah dengan beberapa ketikan sahaja.",
+      "bodyLevelZero": "Beralih kepada akaun bukan kustodial melalui migrasi berpandu, atau keluarkan dana anda, sebelum {date}.",
       "bodyReceiveDisabled": "Penerimaan telah berhenti. Beralih kepada akaun bukan kustodial melalui migrasi berpandu, atau keluarkan dana anda, sebelum {date}.",
       "migrateCta": "Pindah"
     },
     "offboardBulletin": {
       "title": "Penting",
-      "body": "Akaun anda didaftarkan di wilayah yang kami tidak dapat menawarkan akaun. Keluarkan dana anda sebelum 31 Ogos. Penerimaan berhenti pada 10 Ogos."
+      "bodyTwoDates": "Blink tidak dapat menawarkan akaun kustodial di wilayah anda. Keluarkan dana anda sebelum {date} — tanpa sebarang caj daripada Blink. Penerimaan berhenti pada {receiveStopsDate}. Jika anda percaya akaun anda terjejas secara silap, anda boleh mengesahkan tempat tinggal semasa anda dalam aplikasi.",
+      "bodySingleDate": "Blink tidak dapat menawarkan akaun kustodial di wilayah anda. Keluarkan dana anda sebelum {date} — tanpa sebarang caj daripada Blink. Jika anda percaya akaun anda terjejas secara silap, anda boleh mengesahkan tempat tinggal semasa anda dalam aplikasi.",
+      "bodyReceiveOff": "Blink tidak dapat menawarkan akaun kustodial di wilayah anda. Keluarkan dana anda sebelum {date} — tanpa sebarang caj daripada Blink. Penerimaan dimatikan. Jika anda percaya akaun anda terjejas secara silap, anda boleh mengesahkan tempat tinggal semasa anda dalam aplikasi."
     },
     "dollarBalanceModal": {
       "title": "Kami tidak dapat memindahkan Baki Dolar anda",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Sesuatu telah berlaku semasa menyambung semula pemindahan anda. Sila mulakannya semula.",
     "migrationRequiredBody": "Sudah tiba masanya untuk memindahkan akaun kustodial anda ke akaun bukan kustodial.",
     "migrationRequiredForcedBody": "Sudah tiba masanya untuk memindahkan akaun kustodial anda ke akaun bukan kustodial. Ini diperlukan atas sebab kawal selia.\n\nJangan risau, non-custodial akan lebih baik untuk anda dalam jangka panjang.",
+    "migrationRequiredForcedBodyLevelZero": "Blink sedang menutup akaun percubaan. Pindahkan baki anda ke akaun bukan kustodial. Hanya perlu beberapa ketikan.",
     "migrationGateTitle": "Akaun tidak boleh diakses",
     "migrationGateBody": "Atas sebab kawal selia, kami tidak dapat menyediakan akaun custodial di wilayah anda. Pindahkan dana anda ke akaun non-custodial dengan Blink dengan mengikuti langkah seterusnya atau hubungi kami di <link>{email}</link>",
+    "migrationGateBodyLevelZero": "Akaun percubaan kini telah ditutup. Baki anda selamat. Pindahkannya ke akaun bukan kustodial dengan mengikuti langkah seterusnya, percuma dan tanpa had masa, atau hubungi kami di <link>{email}</link>",
     "bitcoinBalance": "Baki Bitcoin",
     "dollarBalance": "Baki dolar",
     "moveToNonCustodial": "Beralih ke non-custodial",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Tidak dapat membaca daripada clipboard. Sila masukkan frasa sandaran anda secara manual.",
     "enterWord": "Perkataan",
     "invalidMnemonic": "Frasa sandaran tidak sah. Sila semak sama ada susunan perkataan adalah betul.",
+    "invalidPhrase": "Frasa sandaran tidak sah. Sila semak sama ada susunan perkataan adalah betul. Hubungi <link>Sokongan</link> jika masalah berterusan.",
+    "invalidWord": "Perkataan tidak sah, sila semak ejaan",
     "restoring": "Memulihkan dompet anda...",
     "restoreSuccess": "Dompet berjaya dipulihkan",
     "restoreFailed": "Gagal memulihkan dompet. Sila cuba lagi.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Jumlah berada di bawah minimum yang diperlukan untuk pembayaran ini. Cuba jumlah yang lebih besar.",
     "networkError": "Masalah sambungan rangkaian. Semak sambungan anda dan cuba lagi.",
     "invalidInput": "Butiran pembayaran kelihatan tidak sah. Sila semak dan cuba lagi.",
-    "generic": "Pembayaran tidak dapat diselesaikan. Cuba lagi sekejap, atau gunakan jumlah yang lebih kecil."
+    "generic": "Pembayaran tidak dapat diselesaikan. Cuba lagi sekejap, atau gunakan jumlah yang lebih kecil.",
+    "outcomeUnknown": "Pembayaran ini mungkin sudah berjaya. Semak sejarah transaksi anda sebelum menghantarnya semula.",
+    "earlierConversionPending": "Penukaran anda yang terdahulu masih disahkan. Cuba lagi dalam beberapa minit.",
+    "earlierPaymentFound": "Pembayaran anda yang terdahulu ke destinasi ini sudah berjaya, dengan jumlah yang berbeza. Semaknya sebelum menghantar semula.",
+    "earlierConversionFound": "Penukaran anda yang terdahulu sudah berjaya, dengan jumlah yang berbeza. Semaknya dalam sejarah transaksi anda sebelum menukar semula.",
+    "convertedMeanwhile": "Penukaran dengan jumlah yang hampir sama baru sahaja berjaya. Semak baki anda sebelum mengesahkan penukaran ini semula."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Akaun ini dicipta pada {network}. Tukar ke {network} untuk menggunakannya."

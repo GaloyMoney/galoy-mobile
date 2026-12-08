@@ -15,6 +15,7 @@ const lightStatic = {
   staticLighterGrey: "#E6EBEf",
   staticDarkGrey: "#1d1d1d",
   staticCardPill: "#393939",
+  staticCardBackground: "#FF6418",
   staticBrandOrange: "#FF7e1c",
   staticSuccess: "#00A700",
   staticBrandYellow: "#FFBE0B",
@@ -57,7 +58,7 @@ const lightSemantic = {
 
   accent: "#fc5805",
 
-  error: "#DC2626",
+  error: "#FF5B5B",
   errorBackground: "#FEE2E2",
 
   warning: "#E18E02",
@@ -92,7 +93,7 @@ const darkSemantic = {
 
   accent: "#ffad0d",
 
-  error: "#DC2626",
+  error: "#FF5B5B",
   errorBackground: "#7F1D1D",
 
   warning: "#FFC563",

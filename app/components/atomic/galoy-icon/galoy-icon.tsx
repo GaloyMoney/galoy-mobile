@@ -16,6 +16,7 @@ import {
   BookOpenIcon,
   CalculatorIcon,
   CalendarIcon,
+  CarIcon,
   ClockIcon,
   CaretDownIcon,
   CaretLeftIcon,
@@ -29,6 +30,7 @@ import {
   CloudIcon,
   CoinsIcon,
   CopyIcon,
+  CreditCardIcon,
   CurrencyDollarIcon,
   DotsThreeVerticalIcon,
   DownloadSimpleIcon,
@@ -38,6 +40,7 @@ import {
   FileIcon,
   FlagIcon,
   FingerprintSimpleIcon,
+  ForkKnifeIcon,
   FunnelIcon,
   GaugeIcon,
   GearSixIcon,
@@ -90,6 +93,7 @@ import BlinkIcon from "@app/assets/icons-redesign/blink-icon.svg"
 import BtcBook from "@app/assets/icons-redesign/btc-book.svg"
 import Btcpay from "@app/assets/icons-redesign/btcpay.svg"
 import CloseCrossWithBackground from "@app/assets/icons-redesign/close-cross-with-background.svg"
+import Declined from "@app/assets/icons-redesign/declined.svg"
 import GooglePay from "@app/assets/icons/google-pay.svg"
 import LightningAddress from "@app/assets/icons-redesign/lightning-address.svg"
 import PaymentError from "@app/assets/icons-redesign/payment-error.svg"
@@ -155,6 +159,8 @@ const phosphorIconMap = {
   "book-open": BookOpenIcon,
   "calculator": CalculatorIcon,
   "calendar": CalendarIcon,
+  "car": CarIcon,
+  "card": CreditCardIcon,
   "caret-down": CaretDownIcon,
   "caret-left": CaretLeftIcon,
   "asterisk": AsteriskIcon,
@@ -176,6 +182,7 @@ const phosphorIconMap = {
   "eye-slash": EyeSlashIcon,
   "fingerprint": FingerprintSimpleIcon,
   "filter": FunnelIcon,
+  "fork-knife": ForkKnifeIcon,
   "globe": GlobeIcon,
   "graph": ChartLineIcon,
   "headset": HeadsetIcon,
@@ -230,6 +237,7 @@ const customSvgMap = {
   "blink-icon": BlinkIcon,
   "btc-book": BtcBook,
   "close-cross-with-background": CloseCrossWithBackground,
+  "declined": Declined,
   "google-pay": GooglePay,
   "lightning-address": LightningAddress,
   "payment-error": PaymentError,

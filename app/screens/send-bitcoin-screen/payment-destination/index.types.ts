@@ -116,6 +116,10 @@ export const InvalidDestinationReason = {
    *  it sends them to correct a spelling that was right. */
   DestinationUnverifiable: "DestinationUnverifiable",
   SelfPayment: "SelfPayment",
+  /** An on-chain address this wallet handed out. Unlike `SelfPayment`, which opens the
+   *  conversion screen for the sender's own username, there is nothing to convert: an
+   *  on-chain send to yourself only pays the network fee. */
+  OwnOnchainAddress: "OwnOnchainAddress",
   LnurlUnsupported: "LnurlUnsupported",
   LnurlServiceError: "LnurlServiceError",
   LnurlError: "LnurlError",

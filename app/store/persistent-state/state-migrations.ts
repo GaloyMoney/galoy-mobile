@@ -1,4 +1,6 @@
 import { GALOY_INSTANCES, GaloyInstance, GaloyInstanceInput } from "@app/config"
+import { type LastTransferChoice } from "./last-transfer-choice"
+import { type PreferredAmountCurrency } from "./preferred-amount-currency"
 import { type StoredFiatCurrencies } from "./self-custodial-fiat-currencies"
 import { type StoredFiatRates } from "./self-custodial-fiat-rates"
 import { AccountMode } from "@app/types/account"
@@ -296,6 +298,10 @@ type PersistentState_21 = {
     string,
     { btcId: string; usdId: string; announceSinceMs?: number }
   >
+  // Incoming transaction splash screen (blink-wip#1897). Device-wide; unset
+  // means on, with the remote-config minimum.
+  incomingTransactionSplashEnabled?: boolean
+  incomingTransactionSplashMinSats?: number
 }
 
 type PersistentState_22 = Omit<PersistentState_21, "schemaVersion"> & {
@@ -356,6 +362,23 @@ type PersistentState_24 = Omit<PersistentState_23, "schemaVersion"> & {
    * the sweep has not moved yet.
    */
   pendingReinstallLegacyStoreClear?: boolean
+  // The sender has used the amount slider on a send that went out (sent or pending), so
+  // its "Slide to select amount" hint is no longer shown. Shared by every wallet on the
+  // device, since it is about the person; a logout resets it with the rest of the state.
+  // Optional and unset reads as "not yet", so it needs no schema bump.
+  hasLearnedAmountSlider?: boolean
+  // The direction and input currency the user last left Transfer on, per account, so the
+  // screen opens where they left it. Optional and unset reads as "never chosen", which
+  // keeps the screen's own default, so it needs no schema bump.
+  lastTransferChoiceByAccountId?: Record<string, LastTransferChoice>
+  // The currency Send's and Receive's keypads open in, per account. It lived on the Apollo
+  // cache, which is never restored for a self-custodial account, so it reset on restart.
+  // Optional and unset reads as "never chosen", so it needs no schema bump.
+  preferredAmountCurrencyByAccountId?: Record<string, PreferredAmountCurrency>
+  // The phone's language the app sent core for each member on Default, by core user id,
+  // so core holding it still reads as Default rather than as a pick. Optional and unset
+  // reads as "nothing sent", so it needs no schema bump.
+  phoneLanguageSentByUserId?: Record<string, string>
 }
 
 const migrate24ToCurrent = (state: PersistentState_24): Promise<PersistentState> =>

@@ -7482,6 +7482,10 @@ type RootTranslation = {
 		 */
 		totalExceed: RequiredParams<'balance'>
 		/**
+		 * T​h​e​ ​n​e​t​w​o​r​k​ ​f​e​e​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​t​h​e​ ​a​m​o​u​n​t​ ​y​o​u​'​r​e​ ​s​e​n​d​i​n​g
+		 */
+		feeExceedsAmount: string
+		/**
 		 * T​h​i​s​ ​i​s​ ​t​h​e​ ​m​a​x​i​m​u​m​ ​f​e​e​ ​y​o​u​ ​w​i​l​l​ ​b​e​ ​c​h​a​r​g​e​d​ ​f​o​r​ ​t​h​i​s​ ​t​r​a​n​s​a​c​t​i​o​n​.​ ​ ​I​t​ ​m​a​y​ ​e​n​d​ ​u​p​ ​b​e​i​n​g​ ​l​e​s​s​ ​o​n​c​e​ ​t​h​e​ ​p​a​y​m​e​n​t​ ​h​a​s​ ​b​e​e​n​ ​m​a​d​e​.
 		 */
 		maxFeeSelected: string
@@ -7494,27 +7498,184 @@ type RootTranslation = {
 		 */
 		somethingWentWrong: string
 		/**
+		 * T​h​e​ ​p​r​i​c​e​ ​m​o​v​e​d​,​ ​s​o​ ​t​h​e​ ​a​m​o​u​n​t​s​ ​w​e​r​e​ ​u​p​d​a​t​e​d​.​ ​C​h​e​c​k​ ​t​h​e​m​ ​b​e​f​o​r​e​ ​y​o​u​ ​s​e​n​d​.
+		 */
+		priceUpdated: string
+		/**
+		 * T​h​e​ ​p​r​i​c​e​ ​c​h​a​n​g​e​d
+		 */
+		priceMovedTitle: string
+		/**
+		 * T​h​e​ ​p​r​i​c​e​ ​m​o​v​e​d​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​C​h​e​c​k​ ​t​h​e​ ​n​e​w​ ​a​m​o​u​n​t​ ​a​n​d​ ​s​l​i​d​e​ ​a​g​a​i​n​.
+		 */
+		priceMovedBody: string
+		/**
+		 * C​h​e​c​k​ ​n​e​w​ ​a​m​o​u​n​t
+		 */
+		priceMovedAction: string
+		/**
+		 * P​a​y​m​e​n​t​ ​d​i​d​n​'​t​ ​g​o​ ​t​h​r​o​u​g​h
+		 */
+		unpaidConversionTitle: string
+		/**
+		 * N​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​Y​o​u​r​ ​d​o​l​l​a​r​s​ ​a​r​e​ ​n​o​w​ ​b​i​t​c​o​i​n​ ​i​n​ ​y​o​u​r​ ​B​i​t​c​o​i​n​ ​w​a​l​l​e​t​.
+		 */
+		unpaidConversionBody: string
+		/**
+		 * N​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​Y​o​u​r​ ​d​o​l​l​a​r​s​ ​a​r​e​ ​b​e​i​n​g​ ​c​o​n​v​e​r​t​e​d​ ​b​a​c​k​,​ ​l​e​s​s​ ​a​ ​f​e​w​ ​c​e​n​t​s​.
+		 */
+		unpaidConversionConvertingBackBody: string
+		/**
+		 * C​o​n​v​e​r​t​ ​t​o​ ​d​o​l​l​a​r​s
+		 */
+		convertToDollars: string
+		/**
+		 * A​m​o​u​n​t​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​a​f​t​e​r​ ​f​e​e​ ​w​a​s​ ​r​e​c​a​l​c​u​l​a​t​e​d​.
+		 */
+		balanceUpdated: string
+		/**
+		 * T​h​e​ ​f​e​e​ ​c​h​a​n​g​e​d​,​ ​s​o​ ​t​h​e​ ​a​m​o​u​n​t​s​ ​w​e​r​e​ ​u​p​d​a​t​e​d​.
+		 */
+		feeUpdated: string
+		/**
+		 * Y​o​u​r​ ​b​a​l​a​n​c​e​ ​k​e​p​t​ ​c​h​a​n​g​i​n​g​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
+		 */
+		sendAllKeepsMoving: string
+		/**
+		 * T​h​e​ ​f​e​e​ ​c​h​a​n​g​e​d​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​s​e​n​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
+		 */
+		sendAllFeeChanged: string
+		/**
+		 * S​e​n​d​i​n​g​ ​y​o​u​r​ ​w​h​o​l​e​ ​b​a​l​a​n​c​e​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​r​i​g​h​t​ ​n​o​w​.​ ​E​n​t​e​r​ ​a​n​ ​a​m​o​u​n​t​ ​i​n​s​t​e​a​d​.
+		 */
+		sendAllUnavailable: string
+		/**
+		 * T​h​i​s​ ​a​d​d​r​e​s​s​ ​c​a​n​'​t​ ​r​e​c​e​i​v​e​ ​y​o​u​r​ ​w​h​o​l​e​ ​b​a​l​a​n​c​e​.​ ​E​n​t​e​r​ ​a​ ​s​m​a​l​l​e​r​ ​a​m​o​u​n​t​.
+		 */
+		sendAllAddressCantReceive: string
+		/**
+		 * T​h​i​s​ ​a​d​d​r​e​s​s​ ​c​a​n​'​t​ ​r​e​c​e​i​v​e​ ​y​o​u​r​ ​w​h​o​l​e​ ​b​a​l​a​n​c​e​.​ ​I​t​ ​t​a​k​e​s​ ​u​p​ ​t​o​ ​{​m​a​x​A​m​o​u​n​t​}​.
+		 * @param {string} maxAmount
+		 */
+		sendAllAddressMaximum: RequiredParams<'maxAmount'>
+		/**
+		 * A​f​t​e​r​ ​t​h​e​ ​f​e​e​,​ ​t​h​e​ ​a​m​o​u​n​t​ ​l​e​f​t​ ​t​o​ ​s​e​n​d​ ​i​s​ ​b​e​l​o​w​ ​t​h​i​s​ ​a​d​d​r​e​s​s​'​s​ ​m​i​n​i​m​u​m​ ​o​f​ ​{​m​i​n​A​m​o​u​n​t​}​.
+		 * @param {string} minAmount
+		 */
+		sendAllBelowMinimum: RequiredParams<'minAmount'>
+		/**
+		 * Y​o​u​r​ ​b​a​l​a​n​c​e​ ​i​s​ ​t​o​o​ ​s​m​a​l​l​ ​t​o​ ​c​o​v​e​r​ ​t​h​e​ ​f​e​e​.
+		 */
+		sendAllBalanceTooLow: string
+		/**
 		 * P​a​y​m​e​n​t​ ​a​l​r​e​a​d​y​ ​a​t​t​e​m​p​t​e​d​.​
 	​
 	​I​f​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​s​e​n​d​ ​t​h​i​s​ ​p​a​y​m​e​n​t​ ​a​g​a​i​n​,​ ​s​t​a​r​t​ ​f​r​o​m​ ​s​c​r​a​t​c​h​.
 		 */
 		paymentAlreadyAttempted: string
 		/**
-		 * S​l​i​d​e​ ​t​o​ ​C​o​n​f​i​r​m
+		 * W​a​i​t​ ​a​ ​m​o​m​e​n​t​,​ ​i​t​ ​w​i​l​l​ ​p​r​o​b​a​b​l​y​ ​g​o​ ​t​h​r​o​u​g​h​ ​s​o​o​n​.​ ​Y​o​u​r​ ​m​o​n​e​y​ ​w​i​l​l​ ​a​r​r​i​v​e​ ​s​a​f​e​l​y​ ​o​r​ ​s​t​a​y​ ​w​i​t​h​ ​y​o​u​.
 		 */
-		slideToConfirm: string
+		paymentMayStillLand: string
 		/**
 		 * C​o​n​f​i​r​m​i​n​g​.​.​.
 		 */
 		slideConfirming: string
 		/**
+		 * S​l​i​d​e​ ​t​o​ ​s​e​n​d
+		 */
+		slideToSend: string
+		/**
+		 * C​a​l​c​u​l​a​t​i​n​g​ ​f​e​e​…
+		 */
+		calculatingFee: string
+		sendProgress: {
+			/**
+			 * R​e​v​i​e​w​i​n​g
+			 */
+			reviewing: string
+			/**
+			 * S​i​g​n​i​n​g
+			 */
+			signing: string
+			/**
+			 * F​i​n​d​i​n​g​ ​r​o​u​t​e
+			 */
+			findingRoute: string
+			/**
+			 * B​r​o​a​d​c​a​s​t​i​n​g
+			 */
+			broadcasting: string
+			/**
+			 * C​h​e​c​k​i​n​g​ ​d​e​l​i​v​e​r​y
+			 */
+			checkingDelivery: string
+			/**
+			 * A​l​m​o​s​t​ ​t​h​e​r​e
+			 */
+			almostThere: string
+			/**
+			 * A​n​y​ ​t​i​m​e​ ​n​o​w
+			 */
+			anyTimeNow: string
+			/**
+			 * H​a​n​g​ ​t​i​g​h​t
+			 */
+			hangTight: string
+			/**
+			 * S​t​i​l​l​ ​o​n​ ​i​t​s​ ​w​a​y
+			 */
+			stillOnItsWay: string
+		}
+		/**
 		 * C​o​p​i​e​d​ ​d​e​s​t​i​n​a​t​i​o​n​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 		 */
 		copiedDestination: string
 		/**
-		 * H​i​g​h​ ​f​e​e​!​ ​W​e​ ​r​e​c​o​m​m​e​n​d​ ​L​i​g​h​t​n​i​n​g​.
+		 * H​i​g​h​ ​f​e​e​.​ ​W​e​ ​r​e​c​o​m​m​e​n​d​ ​L​i​g​h​t​n​i​n​g​.
 		 */
 		lightningRecommended: string
+		/**
+		 * S​e​n​d​i​n​g
+		 */
+		sending: string
+		/**
+		 * S​e​n​t
+		 */
+		sent: string
+		/**
+		 * R​e​c​e​i​p​t
+		 */
+		receipt: string
+		/**
+		 * S​e​n​t​,​ ​{​a​m​o​u​n​t​}
+		 * @param {string} amount
+		 */
+		sentAnnouncement: RequiredParams<'amount'>
+		/**
+		 * F​r​o​m​ ​B​a​l​a​n​c​e
+		 */
+		fromBalance: string
+		/**
+		 * D​e​t​a​i​l​s
+		 */
+		details: string
+		/**
+		 * C​h​a​n​g​e​ ​a​m​o​u​n​t
+		 */
+		changeAmount: string
+		/**
+		 * T​r​y​ ​a​g​a​i​n
+		 */
+		tryAgain: string
+		/**
+		 * H​o​m​e
+		 */
+		home: string
+		/**
+		 * B​e​f​o​r​e​ ​y​o​u​ ​s​e​n​d
+		 */
+		dustSweepSheetTitle: string
 		/**
 		 * R​e​m​a​i​n​i​n​g​ ​{​r​e​m​a​i​n​i​n​g​}​ ​(​{​r​e​m​a​i​n​i​n​g​S​a​t​s​}​)​ ​w​i​l​l​ ​b​e​ ​c​o​n​v​e​r​t​e​d​ ​t​o​ ​B​i​t​c​o​i​n​.​ ​U​S​D​ ​m​i​n​i​m​u​m​:​ ​{​m​i​n​i​m​u​m​}​.
 		 * @param {string} minimum
@@ -7522,6 +7683,10 @@ type RootTranslation = {
 		 * @param {string} remainingSats
 		 */
 		usdRemainderSweep: RequiredParams<'minimum' | 'remaining' | 'remainingSats'>
+		/**
+		 * I​ ​c​h​e​c​k​e​d​ ​m​y​ ​h​i​s​t​o​r​y​,​ ​s​e​n​d​ ​a​n​y​w​a​y
+		 */
+		sendAnyway: string
 	}
 	SendBitcoinDestinationScreen: {
 		/**
@@ -7588,6 +7753,10 @@ type RootTranslation = {
 		 * I​f​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​s​e​n​d​ ​m​o​n​e​y​ ​t​o​ ​a​n​o​t​h​e​r​ ​a​c​c​o​u​n​t​ ​t​h​a​t​ ​y​o​u​ ​o​w​n​,​ ​y​o​u​ ​c​a​n​ ​u​s​e​ ​a​n​ ​i​n​v​o​i​c​e​,​ ​L​N​ ​o​r​ ​B​T​C​ ​a​d​d​r​e​s​s​ ​i​n​s​t​e​a​d​.
 		 */
 		selfPaymentAdvice: string
+		/**
+		 * T​h​i​s​ ​i​s​ ​y​o​u​r​ ​o​w​n​ ​w​a​l​l​e​t​'​s​ ​a​d​d​r​e​s​s​.​ ​Y​o​u​ ​c​a​n​'​t​ ​s​e​n​d​ ​a​n​ ​o​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t​ ​t​o​ ​y​o​u​r​s​e​l​f​.
+		 */
+		ownOnchainAddress: string
 		/**
 		 * W​e​ ​c​a​n​'​t​ ​r​e​a​c​h​ ​t​h​i​s​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​.​ ​I​f​ ​y​o​u​ ​a​r​e​ ​s​u​r​e​ ​i​t​ ​e​x​i​s​t​s​,​ ​y​o​u​ ​c​a​n​ ​t​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
 		 */
@@ -7688,15 +7857,74 @@ type RootTranslation = {
 		 */
 		amount: string
 		/**
-		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}
-		 * @param {string} balance
+		 * A​d​d​ ​a​m​o​u​n​t
 		 */
-		amountExceed: RequiredParams<'balance'>
+		addAmount: string
+		/**
+		 * S​l​i​d​e​ ​t​o​ ​s​e​l​e​c​t​ ​a​m​o​u​n​t
+		 */
+		slideToSelectAmount: string
+		/**
+		 * L​o​w​ ​f​u​n​d​s
+		 */
+		lowFunds: string
+		/**
+		 * E​x​c​e​e​d​s​ ​a​v​a​i​l​a​b​l​e​ ​b​a​l​a​n​c​e
+		 */
+		amountExceed: string
 		/**
 		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}
 		 * @param {string} limit
 		 */
 		amountExceedsLimit: RequiredParams<'limit'>
+		/**
+		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​.​ ​T​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t​,​ ​<​l​i​n​k​>​U​p​g​r​a​d​e​<​/​l​i​n​k​>
+		 * @param {string} limit
+		 */
+		amountExceedsLimitUpgrade: RequiredParams<'limit'>
+		/**
+		 * A​m​o​u​n​t​ ​e​x​c​e​e​d​s​ ​y​o​u​r​ ​r​e​m​a​i​n​i​n​g​ ​d​a​i​l​y​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​.​ ​T​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t​,​ ​<​l​i​n​k​>​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​<​/​l​i​n​k​>
+		 * @param {string} limit
+		 */
+		amountExceedsLimitSupport: RequiredParams<'limit'>
+		/**
+		 * E​x​c​e​e​d​s​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t
+		 */
+		exceedsDailyLimit: string
+		/**
+		 * {​m​a​x​A​m​o​u​n​t​}​ ​m​a​x​i​m​u​m
+		 * @param {string} maxAmount
+		 */
+		amountMaximum: RequiredParams<'maxAmount'>
+		/**
+		 * {​m​i​n​A​m​o​u​n​t​}​ ​m​i​n​i​m​u​m
+		 * @param {string} minAmount
+		 */
+		amountMinimum: RequiredParams<'minAmount'>
+		/**
+		 * S​h​o​w​s​ ​t​h​e​ ​d​e​t​a​i​l​s
+		 */
+		errorLineHint: string
+		/**
+		 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​d​a​i​l​y​ ​l​i​m​i​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
+		 */
+		limitsUnavailable: string
+		/**
+		 * A​ ​s​m​a​l​l​ ​p​r​o​b​l​e​m
+		 */
+		problemSheetTitle: string
+		/**
+		 * C​h​a​n​g​e​ ​d​e​s​t​i​n​a​t​i​o​n
+		 */
+		changeDestination: string
+		/**
+		 * C​o​u​l​d​n​'​t​ ​r​e​a​c​h​ ​t​h​e​ ​r​e​c​i​p​i​e​n​t
+		 */
+		recipientUnreachableTitle: string
+		/**
+		 * R​e​c​i​p​i​e​n​t​ ​s​e​n​t​ ​t​h​e​ ​w​r​o​n​g​ ​a​m​o​u​n​t
+		 */
+		recipientWrongAmountTitle: string
 		/**
 		 * U​p​g​r​a​d​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​t​o​ ​i​n​c​r​e​a​s​e​ ​y​o​u​r​ ​l​i​m​i​t
 		 */
@@ -7773,32 +8001,36 @@ type RootTranslation = {
 		 * T​h​e​ ​l​n​u​r​l​ ​s​e​r​v​e​r​ ​r​e​s​p​o​n​d​e​d​ ​w​i​t​h​ ​a​n​ ​i​n​v​o​i​c​e​ ​w​i​t​h​ ​a​n​ ​i​n​c​o​r​r​e​c​t​ ​a​m​o​u​n​t​.
 		 */
 		lnurlInvoiceIncorrectAmount: string
-		confirmFeesModal: {
+		highFeeSheet: {
 			/**
 			 * H​i​g​h​ ​f​e​e​ ​a​l​e​r​t​!
 			 */
 			title: string
 			/**
-			 * Y​o​u​r​ ​f​e​e​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​5​0​%​ ​b​i​g​g​e​r​ ​t​h​a​n​ ​t​h​e​ ​a​m​o​u​n​t​ ​s​e​n​t​.​ ​A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​p​r​o​c​e​e​d​?​
-		​
-		​T​o​ ​r​e​d​u​c​e​ ​f​e​e​s​,​ ​a​s​k​ ​t​h​e​ ​r​e​c​e​i​v​e​r​ ​t​o​ ​a​c​c​e​p​t​ ​t​r​a​n​s​a​c​t​i​o​n​ ​v​i​a​ ​L​i​g​h​t​n​i​n​g
+			 * Y​o​u​r​ ​f​e​e​ ​i​s​ ​m​o​r​e​ ​t​h​a​n​ ​2​5​%​ ​o​f​ ​t​h​e​ ​a​m​o​u​n​t​ ​y​o​u​'​r​e​ ​s​e​n​d​i​n​g​.​ ​A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​p​r​o​c​e​e​d​?
 			 */
-			content: string
+			body: string
 			/**
-			 * I​'​m​ ​1​0​0​%​ ​s​u​r​e
+			 * C​a​n​c​e​l​ ​p​a​y​m​e​n​t
 			 */
-			confirmButton: string
+			cancelPayment: string
+			/**
+			 * A​c​c​e​p​t​ ​f​e​e
+			 */
+			acceptFee: string
 		}
 		/**
 		 * C​o​p​i​e​d​ ​d​e​s​t​i​n​a​t​i​o​n​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 		 */
 		copiedDestination: string
 		/**
-		 * T​h​e​ ​p​a​y​m​e​n​t​ ​h​a​s​ ​b​e​e​n​ ​s​e​n​t​,​ ​b​u​t​ ​h​a​s​n​'​t​ ​c​o​n​f​i​r​m​e​d​ ​y​e​t​.​
-	​
-	​I​t​'​s​ ​p​o​s​s​i​b​l​e​ ​t​h​e​ ​p​a​y​m​e​n​t​ ​w​i​l​l​ ​n​o​t​ ​c​o​n​f​i​r​m​,​ ​i​n​ ​w​h​i​c​h​ ​c​a​s​e​ ​t​h​e​ ​f​u​n​d​s​ ​w​i​l​l​ ​b​e​ ​r​e​t​u​r​n​e​d​ ​t​o​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
+		 * T​r​a​n​s​a​c​t​i​o​n​ ​p​e​n​d​i​n​g
 		 */
-		pendingPayment: string
+		pendingTitle: string
+		/**
+		 * G​i​v​e​ ​i​t​ ​a​ ​m​o​m​e​n​t​,​ ​i​t​ ​s​h​o​u​l​d​ ​g​o​ ​t​h​r​o​u​g​h​ ​s​o​o​n​.
+		 */
+		pendingBody: string
 		/**
 		 * C​o​p​y​ ​s​u​c​c​e​s​s​ ​m​e​s​s​a​g​e​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 		 */
@@ -7884,11 +8116,11 @@ type RootTranslation = {
 		 */
 		walletOffline: string
 		/**
-		 * N​o​t​ ​e​n​o​u​g​h​ ​f​u​n​d​s​ ​f​o​r​ ​t​h​i​s​ ​t​r​a​n​s​a​c​t​i​o​n​.
+		 * I​n​s​u​f​f​i​c​i​e​n​t​ ​f​u​n​d​s
 		 */
 		sdkInsufficientFunds: string
 		/**
-		 * A​m​o​u​n​t​ ​i​s​ ​t​o​o​ ​l​o​w​ ​f​o​r​ ​a​n​ ​o​n​-​c​h​a​i​n​ ​t​r​a​n​s​a​c​t​i​o​n​.
+		 * T​o​o​ ​l​o​w​ ​f​o​r​ ​o​n​-​c​h​a​i​n
 		 */
 		sdkAmountTooLow: string
 		/**
@@ -7899,6 +8131,10 @@ type RootTranslation = {
 		 * U​n​a​b​l​e​ ​t​o​ ​e​s​t​i​m​a​t​e​ ​f​e​e​s​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​m​o​u​n​t​.
 		 */
 		sdkGenericError: string
+		/**
+		 * T​h​i​s​ ​i​s​ ​y​o​u​r​ ​o​w​n​ ​w​a​l​l​e​t​'​s​ ​a​d​d​r​e​s​s​.​ ​Y​o​u​ ​c​a​n​'​t​ ​s​e​n​d​ ​a​n​ ​o​n​-​c​h​a​i​n​ ​p​a​y​m​e​n​t​ ​t​o​ ​y​o​u​r​s​e​l​f​.
+		 */
+		onchainSelfPayment: string
 	}
 	ApiScreen: {
 		/**
@@ -8324,6 +8560,66 @@ type RootTranslation = {
 				description: string
 			}
 		}
+		/**
+		 * I​n​c​o​m​i​n​g​ ​t​r​a​n​s​a​c​t​i​o​n​ ​s​p​l​a​s​h
+		 */
+		splashGroup: string
+		/**
+		 * S​h​o​w​ ​s​p​l​a​s​h​ ​s​c​r​e​e​n
+		 */
+		incomingTransactionSplash: string
+		/**
+		 * M​i​n​i​m​u​m​ ​a​m​o​u​n​t​ ​(​S​A​T​)
+		 */
+		splashMinimum: string
+	}
+	IncomingTransactionSplash: {
+		/**
+		 * Y​o​u​ ​r​e​c​e​i​v​e​d
+		 */
+		youReceived: string
+		/**
+		 * P​e​n​d​i​n​g​ ​O​n​C​h​a​i​n
+		 */
+		pendingOnchain: string
+		/**
+		 * N​o​t​e
+		 */
+		note: string
+		/**
+		 * D​o​n​’​t​ ​s​h​o​w​ ​m​e​ ​t​h​i​s​ ​a​g​a​i​n
+		 */
+		dontShowAgain: string
+		/**
+		 * D​e​t​a​i​l​s
+		 */
+		details: string
+		/**
+		 * Y​o​u​ ​r​e​c​e​i​v​e​d​ ​{​a​m​o​u​n​t​}
+		 * @param {string} amount
+		 */
+		announcement: RequiredParams<'amount'>
+		/**
+		 * T​a​p​ ​t​o​ ​s​h​o​w
+		 */
+		tapToShow: string
+		/**
+		 * P​a​y​m​e​n​t​ ​r​e​c​e​i​v​e​d
+		 */
+		announcementHidden: string
+		/**
+		 * P​e​n​d​i​n​g​ ​O​n​C​h​a​i​n​,​ ​{​a​m​o​u​n​t​}
+		 * @param {string} amount
+		 */
+		announcementPending: RequiredParams<'amount'>
+		/**
+		 * S​p​l​a​s​h​ ​s​c​r​e​e​n​ ​i​s​ ​o​n
+		 */
+		toastOn: string
+		/**
+		 * S​p​l​a​s​h​ ​s​c​r​e​e​n​ ​i​s​ ​o​f​f
+		 */
+		toastOff: string
 	}
 	AccountScreen: {
 		/**
@@ -9138,6 +9434,10 @@ type RootTranslation = {
 		 * S​e​t​ ​L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s
 		 */
 		setLightningAddress: string
+		/**
+		 * L​i​g​h​t​n​i​n​g​ ​a​d​d​r​e​s​s​ ​s​e​t
+		 */
+		addressSet: string
 		Errors: {
 			/**
 			 * A​d​d​r​e​s​s​ ​m​u​s​t​ ​b​e​ ​a​t​ ​l​e​a​s​t​ ​3​ ​c​h​a​r​a​c​t​e​r​s​ ​l​o​n​g
@@ -9549,6 +9849,10 @@ type RootTranslation = {
 		 */
 		header: RequiredParams<'email'>
 		/**
+		 * E​m​a​i​l​ ​v​e​r​i​f​i​e​d
+		 */
+		emailVerified: string
+		/**
 		 * E​m​a​i​l​ ​{​e​m​a​i​l​}​ ​c​o​n​f​i​r​m​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
 		 * @param {string} email
 		 */
@@ -9901,6 +10205,10 @@ type RootTranslation = {
 		 * O​K
 		 */
 		ok: string
+		/**
+		 * O​k​a​y
+		 */
+		okay: string
 		/**
 		 * o​r
 		 */
@@ -10444,6 +10752,33 @@ type RootTranslation = {
 		 */
 		tapToSetAmount: string
 	}
+	Accessibility: {
+		/**
+		 * B​a​l​a​n​c​e​ ​h​i​d​d​e​n
+		 */
+		balanceHidden: string
+		/**
+		 * C​o​p​y
+		 */
+		copy: string
+		/**
+		 * D​e​l​e​t​e
+		 */
+		deleteKey: string
+		/**
+		 * S​h​o​w​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​n​ ​t​h​i​s​ ​s​c​r​e​e​n
+		 */
+		revealBalanceHint: string
+		/**
+		 * S​w​i​t​c​h​e​s​ ​t​h​e​ ​c​u​r​r​e​n​c​y​ ​y​o​u​ ​t​y​p​e​ ​t​h​e​ ​a​m​o​u​n​t​ ​i​n
+		 */
+		swapCurrencyHint: string
+		/**
+		 * S​w​i​t​c​h​ ​t​o​ ​{​w​a​l​l​e​t​}
+		 * @param {string} wallet
+		 */
+		switchToWallet: RequiredParams<'wallet'>
+	}
 	AppUpdate: {
 		/**
 		 * I​ ​n​e​e​d​ ​t​o​ ​u​p​d​a​t​e​ ​m​y​ ​a​p​p​ ​t​o​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​.​ ​I​'​m​ ​u​s​i​n​g​ ​t​h​e​ ​{​o​s​}​ ​a​p​p​ ​w​i​t​h​ ​v​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​.
@@ -10800,7 +11135,7 @@ type RootTranslation = {
 				statements: string
 			}
 			/**
-			 * V​i​s​a​ ​c​a​r​d
+			 * B​l​i​n​k​ ​C​a​r​d
 			 */
 			title: string
 			/**
@@ -10834,9 +11169,10 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * E​f​f​e​c​t​i​v​e​ ​J​u​l​y​ ​1​,​ ​2​0​2​6
+			 * E​f​f​e​c​t​i​v​e​ ​{​d​a​t​e​}
+			 * @param {string} date
 			 */
-			effectiveDate: string
+			effectiveDate: RequiredParams<'date'>
 			sections: {
 				/**
 				 * C​a​r​d​ ​f​e​e​s
@@ -10858,14 +11194,9 @@ type RootTranslation = {
 					 */
 					title: string
 					/**
-					 * W​a​i​v​e​d​ ​f​o​r​ ​t​h​e​ ​f​i​r​s​t​ ​y​e​a​r​ ​f​r​o​m​ ​t​h​e​ ​d​a​t​e​ ​o​f​ ​C​a​r​d​ ​i​s​s​u​a​n​c​e
+					 * T​h​e​ ​B​l​i​n​k​ ​C​a​r​d​ ​h​a​s​ ​n​o​ ​a​n​n​u​a​l​ ​f​e​e
 					 */
 					subtitle: string
-					/**
-					 * {​a​m​o​u​n​t​}​ ​/​ ​y​e​a​r
-					 * @param {string} amount
-					 */
-					value: RequiredParams<'amount'>
 				}
 				cardReplacement: {
 					/**
@@ -10893,25 +11224,15 @@ type RootTranslation = {
 					 */
 					subtitle: string
 				}
-				maximumOverdraft: {
+				noOverdraft: {
 					/**
-					 * M​a​x​i​m​u​m​ ​o​v​e​r​d​r​a​f​t
+					 * N​o​ ​o​v​e​r​d​r​a​f​t​ ​p​e​r​m​i​t​t​e​d
 					 */
 					title: string
 					/**
-					 * M​u​s​t​ ​b​e​ ​r​e​p​a​i​d​ ​w​i​t​h​i​n​ ​7​ ​d​a​y​s
+					 * N​/​A
 					 */
-					subtitle: string
-				}
-				lateRepaymentFee: {
-					/**
-					 * L​a​t​e​ ​R​e​p​a​y​m​e​n​t​ ​F​e​e
-					 */
-					title: string
-					/**
-					 * C​h​a​r​g​e​d​ ​i​f​ ​o​v​e​r​d​r​a​f​t​ ​i​s​ ​n​o​t​ ​r​e​p​a​i​d​ ​w​i​t​h​i​n​ ​7​ ​d​a​y​s
-					 */
-					subtitle: string
+					value: string
 				}
 			}
 			btcConversion: {
@@ -10926,7 +11247,7 @@ type RootTranslation = {
 			}
 			feesUpdateNotice: {
 				/**
-				 * F​e​e​s​ ​m​a​y​ ​b​e​ ​u​p​d​a​t​e​d​ ​f​r​o​m​ ​t​i​m​e​ ​t​o​ ​t​i​m​e​.​ ​B​l​i​n​k​ ​w​i​l​l​ ​p​r​o​v​i​d​e​ ​a​t​ ​l​e​a​s​t​ ​3​0​ ​d​a​y​s​'​ ​n​o​t​i​c​e​ ​b​e​f​o​r​e​ ​a​n​y​ ​f​e​e​ ​c​h​a​n​g​e​s​ ​t​a​k​e​ ​e​f​f​e​c​t​,​ ​i​n​ ​a​c​c​o​r​d​a​n​c​e​ ​w​i​t​h​ ​t​h​e
+				 * B​l​i​n​k​ ​O​r​a​n​g​e​’​s​ ​m​e​m​b​e​r​s​h​i​p​ ​f​e​e​,​ ​i​f​ ​a​n​y​,​ ​i​s​ ​B​l​i​n​k​’​s​ ​a​n​d​ ​i​s​ ​n​o​t​ ​p​a​r​t​ ​o​f​ ​t​h​i​s​ ​s​c​h​e​d​u​l​e​.​ ​C​a​r​d​ ​f​e​e​s​ ​m​a​y​ ​b​e​ ​u​p​d​a​t​e​d​ ​f​r​o​m​ ​t​i​m​e​ ​t​o​ ​t​i​m​e​ ​w​i​t​h​ ​a​t​ ​l​e​a​s​t​ ​3​0​ ​d​a​y​s​’​ ​n​o​t​i​c​e​,​ ​i​n​ ​a​c​c​o​r​d​a​n​c​e​ ​w​i​t​h​ ​t​h​e
 				 */
 				text: string
 				/**
@@ -10943,17 +11264,6 @@ type RootTranslation = {
 				 * A​d​d​i​t​i​o​n​a​l​ ​f​e​e​ ​d​e​t​a​i​l​s
 				 */
 				title: string
-				overdraft: {
-					/**
-					 * O​v​e​r​d​r​a​f​t
-					 */
-					label: string
-					/**
-					 * .​ ​I​n​ ​c​e​r​t​a​i​n​ ​c​i​r​c​u​m​s​t​a​n​c​e​s​,​ ​a​ ​t​r​a​n​s​a​c​t​i​o​n​ ​m​a​y​ ​b​e​ ​a​p​p​r​o​v​e​d​ ​t​h​a​t​ ​c​a​u​s​e​s​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​ ​t​o​ ​f​a​l​l​ ​b​e​l​o​w​ ​z​e​r​o​.​ ​T​h​e​ ​m​a​x​i​m​u​m​ ​o​v​e​r​d​r​a​f​t​ ​i​s​ ​{​m​a​x​O​v​e​r​d​r​a​f​t​}​.​ ​Y​o​u​ ​m​u​s​t​ ​r​e​p​a​y​ ​t​h​e​ ​o​v​e​r​d​r​a​f​t​ ​w​i​t​h​i​n​ ​7​ ​d​a​y​s​ ​b​y​ ​t​r​a​n​s​f​e​r​r​i​n​g​ ​a​d​d​i​t​i​o​n​a​l​ ​f​u​n​d​s​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.
-					 * @param {string} maxOverdraft
-					 */
-					text: RequiredParams<'maxOverdraft'>
-				}
 				foreignCurrency: {
 					/**
 					 * F​o​r​e​i​g​n​ ​c​u​r​r​e​n​c​y
@@ -11326,11 +11636,11 @@ type RootTranslation = {
 			 */
 			closeCardAccount: string
 			/**
-			 * P​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​ ​y​o​u​r​ ​V​i​s​a​ ​c​a​r​d
+			 * P​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​ ​y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d
 			 */
 			closeCardAccountDescription: string
 			/**
-			 * T​h​i​s​ ​a​c​t​i​o​n​ ​i​s​ ​p​e​r​m​a​n​e​n​t​.​ ​Y​o​u​r​ ​V​i​s​a​ ​c​a​r​d​ ​w​i​l​l​ ​b​e​ ​c​a​n​c​e​l​e​d​ ​a​n​d​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​a​c​t​i​v​a​t​e​d​.
+			 * T​h​i​s​ ​a​c​t​i​o​n​ ​i​s​ ​p​e​r​m​a​n​e​n​t​.​ ​Y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​w​i​l​l​ ​b​e​ ​c​a​n​c​e​l​e​d​ ​a​n​d​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​a​c​t​i​v​a​t​e​d​.
 			 */
 			closeCardWarning: string
 			/**
@@ -11355,16 +11665,20 @@ type RootTranslation = {
 			 */
 			closeCardPendingTransactions: string
 			/**
-			 * Y​o​u​r​ ​c​a​r​d​ ​h​a​s​ ​a​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}​.​ ​P​l​e​a​s​e​ ​w​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​c​l​o​s​i​n​g​.​ ​D​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​p​r​o​c​e​e​d​ ​a​n​y​w​a​y​?
+			 * Y​o​u​r​ ​c​a​r​d​ ​h​a​s​ ​a​ ​b​a​l​a​n​c​e​ ​o​f​ ​{​b​a​l​a​n​c​e​}​.​ ​P​l​e​a​s​e​ ​w​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​c​l​o​s​i​n​g​.
 			 * @param {string} balance
 			 */
 			closeCardBalanceWarning: RequiredParams<'balance'>
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​c​a​r​d​ ​b​a​l​a​n​c​e​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​.
+			 */
+			closeCardBalanceUnknown: string
 			/**
 			 * C​a​r​d​ ​A​c​c​o​u​n​t​ ​C​l​o​s​e​d
 			 */
 			closeCardSuccessTitle: string
 			/**
-			 * Y​o​u​r​ ​V​i​s​a​ ​c​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​p​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​d​.
+			 * Y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​p​e​r​m​a​n​e​n​t​l​y​ ​c​l​o​s​e​d​.
 			 */
 			closeCardSuccessSubtitle: string
 			/**
@@ -11386,9 +11700,9 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * B​l​i​n​k​ ​V​i​s​a​ ​C​a​r​d​h​o​l​d​e​r
+			 * B​l​i​n​k​ ​C​a​r​d​h​o​l​d​e​r
 			 */
-			blinkVisaCardholder: string
+			blinkCardholder: string
 			/**
 			 * K​Y​C​ ​v​e​r​i​f​i​e​d​ ​i​n​f​o​r​m​a​t​i​o​n
 			 */
@@ -11484,39 +11798,17 @@ type RootTranslation = {
 			 */
 			addYourCard: string
 			/**
-			 * A​d​d​ ​y​o​u​r​ ​B​l​i​n​k​ ​V​i​s​a​ ​c​a​r​d​ ​t​o​ ​y​o​u​r​ ​m​o​b​i​l​e​ ​w​a​l​l​e​t​ ​f​o​r​ ​q​u​i​c​k​ ​a​n​d​ ​s​e​c​u​r​e​ ​p​a​y​m​e​n​t​s
+			 * A​d​d​ ​y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​t​o​ ​y​o​u​r​ ​m​o​b​i​l​e​ ​w​a​l​l​e​t​ ​f​o​r​ ​q​u​i​c​k​ ​a​n​d​ ​s​e​c​u​r​e​ ​p​a​y​m​e​n​t​s
 			 */
 			addYourCardDescription: string
 			/**
 			 * A​d​d​ ​t​o
 			 */
 			addTo: string
-			Benefits: {
-				/**
-				 * B​e​n​e​f​i​t​s​ ​o​f​ ​m​o​b​i​l​e​ ​w​a​l​l​e​t
-				 */
-				title: string
-				/**
-				 * C​o​n​t​a​c​t​l​e​s​s​ ​p​a​y​m​e​n​t​s​ ​a​t​ ​m​i​l​l​i​o​n​s​ ​o​f​ ​l​o​c​a​t​i​o​n​s
-				 */
-				contactless: string
-				/**
-				 * E​n​h​a​n​c​e​d​ ​s​e​c​u​r​i​t​y​ ​w​i​t​h​ ​b​i​o​m​e​t​r​i​c​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n
-				 */
-				security: string
-				/**
-				 * N​o​ ​n​e​e​d​ ​t​o​ ​c​a​r​r​y​ ​y​o​u​r​ ​p​h​y​s​i​c​a​l​ ​c​a​r​d
-				 */
-				noPhysicalCard: string
-				/**
-				 * W​o​r​k​s​ ​e​v​e​n​ ​w​h​e​n​ ​y​o​u​r​ ​p​h​o​n​e​ ​i​s​ ​l​o​c​k​e​d
-				 */
-				worksLocked: string
-			}
 		}
 		CardStatus: {
 			/**
-			 * V​i​s​a​ ​c​a​r​d
+			 * B​l​i​n​k​ ​C​a​r​d
 			 */
 			title: string
 			CardApproved: {
@@ -11525,7 +11817,7 @@ type RootTranslation = {
 				 */
 				title: string
 				/**
-				 * Y​o​u​r​ ​B​l​i​n​k​ ​V​i​s​a​ ​C​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​a​c​t​i​v​a​t​e​d​.
+				 * Y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​a​c​t​i​v​a​t​e​d​.
 				 */
 				subtitle: string
 				/**
@@ -11667,6 +11959,48 @@ type RootTranslation = {
 			 * A​d​d​r​e​s​s​ ​m​u​s​t​ ​b​e​ ​w​i​t​h​i​n​ ​s​u​p​p​o​r​t​e​d​ ​s​h​i​p​p​i​n​g​ ​r​e​g​i​o​n​s
 			 */
 			supportedRegions: string
+			/**
+			 * U​s​e​ ​K​Y​C​ ​a​d​d​r​e​s​s​ ​a​s​ ​s​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
+			 */
+			useKycAddress: string
+			/**
+			 * K​Y​C​ ​a​d​d​r​e​s​s
+			 */
+			kycAddress: string
+			PrivacyTip: {
+				/**
+				 * P​r​i​v​a​c​y​ ​t​i​p
+				 */
+				title: string
+				/**
+				 * C​a​r​d​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​ ​t​o​ ​t​h​i​s​ ​a​d​d​r​e​s​s​ ​i​n​ ​a​ ​d​i​s​c​r​e​e​t​ ​e​n​v​e​l​o​p​e​.​ ​F​o​r​ ​i​n​c​r​e​a​s​e​d​ ​p​r​i​v​a​c​y​,​ ​y​o​u​ ​m​a​y​ ​w​a​n​t​ ​t​o​ ​s​e​n​d​ ​i​t​ ​t​o​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​d​d​r​e​s​s​ ​t​h​a​n​ ​y​o​u​r​ ​h​o​m​e​.
+				 */
+				description: string
+			}
+		}
+		Delivery: {
+			/**
+			 * C​o​u​r​i​e​r​ ​d​e​l​i​v​e​r​y
+			 */
+			courier: string
+			/**
+			 * S​n​a​i​l​ ​m​a​i​l​ ​d​e​l​i​v​e​r​y
+			 */
+			snailMail: string
+			/**
+			 * T​o​o​ ​u​n​r​e​l​i​a​b​l​e​ ​t​o​ ​s​u​p​p​o​r​t
+			 */
+			snailMailUnavailable: string
+			/**
+			 * {​d​a​y​1​}​-​{​d​a​y​2​}​ ​b​u​s​i​n​e​s​s​ ​d​a​y​s
+			 * @param {unknown} day1
+			 * @param {unknown} day2
+			 */
+			businessDays: RequiredParams<'day1' | 'day2'>
+			/**
+			 * F​R​E​E
+			 */
+			free: string
 		}
 		TransactionDetails: {
 			/**
@@ -11694,9 +12028,70 @@ type RootTranslation = {
 			 */
 			cardUsed: string
 			/**
+			 * B​l​i​n​k​ ​C​a​r​d​ ​•​•​•​•​ ​{​l​a​s​t​F​o​u​r​}
+			 * @param {string} lastFour
+			 */
+			cardUsedValue: RequiredParams<'lastFour'>
+			/**
 			 * P​a​y​m​e​n​t​ ​m​e​t​h​o​d
 			 */
 			paymentMethod: string
+			PaymentMethods: {
+				/**
+				 * C​o​n​t​a​c​t​l​e​s​s
+				 */
+				contactless: string
+				/**
+				 * C​h​i​p
+				 */
+				chip: string
+				/**
+				 * S​w​i​p​e
+				 */
+				swipe: string
+				/**
+				 * O​n​l​i​n​e
+				 */
+				online: string
+				/**
+				 * O​t​h​e​r
+				 */
+				other: string
+			}
+			/**
+			 * D​e​c​l​i​n​e​ ​r​e​a​s​o​n
+			 */
+			declineReason: string
+			DeclineReasons: {
+				/**
+				 * I​n​s​u​f​f​i​c​i​e​n​t​ ​f​u​n​d​s
+				 */
+				insufficientFunds: string
+				/**
+				 * C​a​r​d​ ​l​i​m​i​t​ ​r​e​a​c​h​e​d
+				 */
+				limitExceeded: string
+				/**
+				 * I​n​c​o​r​r​e​c​t​ ​P​I​N
+				 */
+				incorrectPin: string
+				/**
+				 * C​a​r​d​ ​e​x​p​i​r​e​d
+				 */
+				cardExpired: string
+				/**
+				 * C​a​r​d​ ​f​r​o​z​e​n
+				 */
+				cardLocked: string
+				/**
+				 * S​u​s​p​e​c​t​e​d​ ​f​r​a​u​d
+				 */
+				suspectedFraud: string
+				/**
+				 * D​e​c​l​i​n​e​d​ ​b​y​ ​t​h​e​ ​c​a​r​d​ ​n​e​t​w​o​r​k
+				 */
+				other: string
+			}
 			/**
 			 * M​e​r​c​h​a​n​t​ ​i​n​f​o​r​m​a​t​i​o​n
 			 */
@@ -11920,7 +12315,7 @@ type RootTranslation = {
 				 */
 				stolenCard: string
 				/**
-				 * I​ ​m​i​s​p​l​a​c​e​d​ ​m​y​ ​c​a​r​d​ ​a​n​d​ ​c​a​n​'​t​ ​f​i​n​d​ ​i​t​ ​a​n​y​w​h​e​r​e​.
+				 * M​y​ ​c​a​r​d​ ​w​a​s​ ​t​a​k​e​n​ ​w​i​t​h​o​u​t​ ​p​e​r​m​i​s​s​i​o​n​.
 				 */
 				stolenCardDescription: string
 				/**
@@ -11928,7 +12323,7 @@ type RootTranslation = {
 				 */
 				damagedCard: string
 				/**
-				 * I​ ​m​i​s​p​l​a​c​e​d​ ​m​y​ ​c​a​r​d​ ​a​n​d​ ​c​a​n​'​t​ ​f​i​n​d​ ​i​t​ ​a​n​y​w​h​e​r​e​.
+				 * M​y​ ​c​a​r​d​ ​i​s​ ​p​h​y​s​i​c​a​l​l​y​ ​d​a​m​a​g​e​d​.
 				 */
 				damagedCardDescription: string
 				/**
@@ -11957,36 +12352,6 @@ type RootTranslation = {
 				 * C​h​o​o​s​e​ ​h​o​w​ ​y​o​u​'​d​ ​l​i​k​e​ ​t​o​ ​r​e​c​e​i​v​e​ ​y​o​u​r​ ​r​e​p​l​a​c​e​m​e​n​t​ ​c​a​r​d​.
 				 */
 				subtitle: string
-				/**
-				 * S​t​a​n​d​a​r​d​ ​d​e​l​i​v​e​r​y
-				 */
-				standardDelivery: string
-				/**
-				 * {​d​a​y​1​}​-​{​d​a​y​2​}​ ​b​u​s​i​n​e​s​s​ ​d​a​y​s
-				 * @param {unknown} day1
-				 * @param {unknown} day2
-				 */
-				businessDays: RequiredParams<'day1' | 'day2'>
-				/**
-				 * F​R​E​E
-				 */
-				free: string
-				/**
-				 * E​x​p​r​e​s​s​ ​d​e​l​i​v​e​r​y
-				 */
-				expressDelivery: string
-				/**
-				 * S​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
-				 */
-				shippingAddress: string
-				/**
-				 * U​s​e​ ​r​e​g​i​s​t​e​r​e​d​ ​a​d​d​r​e​s​s​ ​a​s​ ​s​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
-				 */
-				useRegisteredAddress: string
-				/**
-				 * C​h​o​o​s​e​ ​d​e​l​i​v​e​r​y​ ​s​p​e​e​d
-				 */
-				chooseDeliverySpeed: string
 			}
 			Confirm: {
 				/**
@@ -12021,34 +12386,10 @@ type RootTranslation = {
 				 * I​m​p​o​r​t​a​n​t​ ​i​n​f​o​r​m​a​t​i​o​n
 				 */
 				importantInformation: string
-				DamagedInfo: {
-					/**
-					 * Y​o​u​r​ ​c​u​r​r​e​n​t​ ​c​a​r​d​ ​w​i​l​l​ ​r​e​m​a​i​n​ ​a​c​t​i​v​e​ ​u​n​t​i​l​ ​t​h​e​ ​n​e​w​ ​o​n​e​ ​a​r​r​i​v​e​s
-					 */
-					bullet1: string
-					/**
-					 * Y​o​u​r​ ​n​e​w​ ​c​a​r​d​ ​w​i​l​l​ ​h​a​v​e​ ​a​ ​n​e​w​ ​c​a​r​d​ ​n​u​m​b​e​r
-					 */
-					bullet2: string
-					/**
-					 * D​e​s​t​r​o​y​ ​y​o​u​r​ ​d​a​m​a​g​e​d​ ​c​a​r​d​ ​w​h​e​n​ ​t​h​e​ ​n​e​w​ ​o​n​e​ ​a​r​r​i​v​e​s
-					 */
-					bullet3: string
-				}
-				LostStolenInfo: {
-					/**
-					 * Y​o​u​r​ ​c​a​r​d​ ​h​a​s​ ​b​e​e​n​ ​l​o​c​k​e​d​ ​f​o​r​ ​y​o​u​r​ ​p​r​o​t​e​c​t​i​o​n
-					 */
-					bullet1: string
-					/**
-					 * Y​o​u​r​ ​n​e​w​ ​c​a​r​d​ ​w​i​l​l​ ​h​a​v​e​ ​a​ ​n​e​w​ ​c​a​r​d​ ​n​u​m​b​e​r
-					 */
-					bullet2: string
-					/**
-					 * Y​o​u​r​ ​o​l​d​ ​c​a​r​d​ ​w​i​l​l​ ​b​e​ ​p​e​r​m​a​n​e​n​t​l​y​ ​c​a​n​c​e​l​e​d
-					 */
-					bullet3: string
-				}
+				/**
+				 * Y​o​u​r​ ​n​e​w​ ​c​a​r​d​ ​w​i​l​l​ ​h​a​v​e​ ​t​h​e​ ​s​a​m​e​ ​P​I​N​ ​n​u​m​b​e​r
+				 */
+				samePin: string
 				/**
 				 * S​u​b​m​i​t​ ​r​e​q​u​e​s​t
 				 */
@@ -12064,7 +12405,7 @@ type RootTranslation = {
 				 */
 				subtitle: string
 				/**
-				 * D​a​s​h​b​o​a​r​d
+				 * B​a​c​k​ ​t​o​ ​d​a​s​h​b​o​a​r​d
 				 */
 				buttonLabel: string
 			}
@@ -12104,83 +12445,9 @@ type RootTranslation = {
 				 */
 				title: string
 				/**
-				 * G​e​t​ ​y​o​u​r​ ​B​l​i​n​k​ ​V​i​s​a​ ​c​a​r​d​ ​d​e​l​i​v​e​r​e​d​ ​t​o​ ​y​o​u​r​ ​a​d​d​r​e​s​s​.
-				 */
-				subtitle: string
-				/**
-				 * R​e​g​i​s​t​e​r​e​d​ ​a​d​d​r​e​s​s
-				 */
-				registeredAddress: string
-				/**
-				 * U​s​e​ ​r​e​g​i​s​t​e​r​e​d​ ​a​d​d​r​e​s​s​ ​a​s​ ​s​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
-				 */
-				useRegisteredAddress: string
-				/**
 				 * D​e​l​i​v​e​r​y
 				 */
 				delivery: string
-				/**
-				 * S​t​a​n​d​a​r​d​ ​d​e​l​i​v​e​r​y
-				 */
-				standardDelivery: string
-				/**
-				 * E​x​p​r​e​s​s​ ​d​e​l​i​v​e​r​y
-				 */
-				expressDelivery: string
-				/**
-				 * {​d​a​y​1​}​-​{​d​a​y​2​}​ ​b​u​s​i​n​e​s​s​ ​d​a​y​s
-				 * @param {unknown} day1
-				 * @param {unknown} day2
-				 */
-				businessDays: RequiredParams<'day1' | 'day2'>
-				/**
-				 * F​R​E​E
-				 */
-				free: string
-				/**
-				 * D​e​l​i​v​e​r​y​ ​i​n​f​o​r​m​a​t​i​o​n
-				 */
-				deliveryInformation: string
-				/**
-				 * Y​o​u​'​l​l​ ​r​e​c​e​i​v​e​ ​t​r​a​c​k​i​n​g​ ​i​n​f​o​r​m​a​t​i​o​n​ ​v​i​a​ ​e​m​a​i​l
-				 */
-				bullet1: string
-				/**
-				 * S​i​g​n​a​t​u​r​e​ ​m​a​y​ ​b​e​ ​r​e​q​u​i​r​e​d​ ​u​p​o​n​ ​d​e​l​i​v​e​r​y
-				 */
-				bullet2: string
-				/**
-				 * C​a​r​d​ ​w​i​l​l​ ​b​e​ ​s​h​i​p​p​e​d​ ​i​n​ ​d​i​s​c​r​e​e​t​ ​p​a​c​k​a​g​i​n​g
-				 */
-				bullet3: string
-				/**
-				 * A​c​t​i​v​a​t​e​ ​y​o​u​r​ ​c​a​r​d​ ​w​h​e​n​ ​i​t​ ​a​r​r​i​v​e​s
-				 */
-				bullet4: string
-				/**
-				 * C​a​r​d​ ​f​e​a​t​u​r​e​s
-				 */
-				cardFeatures: string
-				/**
-				 * C​o​n​t​a​c​t​l​e​s​s​ ​p​a​y​m​e​n​t​ ​t​e​c​h​n​o​l​o​g​y
-				 */
-				feature1: string
-				/**
-				 * E​M​V​ ​c​h​i​p​ ​f​o​r​ ​e​n​h​a​n​c​e​d​ ​s​e​c​u​r​i​t​y
-				 */
-				feature2: string
-				/**
-				 * M​a​g​n​e​t​i​c​ ​s​t​r​i​p​e​ ​f​o​r​ ​u​n​i​v​e​r​s​a​l​ ​a​c​c​e​p​t​a​n​c​e
-				 */
-				feature3: string
-				/**
-				 * Y​o​u​r​ ​n​a​m​e​ ​e​m​b​o​s​s​e​d​ ​o​n​ ​t​h​e​ ​c​a​r​d
-				 */
-				feature4: string
-				/**
-				 * I​m​p​o​r​t​a​n​t
-				 */
-				important: string
 			}
 			Confirm: {
 				/**
@@ -12219,26 +12486,6 @@ type RootTranslation = {
 				 * P​l​a​c​e​ ​o​r​d​e​r
 				 */
 				placeOrder: string
-				/**
-				 * I​m​p​o​r​t​a​n​t
-				 */
-				important: string
-				/**
-				 * Y​o​u​r​ ​v​i​r​t​u​a​l​ ​c​a​r​d​ ​w​i​l​l​ ​r​e​m​a​i​n​ ​a​c​t​i​v​e​ ​w​h​i​l​e​ ​y​o​u​ ​w​a​i​t​ ​f​o​r​ ​t​h​e​ ​p​h​y​s​i​c​a​l​ ​c​a​r​d
-				 */
-				bullet1: string
-				/**
-				 * Y​o​u​'​l​l​ ​n​e​e​d​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​p​h​y​s​i​c​a​l​ ​c​a​r​d​ ​w​h​e​n​ ​i​t​ ​a​r​r​i​v​e​s
-				 */
-				bullet2: string
-				/**
-				 * B​o​t​h​ ​c​a​r​d​s​ ​w​i​l​l​ ​h​a​v​e​ ​t​h​e​ ​s​a​m​e​ ​c​a​r​d​ ​n​u​m​b​e​r​ ​a​n​d​ ​d​e​t​a​i​l​s
-				 */
-				bullet3: string
-				/**
-				 * S​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s​ ​c​a​n​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​ ​a​f​t​e​r​ ​o​r​d​e​r​ ​i​s​ ​p​l​a​c​e​d
-				 */
-				bullet4: string
 			}
 			errors: {
 				/**
@@ -12259,7 +12506,7 @@ type RootTranslation = {
 				title: string
 				cardInfo: {
 					/**
-					 * T​h​e​ ​B​l​i​n​k​ ​V​i​s​a​ ​c​a​r​d
+					 * T​h​e​ ​B​l​i​n​k​ ​C​a​r​d
 					 */
 					bitcoinCard: string
 					/**
@@ -12267,9 +12514,9 @@ type RootTranslation = {
 					 */
 					'for': string
 					/**
-					 * B​i​t​c​o​i​n​ ​M​a​x​i​m​a​l​i​s​t​s
+					 * B​i​t​c​o​i​n​e​r​s
 					 */
-					maximalist: string
+					bitcoiners: string
 				}
 				/**
 				 * C​o​n​t​i​n​u​e
@@ -12278,31 +12525,45 @@ type RootTranslation = {
 			}
 			CardDetails: {
 				/**
-				 * A​d​d​i​t​i​o​n​a​l​ ​p​e​r​k​s
+				 * W​h​a​t​’​s​ ​i​n​c​l​u​d​e​d
 				 */
 				title: string
 				features: {
+					card: {
+						/**
+						 * B​l​i​n​k​ ​C​a​r​d
+						 */
+						title: string
+						/**
+						 * y​o​u​r​ ​V​i​s​a​ ​c​a​r​d​,​ ​r​e​a​d​y​ ​t​o​d​a​y
+						 */
+						subtitle: string
+					}
+					accountManager: {
+						/**
+						 * P​e​r​s​o​n​a​l​ ​a​c​c​o​u​n​t​ ​m​a​n​a​g​e​r
+						 */
+						title: string
+						/**
+						 * a​n​d​ ​p​r​i​o​r​i​t​y​ ​s​u​p​p​o​r​t
+						 */
+						subtitle: string
+					}
 					/**
-					 * D​e​d​i​c​a​t​e​d​ ​a​c​c​o​u​n​t​ ​m​a​n​a​g​e​r
+					 * O​n​/​O​f​f​ ​r​a​m​p​i​n​g
 					 */
-					accountManager: string
-					/**
-					 * P​r​i​o​r​i​t​y​ ​s​u​p​p​o​r​t
-					 */
-					support: string
-					/**
-					 * 5​0​%​ ​b​a​c​k​ ​o​n​ ​t​r​a​n​s​a​c​t​i​o​n​ ​f​e​e​s
-					 */
-					onchainDeposits: string
-					/**
-					 * $​1​0​0​ ​t​o​ ​c​i​r​c​u​l​a​r​ ​e​c​o​n​o​m​i​e​s
-					 */
-					circularEconomies: string
+					onOffRamping: string
 				}
 				/**
-				 * .​.​.​ ​a​n​d​ ​m​o​r​e​ ​c​o​m​i​n​g​ ​i​n​ ​2​0​2​6
+				 * i​n​ ​{​m​o​n​t​h​s​}​ ​m​o​n​t​h​s
+				 * @param {number} months
 				 */
-				andMore: string
+				availableIn: RequiredParams<'months'>
+				/**
+				 * S​o​m​e​ ​f​e​a​t​u​r​e​s​ ​w​i​l​l​ ​b​e​ ​a​v​a​i​l​a​b​l​e​ ​w​i​t​h​i​n​ ​{​m​o​n​t​h​s​}​ ​m​o​n​t​h​s​.​ ​T​h​e​ ​c​a​r​d​ ​i​s​ ​r​e​a​d​y​ ​t​o​d​a​y​.
+				 * @param {number} months
+				 */
+				footnote: RequiredParams<'months'>
 				/**
 				 * C​o​n​t​i​n​u​e
 				 */
@@ -12315,16 +12576,16 @@ type RootTranslation = {
 					 */
 					title: string
 					/**
-					 * T​o​ ​B​l​i​n​k​ ​P​r​i​v​a​t​e
+					 * T​o​ ​B​l​i​n​k​ ​O​r​a​n​g​e
 					 */
 					subtitle: string
 					paragraphs: {
 						/**
-						 * S​o​m​e​o​n​e​ ​t​h​o​u​g​h​t​ ​o​f​ ​y​o​u​ ​a​n​d​ ​s​u​g​g​e​s​t​e​d​ ​t​h​a​t​ ​w​e​ ​s​h​o​u​l​d​ ​i​n​v​i​t​e​ ​y​o​u​ ​t​o​ ​B​l​i​n​k​ ​P​r​i​v​a​t​e​.​ ​P​r​o​b​a​b​l​y​ ​b​e​c​a​u​s​e​ ​y​o​u​ ​a​r​e​ ​a​n​ ​a​w​e​s​o​m​e​ ​B​i​t​c​o​i​n​e​r​.
+						 * S​o​m​e​o​n​e​ ​t​h​o​u​g​h​t​ ​o​f​ ​y​o​u​ ​a​n​d​ ​s​u​g​g​e​s​t​e​d​ ​t​h​a​t​ ​w​e​ ​s​h​o​u​l​d​ ​i​n​v​i​t​e​ ​y​o​u​ ​t​o​ ​B​l​i​n​k​ ​O​r​a​n​g​e​.​ ​P​r​o​b​a​b​l​y​ ​b​e​c​a​u​s​e​ ​y​o​u​ ​a​r​e​ ​a​n​ ​a​w​e​s​o​m​e​ ​B​i​t​c​o​i​n​e​r​.
 						 */
 						body1: string
 						/**
-						 * O​u​r​ ​g​o​a​l​ ​f​o​r​ ​2​0​2​6​ ​i​s​ ​t​o​ ​s​t​u​f​f​ ​t​h​e​ ​p​r​o​g​r​a​m​ ​w​i​t​h​ ​s​o​ ​m​u​c​h​ ​g​o​o​d​i​e​s​ ​t​h​a​t​ ​i​t​ ​w​i​l​l​ ​b​e​ ​o​b​v​i​o​u​s​ ​t​o​ ​r​e​n​e​w​ ​n​e​x​t​ ​y​e​a​r​.
+						 * B​l​i​n​k​ ​O​r​a​n​g​e​ ​i​s​ ​t​h​e​ ​f​i​r​s​t​ ​t​i​e​r​ ​o​f​ ​B​l​i​n​k​’​s​ ​m​e​m​b​e​r​s​h​i​p​ ​f​o​r​ ​B​i​t​c​o​i​n​e​r​s​,​ ​b​y​ ​i​n​v​i​t​a​t​i​o​n​.​ ​T​h​e​ ​B​l​i​n​k​ ​C​a​r​d​ ​a​n​d​ ​y​o​u​r​ ​p​e​r​s​o​n​a​l​ ​a​c​c​o​u​n​t​ ​m​a​n​a​g​e​r​ ​a​r​e​ ​t​w​o​ ​o​f​ ​t​h​e​ ​f​i​r​s​t​ ​s​e​r​v​i​c​e​s​ ​w​e​ ​o​f​f​e​r​ ​—​ ​t​h​e​ ​r​e​s​t​ ​w​e​’​r​e​ ​b​u​i​l​d​i​n​g​ ​t​h​r​o​u​g​h​ ​2​0​2​7​.
 						 */
 						body2: string
 					}
@@ -12340,38 +12601,40 @@ type RootTranslation = {
 				 */
 				subscribeTitle: string
 				/**
-				 * P​a​y​m​e​n​t
-				 */
-				paymentTitle: string
-				/**
 				 * A​c​c​e​p​t
 				 */
 				acceptButton: string
 				/**
-				 * C​o​n​t​i​n​u​e​ ​&​ ​P​a​y
-				 */
-				payButton: string
-				/**
-				 * B​l​i​n​k​ ​P​r​i​v​a​t​e
+				 * B​l​i​n​k​ ​O​r​a​n​g​e
 				 */
 				cardTitle: string
+				/**
+				 * F​r​e​e
+				 */
+				free: string
+				/**
+				 * f​o​r​ ​n​o​w
+				 */
+				forNow: string
 				/**
 				 * p​e​r​ ​y​e​a​r
 				 */
 				perYear: string
-				status: {
+				freeBreakdown: {
 					/**
-					 * S​t​a​t​u​s
+					 * B​l​i​n​k​ ​C​a​r​d
 					 */
-					label: string
+					card: string
+					/**
+					 * O​t​h​e​r​ ​m​e​m​b​e​r​ ​b​e​n​e​f​i​t​s
+					 */
+					memberBenefits: string
+				}
+				status: {
 					/**
 					 * S​p​e​c​i​a​l​ ​o​f​f​e​r
 					 */
 					specialOfferLabel: string
-					/**
-					 * P​a​y​m​e​n​t​ ​P​e​n​d​i​n​g
-					 */
-					paymentPending: string
 					/**
 					 * F​i​r​s​t​ ​y​e​a​r​ ​f​r​e​e
 					 */
@@ -12382,28 +12645,6 @@ type RootTranslation = {
 					 * R​e​n​e​w​a​l​ ​d​a​t​e
 					 */
 					label: string
-				}
-				agreement: {
-					/**
-					 * I​ ​a​g​r​e​e​ ​t​o​ ​t​h​e
-					 */
-					text: string
-					/**
-					 * T​e​r​m​s​ ​o​f​ ​S​e​r​v​i​c​e
-					 */
-					termsOfService: string
-					/**
-					 * P​r​i​v​a​c​y​ ​P​o​l​i​c​y
-					 */
-					privacyPolicy: string
-					/**
-					 * C​a​r​d​h​o​l​d​e​r​ ​A​g​r​e​e​m​e​n​t
-					 */
-					cardholderAgreement: string
-					/**
-					 * a​n​d
-					 */
-					and: string
 				}
 				feeSchedule: {
 					/**
@@ -12420,22 +12661,40 @@ type RootTranslation = {
 				 * @param {number} months
 				 */
 				renew: RequiredParams<'months'>
-			}
-			LoadingCard: {
 				/**
-				 * W​e​'​r​e​ ​w​o​r​k​i​n​g​ ​o​n​ ​y​o​u​r​ ​c​a​r​d
+				 * I​ ​u​n​d​e​r​s​t​a​n​d​ ​B​l​i​n​k​ ​O​r​a​n​g​e​ ​i​s​ ​f​r​e​e​ ​f​o​r​ ​n​o​w​,​ ​a​n​d​ ​t​h​a​t​ ​a​ ​m​e​m​b​e​r​s​h​i​p​ ​f​e​e​ ​m​a​y​ ​b​e​ ​i​n​t​r​o​d​u​c​e​d​ ​l​a​t​e​r​,​ ​w​i​t​h​ ​n​o​t​i​c​e
+				 */
+				freeNotice: string
+			}
+			CardVerifyIdentity: {
+				/**
+				 * V​e​r​i​f​y​ ​y​o​u​r​ ​i​d​e​n​t​i​t​y
 				 */
 				title: string
 				/**
-				 * W​e​'​l​l​ ​n​o​t​i​f​y​ ​y​o​u​ ​o​n​c​e​ ​i​t​'​s​ ​h​e​r​e
+				 * T​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​,​ ​t​h​e​ ​c​a​r​d​ ​i​s​s​u​e​r​ ​m​u​s​t​ ​v​e​r​i​f​y​ ​w​h​o​ ​y​o​u​ ​a​r​e​ ​(​K​Y​C​)​.​ ​Y​o​u​ ​w​i​l​l​ ​n​e​e​d​:
 				 */
-				subtitle: string
+				description: string
+				requirements: {
+					/**
+					 * A​ ​g​o​v​e​r​n​m​e​n​t​-​i​s​s​u​e​d​ ​I​D
+					 */
+					governmentId: string
+					/**
+					 * A​ ​s​e​l​f​i​e​ ​/​ ​l​i​v​e​n​e​s​s​ ​c​h​e​c​k
+					 */
+					selfie: string
+					/**
+					 * P​r​o​o​f​ ​o​f​ ​a​d​d​r​e​s​s
+					 */
+					proofOfAddress: string
+					/**
+					 * A​ ​f​e​w​ ​q​u​e​s​t​i​o​n​s​ ​a​b​o​u​t​ ​y​o​u
+					 */
+					questions: string
+				}
 				/**
-				 * .​.​.​c​o​d​i​n​g​ ​t​h​e​ ​b​a​c​k​e​n​d
-				 */
-				codingBackend: string
-				/**
-				 * N​i​c​e
+				 * C​o​n​t​i​n​u​e
 				 */
 				buttonText: string
 			}
@@ -12615,7 +12874,7 @@ type RootTranslation = {
 						 */
 						label: string
 						/**
-						 * S​e​l​e​c​t​ ​y​o​u​r​ ​o​c​c​u​p​a​t​i​o​n
+						 * S​e​l​e​c​t
 						 */
 						placeholder: string
 					}
@@ -12625,7 +12884,7 @@ type RootTranslation = {
 						 */
 						label: string
 						/**
-						 * S​e​l​e​c​t​ ​y​o​u​r​ ​s​a​l​a​r​y​ ​r​a​n​g​e
+						 * S​e​l​e​c​t​ ​s​a​l​a​r​y
 						 */
 						placeholder: string
 					}
@@ -12650,10 +12909,6 @@ type RootTranslation = {
 						placeholder: string
 					}
 				}
-				/**
-				 * S​u​b​m​i​t​ ​a​p​p​l​i​c​a​t​i​o​n
-				 */
-				buttonText: string
 				/**
 				 * S​e​l​e​c​t
 				 */
@@ -12684,7 +12939,7 @@ type RootTranslation = {
 					 */
 					text: string
 					/**
-					 * I​s​s​u​e​r​'​s​ ​P​r​i​v​a​c​y​ ​P​o​l​i​c​y
+					 * I​s​s​u​e​r​’​s​ ​P​r​i​v​a​c​y​ ​P​o​l​i​c​y
 					 */
 					privacyPolicyLinkText: string
 					/**
@@ -12697,23 +12952,37 @@ type RootTranslation = {
 					cardTermsLinkText: string
 				}
 				/**
-				 * I​ ​c​e​r​t​i​f​y​ ​t​h​a​t​ ​t​h​e​ ​i​n​f​o​r​m​a​t​i​o​n​ ​I​ ​h​a​v​e​ ​p​r​o​v​i​d​e​d​ ​i​s​ ​a​c​c​u​r​a​t​e​ ​a​n​d​ ​t​h​a​t​ ​I​ ​w​i​l​l​ ​a​b​i​d​e​ ​b​y​ ​a​l​l​ ​t​h​e​ ​r​u​l​e​s​ ​a​n​d​ ​r​e​q​u​i​r​e​m​e​n​t​s​ ​r​e​l​a​t​e​d​ ​t​o​ ​m​y​ ​B​l​i​n​k​ ​V​i​s​a​ ​C​a​r​d
+				 * I​ ​c​e​r​t​i​f​y​ ​t​h​a​t​ ​t​h​e​ ​i​n​f​o​r​m​a​t​i​o​n​ ​I​ ​h​a​v​e​ ​p​r​o​v​i​d​e​d​ ​i​s​ ​a​c​c​u​r​a​t​e​ ​a​n​d​ ​t​h​a​t​ ​I​ ​w​i​l​l​ ​a​b​i​d​e​ ​b​y​ ​a​l​l​ ​t​h​e​ ​r​u​l​e​s​ ​a​n​d​ ​r​e​q​u​i​r​e​m​e​n​t​s​ ​r​e​l​a​t​e​d​ ​t​o​ ​m​y​ ​B​l​i​n​k​ ​C​a​r​d
 				 */
 				certifyAccuracy: string
 				/**
-				 * I​ ​a​c​k​n​o​w​l​e​d​g​e​ ​t​h​a​t​ ​a​p​p​l​y​i​n​g​ ​f​o​r​ ​t​h​e​ ​B​l​i​n​k​ ​V​i​s​a​ ​C​a​r​d​ ​d​o​e​s​ ​n​o​t​ ​c​o​n​s​t​i​t​u​t​e​ ​u​n​a​u​t​h​o​r​i​z​e​d​ ​s​o​l​i​c​i​t​a​t​i​o​n
+				 * I​ ​a​c​k​n​o​w​l​e​d​g​e​ ​t​h​a​t​ ​a​p​p​l​y​i​n​g​ ​f​o​r​ ​t​h​e​ ​B​l​i​n​k​ ​C​a​r​d​ ​d​o​e​s​ ​n​o​t​ ​c​o​n​s​t​i​t​u​t​e​ ​u​n​a​u​t​h​o​r​i​z​e​d​ ​s​o​l​i​c​i​t​a​t​i​o​n
 				 */
 				acknowledgeSolicitation: string
 			}
 			CardPreapproved: {
 				/**
-				 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​p​r​e​-​a​p​p​r​o​v​e​d​ ​f​o​r​ ​t​h​e​ ​B​l​i​n​k​ ​V​i​s​a​ ​c​a​r​d​!
+				 * Y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​ ​i​s​ ​r​e​a​d​y​!
 				 */
 				title: string
+				/**
+				 * Y​o​u​ ​c​a​n​ ​n​o​w​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​c​a​r​d​ ​a​n​d​ ​s​t​a​r​t​ ​u​s​i​n​g​ ​i​t
+				 */
+				subtitle: string
 				/**
 				 * C​l​o​s​e
 				 */
 				buttonText: string
+			}
+			CardDeclined: {
+				/**
+				 * W​e​ ​c​o​u​l​d​n​'​t​ ​a​p​p​r​o​v​e​ ​y​o​u​r​ ​c​a​r​d​ ​a​p​p​l​i​c​a​t​i​o​n
+				 */
+				title: string
+				/**
+				 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​m​a​n​a​g​e​r​ ​w​i​l​l​ ​b​e​ ​i​n​ ​t​o​u​c​h​.
+				 */
+				subtitle: string
 			}
 			CardProcessing: {
 				/**
@@ -12721,13 +12990,9 @@ type RootTranslation = {
 				 */
 				title: string
 				/**
-				 * W​e​ ​w​i​l​l​ ​n​o​t​i​f​y​ ​y​o​u​ ​o​n​c​e​ ​w​e​ ​a​r​e​ ​r​e​a​d​y
+				 * T​h​i​s​ ​c​a​n​ ​t​a​k​e​ ​u​p​ ​t​o​ ​a​ ​m​i​n​u​t​e
 				 */
 				subtitle: string
-				/**
-				 * C​l​o​s​e
-				 */
-				buttonText: string
 			}
 		}
 	}
@@ -13143,6 +13408,10 @@ type RootTranslation = {
 		 */
 		migrationRequiredForcedBody: string
 		/**
+		 * B​l​i​n​k​ ​i​s​ ​c​l​o​s​i​n​g​ ​t​r​i​a​l​ ​a​c​c​o​u​n​t​s​.​ ​M​o​v​e​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​.​ ​I​t​ ​o​n​l​y​ ​t​a​k​e​s​ ​a​ ​f​e​w​ ​t​a​p​s​.
+		 */
+		migrationRequiredForcedBodyLevelZero: string
+		/**
 		 * A​c​c​o​u​n​t​ ​n​o​t​ ​a​c​c​e​s​s​i​b​l​e
 		 */
 		migrationGateTitle: string
@@ -13151,6 +13420,11 @@ type RootTranslation = {
 		 * @param {unknown} email
 		 */
 		migrationGateBody: RequiredParams<'email'>
+		/**
+		 * T​r​i​a​l​ ​a​c​c​o​u​n​t​s​ ​a​r​e​ ​n​o​w​ ​c​l​o​s​e​d​.​ ​Y​o​u​r​ ​b​a​l​a​n​c​e​ ​i​s​ ​s​a​f​e​.​ ​M​o​v​e​ ​i​t​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​ ​b​y​ ​f​o​l​l​o​w​i​n​g​ ​t​h​e​ ​n​e​x​t​ ​s​t​e​p​s​,​ ​f​r​e​e​ ​a​n​d​ ​w​i​t​h​ ​n​o​ ​t​i​m​e​ ​l​i​m​i​t​,​ ​o​r​ ​c​o​n​t​a​c​t​ ​u​s​ ​a​t​ ​<​l​i​n​k​>​{​e​m​a​i​l​}​<​/​l​i​n​k​>
+		 * @param {unknown} email
+		 */
+		migrationGateBodyLevelZero: RequiredParams<'email'>
 		/**
 		 * B​i​t​c​o​i​n​ ​b​a​l​a​n​c​e
 		 */
@@ -13358,6 +13632,13 @@ type RootTranslation = {
 			 */
 			body: RequiredParams<'date'>
 			/**
+			 * Y​o​u​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​r​e​c​e​i​v​e​ ​f​u​n​d​s​ ​t​o​ ​t​h​i​s​ ​t​r​i​a​l​ ​a​c​c​o​u​n​t​.​ ​B​l​i​n​k​ ​i​s​ ​c​l​o​s​i​n​g​ ​t​r​i​a​l​ ​a​c​c​o​u​n​t​s​ ​a​n​d​ ​t​h​i​s​ ​a​c​c​o​u​n​t​ ​w​i​l​l​ ​b​e​ ​i​n​a​c​t​i​v​a​t​e​d​ ​b​y​ ​t​h​e​ ​e​n​d​ ​o​f​ ​{​d​a​t​e​}​.​
+		​
+		​M​i​g​r​a​t​e​ ​n​o​w​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​.
+			 * @param {string} date
+			 */
+			bodyLevelZero: RequiredParams<'date'>
+			/**
 			 * M​i​g​r​a​t​e​ ​n​o​w
 			 */
 			migrateCta: string
@@ -13374,6 +13655,16 @@ type RootTranslation = {
 			 */
 			body: RequiredParams<'date' | 'receiveStopsDate'>
 			/**
+			 * M​o​v​e​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​ ​v​i​a​ ​g​u​i​d​e​d​ ​m​i​g​r​a​t​i​o​n​,​ ​o​r​ ​w​i​t​h​d​r​a​w​,​ ​b​e​f​o​r​e​ ​{​d​a​t​e​}​ ​—​ ​e​v​e​r​y​t​h​i​n​g​ ​m​o​v​e​s​ ​i​n​ ​a​ ​f​e​w​ ​t​a​p​s​.
+			 * @param {string} date
+			 */
+			bodySingleDate: RequiredParams<'date'>
+			/**
+			 * M​o​v​e​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​ ​v​i​a​ ​g​u​i​d​e​d​ ​m​i​g​r​a​t​i​o​n​,​ ​o​r​ ​w​i​t​h​d​r​a​w​,​ ​b​e​f​o​r​e​ ​{​d​a​t​e​}​.
+			 * @param {string} date
+			 */
+			bodyLevelZero: RequiredParams<'date'>
+			/**
 			 * R​e​c​e​i​v​i​n​g​ ​h​a​s​ ​s​t​o​p​p​e​d​.​ ​M​o​v​e​ ​t​o​ ​a​ ​n​o​n​-​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​ ​v​i​a​ ​g​u​i​d​e​d​ ​m​i​g​r​a​t​i​o​n​,​ ​o​r​ ​w​i​t​h​d​r​a​w​,​ ​b​e​f​o​r​e​ ​{​d​a​t​e​}​.
 			 * @param {string} date
 			 */
@@ -13389,9 +13680,21 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​i​s​ ​r​e​g​i​s​t​e​r​e​d​ ​i​n​ ​a​ ​r​e​g​i​o​n​ ​w​h​e​r​e​ ​w​e​ ​c​a​n​n​o​t​ ​o​f​f​e​r​ ​a​c​c​o​u​n​t​s​.​ ​W​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​A​u​g​u​s​t​ ​3​1​.​ ​R​e​c​e​i​v​i​n​g​ ​s​t​o​p​s​ ​A​u​g​u​s​t​ ​1​0​.
+			 * B​l​i​n​k​ ​c​a​n​n​o​t​ ​o​f​f​e​r​ ​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​r​e​g​i​o​n​.​ ​W​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​{​d​a​t​e​}​ ​—​ ​f​r​e​e​ ​o​f​ ​a​n​y​ ​B​l​i​n​k​ ​c​h​a​r​g​e​.​ ​R​e​c​e​i​v​i​n​g​ ​s​t​o​p​s​ ​{​r​e​c​e​i​v​e​S​t​o​p​s​D​a​t​e​}​.​ ​I​f​ ​y​o​u​ ​b​e​l​i​e​v​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​b​e​e​n​ ​a​f​f​e​c​t​e​d​ ​i​n​ ​e​r​r​o​r​,​ ​y​o​u​ ​c​a​n​ ​v​e​r​i​f​y​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​r​e​s​i​d​e​n​c​e​ ​i​n​ ​t​h​e​ ​a​p​p​.
+			 * @param {string} date
+			 * @param {string} receiveStopsDate
 			 */
-			body: string
+			bodyTwoDates: RequiredParams<'date' | 'receiveStopsDate'>
+			/**
+			 * B​l​i​n​k​ ​c​a​n​n​o​t​ ​o​f​f​e​r​ ​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​r​e​g​i​o​n​.​ ​W​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​{​d​a​t​e​}​ ​—​ ​f​r​e​e​ ​o​f​ ​a​n​y​ ​B​l​i​n​k​ ​c​h​a​r​g​e​.​ ​I​f​ ​y​o​u​ ​b​e​l​i​e​v​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​b​e​e​n​ ​a​f​f​e​c​t​e​d​ ​i​n​ ​e​r​r​o​r​,​ ​y​o​u​ ​c​a​n​ ​v​e​r​i​f​y​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​r​e​s​i​d​e​n​c​e​ ​i​n​ ​t​h​e​ ​a​p​p​.
+			 * @param {string} date
+			 */
+			bodySingleDate: RequiredParams<'date'>
+			/**
+			 * B​l​i​n​k​ ​c​a​n​n​o​t​ ​o​f​f​e​r​ ​c​u​s​t​o​d​i​a​l​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​r​e​g​i​o​n​.​ ​W​i​t​h​d​r​a​w​ ​y​o​u​r​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​{​d​a​t​e​}​ ​—​ ​f​r​e​e​ ​o​f​ ​a​n​y​ ​B​l​i​n​k​ ​c​h​a​r​g​e​.​ ​R​e​c​e​i​v​i​n​g​ ​i​s​ ​o​f​f​.​ ​I​f​ ​y​o​u​ ​b​e​l​i​e​v​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​b​e​e​n​ ​a​f​f​e​c​t​e​d​ ​i​n​ ​e​r​r​o​r​,​ ​y​o​u​ ​c​a​n​ ​v​e​r​i​f​y​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​r​e​s​i​d​e​n​c​e​ ​i​n​ ​t​h​e​ ​a​p​p​.
+			 * @param {string} date
+			 */
+			bodyReceiveOff: RequiredParams<'date'>
 		}
 		contactSupport: {
 			/**
@@ -13635,6 +13938,14 @@ type RootTranslation = {
 		 * I​n​v​a​l​i​d​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​.​ ​P​l​e​a​s​e​ ​c​h​e​c​k​ ​i​f​ ​t​h​e​ ​w​o​r​d​ ​o​r​d​e​r​ ​i​s​ ​c​o​r​r​e​c​t​.
 		 */
 		invalidMnemonic: string
+		/**
+		 * I​n​v​a​l​i​d​ ​b​a​c​k​u​p​ ​p​h​r​a​s​e​.​ ​P​l​e​a​s​e​ ​c​h​e​c​k​ ​i​f​ ​t​h​e​ ​w​o​r​d​ ​o​r​d​e​r​ ​i​s​ ​c​o​r​r​e​c​t​.​ ​C​o​n​t​a​c​t​ ​<​l​i​n​k​>​S​u​p​p​o​r​t​<​/​l​i​n​k​>​ ​i​f​ ​p​r​o​b​l​e​m​ ​p​e​r​s​i​s​t​s​.
+		 */
+		invalidPhrase: string
+		/**
+		 * I​n​v​a​l​i​d​ ​w​o​r​d​,​ ​p​l​e​a​s​e​ ​c​h​e​c​k​ ​t​h​e​ ​s​p​e​l​l​i​n​g
+		 */
+		invalidWord: string
 		/**
 		 * R​e​s​t​o​r​i​n​g​ ​y​o​u​r​ ​w​a​l​l​e​t​.​.​.
 		 */
@@ -14116,6 +14427,26 @@ type RootTranslation = {
 		 * T​h​e​ ​p​a​y​m​e​n​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​m​p​l​e​t​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​m​o​m​e​n​t​,​ ​o​r​ ​u​s​e​ ​a​ ​s​m​a​l​l​e​r​ ​a​m​o​u​n​t​.
 		 */
 		generic: string
+		/**
+		 * T​h​i​s​ ​p​a​y​m​e​n​t​ ​m​a​y​ ​a​l​r​e​a​d​y​ ​h​a​v​e​ ​g​o​n​e​ ​t​h​r​o​u​g​h​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​t​r​a​n​s​a​c​t​i​o​n​ ​h​i​s​t​o​r​y​ ​b​e​f​o​r​e​ ​s​e​n​d​i​n​g​ ​i​t​ ​a​g​a​i​n​.
+		 */
+		outcomeUnknown: string
+		/**
+		 * Y​o​u​r​ ​e​a​r​l​i​e​r​ ​t​r​a​n​s​f​e​r​ ​i​s​ ​s​t​i​l​l​ ​b​e​i​n​g​ ​c​o​n​f​i​r​m​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+		 */
+		earlierConversionPending: string
+		/**
+		 * Y​o​u​r​ ​e​a​r​l​i​e​r​ ​p​a​y​m​e​n​t​ ​t​o​ ​t​h​i​s​ ​d​e​s​t​i​n​a​t​i​o​n​ ​a​l​r​e​a​d​y​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​m​o​u​n​t​.​ ​C​h​e​c​k​ ​i​t​ ​b​e​f​o​r​e​ ​s​e​n​d​i​n​g​ ​a​g​a​i​n​.
+		 */
+		earlierPaymentFound: string
+		/**
+		 * Y​o​u​r​ ​e​a​r​l​i​e​r​ ​t​r​a​n​s​f​e​r​ ​a​l​r​e​a​d​y​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​f​o​r​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​m​o​u​n​t​.​ ​C​h​e​c​k​ ​i​t​ ​i​n​ ​y​o​u​r​ ​t​r​a​n​s​a​c​t​i​o​n​ ​h​i​s​t​o​r​y​ ​b​e​f​o​r​e​ ​t​r​a​n​s​f​e​r​r​i​n​g​ ​a​g​a​i​n​.
+		 */
+		earlierConversionFound: string
+		/**
+		 * A​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​a​b​o​u​t​ ​t​h​i​s​ ​a​m​o​u​n​t​ ​j​u​s​t​ ​w​e​n​t​ ​t​h​r​o​u​g​h​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​b​e​f​o​r​e​ ​c​o​n​f​i​r​m​i​n​g​ ​t​h​i​s​ ​o​n​e​ ​a​g​a​i​n​.
+		 */
+		convertedMeanwhile: string
 	}
 	SelfCustodialNetworkMismatch: {
 		/**
@@ -21864,6 +22195,10 @@ export type TranslationFunctions = {
 		 */
 		totalExceed: (arg: { balance: string }) => LocalizedString
 		/**
+		 * The network fee is more than the amount you're sending
+		 */
+		feeExceedsAmount: () => LocalizedString
+		/**
 		 * This is the maximum fee you will be charged for this transaction.  It may end up being less once the payment has been made.
 		 */
 		maxFeeSelected: () => LocalizedString
@@ -21876,31 +22211,189 @@ export type TranslationFunctions = {
 		 */
 		somethingWentWrong: () => LocalizedString
 		/**
+		 * The price moved, so the amounts were updated. Check them before you send.
+		 */
+		priceUpdated: () => LocalizedString
+		/**
+		 * The price changed
+		 */
+		priceMovedTitle: () => LocalizedString
+		/**
+		 * The price moved, so nothing was sent. Check the new amount and slide again.
+		 */
+		priceMovedBody: () => LocalizedString
+		/**
+		 * Check new amount
+		 */
+		priceMovedAction: () => LocalizedString
+		/**
+		 * Payment didn't go through
+		 */
+		unpaidConversionTitle: () => LocalizedString
+		/**
+		 * Nothing was sent. Your dollars are now bitcoin in your Bitcoin wallet.
+		 */
+		unpaidConversionBody: () => LocalizedString
+		/**
+		 * Nothing was sent. Your dollars are being converted back, less a few cents.
+		 */
+		unpaidConversionConvertingBackBody: () => LocalizedString
+		/**
+		 * Convert to dollars
+		 */
+		convertToDollars: () => LocalizedString
+		/**
+		 * Amount has changed after fee was recalculated.
+		 */
+		balanceUpdated: () => LocalizedString
+		/**
+		 * The fee changed, so the amounts were updated.
+		 */
+		feeUpdated: () => LocalizedString
+		/**
+		 * Your balance kept changing, so nothing was sent. Try again in a moment.
+		 */
+		sendAllKeepsMoving: () => LocalizedString
+		/**
+		 * The fee changed, so nothing was sent. Try again in a moment.
+		 */
+		sendAllFeeChanged: () => LocalizedString
+		/**
+		 * Sending your whole balance isn't available right now. Enter an amount instead.
+		 */
+		sendAllUnavailable: () => LocalizedString
+		/**
+		 * This address can't receive your whole balance. Enter a smaller amount.
+		 */
+		sendAllAddressCantReceive: () => LocalizedString
+		/**
+		 * This address can't receive your whole balance. It takes up to {maxAmount}.
+		 */
+		sendAllAddressMaximum: (arg: { maxAmount: string }) => LocalizedString
+		/**
+		 * After the fee, the amount left to send is below this address's minimum of {minAmount}.
+		 */
+		sendAllBelowMinimum: (arg: { minAmount: string }) => LocalizedString
+		/**
+		 * Your balance is too small to cover the fee.
+		 */
+		sendAllBalanceTooLow: () => LocalizedString
+		/**
 		 * Payment already attempted.
 
 	If you want to send this payment again, start from scratch.
 		 */
 		paymentAlreadyAttempted: () => LocalizedString
 		/**
-		 * Slide to Confirm
+		 * Wait a moment, it will probably go through soon. Your money will arrive safely or stay with you.
 		 */
-		slideToConfirm: () => LocalizedString
+		paymentMayStillLand: () => LocalizedString
 		/**
 		 * Confirming...
 		 */
 		slideConfirming: () => LocalizedString
 		/**
+		 * Slide to send
+		 */
+		slideToSend: () => LocalizedString
+		/**
+		 * Calculating fee…
+		 */
+		calculatingFee: () => LocalizedString
+		sendProgress: {
+			/**
+			 * Reviewing
+			 */
+			reviewing: () => LocalizedString
+			/**
+			 * Signing
+			 */
+			signing: () => LocalizedString
+			/**
+			 * Finding route
+			 */
+			findingRoute: () => LocalizedString
+			/**
+			 * Broadcasting
+			 */
+			broadcasting: () => LocalizedString
+			/**
+			 * Checking delivery
+			 */
+			checkingDelivery: () => LocalizedString
+			/**
+			 * Almost there
+			 */
+			almostThere: () => LocalizedString
+			/**
+			 * Any time now
+			 */
+			anyTimeNow: () => LocalizedString
+			/**
+			 * Hang tight
+			 */
+			hangTight: () => LocalizedString
+			/**
+			 * Still on its way
+			 */
+			stillOnItsWay: () => LocalizedString
+		}
+		/**
 		 * Copied destination to clipboard
 		 */
 		copiedDestination: () => LocalizedString
 		/**
-		 * High fee! We recommend Lightning.
+		 * High fee. We recommend Lightning.
 		 */
 		lightningRecommended: () => LocalizedString
+		/**
+		 * Sending
+		 */
+		sending: () => LocalizedString
+		/**
+		 * Sent
+		 */
+		sent: () => LocalizedString
+		/**
+		 * Receipt
+		 */
+		receipt: () => LocalizedString
+		/**
+		 * Sent, {amount}
+		 */
+		sentAnnouncement: (arg: { amount: string }) => LocalizedString
+		/**
+		 * From Balance
+		 */
+		fromBalance: () => LocalizedString
+		/**
+		 * Details
+		 */
+		details: () => LocalizedString
+		/**
+		 * Change amount
+		 */
+		changeAmount: () => LocalizedString
+		/**
+		 * Try again
+		 */
+		tryAgain: () => LocalizedString
+		/**
+		 * Home
+		 */
+		home: () => LocalizedString
+		/**
+		 * Before you send
+		 */
+		dustSweepSheetTitle: () => LocalizedString
 		/**
 		 * Remaining {remaining} ({remainingSats}) will be converted to Bitcoin. USD minimum: {minimum}.
 		 */
 		usdRemainderSweep: (arg: { minimum: string, remaining: string, remainingSats: string }) => LocalizedString
+		/**
+		 * I checked my history, send anyway
+		 */
+		sendAnyway: () => LocalizedString
 	}
 	SendBitcoinDestinationScreen: {
 		/**
@@ -21957,6 +22450,10 @@ export type TranslationFunctions = {
 		 * If you want to send money to another account that you own, you can use an invoice, LN or BTC address instead.
 		 */
 		selfPaymentAdvice: () => LocalizedString
+		/**
+		 * This is your own wallet's address. You can't send an on-chain payment to yourself.
+		 */
+		ownOnchainAddress: () => LocalizedString
 		/**
 		 * We can't reach this Lightning address. If you are sure it exists, you can try again later.
 		 */
@@ -22050,13 +22547,69 @@ export type TranslationFunctions = {
 		 */
 		amount: () => LocalizedString
 		/**
-		 * Amount exceeds your balance of {balance}
+		 * Add amount
 		 */
-		amountExceed: (arg: { balance: string }) => LocalizedString
+		addAmount: () => LocalizedString
+		/**
+		 * Slide to select amount
+		 */
+		slideToSelectAmount: () => LocalizedString
+		/**
+		 * Low funds
+		 */
+		lowFunds: () => LocalizedString
+		/**
+		 * Exceeds available balance
+		 */
+		amountExceed: () => LocalizedString
 		/**
 		 * Amount exceeds your remaining daily limit of {limit}
 		 */
 		amountExceedsLimit: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Amount exceeds your remaining daily limit of {limit}. To increase your limit, <link>Upgrade</link>
+		 */
+		amountExceedsLimitUpgrade: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Amount exceeds your remaining daily limit of {limit}. To increase your limit, <link>Contact support</link>
+		 */
+		amountExceedsLimitSupport: (arg: { limit: string }) => LocalizedString
+		/**
+		 * Exceeds your daily limit
+		 */
+		exceedsDailyLimit: () => LocalizedString
+		/**
+		 * {maxAmount} maximum
+		 */
+		amountMaximum: (arg: { maxAmount: string }) => LocalizedString
+		/**
+		 * {minAmount} minimum
+		 */
+		amountMinimum: (arg: { minAmount: string }) => LocalizedString
+		/**
+		 * Shows the details
+		 */
+		errorLineHint: () => LocalizedString
+		/**
+		 * We couldn't check your daily limit. Try again in a moment.
+		 */
+		limitsUnavailable: () => LocalizedString
+		/**
+		 * A small problem
+		 */
+		problemSheetTitle: () => LocalizedString
+		/**
+		 * Change destination
+		 */
+		changeDestination: () => LocalizedString
+		/**
+		 * Couldn't reach the recipient
+		 */
+		recipientUnreachableTitle: () => LocalizedString
+		/**
+		 * Recipient sent the wrong amount
+		 */
+		recipientWrongAmountTitle: () => LocalizedString
 		/**
 		 * Upgrade your account to increase your limit
 		 */
@@ -22133,32 +22686,36 @@ export type TranslationFunctions = {
 		 * The lnurl server responded with an invoice with an incorrect amount.
 		 */
 		lnurlInvoiceIncorrectAmount: () => LocalizedString
-		confirmFeesModal: {
+		highFeeSheet: {
 			/**
 			 * High fee alert!
 			 */
 			title: () => LocalizedString
 			/**
-			 * Your fee is more than 50% bigger than the amount sent. Are you sure you want to proceed?
-	
-		To reduce fees, ask the receiver to accept transaction via Lightning
+			 * Your fee is more than 25% of the amount you're sending. Are you sure you want to proceed?
 			 */
-			content: () => LocalizedString
+			body: () => LocalizedString
 			/**
-			 * I'm 100% sure
+			 * Cancel payment
 			 */
-			confirmButton: () => LocalizedString
+			cancelPayment: () => LocalizedString
+			/**
+			 * Accept fee
+			 */
+			acceptFee: () => LocalizedString
 		}
 		/**
 		 * Copied destination to clipboard
 		 */
 		copiedDestination: () => LocalizedString
 		/**
-		 * The payment has been sent, but hasn't confirmed yet.
-
-	It's possible the payment will not confirm, in which case the funds will be returned to your account.
+		 * Transaction pending
 		 */
-		pendingPayment: () => LocalizedString
+		pendingTitle: () => LocalizedString
+		/**
+		 * Give it a moment, it should go through soon.
+		 */
+		pendingBody: () => LocalizedString
 		/**
 		 * Copy success message to clipboard
 		 */
@@ -22244,11 +22801,11 @@ export type TranslationFunctions = {
 		 */
 		walletOffline: () => LocalizedString
 		/**
-		 * Not enough funds for this transaction.
+		 * Insufficient funds
 		 */
 		sdkInsufficientFunds: () => LocalizedString
 		/**
-		 * Amount is too low for an on-chain transaction.
+		 * Too low for on-chain
 		 */
 		sdkAmountTooLow: () => LocalizedString
 		/**
@@ -22259,6 +22816,10 @@ export type TranslationFunctions = {
 		 * Unable to estimate fees. Please try a different amount.
 		 */
 		sdkGenericError: () => LocalizedString
+		/**
+		 * This is your own wallet's address. You can't send an on-chain payment to yourself.
+		 */
+		onchainSelfPayment: () => LocalizedString
 	}
 	ApiScreen: {
 		/**
@@ -22678,6 +23239,64 @@ export type TranslationFunctions = {
 				description: () => LocalizedString
 			}
 		}
+		/**
+		 * Incoming transaction splash
+		 */
+		splashGroup: () => LocalizedString
+		/**
+		 * Show splash screen
+		 */
+		incomingTransactionSplash: () => LocalizedString
+		/**
+		 * Minimum amount (SAT)
+		 */
+		splashMinimum: () => LocalizedString
+	}
+	IncomingTransactionSplash: {
+		/**
+		 * You received
+		 */
+		youReceived: () => LocalizedString
+		/**
+		 * Pending OnChain
+		 */
+		pendingOnchain: () => LocalizedString
+		/**
+		 * Note
+		 */
+		note: () => LocalizedString
+		/**
+		 * Don’t show me this again
+		 */
+		dontShowAgain: () => LocalizedString
+		/**
+		 * Details
+		 */
+		details: () => LocalizedString
+		/**
+		 * You received {amount}
+		 */
+		announcement: (arg: { amount: string }) => LocalizedString
+		/**
+		 * Tap to show
+		 */
+		tapToShow: () => LocalizedString
+		/**
+		 * Payment received
+		 */
+		announcementHidden: () => LocalizedString
+		/**
+		 * Pending OnChain, {amount}
+		 */
+		announcementPending: (arg: { amount: string }) => LocalizedString
+		/**
+		 * Splash screen is on
+		 */
+		toastOn: () => LocalizedString
+		/**
+		 * Splash screen is off
+		 */
+		toastOff: () => LocalizedString
 	}
 	AccountScreen: {
 		/**
@@ -23465,6 +24084,10 @@ export type TranslationFunctions = {
 		 * Set Lightning address
 		 */
 		setLightningAddress: () => LocalizedString
+		/**
+		 * Lightning address set
+		 */
+		addressSet: () => LocalizedString
 		Errors: {
 			/**
 			 * Address must be at least 3 characters long
@@ -23868,6 +24491,10 @@ export type TranslationFunctions = {
 		 */
 		header: (arg: { email: string }) => LocalizedString
 		/**
+		 * Email verified
+		 */
+		emailVerified: () => LocalizedString
+		/**
 		 * Email {email} confirmed successfully
 		 */
 		success: (arg: { email: string }) => LocalizedString
@@ -24215,6 +24842,10 @@ export type TranslationFunctions = {
 		 * OK
 		 */
 		ok: () => LocalizedString
+		/**
+		 * Okay
+		 */
+		okay: () => LocalizedString
 		/**
 		 * or
 		 */
@@ -24742,6 +25373,32 @@ export type TranslationFunctions = {
 		 */
 		tapToSetAmount: () => LocalizedString
 	}
+	Accessibility: {
+		/**
+		 * Balance hidden
+		 */
+		balanceHidden: () => LocalizedString
+		/**
+		 * Copy
+		 */
+		copy: () => LocalizedString
+		/**
+		 * Delete
+		 */
+		deleteKey: () => LocalizedString
+		/**
+		 * Shows your balance on this screen
+		 */
+		revealBalanceHint: () => LocalizedString
+		/**
+		 * Switches the currency you type the amount in
+		 */
+		swapCurrencyHint: () => LocalizedString
+		/**
+		 * Switch to {wallet}
+		 */
+		switchToWallet: (arg: { wallet: string }) => LocalizedString
+	}
 	AppUpdate: {
 		/**
 		 * I need to update my app to the latest version. I'm using the {os} app with version {version}.
@@ -25089,7 +25746,7 @@ export type TranslationFunctions = {
 				statements: () => LocalizedString
 			}
 			/**
-			 * Visa card
+			 * Blink Card
 			 */
 			title: () => LocalizedString
 			/**
@@ -25123,9 +25780,9 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Effective July 1, 2026
+			 * Effective {date}
 			 */
-			effectiveDate: () => LocalizedString
+			effectiveDate: (arg: { date: string }) => LocalizedString
 			sections: {
 				/**
 				 * Card fees
@@ -25147,13 +25804,9 @@ export type TranslationFunctions = {
 					 */
 					title: () => LocalizedString
 					/**
-					 * Waived for the first year from the date of Card issuance
+					 * The Blink Card has no annual fee
 					 */
 					subtitle: () => LocalizedString
-					/**
-					 * {amount} / year
-					 */
-					value: (arg: { amount: string }) => LocalizedString
 				}
 				cardReplacement: {
 					/**
@@ -25181,25 +25834,15 @@ export type TranslationFunctions = {
 					 */
 					subtitle: () => LocalizedString
 				}
-				maximumOverdraft: {
+				noOverdraft: {
 					/**
-					 * Maximum overdraft
+					 * No overdraft permitted
 					 */
 					title: () => LocalizedString
 					/**
-					 * Must be repaid within 7 days
+					 * N/A
 					 */
-					subtitle: () => LocalizedString
-				}
-				lateRepaymentFee: {
-					/**
-					 * Late Repayment Fee
-					 */
-					title: () => LocalizedString
-					/**
-					 * Charged if overdraft is not repaid within 7 days
-					 */
-					subtitle: () => LocalizedString
+					value: () => LocalizedString
 				}
 			}
 			btcConversion: {
@@ -25214,7 +25857,7 @@ export type TranslationFunctions = {
 			}
 			feesUpdateNotice: {
 				/**
-				 * Fees may be updated from time to time. Blink will provide at least 30 days' notice before any fee changes take effect, in accordance with the
+				 * Blink Orange’s membership fee, if any, is Blink’s and is not part of this schedule. Card fees may be updated from time to time with at least 30 days’ notice, in accordance with the
 				 */
 				text: () => LocalizedString
 				/**
@@ -25231,16 +25874,6 @@ export type TranslationFunctions = {
 				 * Additional fee details
 				 */
 				title: () => LocalizedString
-				overdraft: {
-					/**
-					 * Overdraft
-					 */
-					label: () => LocalizedString
-					/**
-					 * . In certain circumstances, a transaction may be approved that causes your Card Balance to fall below zero. The maximum overdraft is {maxOverdraft}. You must repay the overdraft within 7 days by transferring additional funds to your Card Balance.
-					 */
-					text: (arg: { maxOverdraft: string }) => LocalizedString
-				}
 				foreignCurrency: {
 					/**
 					 * Foreign currency
@@ -25609,11 +26242,11 @@ export type TranslationFunctions = {
 			 */
 			closeCardAccount: () => LocalizedString
 			/**
-			 * Permanently close your Visa card
+			 * Permanently close your Blink Card
 			 */
 			closeCardAccountDescription: () => LocalizedString
 			/**
-			 * This action is permanent. Your Visa card will be canceled and cannot be reactivated.
+			 * This action is permanent. Your Blink Card will be canceled and cannot be reactivated.
 			 */
 			closeCardWarning: () => LocalizedString
 			/**
@@ -25637,15 +26270,19 @@ export type TranslationFunctions = {
 			 */
 			closeCardPendingTransactions: () => LocalizedString
 			/**
-			 * Your card has a balance of {balance}. Please withdraw your funds before closing. Do you want to proceed anyway?
+			 * Your card has a balance of {balance}. Please withdraw your funds before closing.
 			 */
 			closeCardBalanceWarning: (arg: { balance: string }) => LocalizedString
+			/**
+			 * We couldn't check your card balance. Please try again in a moment.
+			 */
+			closeCardBalanceUnknown: () => LocalizedString
 			/**
 			 * Card Account Closed
 			 */
 			closeCardSuccessTitle: () => LocalizedString
 			/**
-			 * Your Visa card has been permanently closed.
+			 * Your Blink Card has been permanently closed.
 			 */
 			closeCardSuccessSubtitle: () => LocalizedString
 			/**
@@ -25667,9 +26304,9 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Blink Visa Cardholder
+			 * Blink Cardholder
 			 */
-			blinkVisaCardholder: () => LocalizedString
+			blinkCardholder: () => LocalizedString
 			/**
 			 * KYC verified information
 			 */
@@ -25765,39 +26402,17 @@ export type TranslationFunctions = {
 			 */
 			addYourCard: () => LocalizedString
 			/**
-			 * Add your Blink Visa card to your mobile wallet for quick and secure payments
+			 * Add your Blink Card to your mobile wallet for quick and secure payments
 			 */
 			addYourCardDescription: () => LocalizedString
 			/**
 			 * Add to
 			 */
 			addTo: () => LocalizedString
-			Benefits: {
-				/**
-				 * Benefits of mobile wallet
-				 */
-				title: () => LocalizedString
-				/**
-				 * Contactless payments at millions of locations
-				 */
-				contactless: () => LocalizedString
-				/**
-				 * Enhanced security with biometric authentication
-				 */
-				security: () => LocalizedString
-				/**
-				 * No need to carry your physical card
-				 */
-				noPhysicalCard: () => LocalizedString
-				/**
-				 * Works even when your phone is locked
-				 */
-				worksLocked: () => LocalizedString
-			}
 		}
 		CardStatus: {
 			/**
-			 * Visa card
+			 * Blink Card
 			 */
 			title: () => LocalizedString
 			CardApproved: {
@@ -25806,7 +26421,7 @@ export type TranslationFunctions = {
 				 */
 				title: () => LocalizedString
 				/**
-				 * Your Blink Visa Card has been activated.
+				 * Your Blink Card has been activated.
 				 */
 				subtitle: () => LocalizedString
 				/**
@@ -25948,6 +26563,46 @@ export type TranslationFunctions = {
 			 * Address must be within supported shipping regions
 			 */
 			supportedRegions: () => LocalizedString
+			/**
+			 * Use KYC address as shipping address
+			 */
+			useKycAddress: () => LocalizedString
+			/**
+			 * KYC address
+			 */
+			kycAddress: () => LocalizedString
+			PrivacyTip: {
+				/**
+				 * Privacy tip
+				 */
+				title: () => LocalizedString
+				/**
+				 * Card will be sent to this address in a discreet envelope. For increased privacy, you may want to send it to a different address than your home.
+				 */
+				description: () => LocalizedString
+			}
+		}
+		Delivery: {
+			/**
+			 * Courier delivery
+			 */
+			courier: () => LocalizedString
+			/**
+			 * Snail mail delivery
+			 */
+			snailMail: () => LocalizedString
+			/**
+			 * Too unreliable to support
+			 */
+			snailMailUnavailable: () => LocalizedString
+			/**
+			 * {day1}-{day2} business days
+			 */
+			businessDays: (arg: { day1: unknown, day2: unknown }) => LocalizedString
+			/**
+			 * FREE
+			 */
+			free: () => LocalizedString
 		}
 		TransactionDetails: {
 			/**
@@ -25975,9 +26630,69 @@ export type TranslationFunctions = {
 			 */
 			cardUsed: () => LocalizedString
 			/**
+			 * Blink Card •••• {lastFour}
+			 */
+			cardUsedValue: (arg: { lastFour: string }) => LocalizedString
+			/**
 			 * Payment method
 			 */
 			paymentMethod: () => LocalizedString
+			PaymentMethods: {
+				/**
+				 * Contactless
+				 */
+				contactless: () => LocalizedString
+				/**
+				 * Chip
+				 */
+				chip: () => LocalizedString
+				/**
+				 * Swipe
+				 */
+				swipe: () => LocalizedString
+				/**
+				 * Online
+				 */
+				online: () => LocalizedString
+				/**
+				 * Other
+				 */
+				other: () => LocalizedString
+			}
+			/**
+			 * Decline reason
+			 */
+			declineReason: () => LocalizedString
+			DeclineReasons: {
+				/**
+				 * Insufficient funds
+				 */
+				insufficientFunds: () => LocalizedString
+				/**
+				 * Card limit reached
+				 */
+				limitExceeded: () => LocalizedString
+				/**
+				 * Incorrect PIN
+				 */
+				incorrectPin: () => LocalizedString
+				/**
+				 * Card expired
+				 */
+				cardExpired: () => LocalizedString
+				/**
+				 * Card frozen
+				 */
+				cardLocked: () => LocalizedString
+				/**
+				 * Suspected fraud
+				 */
+				suspectedFraud: () => LocalizedString
+				/**
+				 * Declined by the card network
+				 */
+				other: () => LocalizedString
+			}
 			/**
 			 * Merchant information
 			 */
@@ -26200,7 +26915,7 @@ export type TranslationFunctions = {
 				 */
 				stolenCard: () => LocalizedString
 				/**
-				 * I misplaced my card and can't find it anywhere.
+				 * My card was taken without permission.
 				 */
 				stolenCardDescription: () => LocalizedString
 				/**
@@ -26208,7 +26923,7 @@ export type TranslationFunctions = {
 				 */
 				damagedCard: () => LocalizedString
 				/**
-				 * I misplaced my card and can't find it anywhere.
+				 * My card is physically damaged.
 				 */
 				damagedCardDescription: () => LocalizedString
 				/**
@@ -26237,34 +26952,6 @@ export type TranslationFunctions = {
 				 * Choose how you'd like to receive your replacement card.
 				 */
 				subtitle: () => LocalizedString
-				/**
-				 * Standard delivery
-				 */
-				standardDelivery: () => LocalizedString
-				/**
-				 * {day1}-{day2} business days
-				 */
-				businessDays: (arg: { day1: unknown, day2: unknown }) => LocalizedString
-				/**
-				 * FREE
-				 */
-				free: () => LocalizedString
-				/**
-				 * Express delivery
-				 */
-				expressDelivery: () => LocalizedString
-				/**
-				 * Shipping address
-				 */
-				shippingAddress: () => LocalizedString
-				/**
-				 * Use registered address as shipping address
-				 */
-				useRegisteredAddress: () => LocalizedString
-				/**
-				 * Choose delivery speed
-				 */
-				chooseDeliverySpeed: () => LocalizedString
 			}
 			Confirm: {
 				/**
@@ -26299,34 +26986,10 @@ export type TranslationFunctions = {
 				 * Important information
 				 */
 				importantInformation: () => LocalizedString
-				DamagedInfo: {
-					/**
-					 * Your current card will remain active until the new one arrives
-					 */
-					bullet1: () => LocalizedString
-					/**
-					 * Your new card will have a new card number
-					 */
-					bullet2: () => LocalizedString
-					/**
-					 * Destroy your damaged card when the new one arrives
-					 */
-					bullet3: () => LocalizedString
-				}
-				LostStolenInfo: {
-					/**
-					 * Your card has been locked for your protection
-					 */
-					bullet1: () => LocalizedString
-					/**
-					 * Your new card will have a new card number
-					 */
-					bullet2: () => LocalizedString
-					/**
-					 * Your old card will be permanently canceled
-					 */
-					bullet3: () => LocalizedString
-				}
+				/**
+				 * Your new card will have the same PIN number
+				 */
+				samePin: () => LocalizedString
 				/**
 				 * Submit request
 				 */
@@ -26342,7 +27005,7 @@ export type TranslationFunctions = {
 				 */
 				subtitle: () => LocalizedString
 				/**
-				 * Dashboard
+				 * Back to dashboard
 				 */
 				buttonLabel: () => LocalizedString
 			}
@@ -26382,81 +27045,9 @@ export type TranslationFunctions = {
 				 */
 				title: () => LocalizedString
 				/**
-				 * Get your Blink Visa card delivered to your address.
-				 */
-				subtitle: () => LocalizedString
-				/**
-				 * Registered address
-				 */
-				registeredAddress: () => LocalizedString
-				/**
-				 * Use registered address as shipping address
-				 */
-				useRegisteredAddress: () => LocalizedString
-				/**
 				 * Delivery
 				 */
 				delivery: () => LocalizedString
-				/**
-				 * Standard delivery
-				 */
-				standardDelivery: () => LocalizedString
-				/**
-				 * Express delivery
-				 */
-				expressDelivery: () => LocalizedString
-				/**
-				 * {day1}-{day2} business days
-				 */
-				businessDays: (arg: { day1: unknown, day2: unknown }) => LocalizedString
-				/**
-				 * FREE
-				 */
-				free: () => LocalizedString
-				/**
-				 * Delivery information
-				 */
-				deliveryInformation: () => LocalizedString
-				/**
-				 * You'll receive tracking information via email
-				 */
-				bullet1: () => LocalizedString
-				/**
-				 * Signature may be required upon delivery
-				 */
-				bullet2: () => LocalizedString
-				/**
-				 * Card will be shipped in discreet packaging
-				 */
-				bullet3: () => LocalizedString
-				/**
-				 * Activate your card when it arrives
-				 */
-				bullet4: () => LocalizedString
-				/**
-				 * Card features
-				 */
-				cardFeatures: () => LocalizedString
-				/**
-				 * Contactless payment technology
-				 */
-				feature1: () => LocalizedString
-				/**
-				 * EMV chip for enhanced security
-				 */
-				feature2: () => LocalizedString
-				/**
-				 * Magnetic stripe for universal acceptance
-				 */
-				feature3: () => LocalizedString
-				/**
-				 * Your name embossed on the card
-				 */
-				feature4: () => LocalizedString
-				/**
-				 * Important
-				 */
-				important: () => LocalizedString
 			}
 			Confirm: {
 				/**
@@ -26495,26 +27086,6 @@ export type TranslationFunctions = {
 				 * Place order
 				 */
 				placeOrder: () => LocalizedString
-				/**
-				 * Important
-				 */
-				important: () => LocalizedString
-				/**
-				 * Your virtual card will remain active while you wait for the physical card
-				 */
-				bullet1: () => LocalizedString
-				/**
-				 * You'll need to activate your physical card when it arrives
-				 */
-				bullet2: () => LocalizedString
-				/**
-				 * Both cards will have the same card number and details
-				 */
-				bullet3: () => LocalizedString
-				/**
-				 * Shipping address cannot be changed after order is placed
-				 */
-				bullet4: () => LocalizedString
 			}
 			errors: {
 				/**
@@ -26535,7 +27106,7 @@ export type TranslationFunctions = {
 				title: () => LocalizedString
 				cardInfo: {
 					/**
-					 * The Blink Visa card
+					 * The Blink Card
 					 */
 					bitcoinCard: () => LocalizedString
 					/**
@@ -26543,9 +27114,9 @@ export type TranslationFunctions = {
 					 */
 					'for': () => LocalizedString
 					/**
-					 * Bitcoin Maximalists
+					 * Bitcoiners
 					 */
-					maximalist: () => LocalizedString
+					bitcoiners: () => LocalizedString
 				}
 				/**
 				 * Continue
@@ -26554,31 +27125,43 @@ export type TranslationFunctions = {
 			}
 			CardDetails: {
 				/**
-				 * Additional perks
+				 * What’s included
 				 */
 				title: () => LocalizedString
 				features: {
+					card: {
+						/**
+						 * Blink Card
+						 */
+						title: () => LocalizedString
+						/**
+						 * your Visa card, ready today
+						 */
+						subtitle: () => LocalizedString
+					}
+					accountManager: {
+						/**
+						 * Personal account manager
+						 */
+						title: () => LocalizedString
+						/**
+						 * and priority support
+						 */
+						subtitle: () => LocalizedString
+					}
 					/**
-					 * Dedicated account manager
+					 * On/Off ramping
 					 */
-					accountManager: () => LocalizedString
-					/**
-					 * Priority support
-					 */
-					support: () => LocalizedString
-					/**
-					 * 50% back on transaction fees
-					 */
-					onchainDeposits: () => LocalizedString
-					/**
-					 * $100 to circular economies
-					 */
-					circularEconomies: () => LocalizedString
+					onOffRamping: () => LocalizedString
 				}
 				/**
-				 * ... and more coming in 2026
+				 * in {months} months
 				 */
-				andMore: () => LocalizedString
+				availableIn: (arg: { months: number }) => LocalizedString
+				/**
+				 * Some features will be available within {months} months. The card is ready today.
+				 */
+				footnote: (arg: { months: number }) => LocalizedString
 				/**
 				 * Continue
 				 */
@@ -26591,16 +27174,16 @@ export type TranslationFunctions = {
 					 */
 					title: () => LocalizedString
 					/**
-					 * To Blink Private
+					 * To Blink Orange
 					 */
 					subtitle: () => LocalizedString
 					paragraphs: {
 						/**
-						 * Someone thought of you and suggested that we should invite you to Blink Private. Probably because you are an awesome Bitcoiner.
+						 * Someone thought of you and suggested that we should invite you to Blink Orange. Probably because you are an awesome Bitcoiner.
 						 */
 						body1: () => LocalizedString
 						/**
-						 * Our goal for 2026 is to stuff the program with so much goodies that it will be obvious to renew next year.
+						 * Blink Orange is the first tier of Blink’s membership for Bitcoiners, by invitation. The Blink Card and your personal account manager are two of the first services we offer — the rest we’re building through 2027.
 						 */
 						body2: () => LocalizedString
 					}
@@ -26616,38 +27199,40 @@ export type TranslationFunctions = {
 				 */
 				subscribeTitle: () => LocalizedString
 				/**
-				 * Payment
-				 */
-				paymentTitle: () => LocalizedString
-				/**
 				 * Accept
 				 */
 				acceptButton: () => LocalizedString
 				/**
-				 * Continue & Pay
-				 */
-				payButton: () => LocalizedString
-				/**
-				 * Blink Private
+				 * Blink Orange
 				 */
 				cardTitle: () => LocalizedString
+				/**
+				 * Free
+				 */
+				free: () => LocalizedString
+				/**
+				 * for now
+				 */
+				forNow: () => LocalizedString
 				/**
 				 * per year
 				 */
 				perYear: () => LocalizedString
-				status: {
+				freeBreakdown: {
 					/**
-					 * Status
+					 * Blink Card
 					 */
-					label: () => LocalizedString
+					card: () => LocalizedString
+					/**
+					 * Other member benefits
+					 */
+					memberBenefits: () => LocalizedString
+				}
+				status: {
 					/**
 					 * Special offer
 					 */
 					specialOfferLabel: () => LocalizedString
-					/**
-					 * Payment Pending
-					 */
-					paymentPending: () => LocalizedString
 					/**
 					 * First year free
 					 */
@@ -26658,28 +27243,6 @@ export type TranslationFunctions = {
 					 * Renewal date
 					 */
 					label: () => LocalizedString
-				}
-				agreement: {
-					/**
-					 * I agree to the
-					 */
-					text: () => LocalizedString
-					/**
-					 * Terms of Service
-					 */
-					termsOfService: () => LocalizedString
-					/**
-					 * Privacy Policy
-					 */
-					privacyPolicy: () => LocalizedString
-					/**
-					 * Cardholder Agreement
-					 */
-					cardholderAgreement: () => LocalizedString
-					/**
-					 * and
-					 */
-					and: () => LocalizedString
 				}
 				feeSchedule: {
 					/**
@@ -26695,22 +27258,40 @@ export type TranslationFunctions = {
 				 * I understand my subscription will automatically renew in {months} months
 				 */
 				renew: (arg: { months: number }) => LocalizedString
-			}
-			LoadingCard: {
 				/**
-				 * We're working on your card
+				 * I understand Blink Orange is free for now, and that a membership fee may be introduced later, with notice
+				 */
+				freeNotice: () => LocalizedString
+			}
+			CardVerifyIdentity: {
+				/**
+				 * Verify your identity
 				 */
 				title: () => LocalizedString
 				/**
-				 * We'll notify you once it's here
+				 * To activate your Blink Card, the card issuer must verify who you are (KYC). You will need:
 				 */
-				subtitle: () => LocalizedString
+				description: () => LocalizedString
+				requirements: {
+					/**
+					 * A government-issued ID
+					 */
+					governmentId: () => LocalizedString
+					/**
+					 * A selfie / liveness check
+					 */
+					selfie: () => LocalizedString
+					/**
+					 * Proof of address
+					 */
+					proofOfAddress: () => LocalizedString
+					/**
+					 * A few questions about you
+					 */
+					questions: () => LocalizedString
+				}
 				/**
-				 * ...coding the backend
-				 */
-				codingBackend: () => LocalizedString
-				/**
-				 * Nice
+				 * Continue
 				 */
 				buttonText: () => LocalizedString
 			}
@@ -26880,7 +27461,7 @@ export type TranslationFunctions = {
 						 */
 						label: () => LocalizedString
 						/**
-						 * Select your occupation
+						 * Select
 						 */
 						placeholder: () => LocalizedString
 					}
@@ -26890,7 +27471,7 @@ export type TranslationFunctions = {
 						 */
 						label: () => LocalizedString
 						/**
-						 * Select your salary range
+						 * Select salary
 						 */
 						placeholder: () => LocalizedString
 					}
@@ -26915,10 +27496,6 @@ export type TranslationFunctions = {
 						placeholder: () => LocalizedString
 					}
 				}
-				/**
-				 * Submit application
-				 */
-				buttonText: () => LocalizedString
 				/**
 				 * Select
 				 */
@@ -26949,7 +27526,7 @@ export type TranslationFunctions = {
 					 */
 					text: () => LocalizedString
 					/**
-					 * Issuer's Privacy Policy
+					 * Issuer’s Privacy Policy
 					 */
 					privacyPolicyLinkText: () => LocalizedString
 					/**
@@ -26962,23 +27539,37 @@ export type TranslationFunctions = {
 					cardTermsLinkText: () => LocalizedString
 				}
 				/**
-				 * I certify that the information I have provided is accurate and that I will abide by all the rules and requirements related to my Blink Visa Card
+				 * I certify that the information I have provided is accurate and that I will abide by all the rules and requirements related to my Blink Card
 				 */
 				certifyAccuracy: () => LocalizedString
 				/**
-				 * I acknowledge that applying for the Blink Visa Card does not constitute unauthorized solicitation
+				 * I acknowledge that applying for the Blink Card does not constitute unauthorized solicitation
 				 */
 				acknowledgeSolicitation: () => LocalizedString
 			}
 			CardPreapproved: {
 				/**
-				 * You have been pre-approved for the Blink Visa card!
+				 * Your Blink Card is ready!
 				 */
 				title: () => LocalizedString
+				/**
+				 * You can now activate your card and start using it
+				 */
+				subtitle: () => LocalizedString
 				/**
 				 * Close
 				 */
 				buttonText: () => LocalizedString
+			}
+			CardDeclined: {
+				/**
+				 * We couldn't approve your card application
+				 */
+				title: () => LocalizedString
+				/**
+				 * Your account manager will be in touch.
+				 */
+				subtitle: () => LocalizedString
 			}
 			CardProcessing: {
 				/**
@@ -26986,13 +27577,9 @@ export type TranslationFunctions = {
 				 */
 				title: () => LocalizedString
 				/**
-				 * We will notify you once we are ready
+				 * This can take up to a minute
 				 */
 				subtitle: () => LocalizedString
-				/**
-				 * Close
-				 */
-				buttonText: () => LocalizedString
 			}
 		}
 	}
@@ -27397,6 +27984,10 @@ export type TranslationFunctions = {
 		 */
 		migrationRequiredForcedBody: () => LocalizedString
 		/**
+		 * Blink is closing trial accounts. Move your balance to a non-custodial account. It only takes a few taps.
+		 */
+		migrationRequiredForcedBodyLevelZero: () => LocalizedString
+		/**
 		 * Account not accessible
 		 */
 		migrationGateTitle: () => LocalizedString
@@ -27404,6 +27995,10 @@ export type TranslationFunctions = {
 		 * For regulatory reasons we cannot provide custodial accounts in your region. Transfer your funds to a non-custodial account with Blink by following the next steps or contact us at <link>{email}</link>
 		 */
 		migrationGateBody: (arg: { email: unknown }) => LocalizedString
+		/**
+		 * Trial accounts are now closed. Your balance is safe. Move it to a non-custodial account by following the next steps, free and with no time limit, or contact us at <link>{email}</link>
+		 */
+		migrationGateBodyLevelZero: (arg: { email: unknown }) => LocalizedString
 		/**
 		 * Bitcoin balance
 		 */
@@ -27608,6 +28203,12 @@ export type TranslationFunctions = {
 			 */
 			body: (arg: { date: string }) => LocalizedString
 			/**
+			 * You can no longer receive funds to this trial account. Blink is closing trial accounts and this account will be inactivated by the end of {date}.
+	
+		Migrate now to a non-custodial account.
+			 */
+			bodyLevelZero: (arg: { date: string }) => LocalizedString
+			/**
 			 * Migrate now
 			 */
 			migrateCta: () => LocalizedString
@@ -27621,6 +28222,14 @@ export type TranslationFunctions = {
 			 * Move to a non-custodial account via guided migration, or withdraw, before {date}. Receiving stops {receiveStopsDate}.
 			 */
 			body: (arg: { date: string, receiveStopsDate: string }) => LocalizedString
+			/**
+			 * Move to a non-custodial account via guided migration, or withdraw, before {date} — everything moves in a few taps.
+			 */
+			bodySingleDate: (arg: { date: string }) => LocalizedString
+			/**
+			 * Move to a non-custodial account via guided migration, or withdraw, before {date}.
+			 */
+			bodyLevelZero: (arg: { date: string }) => LocalizedString
 			/**
 			 * Receiving has stopped. Move to a non-custodial account via guided migration, or withdraw, before {date}.
 			 */
@@ -27636,9 +28245,17 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Your account is registered in a region where we cannot offer accounts. Withdraw your funds before August 31. Receiving stops August 10.
+			 * Blink cannot offer custodial accounts in your region. Withdraw your funds before {date} — free of any Blink charge. Receiving stops {receiveStopsDate}. If you believe your account has been affected in error, you can verify your current residence in the app.
 			 */
-			body: () => LocalizedString
+			bodyTwoDates: (arg: { date: string, receiveStopsDate: string }) => LocalizedString
+			/**
+			 * Blink cannot offer custodial accounts in your region. Withdraw your funds before {date} — free of any Blink charge. If you believe your account has been affected in error, you can verify your current residence in the app.
+			 */
+			bodySingleDate: (arg: { date: string }) => LocalizedString
+			/**
+			 * Blink cannot offer custodial accounts in your region. Withdraw your funds before {date} — free of any Blink charge. Receiving is off. If you believe your account has been affected in error, you can verify your current residence in the app.
+			 */
+			bodyReceiveOff: (arg: { date: string }) => LocalizedString
 		}
 		contactSupport: {
 			/**
@@ -27882,6 +28499,14 @@ export type TranslationFunctions = {
 		 * Invalid backup phrase. Please check if the word order is correct.
 		 */
 		invalidMnemonic: () => LocalizedString
+		/**
+		 * Invalid backup phrase. Please check if the word order is correct. Contact <link>Support</link> if problem persists.
+		 */
+		invalidPhrase: () => LocalizedString
+		/**
+		 * Invalid word, please check the spelling
+		 */
+		invalidWord: () => LocalizedString
 		/**
 		 * Restoring your wallet...
 		 */
@@ -28358,6 +28983,26 @@ export type TranslationFunctions = {
 		 * The payment could not be completed. Try again in a moment, or use a smaller amount.
 		 */
 		generic: () => LocalizedString
+		/**
+		 * This payment may already have gone through. Check your transaction history before sending it again.
+		 */
+		outcomeUnknown: () => LocalizedString
+		/**
+		 * Your earlier transfer is still being confirmed. Try again in a few minutes.
+		 */
+		earlierConversionPending: () => LocalizedString
+		/**
+		 * Your earlier payment to this destination already went through, for a different amount. Check it before sending again.
+		 */
+		earlierPaymentFound: () => LocalizedString
+		/**
+		 * Your earlier transfer already went through, for a different amount. Check it in your transaction history before transferring again.
+		 */
+		earlierConversionFound: () => LocalizedString
+		/**
+		 * A transfer of about this amount just went through. Check your balance before confirming this one again.
+		 */
+		convertedMeanwhile: () => LocalizedString
 	}
 	SelfCustodialNetworkMismatch: {
 		/**

@@ -63,6 +63,8 @@ export const createGetFeeMocks = (): GetFeeParams => {
     lnInvoiceFeeProbe: jest.fn(),
     lnUsdInvoiceFeeProbe: jest.fn(),
     lnNoAmountInvoiceFeeProbe: jest.fn(),
+    lnInvoiceSendAllFeeProbe: jest.fn(),
+    walletBalanceSats: jest.fn().mockResolvedValue(undefined),
     lnNoAmountUsdInvoiceFeeProbe: jest.fn(),
     onChainTxFee: jest.fn(),
     onChainUsdTxFee: jest.fn(),
@@ -73,6 +75,7 @@ export const createGetFeeMocks = (): GetFeeParams => {
 export const createSendPaymentMocks = (): SendPaymentMutationParams => {
   return {
     lnInvoicePaymentSend: jest.fn(),
+    lnInvoicePaymentSendAll: jest.fn(),
     lnNoAmountInvoicePaymentSend: jest.fn(),
     lnNoAmountUsdInvoicePaymentSend: jest.fn(),
     onChainPaymentSend: jest.fn(),

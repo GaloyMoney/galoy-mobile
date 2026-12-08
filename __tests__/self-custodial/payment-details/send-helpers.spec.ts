@@ -6,12 +6,17 @@ import { it } from "@jest/globals"
 import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
 
 import {
+  assertSendAllQuoteHolds,
   createGetFee,
   createGetFeeOnchain,
   createSendMutation,
   createSendMutationOnchain,
-  findLostSend,
+  withUnpaidConversion,
 } from "@app/self-custodial/payment-details/send-helpers"
+import {
+  findLostSend,
+  findPaymentUnderKey,
+} from "@app/self-custodial/payment-details/lost-send"
 import {
   measureObservedPayment,
   resetMeasuredOnceKeys,
@@ -19,11 +24,23 @@ import {
   resetSettlementTracking,
   setMeasurementContext,
 } from "@app/self-custodial/measurement"
+import { scopeLostAttemptsTo } from "@app/self-custodial/payment-details/lost-attempts"
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 import { AccountMode } from "@app/types/account"
 import { ConvertAmountAdjustment } from "@app/types/payment"
 
 const mockPrepareSendPayment = jest.fn()
+const mockHasConversionLeftUnpaid = jest.fn()
+const mockIsStableBalanceActive = jest.fn()
+
+/** Whether a dollar send converted without paying is the bridge's to read, with its own
+ *  spec; here only what is done with its answer. */
+jest.mock("@app/self-custodial/payment-details/unpaid-conversion", () => ({
+  hasConversionLeftUnpaid: (...args: unknown[]) => mockHasConversionLeftUnpaid(...args),
+}))
+jest.mock("@app/self-custodial/bridge/stable-balance", () => ({
+  isStableBalanceActive: (...args: unknown[]) => mockIsStableBalanceActive(...args),
+}))
 
 const telemetry = { rail: "bolt11", sendingWallet: WalletCurrency.Btc }
 const telemetryOnchain = { rail: "onchain", sendingWallet: WalletCurrency.Btc }
@@ -56,15 +73,19 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
       IncreasedToAvoidDust: "IncreasedToAvoidDust",
     },
     BitcoinNetwork: { Bitcoin: 0, Regtest: 4 },
+    FeePolicy: { FeesExcluded: 0, FeesIncluded: 1 },
     InputType_Tags: { SparkAddress: "SparkAddress" },
     Network: { Mainnet: 0, Regtest: 1 },
     SendPaymentMethod_Tags: {
       BitcoinAddress: "BitcoinAddress",
       Bolt11Invoice: "Bolt11Invoice",
+      SparkAddress: "SparkAddress",
+      SparkInvoice: "SparkInvoice",
     },
     OnchainConfirmationSpeed: { Fast: 0, Medium: 1, Slow: 2 },
     PaymentStatus: { Completed: 0, Pending: 1, Failed: 2 },
     SyncWalletRequest: { create: (request: unknown) => request },
+    GetPaymentRequest: { create: (request: unknown) => request },
     PaymentType: { Send: 0, Receive: 1 },
     Seed: { Mnemonic: jest.fn().mockImplementation((args: unknown) => args) },
     StableBalanceActiveLabel: {
@@ -114,15 +135,31 @@ jest.mock("@react-native-firebase/crashlytics", () => () => ({
 
 const mockListPayments = jest.fn()
 const mockSyncWallet = jest.fn()
+const mockGetPayment = jest.fn()
 
 const mockSdk = {
   prepareSendPayment: (...args: unknown[]) => mockPrepareSendPayment(...args),
   sendPayment: (...args: unknown[]) => mockSendPayment(...args),
   listPayments: (...args: unknown[]) => mockListPayments(...args),
   syncWallet: (...args: unknown[]) => mockSyncWallet(...args),
+  getPayment: (...args: unknown[]) => mockGetPayment(...args),
 } as never
 
 const sdkError = (tag: string, inner?: readonly [string]) => ({ tag, inner })
+
+/** Storage holding nothing from an earlier launch, and keeping nothing for the next. */
+const noStoredAttempts = {
+  load: async () => new Map(),
+  save: async () => undefined,
+  remove: async () => undefined,
+}
+
+/** Lost attempts are kept for the connected wallet for as long as the app runs, which
+ *  here is the whole file: every test connects a wallet of its own, holding none. */
+let connectedWallets = 0
+beforeEach(() => {
+  scopeLostAttemptsTo(`wallet-${(connectedWallets += 1)}`, noStoredAttempts)
+})
 
 describe("createGetFee", () => {
   beforeEach(() => {
@@ -389,7 +426,10 @@ describe("createGetFee", () => {
 
   it("forwards amount and tokenIdentifier on the prepare call", async () => {
     mockPrepareSendPayment.mockResolvedValue({
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
 
     const getFee = createGetFee({
@@ -410,7 +450,10 @@ describe("createGetFee", () => {
 
   it("forwards conversionOptions on the prepare call (USDB→BTC Lightning)", async () => {
     mockPrepareSendPayment.mockResolvedValue({
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
     const conversionOptions = {
       conversionType: { tag: "ToBitcoin", inner: { fromTokenIdentifier: "usdb" } },
@@ -478,7 +521,10 @@ describe("createGetFeeOnchain", () => {
   it("returns undefined amount when extractOnchainFees returns null (regression)", async () => {
     mockPrepareSendPayment.mockResolvedValue({
       amount: BigInt(50000),
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
 
     const getFee = createGetFeeOnchain(
@@ -494,7 +540,10 @@ describe("createGetFeeOnchain", () => {
   it("reports the Generic code when extractOnchainFees returns null", async () => {
     mockPrepareSendPayment.mockResolvedValue({
       amount: BigInt(50000),
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
 
     const getFee = createGetFeeOnchain(
@@ -570,9 +619,12 @@ describe("createSendMutation", () => {
 
   it("returns success on a successful send", async () => {
     mockPrepareSendPayment.mockResolvedValue({
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
-    mockSendPayment.mockResolvedValue(undefined)
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 0 } })
 
     const send = createSendMutation(
       {
@@ -580,7 +632,7 @@ describe("createSendMutation", () => {
         paymentRequest: "lnbc1...",
         amount: undefined,
       },
-      telemetry,
+      { telemetry },
     )
     const result = await send()
 
@@ -596,7 +648,7 @@ describe("createSendMutation", () => {
         paymentRequest: "lnbc1...",
         amount: undefined,
       },
-      telemetry,
+      { telemetry },
     )
     const result = await send()
 
@@ -617,7 +669,7 @@ describe("createSendMutation", () => {
         paymentRequest: "lnbc1...",
         amount: undefined,
       },
-      telemetry,
+      { telemetry },
     )
     const result = await send()
 
@@ -633,7 +685,7 @@ describe("createSendMutation", () => {
         paymentRequest: "lnbc1...",
         amount: undefined,
       },
-      telemetry,
+      { telemetry },
     )
     const result = await send()
 
@@ -651,7 +703,7 @@ describe("createSendMutation", () => {
         paymentRequest: "lnbc1...",
         amount: undefined,
       },
-      telemetry,
+      { telemetry },
     )
     await send()
 
@@ -670,7 +722,7 @@ describe("createSendMutation", () => {
         paymentRequest: "lnbc1...",
         amount: undefined,
       },
-      telemetry,
+      { telemetry },
     )
     await send()
 
@@ -685,9 +737,12 @@ describe("createSendMutation", () => {
 
   it("forwards tokenIdentifier on the prepare call", async () => {
     mockPrepareSendPayment.mockResolvedValue({
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
-    mockSendPayment.mockResolvedValue(undefined)
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 0 } })
 
     const send = createSendMutation(
       {
@@ -696,7 +751,7 @@ describe("createSendMutation", () => {
         amount: BigInt(1500),
         tokenIdentifier: "usdb-token-id",
       },
-      telemetry,
+      { telemetry },
     )
     await send()
 
@@ -707,9 +762,12 @@ describe("createSendMutation", () => {
 
   it("forwards conversionOptions on the prepare call (USDB→BTC Lightning)", async () => {
     mockPrepareSendPayment.mockResolvedValue({
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
-    mockSendPayment.mockResolvedValue(undefined)
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 0 } })
     const conversionOptions = {
       conversionType: { tag: "ToBitcoin", inner: { fromTokenIdentifier: "usdb" } },
       maxSlippageBps: undefined,
@@ -723,7 +781,7 @@ describe("createSendMutation", () => {
         amount: undefined,
         conversionOptions,
       },
-      telemetry,
+      { telemetry },
     )
     await send()
 
@@ -742,12 +800,12 @@ describe("createSendMutationOnchain", () => {
     mockPrepareSendPayment.mockResolvedValue({
       paymentMethod: { tag: "BitcoinAddress", inner: {} },
     })
-    mockSendPayment.mockResolvedValue(undefined)
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 0 } })
 
     const send = createSendMutationOnchain(
       { sdk: mockSdk, paymentRequest: "bc1q...", amount: BigInt(50000) },
       "medium",
-      telemetryOnchain,
+      { telemetry: telemetryOnchain },
     )
     const result = await send()
 
@@ -765,7 +823,7 @@ describe("createSendMutationOnchain", () => {
     const send = createSendMutationOnchain(
       { sdk: mockSdk, paymentRequest: "bc1q...", amount: BigInt(50000) },
       "fast",
-      telemetryOnchain,
+      { telemetry: telemetryOnchain },
     )
     const result = await send()
 
@@ -804,7 +862,12 @@ describe("findLostSend", () => {
    *  sync a test leaves pending must not be handed to the next one. */
   let lookupSdk = mockSdk
   const lookup = () =>
-    findLostSend({ sdk: lookupSdk, startedAtMs: STARTED_AT_MS, matches: toFriend })
+    findLostSend({
+      sdk: lookupSdk,
+      startedAtMs: STARTED_AT_MS,
+      walletClockSec: STARTED_AT_MS / 1000,
+      matches: toFriend,
+    })
 
   /** Runs the lookup to its end, releasing each wait between looks. */
   const settle = async <T>(pending: Promise<T>): Promise<T> => {
@@ -833,6 +896,62 @@ describe("findLostSend", () => {
    *  a day before the attempt's own clock, because the wallet stamps a payment with the
    *  server's clock and a phone's can be set well ahead of it. Only what was sent from
    *  this wallet is asked for. */
+  /** A phone clock days ahead puts the attempt's own time after the payment's, which
+   *  the wallet stamps by the server's clock: the wallet's newest send then, stamped the
+   *  same way, still reaches it. */
+  it("reaches back from the wallet's own clock when it is earlier than the phone's", async () => {
+    walletAnswers([sent("p1", COMPLETED)])
+    const twoDaysEarlier = STARTED_AT_MS / 1000 - 2 * 24 * 60 * 60
+
+    await settle(
+      findLostSend({
+        sdk: mockSdk,
+        startedAtMs: STARTED_AT_MS,
+        walletClockSec: twoDaysEarlier,
+        matches: toFriend,
+      }),
+    )
+
+    expect(mockListPayments).toHaveBeenCalledWith(
+      expect.objectContaining({ fromTimestamp: BigInt(twoDaysEarlier - 24 * 60 * 60) }),
+    )
+  })
+
+  /** A phone clock behind the server's: its own time is the earlier, and is used. */
+  it("reaches back from the phone's clock when it is the earlier", async () => {
+    walletAnswers([sent("p1", COMPLETED)])
+
+    await settle(
+      findLostSend({
+        sdk: mockSdk,
+        startedAtMs: STARTED_AT_MS,
+        walletClockSec: STARTED_AT_MS / 1000 + 2 * 24 * 60 * 60,
+        matches: toFriend,
+      }),
+    )
+
+    expect(mockListPayments).toHaveBeenCalledWith(
+      expect.objectContaining({ fromTimestamp: BigInt(1_747_691_078 - 24 * 60 * 60) }),
+    )
+  })
+
+  it("reads the whole history when the wallet held no send to go by", async () => {
+    walletAnswers([sent("p1", COMPLETED)])
+
+    await settle(
+      findLostSend({
+        sdk: mockSdk,
+        startedAtMs: STARTED_AT_MS,
+        walletClockSec: 0,
+        matches: toFriend,
+      }),
+    )
+
+    expect(mockListPayments).toHaveBeenCalledWith(
+      expect.objectContaining({ fromTimestamp: BigInt(0) }),
+    )
+  })
+
   it("asks for outgoing payments from a day before the attempt", async () => {
     walletAnswers([sent("p1", COMPLETED)])
 
@@ -1331,7 +1450,7 @@ describe("send telemetry", () => {
   const sendBolt11 = () =>
     createSendMutation(
       { sdk: mockSdk, paymentRequest: "lnbc1...", amount: undefined },
-      telemetry,
+      { telemetry },
     )()
 
   beforeEach(() => {
@@ -1344,7 +1463,10 @@ describe("send telemetry", () => {
       network: "mainnet",
     })
     mockPrepareSendPayment.mockResolvedValue({
-      paymentMethod: { tag: "Bolt11Invoice", inner: {} },
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
     })
   })
 
@@ -1424,15 +1546,27 @@ describe("send telemetry", () => {
     ])
   })
 
-  it("reports a thrown send as failed with its classified code", async () => {
-    mockSendPayment.mockRejectedValue(sdkError("NetworkError"))
+  it("reports a send the SDK refused on the way in as failed with its classified code", async () => {
+    mockSendPayment.mockRejectedValue(sdkError("InsufficientFunds"))
 
     await sendBolt11()
 
     expect(mockLogEvent).toHaveBeenLastCalledWith(
       "sc_payment_send_failed",
-      expect.objectContaining({ error_code: SelfCustodialErrorCode.NetworkError }),
+      expect.objectContaining({ error_code: SelfCustodialErrorCode.InsufficientFunds }),
     )
+  })
+
+  /** A throw after dispatch leaves the outcome unknown: the payment may have gone out, and
+   *  is looked for. Telemetry waits for the SDK's word rather than count a send that may
+   *  yet settle as failed. */
+  it("waits on a send whose outcome a throw left unknown, reporting nothing yet", async () => {
+    mockSendPayment.mockRejectedValue(sdkError("NetworkError"))
+
+    const result = await sendBolt11()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(loggedEvents()).toEqual(["sc_payment_send_initiated"])
   })
 
   it("does not count a broadcast onchain send as settled", async () => {
@@ -1444,7 +1578,7 @@ describe("send telemetry", () => {
     await createSendMutationOnchain(
       { sdk: mockSdk, paymentRequest: "bc1q...", amount: BigInt(50000) },
       "medium",
-      telemetryOnchain,
+      { telemetry: telemetryOnchain },
     )()
 
     expect(loggedEvents()).toEqual(["sc_payment_send_initiated"])
@@ -1472,10 +1606,12 @@ describe("send telemetry", () => {
       )
 
       const pending = sendBolt11()
-      await Promise.resolve()
-      await Promise.resolve()
+      for (let tick = 0; tick < 50 && mockSendPayment.mock.calls.length === 0; tick += 1)
+        await Promise.resolve()
       setMeasurementContext(next)
-      rejectSend(sdkError("NetworkError"))
+      /** Refused on the way in, so it would be reported as failed in the context the send
+       *  began in: the one thing that must not reach the context that followed. */
+      rejectSend(sdkError("InsufficientFunds"))
       const result = await pending
 
       expect(result.status).toBe(PaymentSendResult.Failure)
@@ -1490,5 +1626,1058 @@ describe("send telemetry", () => {
 
     expect(result.status).toBe(PaymentSendResult.Success)
     expect(loggedEvents()).toEqual(["sc_payment_send_initiated"])
+  })
+})
+
+describe("findPaymentUnderKey", () => {
+  const COMPLETED = 0
+  const PENDING = 1
+  const FAILED = 2
+  const KEY = "11111111-1111-4111-8111-111111111111"
+  /** What the SDK's SQLite storage answers an id it holds no payment for. */
+  const notFound = () =>
+    sdkError("StorageError", ["Underlying implementation error: Query returned no rows"])
+  const lookup = () => findPaymentUnderKey({ sdk: mockSdk, key: KEY.toUpperCase() })
+
+  /** Runs the lookup to its end, releasing each wait between looks. */
+  const settle = async <T>(pending: Promise<T>): Promise<T> => {
+    for (let i = 0; i < 3; i += 1) {
+      await Promise.resolve()
+      await jest.advanceTimersByTimeAsync(2000)
+    }
+    return pending
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.useFakeTimers()
+    mockSyncWallet.mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  /** Exact, with no window: a phone clock days ahead cannot leave the payment out. */
+  it("asks the caught-up wallet for the payment by its id, the key", async () => {
+    mockGetPayment.mockResolvedValue({ payment: { id: KEY, status: COMPLETED } })
+
+    const result = await settle(lookup())
+
+    expect(result).toEqual({
+      status: "found",
+      payment: { id: KEY, status: COMPLETED },
+      failed: [],
+    })
+    expect(mockSyncWallet).toHaveBeenCalledTimes(1)
+    expect(mockGetPayment).toHaveBeenCalledWith({ paymentId: KEY })
+    expect(mockListPayments).not.toHaveBeenCalled()
+  })
+
+  it("finds a payment still in flight", async () => {
+    mockGetPayment.mockResolvedValue({ payment: { id: KEY, status: PENDING } })
+
+    const result = await settle(lookup())
+
+    expect(result.status).toBe("found")
+  })
+
+  it("finds one that lands on a later look", async () => {
+    mockGetPayment
+      .mockRejectedValueOnce(notFound())
+      .mockResolvedValueOnce({ payment: { id: KEY, status: COMPLETED } })
+
+    const result = await settle(lookup())
+
+    expect(result.status).toBe("found")
+    expect(mockGetPayment).toHaveBeenCalledTimes(2)
+  })
+
+  it("answers not-found once every look shows no payment under the key", async () => {
+    mockGetPayment.mockRejectedValue(notFound())
+
+    const result = await settle(lookup())
+
+    expect(result).toEqual({ status: "not-found", failed: [] })
+    expect(mockGetPayment).toHaveBeenCalledTimes(3)
+  })
+
+  it("does not take a failed payment under the key for the attempt landing", async () => {
+    mockGetPayment.mockResolvedValue({ payment: { id: KEY, status: FAILED } })
+
+    const result = await settle(lookup())
+
+    expect(result).toEqual({
+      status: "not-found",
+      failed: [{ id: KEY, status: FAILED }],
+    })
+  })
+
+  /** The SDK's other storage backends answer a missing id this way. */
+  it('takes InvalidInput("Not found") for no payment under the key as well', async () => {
+    mockGetPayment.mockRejectedValue(sdkError("InvalidInput", ["Not found"]))
+
+    const result = await settle(lookup())
+
+    expect(result).toEqual({ status: "not-found", failed: [] })
+  })
+
+  it("is unreadable when the wallet cannot be read", async () => {
+    mockGetPayment.mockRejectedValue(
+      sdkError("StorageError", ["Connection error: database is locked"]),
+    )
+
+    const result = await settle(lookup())
+
+    expect(result.status).toBe("unreadable")
+  })
+
+  it("is unreadable when the wallet throws an error that is not the SDK's", async () => {
+    mockGetPayment.mockRejectedValue(new Error("bridge torn down"))
+
+    const result = await settle(lookup())
+
+    expect(result.status).toBe("unreadable")
+  })
+
+  it("is unreadable when the wallet cannot catch up with the server", async () => {
+    mockSyncWallet.mockRejectedValue(sdkError("NetworkError"))
+    mockGetPayment.mockRejectedValue(notFound())
+
+    const result = await settle(lookup())
+
+    expect(result.status).toBe("unreadable")
+  })
+})
+
+/** blink-wip#2048: a send-all asks the SDK to take the fee out of the balance. */
+describe("a send-all", () => {
+  const FEES_EXCLUDED = 0
+  const FEES_INCLUDED = 1
+  const sendAll = {
+    sdk: mockSdk,
+    paymentRequest: "lnbc1...",
+    amount: BigInt(100_000),
+    feePolicy: FEES_INCLUDED,
+  }
+
+  const onchainPrepared = {
+    paymentMethod: {
+      tag: "BitcoinAddress",
+      inner: {
+        feeQuote: {
+          speedFast: { userFeeSat: BigInt(500), l1BroadcastFeeSat: BigInt(300) },
+          speedMedium: { userFeeSat: BigInt(250), l1BroadcastFeeSat: BigInt(150) },
+          speedSlow: { userFeeSat: BigInt(100), l1BroadcastFeeSat: BigInt(60) },
+        },
+      },
+    },
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  /** SR2: the SDK prepares the send again, so what went out can differ from review. */
+  it("reports what the SDK says went out, for Sent and the receipt", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+      feePolicy: FEES_INCLUDED,
+    })
+    mockSendPayment.mockResolvedValue({
+      payment: { id: "p1", status: 0, amount: BigInt(99_120), fees: BigInt(880) },
+    })
+
+    const result = await createSendMutation(sendAll as never, { telemetry })()
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(result.extraInfo).toEqual({ settled: { amountSats: 99_120, feeSats: 880 } })
+  })
+
+  /** A Lightning send comes back before the provider names its fee, at 0 until then. */
+  it("reports the fee as what of the amount did not go out, while the SDK's is still 0", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+      feePolicy: FEES_INCLUDED,
+    })
+    mockSendPayment.mockResolvedValue({
+      payment: { id: "p1", status: 1, amount: BigInt(99_120), fees: BigInt(0) },
+    })
+
+    const result = await createSendMutation(sendAll as never, { telemetry })()
+
+    expect(result.extraInfo).toEqual({ settled: { amountSats: 99_120, feeSats: 880 } })
+  })
+
+  it("reports nothing extra for a plain amount, whose figures review already had", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+      feePolicy: FEES_EXCLUDED,
+    })
+    mockSendPayment.mockResolvedValue({
+      payment: { id: "p1", status: 0, amount: BigInt(100_000), fees: BigInt(880) },
+    })
+
+    const result = await createSendMutation(
+      { ...sendAll, feePolicy: undefined } as never,
+      { telemetry },
+    )()
+
+    expect(result.extraInfo).toBeUndefined()
+  })
+
+  /** SR3: the fee on top of the whole balance would spend more than the wallet holds. */
+  it("sends nothing when the SDK did not take the fee out of the amount", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+      feePolicy: FEES_EXCLUDED,
+    })
+
+    const result = await createSendMutation(sendAll as never, { telemetry })()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("sends nothing on-chain either when the SDK did not take the fee out", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      ...onchainPrepared,
+      feePolicy: FEES_EXCLUDED,
+    })
+
+    const result = await createSendMutationOnchain(
+      { ...sendAll, paymentRequest: "bc1q..." } as never,
+      "medium",
+      { telemetry: telemetryOnchain },
+    )()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("fails the quote rather than show a fee the SDK would put on top", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      ...onchainPrepared,
+      feePolicy: FEES_EXCLUDED,
+    })
+
+    const result = await createGetFeeOnchain(
+      { ...sendAll, paymentRequest: "bc1q..." } as never,
+      "medium",
+    )()
+
+    expect(result.amount).toBeUndefined()
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.Generic)
+  })
+})
+
+/** blink-wip#2048 E4, ruled 2026-11-07: a send-all is prepared again at the slide, and
+ *  when what arrives moved by 100 sats or more since review, nothing is sent. */
+describe("a send-all whose quote moved since review", () => {
+  const FEES_INCLUDED = 1
+
+  const lightningQuote = (feeSats: number) => ({
+    paymentMethod: {
+      tag: "Bolt11Invoice",
+      inner: {
+        invoiceDetails: { paymentHash: "hash-1" },
+        lightningFeeSats: BigInt(feeSats),
+      },
+    },
+    feePolicy: FEES_INCLUDED,
+  })
+
+  const onchainQuote = (mediumFeeSats: number, fastFeeSats = 800) => ({
+    paymentMethod: {
+      tag: "BitcoinAddress",
+      inner: {
+        feeQuote: {
+          speedFast: { userFeeSat: BigInt(fastFeeSats), l1BroadcastFeeSat: BigInt(0) },
+          speedMedium: {
+            userFeeSat: BigInt(mediumFeeSats),
+            l1BroadcastFeeSat: BigInt(0),
+          },
+          speedSlow: { userFeeSat: BigInt(100), l1BroadcastFeeSat: BigInt(0) },
+        },
+      },
+    },
+    feePolicy: FEES_INCLUDED,
+  })
+
+  const sendAll = () => ({
+    sdk: mockSdk,
+    paymentRequest: "lnbc1...",
+    amount: BigInt(100_000),
+    feePolicy: FEES_INCLUDED,
+    quoteRef: {},
+  })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 0 } })
+  })
+
+  /** Quotes review's fee, then sends against a fresh one. */
+  const sendAfterReview = async (reviewFee: number, sendFee: number) => {
+    const params = sendAll()
+    mockPrepareSendPayment.mockResolvedValueOnce(lightningQuote(reviewFee))
+    await createGetFee(params as never)()
+    mockPrepareSendPayment.mockResolvedValueOnce(lightningQuote(sendFee))
+    return createSendMutation(params as never, { telemetry })()
+  }
+
+  it.each([
+    ["up", 300],
+    ["down", 100],
+  ])("sends nothing when the fee moved %s by 100 sats", async (_, sendFee) => {
+    const result = await sendAfterReview(200, sendFee)
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("sends when the fee moved by less than 100 sats", async () => {
+    const result = await sendAfterReview(200, 299)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  /** SDK 0.27.1 quotes a Spark transfer at 0; one that charges is held to review's fee
+   *  as Lightning is. */
+  it("holds a Spark send-all to the Spark fee review quoted", async () => {
+    const sparkQuote = (feeSats: number) => ({
+      paymentMethod: {
+        tag: "SparkAddress",
+        inner: { address: "sp1...", fee: BigInt(feeSats), tokenIdentifier: undefined },
+      },
+      feePolicy: FEES_INCLUDED,
+    })
+    const params = { ...sendAll(), paymentRequest: "sp1..." }
+    mockPrepareSendPayment.mockResolvedValueOnce(sparkQuote(50))
+    const review = await createGetFee(params as never)()
+    mockPrepareSendPayment.mockResolvedValueOnce(sparkQuote(150))
+
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(review.amount?.amount).toBe(50)
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("checks only the priority it sends at on-chain", async () => {
+    const params = { ...sendAll(), paymentRequest: "bc1q..." }
+    mockPrepareSendPayment.mockResolvedValueOnce(onchainQuote(400))
+    await createGetFeeOnchain(params as never, "medium" as never)()
+
+    mockPrepareSendPayment.mockResolvedValueOnce(onchainQuote(450, 2_000))
+    const held = await createSendMutationOnchain(params as never, "medium" as never, {
+      telemetry: telemetryOnchain,
+    })()
+    mockPrepareSendPayment.mockResolvedValueOnce(onchainQuote(500))
+    const moved = await createSendMutationOnchain(params as never, "medium" as never, {
+      telemetry: telemetryOnchain,
+    })()
+
+    expect(held.status).toBe(PaymentSendResult.Success)
+    expect(moved.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+  })
+
+  it("has nothing to hold a fresh quote to when it names no fee", () => {
+    expect(() => assertSendAllQuoteHolds({ feeSats: 200 }, undefined)).not.toThrow()
+  })
+
+  it("never holds a plain send, whose fee is paid on top", async () => {
+    const plain = { ...sendAll(), feePolicy: undefined, quoteRef: undefined }
+    mockPrepareSendPayment.mockResolvedValueOnce({ ...lightningQuote(200), feePolicy: 0 })
+    await createGetFee(plain as never)()
+    mockPrepareSendPayment.mockResolvedValueOnce({ ...lightningQuote(900), feePolicy: 0 })
+
+    const result = await createSendMutation(plain as never, { telemetry })()
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+  })
+})
+
+/** blink-wip#2048 step-down: the SDK replaces an on-chain quote near expiry at send, and
+ *  can then send at a slower speed than the sender chose. */
+describe("an on-chain send whose quote the SDK would replace at send", () => {
+  const NOW_SEC = 1_800_000_000
+  let nowSpy: jest.SpyInstance
+
+  const quoteLasting = (secondsLeft: number, extra: object = {}) => ({
+    paymentMethod: {
+      tag: "BitcoinAddress",
+      inner: {
+        feeQuote: {
+          expiresAt: BigInt(NOW_SEC + secondsLeft),
+          isEstimate: false,
+          speedFast: { userFeeSat: BigInt(800), l1BroadcastFeeSat: BigInt(0) },
+          speedMedium: { userFeeSat: BigInt(400), l1BroadcastFeeSat: BigInt(0) },
+          speedSlow: { userFeeSat: BigInt(100), l1BroadcastFeeSat: BigInt(0) },
+        },
+      },
+    },
+    ...extra,
+  })
+  const estimate = {
+    paymentMethod: {
+      tag: "BitcoinAddress",
+      inner: {
+        feeQuote: { ...quoteLasting(0).paymentMethod.inner.feeQuote, isEstimate: true },
+      },
+    },
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    nowSpy = jest.spyOn(Date, "now").mockReturnValue(NOW_SEC * 1000)
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 0 } })
+  })
+
+  afterEach(() => {
+    nowSpy.mockRestore()
+  })
+
+  const onchainSend = () => ({
+    sdk: mockSdk,
+    paymentRequest: "bc1q...",
+    amount: BigInt(50_000),
+    quoteClockRef: {},
+  })
+  const quoteReview = (params: object, quote: object) => {
+    mockPrepareSendPayment.mockResolvedValueOnce(quote)
+    return createGetFeeOnchain(params as never, "medium" as never)()
+  }
+  const slide = (params: object, quote: object) => {
+    mockPrepareSendPayment.mockResolvedValueOnce(quote)
+    return createSendMutationOnchain(params as never, "medium" as never, {
+      telemetry: telemetryOnchain,
+    })()
+  }
+
+  it("sends nothing, and asks for a new quote, on one with 20 seconds or less left", async () => {
+    const params = onchainSend()
+    await quoteReview(params, quoteLasting(60))
+
+    const result = await slide(params, quoteLasting(20))
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("sends on a quote with more than 20 seconds left", async () => {
+    const params = onchainSend()
+    await quoteReview(params, quoteLasting(60))
+
+    const result = await slide(params, quoteLasting(21))
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+  })
+
+  /** A clock running ahead of the provider's makes every fresh quote look this close, so
+   *  refusing would refuse every slide. */
+  it("sends as before when review's own fresh quote looked as close", async () => {
+    const params = onchainSend()
+    await quoteReview(params, quoteLasting(5))
+
+    const result = await slide(params, quoteLasting(5))
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+  })
+
+  it("holds the send again once review's new quote reads right on the clock", async () => {
+    const params = onchainSend()
+    await quoteReview(params, quoteLasting(5))
+    await quoteReview(params, quoteLasting(60))
+
+    const result = await slide(params, quoteLasting(10))
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+  })
+
+  it.each([
+    ["an estimate, which the SDK always replaces", estimate],
+    ["a quote a conversion funds", quoteLasting(5, { conversionEstimate: {} })],
+  ])("leaves %s to the SDK", async (_, quote) => {
+    const params = onchainSend()
+    await quoteReview(params, quote)
+
+    const result = await slide(params, quote)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+  })
+})
+
+/** blink-wip#2426: a dollar send spends exactly its amount, the conversion included. */
+describe("a dollar send", () => {
+  const FEES_INCLUDED = 1
+  const BALANCE_BASE_UNITS = BigInt(1_179_711)
+
+  /** A quote for a dollar send: `amount` is what arrives, in sats, out of `amountIn` USDB
+   *  that buy `amountOut` sats, and 3 sats of routing. */
+  const dollarQuote = (
+    arrivingSats: number,
+    amountIn = 1_180_000,
+    { amountOut = 0, amountAdjustment = undefined as string | undefined } = {},
+  ) => ({
+    paymentMethod: {
+      tag: "Bolt11Invoice",
+      inner: {
+        invoiceDetails: { paymentHash: "hash-1" },
+        lightningFeeSats: BigInt(3),
+      },
+    },
+    amount: BigInt(arrivingSats),
+    conversionEstimate: {
+      amountIn: BigInt(amountIn),
+      amountOut: BigInt(amountOut),
+      fee: BigInt(0),
+      amountAdjustment,
+    },
+    feePolicy: FEES_INCLUDED,
+  })
+
+  /** $1.18 to an invoice with no amount: 1,980 sats at the display price, and a cent
+   *  is 17 sats, so what arrives may move by 17 sats. */
+  const dollarSend = (overrides: Record<string, unknown> = {}) => ({
+    sdk: mockSdk,
+    paymentRequest: "lnbc1...",
+    amount: BigInt(1_180_000),
+    tokenIdentifier: "usdb-token",
+    feePolicy: FEES_INCLUDED,
+    dollar: { kind: "feeIncluded", spentSats: 1_980, quoteRef: { movedSats: 18 } },
+    ...overrides,
+  })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSendPayment.mockResolvedValue({
+      payment: { id: "p1", status: 0, amount: BigInt(1_972), fees: BigInt(3) },
+    })
+  })
+
+  /** Quotes review's fee, then sends against a fresh quote. */
+  const sendAfterReview = async (reviewArriving: number, sendArriving: number) => {
+    const params = dollarSend()
+    mockPrepareSendPayment.mockResolvedValueOnce(dollarQuote(reviewArriving))
+    await createGetFee(params as never)()
+    mockPrepareSendPayment.mockResolvedValueOnce(dollarQuote(sendArriving))
+    return createSendMutation(params as never, { telemetry })()
+  }
+
+  /** 1,980 sats spent; the conversion buys 1,972 and 3 of routing come off them. */
+  it("quotes as its fee everything that does not arrive, conversion and routing included", async () => {
+    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
+
+    const result = await createGetFee(dollarSend() as never)()
+
+    expect(result.amount?.amount).toBe(11)
+  })
+
+  it("quotes what the conversion takes alone when a send that takes its fee out quotes no routing", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      ...dollarQuote(1_972),
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+    })
+
+    const result = await createGetFee(dollarSend() as never)()
+
+    expect(result.amount?.amount).toBe(8)
+  })
+
+  it("quotes no fee, never a negative one, when the pool pays above the display price", async () => {
+    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_990))
+
+    const result = await createGetFee(dollarSend() as never)()
+
+    expect(result.amount?.amount).toBe(0)
+  })
+
+  /** An invoice that fixes the amount in sats: 600 USDB base units to the sat. */
+  const fixedAmountSend = (usdbToSats = (baseUnits: bigint) => Number(baseUnits) / 600) =>
+    dollarSend({ amount: undefined, dollar: { kind: "fixedAmount", usdbToSats } })
+
+  it("quotes an invoice that fixes the amount by what the conversion takes, and routing", async () => {
+    /** $1.20 is 2,000 sats; the conversion buys 1,983 of them, 1,980 for the invoice and
+     *  3 for routing: 17 sats to the conversion and 3 to routing. */
+    mockPrepareSendPayment.mockResolvedValue(
+      dollarQuote(1_980, 1_200_000, { amountOut: 1_983 }),
+    )
+
+    const result = await createGetFee(fixedAmountSend() as never)()
+
+    expect(result.amount?.amount).toBe(20)
+  })
+
+  /** blink-mobile#4476 review: $5.20 held, a $5 invoice. The SDK converts it all so no
+   *  dollar dust is left, and the 337 sats bought on top stay in the Bitcoin wallet. */
+  it("does not count as fee the sats the conversion buys on top, which stay in the wallet", async () => {
+    mockPrepareSendPayment.mockResolvedValue(
+      dollarQuote(8_500, 5_200_000, {
+        amountOut: 8_840,
+        amountAdjustment: "IncreasedToAvoidDust",
+      }),
+    )
+
+    const result = await createGetFee(
+      fixedAmountSend((baseUnits) =>
+        Math.round((Number(baseUnits) / 1e6) * 1_700),
+      ) as never,
+    )()
+
+    expect(result.amount?.amount).toBe(3)
+    expect(result.amountAdjustment).toBe(ConvertAmountAdjustment.IncreasedToAvoidDust)
+  })
+
+  it("quotes the routing fee alone when the pool pays above the display price", async () => {
+    mockPrepareSendPayment.mockResolvedValue(
+      dollarQuote(1_980, 1_200_000, { amountOut: 2_010 }),
+    )
+
+    const result = await createGetFee(fixedAmountSend() as never)()
+
+    expect(result.amount?.amount).toBe(3)
+  })
+
+  it("quotes what the conversion takes alone when no routing fee is quoted", async () => {
+    const quote = dollarQuote(1_980, 1_200_000, { amountOut: 1_983 })
+    mockPrepareSendPayment.mockResolvedValue({
+      ...quote,
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+    })
+
+    const result = await createGetFee(fixedAmountSend() as never)()
+
+    expect(result.amount?.amount).toBe(17)
+  })
+
+  it("quotes nothing for an invoice that fixes the amount without a display price", async () => {
+    mockPrepareSendPayment.mockResolvedValue(
+      dollarQuote(1_980, 1_200_000, { amountOut: 1_983 }),
+    )
+
+    const result = await createGetFee(fixedAmountSend(() => Number.NaN) as never)()
+
+    expect(result.amount).toBeUndefined()
+  })
+
+  /** blink-wip#2426: a USDB transfer converts nothing; its fee is the transfer's own. */
+  it("quotes a USDB transfer by the transfer's own fee", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "SparkAddress",
+        inner: { address: "sp1...", fee: BigInt(0), tokenIdentifier: "usdb-token" },
+      },
+      amount: BigInt(1_179_711),
+      conversionEstimate: undefined,
+    })
+
+    const result = await createGetFee(
+      dollarSend({
+        feePolicy: undefined,
+        dollar: { kind: "transfer", quoteRef: {} },
+      }) as never,
+    )()
+
+    expect(result.amount?.amount).toBe(0)
+  })
+
+  /** blink-wip#2426: with no display price (sats-only) the amount in sats is NaN, and a
+   *  quote built on it would never stop a moved send. Nothing is quoted or sent. */
+  it("quotes nothing and sends nothing without a display price", async () => {
+    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
+    const params = dollarSend({
+      dollar: {
+        kind: "feeIncluded",
+        spentSats: Number.NaN,
+        quoteRef: { movedSats: Number.NaN },
+      },
+    })
+
+    const fee = await createGetFee(params as never)()
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(fee.amount).toBeUndefined()
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("prepares a send-all, quote and send, with the USDB the wallet holds then", async () => {
+    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
+    const readAmount = jest.fn().mockResolvedValue(BALANCE_BASE_UNITS)
+    const params = dollarSend({ readAmount })
+
+    await createGetFee(params as never)()
+    await createSendMutation(params as never, { telemetry })()
+
+    expect(readAmount).toHaveBeenCalledTimes(2)
+    expect(mockPrepareSendPayment).toHaveBeenCalledTimes(2)
+    for (const [request] of mockPrepareSendPayment.mock.calls) {
+      expect(request).toEqual(expect.objectContaining({ amount: BALANCE_BASE_UNITS }))
+    }
+  })
+
+  it("sends when what arrives moved by a cent or less since review", async () => {
+    const result = await sendAfterReview(1_972, 1_955)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends nothing when a routing fee that moved takes more than a cent off what arrives", async () => {
+    const params = dollarSend()
+    mockPrepareSendPayment.mockResolvedValueOnce(dollarQuote(1_972))
+    await createGetFee(params as never)()
+    mockPrepareSendPayment.mockResolvedValueOnce({
+      ...dollarQuote(1_972),
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: {
+          invoiceDetails: { paymentHash: "hash-1" },
+          lightningFeeSats: BigInt(21),
+        },
+      },
+    })
+
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("sends nothing when what arrives moved by more than a cent", async () => {
+    const result = await sendAfterReview(1_972, 1_954)
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("reports what arrived, and as its fee all that was spent and did not arrive", async () => {
+    const result = await sendAfterReview(1_972, 1_972)
+
+    expect(result.extraInfo).toEqual({ settled: { amountSats: 1_972, feeSats: 8 } })
+  })
+
+  /** What the send asks for decides how it is quoted, never the answer's fields: a
+   *  conversion the SDK quoted without one is not the send that was asked for. */
+  it.each([
+    [
+      "takes its fee out",
+      { kind: "feeIncluded", spentSats: 1_980, quoteRef: { movedSats: 18 } },
+    ],
+    ["fixes the amount in sats", { kind: "fixedAmount", usdbToSats: () => 2_000 }],
+  ])(
+    "quotes and sends nothing for a conversion that %s quoted without one",
+    async (_, dollar) => {
+      mockPrepareSendPayment.mockResolvedValue({
+        ...dollarQuote(1_972),
+        conversionEstimate: undefined,
+      })
+      const params = dollarSend({ dollar })
+
+      const fee = await createGetFee(params as never)()
+      const result = await createSendMutation(params as never, { telemetry })()
+
+      expect(fee.amount).toBeUndefined()
+      expect(result.status).toBe(PaymentSendResult.Failure)
+      expect(mockSendPayment).not.toHaveBeenCalled()
+    },
+  )
+
+  /** blink-mobile#4476 review: the balance moved, not the price, and review says so. */
+  it("sends nothing when the USDB a send-all would spend moved since review", async () => {
+    const readAmount = jest
+      .fn()
+      .mockResolvedValueOnce(BALANCE_BASE_UNITS)
+      .mockResolvedValueOnce(BALANCE_BASE_UNITS + BigInt(500_000))
+    const params = dollarSend({ readAmount })
+    mockPrepareSendPayment.mockResolvedValue(dollarQuote(1_972))
+
+    await createGetFee(params as never)()
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.BalanceMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+    expect(mockRecordError).not.toHaveBeenCalled()
+  })
+
+  /** blink-mobile#4476 review: a dollar arrives between review and the slide of a Spark
+   *  send-all, a transfer that has no price at all. */
+  it("holds a USDB transfer send-all to the balance review quoted", async () => {
+    /** The SDK quotes a token payment for the amount it was asked to move. */
+    const transferQuote = (request: { amount: bigint }) => ({
+      paymentMethod: {
+        tag: "SparkAddress",
+        inner: { address: "sp1...", fee: BigInt(0), tokenIdentifier: "usdb-token" },
+      },
+      amount: request.amount,
+      conversionEstimate: undefined,
+    })
+    const readAmount = jest
+      .fn()
+      .mockResolvedValueOnce(BALANCE_BASE_UNITS)
+      .mockResolvedValueOnce(BALANCE_BASE_UNITS + BigInt(1_000_000))
+    const params = dollarSend({
+      paymentRequest: "sp1...",
+      readAmount,
+      feePolicy: undefined,
+      dollar: { kind: "transfer", quoteRef: {} },
+    })
+    mockPrepareSendPayment.mockImplementation(async (request) => transferQuote(request))
+
+    await createGetFee(params as never)()
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.BalanceMoved)
+    expect(mockSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("reports nothing it cannot read when the SDK returns no payment", async () => {
+    mockSendPayment.mockResolvedValue({ payment: undefined })
+
+    const result = await sendAfterReview(1_972, 1_972)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(result.extraInfo).toBeUndefined()
+  })
+})
+
+describe("assertSendAllQuoteHolds", () => {
+  it("stops a send-all whose fee moved by the ruled 100 sats", () => {
+    expect(() => assertSendAllQuoteHolds({ feeSats: 200 }, 299)).not.toThrow()
+    expect(() => assertSendAllQuoteHolds({ feeSats: 200 }, 300)).toThrow()
+  })
+})
+
+/** blink-wip#2426 R6: a dollar send that converted its dollars and then did not pay. */
+describe("a dollar send that converted and did not pay", () => {
+  const CONVERSION = { conversionType: { tag: "ToBitcoin" } }
+  const quote = {
+    paymentMethod: {
+      tag: "Bolt11Invoice",
+      inner: { invoiceDetails: { paymentHash: "hash-1" }, lightningFeeSats: BigInt(2) },
+    },
+    amount: BigInt(830),
+    conversionEstimate: { amountIn: BigInt(500_000), amountOut: BigInt(839) },
+  }
+  const dollarSend = (overrides: Record<string, unknown> = {}) =>
+    createSendMutation(
+      {
+        sdk: mockSdk,
+        paymentRequest: "lnbc1paid",
+        amount: BigInt(500_000),
+        tokenIdentifier: "usdb-token",
+        conversionOptions: CONVERSION,
+        ...overrides,
+      } as never,
+      { telemetry },
+    )
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockPrepareSendPayment.mockResolvedValue(quote)
+    mockHasConversionLeftUnpaid.mockResolvedValue(true)
+    mockIsStableBalanceActive.mockResolvedValue(false)
+  })
+
+  it("says the dollars are now bitcoin when the payment failed after the conversion", async () => {
+    const dispatchedAtMs = 1_700_000_000_500
+    jest.spyOn(Date, "now").mockReturnValue(dispatchedAtMs)
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 2 } })
+
+    const result = await dollarSend()()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.ConvertedNotSent)
+    expect(mockHasConversionLeftUnpaid).toHaveBeenCalledWith(mockSdk, {
+      paymentRequest: "lnbc1paid",
+      dispatchedAtMs,
+    })
+    jest.restoreAllMocks()
+  })
+
+  /** blink-mobile#4476 review: a retry of an invoice whose earlier attempt converted and
+   *  did not pay. The wallet still holds that conversion, and this attempt never went
+   *  out, so it keeps its own failure: the amount option included. */
+  it("keeps a quote that failed before anything went out as it was", async () => {
+    mockPrepareSendPayment.mockRejectedValue(sdkError("InsufficientFunds"))
+
+    const result = await dollarSend()()
+
+    expect(mockSendPayment).not.toHaveBeenCalled()
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.InsufficientFunds)
+  })
+
+  it("keeps a price that moved at the slide as it was, so review says so", async () => {
+    const arriving = (sats: number) => ({
+      ...quote,
+      amount: BigInt(sats),
+      conversionEstimate: { amountIn: BigInt(500_000), amountOut: BigInt(0) },
+    })
+    const params = {
+      sdk: mockSdk,
+      paymentRequest: "lnbc1paid",
+      amount: BigInt(500_000),
+      tokenIdentifier: "usdb-token",
+      conversionOptions: CONVERSION,
+      dollar: { kind: "feeIncluded", spentSats: 850, quoteRef: { movedSats: 18 } },
+    }
+    mockPrepareSendPayment.mockResolvedValueOnce(arriving(840))
+    await createGetFee(params as never)()
+    mockPrepareSendPayment.mockResolvedValueOnce(arriving(800))
+
+    const result = await createSendMutation(params as never, { telemetry })()
+
+    expect(mockSendPayment).not.toHaveBeenCalled()
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+  })
+
+  it("says they are being converted back when stable balance is on", async () => {
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 2 } })
+    mockIsStableBalanceActive.mockResolvedValue(true)
+
+    const result = await dollarSend()()
+
+    expect(result.errors?.[0]?.message).toBe(
+      SelfCustodialErrorCode.ConvertedNotSentConvertingBack,
+    )
+  })
+
+  it("keeps the failure as it was when the dollars were not converted", async () => {
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 2 } })
+    mockHasConversionLeftUnpaid.mockResolvedValue(false)
+
+    const result = await dollarSend()()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0]?.message).not.toBe(SelfCustodialErrorCode.ConvertedNotSent)
+  })
+
+  it("keeps the failure as it was when the wallet can't be read", async () => {
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 2 } })
+    mockHasConversionLeftUnpaid.mockRejectedValue(new Error("storage"))
+
+    const result = await dollarSend()()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0]?.message).not.toBe(SelfCustodialErrorCode.ConvertedNotSent)
+  })
+
+  it("does not look when the payment went out", async () => {
+    mockSendPayment.mockResolvedValue({
+      payment: { id: "p1", status: 0, amount: BigInt(830), fees: BigInt(2) },
+    })
+
+    const result = await dollarSend()()
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+  })
+
+  it("does not look at a bitcoin send, which converts nothing", async () => {
+    mockSendPayment.mockResolvedValue({ payment: { id: "p1", status: 2 } })
+
+    await dollarSend({ conversionOptions: undefined, tokenIdentifier: undefined })()
+
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+  })
+})
+
+describe("withUnpaidConversion", () => {
+  const sent = { status: PaymentSendResult.Success }
+  const failedWith = (message: string) => ({
+    status: PaymentSendResult.Failure,
+    errors: [{ __typename: "GraphQLApplicationError" as const, message }],
+  })
+  const attempt = { paymentRequest: "lnbc1paid", dispatchedAtMs: 1_700_000_000_500 }
+  const check = (outcome: unknown, wasFound: boolean) =>
+    withUnpaidConversion({
+      sdk: mockSdk,
+      attempt,
+      outcome: outcome as never,
+      wasFound,
+    })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockHasConversionLeftUnpaid.mockResolvedValue(true)
+    mockIsStableBalanceActive.mockResolvedValue(false)
+  })
+
+  /** Paying an invoice that was already paid: the wallet answers with the earlier payment
+   *  of it, while this attempt's dollars were converted. */
+  it("looks behind a payment the wallet already held", async () => {
+    const result = await check(sent, true)
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.ConvertedNotSent)
+  })
+
+  it("trusts a payment this attempt made", async () => {
+    const result = await check(sent, false)
+
+    expect(result).toBe(sent)
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+  })
+
+  it("leaves an outcome it can't know to say so", async () => {
+    const unknown = failedWith(SelfCustodialErrorCode.OutcomeUnknown)
+
+    const result = await check(unknown, false)
+
+    expect(result).toBe(unknown)
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
+  })
+
+  it("looks behind a failure for good", async () => {
+    const result = await check(failedWith(SelfCustodialErrorCode.Generic), false)
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.ConvertedNotSent)
+  })
+
+  it("looks behind a failure that carries no reason", async () => {
+    const result = await check({ status: PaymentSendResult.Failure }, false)
+
+    expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.ConvertedNotSent)
+    expect(mockHasConversionLeftUnpaid).toHaveBeenCalledWith(mockSdk, attempt)
+  })
+
+  /** An earlier attempt's payment found before this one went out: nothing of this one
+   *  was converted. */
+  it("says nothing for an attempt that never went out", async () => {
+    const failed = failedWith(SelfCustodialErrorCode.Generic)
+    const neverWentOut = (outcome: unknown, wasFound: boolean) =>
+      withUnpaidConversion({
+        sdk: mockSdk,
+        attempt: undefined,
+        outcome: outcome as never,
+        wasFound,
+      })
+
+    expect(await neverWentOut(failed, false)).toBe(failed)
+    expect(await neverWentOut(sent, true)).toBe(sent)
+    expect(mockHasConversionLeftUnpaid).not.toHaveBeenCalled()
   })
 })

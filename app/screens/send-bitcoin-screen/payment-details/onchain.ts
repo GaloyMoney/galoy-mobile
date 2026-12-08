@@ -5,6 +5,7 @@ import {
   WalletOrDisplayCurrency,
   toWalletAmount,
 } from "@app/types/amounts"
+import type { SendAttemptTarget } from "@app/types/send-attempt"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 import {
@@ -19,6 +20,12 @@ import {
   SendPaymentMutation,
   GetFee,
 } from "./index.types"
+
+/** A send to a bitcoin address is found among the wallet's sends to it. */
+const addressTargetOf = (address: string) => (): SendAttemptTarget => ({
+  kind: "address",
+  address,
+})
 
 export type CreateNoAmountOnchainPaymentDetailsParams<T extends WalletCurrency> = {
   address: string
@@ -347,12 +354,15 @@ export const createNoAmountOnchainPaymentDetails = <T extends WalletCurrency>(
     })
   }
 
+  // A send-all is the whole balance of the wallet it was slid on, so another wallet's
+  // amount starts as a plain one (blink-wip#2048 E3).
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (
     newSendingWalletDescriptor,
   ) => {
     return createNoAmountOnchainPaymentDetails({
       ...params,
       idempotencyKeyRef: undefined,
+      isSendingMax: false,
       sendingWalletDescriptor: newSendingWalletDescriptor,
     })
   }
@@ -369,6 +379,7 @@ export const createNoAmountOnchainPaymentDetails = <T extends WalletCurrency>(
 
   return {
     idempotencyKeyRef,
+    sendAttemptTarget: addressTargetOf(address),
     destination: address,
     settlementAmount,
     settlementAmountIsEstimated: sendingWalletDescriptor.currency !== WalletCurrency.Btc,
@@ -388,6 +399,10 @@ export const createNoAmountOnchainPaymentDetails = <T extends WalletCurrency>(
     ...sendPaymentAndGetFee,
     canSendMax: true,
     isSendingMax,
+    // onChainPaymentSendAll pays the network fee out of the balance it sends, so the
+    // recipient gets the balance less the fee. Derived from isSendingMax, which every
+    // rebuild but setAmount carries, so it cannot fall out of step with the mutation.
+    isFeeIncluded: Boolean(isSendingMax),
   } as const
 }
 
@@ -582,6 +597,7 @@ export const createAmountOnchainPaymentDetails = <T extends WalletCurrency>(
 
   return {
     idempotencyKeyRef,
+    sendAttemptTarget: addressTargetOf(address),
     destination: address,
     destinationSpecifiedAmount,
     settlementAmount,

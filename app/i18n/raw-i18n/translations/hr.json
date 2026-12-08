@@ -2354,15 +2354,57 @@
     "title": "Potvrdi plaćanje",
     "totalLabel": "Ukupno:",
     "totalExceed": "Ukupno premašuje vaš saldo od {balance: string}",
+    "feeExceedsAmount": "Mrežna naknada veća je od iznosa koji šaljete",
     "maxFeeSelected": "Ovo je najveća naknada koja će vam biti naplaćena za ovu transakciju. Nakon izvršenja plaćanja može ispasti manje.",
     "invoiceAlreadyPaid": "Ovaj račun je već plaćen",
     "somethingWentWrong": "Nešto je pošlo po zlu",
+    "priceUpdated": "Cijena se promijenila pa su iznosi ažurirani. Provjerite ih prije slanja.",
+    "priceMovedTitle": "Cijena se promijenila",
+    "priceMovedBody": "Cijena se promijenila pa ništa nije poslano. Provjeri novi iznos i povuci ponovno.",
+    "priceMovedAction": "Provjeri novi iznos",
+    "unpaidConversionTitle": "Plaćanje nije prošlo",
+    "unpaidConversionBody": "Ništa nije poslano. Tvoji dolari su sada bitcoin u tvom Bitcoin novčaniku.",
+    "unpaidConversionConvertingBackBody": "Ništa nije poslano. Tvoji dolari se pretvaraju natrag, umanjeno za nekoliko centi.",
+    "convertToDollars": "Pretvori u dolare",
+    "balanceUpdated": "Iznos se promijenio nakon ponovnog izračuna naknade.",
+    "feeUpdated": "Naknada se promijenila pa su iznosi ažurirani.",
+    "sendAllKeepsMoving": "Vaš saldo se stalno mijenjao pa ništa nije poslano. Pokušajte ponovno za trenutak.",
+    "sendAllFeeChanged": "Naknada se promijenila pa ništa nije poslano. Pokušajte ponovno za trenutak.",
+    "sendAllUnavailable": "Slanje cijelog salda trenutačno nije dostupno. Umjesto toga unesite iznos.",
+    "sendAllAddressCantReceive": "Ova adresa ne može primiti cijeli vaš saldo. Unesite manji iznos.",
+    "sendAllAddressMaximum": "Ova adresa ne može primiti cijeli vaš saldo. Prima najviše {maxAmount: string}.",
+    "sendAllBelowMinimum": "Nakon naknade iznos koji preostaje za slanje manji je od minimuma ove adrese od {minAmount: string}.",
+    "sendAllBalanceTooLow": "Vaš saldo je premalen da pokrije naknadu.",
     "paymentAlreadyAttempted": "Plaćanje je već pokušano.\n\nAko želite ponovo poslati ovo plaćanje, počnite ispočetka.",
-    "slideToConfirm": "Povucite za potvrdu",
+    "paymentMayStillLand": "Pričekajte trenutak, uplata će vjerojatno uskoro proći. Vaš novac će sigurno stići ili ostati kod vas.",
     "slideConfirming": "Potvrđivanje...",
+    "slideToSend": "Povucite za slanje",
+    "calculatingFee": "Izračun naknade…",
+    "sendProgress": {
+      "reviewing": "Provjera",
+      "signing": "Potpisivanje",
+      "findingRoute": "Traženje rute",
+      "broadcasting": "Emitiranje",
+      "checkingDelivery": "Provjera isporuke",
+      "almostThere": "Skoro gotovo",
+      "anyTimeNow": "Svakog trena",
+      "hangTight": "Samo malo",
+      "stillOnItsWay": "Još je na putu"
+    },
     "copiedDestination": "Odredište kopirano u međuspremnik",
-    "lightningRecommended": "Visoka naknada! Preporučujemo Lightning.",
-    "usdRemainderSweep": "Preostalo {remaining: string} ({remainingSats: string}) bit će pretvoreno u Bitcoin. Minimum u USD: {minimum: string}."
+    "lightningRecommended": "Visoka naknada. Preporučujemo Lightning.",
+    "sending": "Slanje",
+    "sent": "Poslano",
+    "receipt": "Potvrda",
+    "sentAnnouncement": "Poslano, {amount: string}",
+    "fromBalance": "Sa salda",
+    "details": "Detalji",
+    "changeAmount": "Promijeni iznos",
+    "tryAgain": "Pokušajte ponovno",
+    "home": "Doma",
+    "dustSweepSheetTitle": "Prije slanja",
+    "usdRemainderSweep": "Preostalo {remaining: string} ({remainingSats: string}) bit će pretvoreno u Bitcoin. Minimum u USD: {minimum: string}.",
+    "sendAnyway": "Povijest je provjerena, svejedno pošalji"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "{bankName: string} korisnička imena sada su {bankName: string} adrese.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Adresa je vjerojatno ispravna. Pokušajte ponovno za trenutak ili zatražite od primatelja LN račun ili BTC adresu.",
     "selfPaymentError": "{lnAddress: string} je vaša {bankName: string} adresa.",
     "selfPaymentAdvice": "Ako želite poslati novac na drugi račun koji posjedujete, umjesto toga možete koristiti fakturu, LN ili BTC adresu.",
+    "ownOnchainAddress": "Ovo je adresa vašeg vlastitog novčanika. Ne možete poslati on-chain uplatu sami sebi.",
     "lnAddressError": "Ne možemo doći do ove Lightning adrese. Ako ste sigurni da postoji, možete pokušati ponovno kasnije.",
     "lnurlServiceError": "Nismo mogli obraditi ovaj kôd. Možda je istekao ili usluga privremeno nije dostupna.",
     "lnAddressAdvice": "Provjerite je li točno napisano ili umjesto toga tražite od primatelja fakturu ili BTC adresu.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Transakcija bi trebala biti poslana u mempool",
     "amount": "Iznos",
-    "amountExceed": "Iznos premašuje vaš saldo od {balance: string}",
+    "addAmount": "Dodaj iznos",
+    "slideToSelectAmount": "Povucite za odabir iznosa",
+    "lowFunds": "Nedovoljno sredstava",
+    "amountExceed": "Premašuje dostupni saldo",
     "amountExceedsLimit": "Iznos premašuje vaše preostalo dnevno ograničenje od {limit: string}",
+    "amountExceedsLimitUpgrade": "Iznos premašuje vaše preostalo dnevno ograničenje od {limit: string}. Za povećanje ograničenja <link>Nadogradite</link>",
+    "amountExceedsLimitSupport": "Iznos premašuje vaše preostalo dnevno ograničenje od {limit: string}. Za povećanje ograničenja <link>Kontaktirajte podršku</link>",
+    "exceedsDailyLimit": "Premašuje vaše dnevno ograničenje",
+    "amountMaximum": "Najviše {maxAmount: string}",
+    "amountMinimum": "Najmanje {minAmount: string}",
+    "errorLineHint": "Prikazuje pojedinosti",
+    "limitsUnavailable": "Nismo mogli provjeriti vaše dnevno ograničenje. Pokušajte ponovno za trenutak.",
+    "problemSheetTitle": "Mali problem",
+    "changeDestination": "Promijeni odredište",
+    "recipientUnreachableTitle": "Nije moguće doći do primatelja",
+    "recipientWrongAmountTitle": "Primatelj je naveo pogrešan iznos",
     "upgradeAccountToIncreaseLimit": "Nadogradite svoj račun kako biste povećali svoje ograničenje",
     "amountIsRequired": "Potreban je iznos",
     "cost": "Trošak",
@@ -2425,13 +2482,15 @@
     "title": "Šalji Bitcoin",
     "failedToFetchLnurlInvoice": "Nije uspjelo dohvaćanje lnurl fakture",
     "lnurlInvoiceIncorrectAmount": "lnurl poslužitelj je odgovorio fakturom s netočnim iznosom.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Upozorenje o visokoj naknadi!",
-      "content": "Vaša naknada je više od 50% veća od poslanog iznosa. Jeste li sigurni da želite nastaviti?\n\nZa smanjenje naknada, zamolite primatelja da prihvati transakciju putem Lightninga",
-      "confirmButton": "100% sam siguran/na"
+      "body": "Vaša naknada iznosi više od 25% iznosa koji šaljete. Jeste li sigurni da želite nastaviti?",
+      "cancelPayment": "Otkaži plaćanje",
+      "acceptFee": "Prihvati naknadu"
     },
     "copiedDestination": "Odredište kopirano u međuspremnik",
-    "pendingPayment": "Plaćanje je poslano, ali još nije potvrđeno.\n\nMoguće je da plaćanje neće biti potvrđeno, u tom slučaju sredstva će biti vraćena na vaš račun.",
+    "pendingTitle": "Transakcija na čekanju",
+    "pendingBody": "Pričekaj trenutak, uskoro bi trebala proći.",
     "copySuccessMessage": "Kopiraj poruku o uspjehu u međuspremnik",
     "openSuccessUrl": "Otvori URL uspjeha u pregledniku",
     "copySecretMessage": "Kopiraj tajnu poruku u međuspremnik",
@@ -2453,10 +2512,11 @@
     "slow": "Ekonomično",
     "recommended": "Preporučeno",
     "walletOffline": "Vaš novčanik je offline. Provjerite vezu i pokušajte ponovo.",
-    "sdkInsufficientFunds": "Nedovoljno sredstava za ovu transakciju.",
-    "sdkAmountTooLow": "Iznos je prenizak za on-chain transakciju.",
+    "sdkInsufficientFunds": "Nedovoljno sredstava",
+    "sdkAmountTooLow": "Prenisko za on-chain",
     "sdkNetworkError": "Mrežna greška. Provjerite vezu i pokušajte ponovo.",
-    "sdkGenericError": "Nije moguće procijeniti naknade. Pokušajte s drugim iznosom."
+    "sdkGenericError": "Nije moguće procijeniti naknade. Pokušajte s drugim iznosom.",
+    "onchainSelfPayment": "Ovo je adresa vašeg vlastitog novčanika. Ne možete poslati on-chain uplatu sami sebi."
   },
   "SettingsScreen": {
     "createAddress": "Stvori Lightning adresu",
@@ -2536,7 +2596,23 @@
         "title": "Promjene cijena",
         "description": "Obavijesti o cijeni Bitcoina."
       }
-    }
+    },
+    "splashGroup": "Zaslon primljene uplate",
+    "incomingTransactionSplash": "Prikaži zaslon",
+    "splashMinimum": "Najmanji iznos (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Primili ste",
+    "pendingOnchain": "Onchain u tijeku",
+    "note": "Bilješka",
+    "dontShowAgain": "Ne prikazuj više",
+    "details": "Detalji",
+    "announcement": "Primili ste {amount}",
+    "tapToShow": "Dodirnite za prikaz",
+    "announcementHidden": "Uplata primljena",
+    "announcementPending": "Onchain u tijeku, {amount}",
+    "toastOn": "Zaslon primljene uplate je uključen",
+    "toastOff": "Zaslon primljene uplate je isključen"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Vaš račun ima više od $5",
@@ -2758,6 +2834,7 @@
     "title": "Postavite {bankName: string} adresu",
     "mainTitle": "Odaberite Lightning adresu",
     "setLightningAddress": "Postavi Lightning adresu",
+    "addressSet": "Lightning adresa postavljena",
     "Errors": {
       "tooShort": "Adresa mora imati najmanje 3 znaka",
       "tooLong": "Adresa mora imati najviše 50 znakova",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Kako biste potvrdili svoju adresu e-pošte, unesite kod koji smo vam upravo poslali na {email: string}",
+    "emailVerified": "E-pošta potvrđena",
     "success": "E-pošta {email: string} uspješno je potvrđena"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "Bilješka",
     "notification": "Obavijest",
     "ok": "OK",
+    "okay": "U redu",
     "or": "ili",
     "openWallet": "Otvori Novčanik",
     "onchain": "Onchain",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Postavite iznos"
   },
+  "Accessibility": {
+    "deleteKey": "Izbriši",
+    "swapCurrencyHint": "Mijenja valutu u kojoj upisujete iznos",
+    "switchToWallet": "Prebaci na {wallet: string}",
+    "copy": "Kopiraj",
+    "balanceHidden": "Stanje skriveno",
+    "revealBalanceHint": "Prikazuje vaše stanje na ovom zaslonu"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Moram ažurirati svoju aplikaciju na najnoviju verziju. Koristim aplikaciju {os: string} s verzijom {version: string}.",
     "versionNotSupported": "Ova mobilna verzija više nije podržana",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Još nema transakcija",
       "addFunds": "Dodaj sredstva",
       "transactionsTitle": "Transakcije",
-      "title": "Visa kartica",
+      "title": "Blink kartica",
       "noCardAvailable": "Nema dostupnih kartica",
       "cardNotUsable": "Ova kartica trenutno nije dostupna za upotrebu",
       "cardUpdateError": "Nije moguće ažurirati status kartice"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Raspored naknada Blink kartice",
-      "effectiveDate": "Vrijedi od 1. srpnja 2026.",
+      "effectiveDate": "Vrijedi od {date}",
       "sections": {
         "cardFees": "Naknade za karticu",
         "transactionFees": "Naknade za transakcije",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Godišnja naknada",
-          "subtitle": "Oslobođena prve godine od datuma izdavanja kartice",
-          "value": "{amount: string} / godišnje"
+          "subtitle": "Blink kartica nema godišnju naknadu"
         },
         "cardReplacement": {
           "title": "Zamjena kartice"
@@ -3283,13 +3369,9 @@
           "title": "Naknada za inozemnu transakciju",
           "subtitle": "Primjenjuje se na svaku transakciju u valuti različitoj od američkog dolara"
         },
-        "maximumOverdraft": {
-          "title": "Maksimalno prekoračenje",
-          "subtitle": "Mora se vratiti unutar 7 dana"
-        },
-        "lateRepaymentFee": {
-          "title": "Naknada za zakašnjelu otplatu",
-          "subtitle": "Naplaćuje se ako se prekoračenje ne vrati unutar 7 dana"
+        "noOverdraft": {
+          "title": "Prekoračenje nije dopušteno",
+          "value": "N/P"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Kada transakcija zahtijeva konverziju BTC-a u USD, konverzija se izvršava po važećem tečaju, koji može uključivati maržu koja odražava trošak konverzije."
       },
       "feesUpdateNotice": {
-        "text": "Naknade se s vremena na vrijeme mogu ažurirati. Blink će obavijestiti najmanje 30 dana unaprijed prije nego što bilo koja promjena naknada stupi na snagu, u skladu s",
+        "text": "Članarina za Blink Orange, ako postoji, pripada Blinku i nije dio ovog cjenika. Naknade za karticu mogu se s vremena na vrijeme ažurirati uz obavijest najmanje 30 dana unaprijed, u skladu s",
         "linkText": "Ugovorom o korištenju kartice"
       },
       "creditModeNotice": "Kreditni način trenutno nije aktivan. Ako se Kreditni način aktivira, primjenjive kamatne stope, naknade i objave prava naplate bit će dostavljene prije aktivacije.",
       "additionalDetails": {
         "title": "Dodatni detalji o naknadama",
-        "overdraft": {
-          "label": "Prekoračenje",
-          "text": ". U određenim okolnostima može se odobriti transakcija koja uzrokuje pad stanja na vašoj kartici ispod nule. Maksimalno prekoračenje iznosi {maxOverdraft: string}. Prekoračenje morate vratiti unutar 7 dana prijenosom dodatnih sredstava na stanje vaše kartice."
-        },
         "foreignCurrency": {
           "label": "Strana valuta",
           "text": ". Ako izvršite transakciju u stranoj valuti, mreža kartice pretvara je u USD koristeći vlastite postupke konverzije. Tečaj na datum obrade može se razlikovati od datuma transakcije."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Uvjeti i odredbe kartice",
       "privacyPolicy": "Politika privatnosti kartice",
       "closeCardAccount": "Zatvori račun kartice",
-      "closeCardAccountDescription": "Trajno zatvorite svoju Visa karticu",
+      "closeCardAccountDescription": "Trajno zatvorite svoju Blink karticu",
       "addToAppleWallet": "Dodaj u Apple Wallet",
       "notificationToggleError": "Ažuriranje postavki obavijesti nije uspjelo",
-      "closeCardWarning": "Ova radnja je trajna. Tvoja Visa kartica bit će otkazana i ne može se ponovno aktivirati.",
+      "closeCardWarning": "Ova radnja je trajna. Tvoja Blink kartica bit će otkazana i ne može se ponovno aktivirati.",
       "closeCardTypeClose": "Upiši \"{close}\" za potvrdu",
       "closeCardClose": "zatvori",
       "closeCardFinalConfirmTitle": "Završna Potvrda",
       "closeCardFinalConfirmMessage": "Jesi li siguran da želiš zatvoriti račun kartice? Ovo se ne može poništiti.",
       "closeCardPendingTransactions": "Imaš transakcije na čekanju. Pričekaj da se obrade prije zatvaranja kartice.",
-      "closeCardBalanceWarning": "Tvoja kartica ima stanje od {balance}. Povuci sredstva prije zatvaranja. Želiš li ipak nastaviti?",
+      "closeCardBalanceWarning": "Tvoja kartica ima stanje od {balance}. Povuci sredstva prije zatvaranja.",
+      "closeCardBalanceUnknown": "Nismo mogli provjeriti stanje tvoje kartice. Pokušaj ponovno za trenutak.",
       "closeCardSuccessTitle": "Račun Kartice Zatvoren",
-      "closeCardSuccessSubtitle": "Tvoja Visa kartica je trajno zatvorena.",
+      "closeCardSuccessSubtitle": "Tvoja Blink kartica je trajno zatvorena.",
       "closeCardSuccessButton": "Natrag na Početnu",
       "closeCardError": "Zatvaranje računa kartice nije uspjelo. Kontaktiraj podršku."
     },
@@ -3399,7 +3478,25 @@
       "time": "Vrijeme",
       "transactionId": "ID",
       "cardUsed": "Korištena kartica",
+      "cardUsedValue": "Blink kartica •••• {lastFour}",
       "paymentMethod": "Način plaćanja",
+      "PaymentMethods": {
+        "contactless": "Beskontaktno",
+        "chip": "Čip",
+        "swipe": "Magnetska traka",
+        "online": "Online",
+        "other": "Ostalo"
+      },
+      "declineReason": "Razlog odbijanja",
+      "DeclineReasons": {
+        "insufficientFunds": "Nedovoljno sredstava",
+        "limitExceeded": "Dosegnut limit kartice",
+        "incorrectPin": "Pogrešan PIN",
+        "cardExpired": "Kartica je istekla",
+        "cardLocked": "Kartica je zamrznuta",
+        "suspectedFraud": "Sumnja na prijevaru",
+        "other": "Odbila mreža kartice"
+      },
       "merchantInformation": "Informacije o trgovcu",
       "merchant": "Trgovac",
       "category": "Kategorija",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Osobni podaci",
-      "blinkVisaCardholder": "Vlasnik Blink Visa kartice",
+      "blinkCardholder": "Vlasnik Blink kartice",
       "kycVerifiedInformation": "KYC verificirane informacije",
       "kycVerifiedDescription": "Vaše ime, datum rođenja i adresa verificirani su putem našeg KYC procesa. Informacije možete promijeniti ponovnim KYC procesom. Ne jamčimo odobrenje.",
       "changeKycInformation": "Promijeni KYC informacije",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Dodaj u mobilni novcanik",
       "addYourCard": "Dodajte svoju karticu",
-      "addYourCardDescription": "Dodajte svoju Blink Visa karticu u mobilni novcanik za brza i sigurna placanja",
-      "addTo": "Dodaj u",
-      "Benefits": {
-        "title": "Prednosti mobilnog novcanika",
-        "contactless": "Beskontaktna placanja na milijunima lokacija",
-        "security": "Poboljsana sigurnost s biometrijskom autentifikacijom",
-        "noPhysicalCard": "Nije potrebno nositi fizicku karticu",
-        "worksLocked": "Radi cak i kada je telefon zakljucan"
-      }
+      "addYourCardDescription": "Dodajte svoju Blink karticu u mobilni novčanik za brza i sigurna plaćanja",
+      "addTo": "Dodaj u"
     },
     "CardStatus": {
-      "title": "Visa kartica",
+      "title": "Blink kartica",
       "CardApproved": {
         "title": "Čestitamo!",
-        "subtitle": "Vaša Blink Visa kartica je aktivirana.",
+        "subtitle": "Vaša Blink kartica je aktivirana.",
         "buttonLabel": "Naruči fizičku karticu",
         "buttonLabelDashboard": "Nadzorna ploča"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Molimo provjerite da je vaša adresa točna i potpuna.",
       "noPOBoxes": "Kartice se ne mogu dostaviti na poštanske pretince",
       "signatureRequired": "Potpis može biti potreban prilikom dostave",
-      "supportedRegions": "Adresa mora biti unutar podržanih regija za dostavu"
+      "supportedRegions": "Adresa mora biti unutar podržanih regija za dostavu",
+      "useKycAddress": "Koristi KYC adresu kao adresu za dostavu",
+      "kycAddress": "KYC adresa",
+      "PrivacyTip": {
+        "title": "Savjet o privatnosti",
+        "description": "Kartica će biti poslana na ovu adresu u diskretnoj omotnici. Za veću privatnost možda je želite poslati na adresu koja nije vaš dom."
+      }
+    },
+    "Delivery": {
+      "courier": "Dostava kurirom",
+      "snailMail": "Dostava običnom poštom",
+      "snailMailUnavailable": "Previše nepouzdano da bismo ga nudili",
+      "businessDays": "{day1}-{day2} radnih dana",
+      "free": "BESPLATNO"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Odaberite brzinu dostave",
-        "subtitle": "Odaberite koliko brzo želite primiti novu karticu",
-        "standardDelivery": "Standardna dostava",
-        "expressDelivery": "Ekspresna dostava",
-        "businessDays": "{day1}-{day2} radnih dana",
-        "free": "BESPLATNO",
-        "shippingAddress": "Adresa za dostavu",
-        "useRegisteredAddress": "Koristi registriranu adresu kao adresu za dostavu",
-        "chooseDeliverySpeed": "Odaberite brzinu dostave"
+        "subtitle": "Odaberite koliko brzo želite primiti novu karticu"
       },
       "Confirm": {
         "title": "Pregledajte svoj zahtjev",
@@ -3577,24 +3673,15 @@
         "delivery": "Dostava",
         "submitRequest": "Pošalji zahtjev",
         "importantInformation": "Važne informacije",
+        "samePin": "Vaša nova kartica imat će isti PIN",
         "issueType": "Razlog",
         "deliveryTime": "Vrijeme isporuke",
-        "shippingCost": "Trošak dostave",
-        "DamagedInfo": {
-          "bullet1": "Vaša trenutna kartica ostat će aktivna dok ne stigne nova",
-          "bullet2": "Vaša nova kartica imat će novi broj kartice",
-          "bullet3": "Uništite svoju oštećenu karticu kad stigne nova"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Vaša kartica je zaključana za vašu zaštitu",
-          "bullet2": "Vaša nova kartica imat će novi broj kartice",
-          "bullet3": "Vaša stara kartica bit će trajno otkazana"
-        }
+        "shippingCost": "Trošak dostave"
       },
       "Status": {
         "title": "Vaša nova kartica je na putu!",
         "subtitle": "Narudžba za dostavu vaše Blink kartice je poslana.",
-        "buttonLabel": "Nadzorna ploča"
+        "buttonLabel": "Natrag na nadzornu ploču"
       },
       "title": "Zamijeni karticu",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Naručite svoju fizičku karticu",
-        "subtitle": "Neka vam se Blink Visa kartica dostavi na adresu.",
-        "registeredAddress": "Registrirana adresa",
-        "useRegisteredAddress": "Koristi registriranu adresu kao adresu dostave",
-        "delivery": "Dostava",
-        "standardDelivery": "Standardna dostava",
-        "expressDelivery": "Ekspresna dostava",
-        "businessDays": "{day1}-{day2} radnih dana",
-        "free": "BESPLATNO",
-        "deliveryInformation": "Informacije o dostavi",
-        "bullet1": "Podatke za praćenje dobit ćete e-poštom",
-        "bullet2": "Pri dostavi može biti potreban potpis",
-        "bullet3": "Kartica će biti poslana u diskretnoj ambalaži",
-        "bullet4": "Aktivirajte karticu kada stigne",
-        "cardFeatures": "Značajke kartice",
-        "feature1": "Tehnologija beskontaktnog plaćanja",
-        "feature2": "EMV čip za veću sigurnost",
-        "feature3": "Magnetska traka za univerzalnu prihvaćenost",
-        "feature4": "Vaše ime utisnuto na kartici",
-        "important": "Važno"
+        "delivery": "Dostava"
       },
       "Confirm": {
         "title": "Potvrdite narudžbu",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Vrijeme dostave",
         "shippingCost": "Trošak dostave",
         "shippingAddress": "Adresa dostave",
-        "placeOrder": "Naruči",
-        "important": "Važno",
-        "bullet1": "Vaša virtualna kartica ostat će aktivna dok čekate fizičku karticu",
-        "bullet2": "Morat ćete aktivirati fizičku karticu kada stigne",
-        "bullet3": "Obje kartice imat će isti broj i podatke",
-        "bullet4": "Adresa za dostavu ne može se promijeniti nakon što je narudžba poslana"
+        "placeOrder": "Naruči"
       },
       "errors": {
         "createFailed": "Naručivanje vaše fizičke kartice nije uspjelo. Pokušajte ponovo."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Verifikacija",
       "CardSubscription": {
         "subscribeTitle": "Pretplatiti se",
-        "paymentTitle": "Plaćanje",
         "acceptButton": "Prihvati",
-        "payButton": "Nastavi i Plati",
-        "cardTitle": "Blink Privatni",
+        "cardTitle": "Blink Orange",
+        "free": "Besplatno",
+        "forNow": "za sada",
         "perYear": "godišnje",
+        "freeBreakdown": {
+          "card": "Blink kartica",
+          "memberBenefits": "Ostale članske pogodnosti"
+        },
         "status": {
-          "label": "Status",
           "specialOfferLabel": "Posebna ponuda",
-          "paymentPending": "Plaćanje na Čekanju",
           "firstYearFree": "Prva godina besplatno"
         },
         "renewalDate": {
           "label": "Datum obnove"
         },
-        "agreement": {
-          "text": "Prihvaćam",
-          "termsOfService": "Uvjete korištenja",
-          "privacyPolicy": "Politiku privatnosti",
-          "cardholderAgreement": "Ugovor vlasnika kartice",
-          "and": "i"
-        },
         "feeSchedule": {
           "text": "Pregledao sam i slažem se s dokumentom",
           "linkText": "Cjenik naknada za Blink Card"
         },
-        "renew": "Razumijem da će se moja pretplata automatski obnoviti za {months: number} mjeseci"
+        "renew": "Razumijem da će se moja pretplata automatski obnoviti za {months: number} mjeseci",
+        "freeNotice": "Razumijem da je Blink Orange za sada besplatan te da se članarina može uvesti kasnije, uz prethodnu obavijest"
+      },
+      "CardVerifyIdentity": {
+        "title": "Potvrdite svoj identitet",
+        "description": "Da biste aktivirali svoju Blink karticu, izdavatelj kartice mora potvrditi tko ste (KYC). Trebat će vam:",
+        "requirements": {
+          "governmentId": "Službeni identifikacijski dokument",
+          "selfie": "Selfie / provjera živosti",
+          "proofOfAddress": "Dokaz o adresi",
+          "questions": "Nekoliko pitanja o vama"
+        },
+        "buttonText": "Nastavi"
       },
       "CardIntroducing": {
         "title": "Predstavljamo",
         "cardInfo": {
-          "bitcoinCard": "Blink Visa kartica",
+          "bitcoinCard": "Blink kartica",
           "for": "za",
-          "maximalist": "Bitcoin Maksimaliste"
+          "bitcoiners": "Bitcoinere"
         },
         "buttonText": "Nastavi"
       },
       "CardDetails": {
-        "title": "Dodatne pogodnosti",
+        "title": "Što je uključeno",
         "features": {
-          "accountManager": "Posvećeni upravitelj računa",
-          "support": "Prioritetna podrška",
-          "onchainDeposits": "50% povrata na naknade za transakcije",
-          "circularEconomies": "100 $ za kružne ekonomije"
+          "card": {
+            "title": "Blink kartica",
+            "subtitle": "vaša Visa kartica, spremna već danas"
+          },
+          "accountManager": {
+            "title": "Osobni upravitelj računa",
+            "subtitle": "i prioritetna podrška"
+          },
+          "onOffRamping": "Uplate i isplate novca"
         },
-        "andMore": "... i još toga dolazi 2026.",
+        "availableIn": "za {months} mjeseci",
+        "footnote": "Neke značajke bit će dostupne u roku od {months} mjeseci. Kartica je spremna već danas.",
         "buttonText": "Nastavi"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Dobrodošli na brod",
-          "subtitle": "U Blink Privatni",
+          "subtitle": "U Blink Orange",
           "paragraphs": {
-            "body1": "Netko je mislio na vas i predložio da vas pozovemo u Blink Privatni. Vjerojatno zato što ste sjajan Bitcoiner.",
-            "body2": "Naš cilj za 2026. je napuniti program s toliko pogodnosti da će biti očito da se isplati obnoviti sljedeće godine."
+            "body1": "Netko je mislio na vas i predložio da vas pozovemo u Blink Orange. Vjerojatno zato što ste sjajan Bitcoiner.",
+            "body2": "Blink Orange je prva razina Blink članstva za Bitcoinere, samo uz pozivnicu. Blink kartica i vaš osobni upravitelj računa dvije su od prvih usluga koje nudimo — ostatak gradimo do 2027."
           }
         },
         "buttonText": "Idemo"
-      },
-      "LoadingCard": {
-        "title": "Radimo na vašoj kartici",
-        "subtitle": "Obavijestit ćemo vas kad bude gotova",
-        "codingBackend": "...kodiramo backend",
-        "buttonText": "Super"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Zanimanje",
-            "placeholder": "Odaberite svoje zanimanje"
+            "placeholder": "Odaberite"
           },
           "annualSalaryRange": {
             "label": "Godišnja plaća",
-            "placeholder": "Odaberite svoj raspon plaće"
+            "placeholder": "Odaberite plaću"
           },
           "accountPurpose": {
             "label": "Svrha računa",
@@ -3800,7 +3871,6 @@
             "placeholder": "Odaberite svoj raspon potrošnje"
           }
         },
-        "buttonText": "Pošalji prijavu",
         "select": "odaberi"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": ", i",
           "cardTermsLinkText": "Uvjete kartice Blink"
         },
-        "certifyAccuracy": "Potvrđujem da su podaci koje sam dao točni i da ću se pridržavati svih pravila i zahtjeva povezanih s mojom karticom Blink Visa",
-        "acknowledgeSolicitation": "Potvrđujem da podnošenje zahtjeva za karticu Blink Visa ne predstavlja neovlašteno oglašavanje"
+        "certifyAccuracy": "Potvrđujem da su podaci koje sam dao točni i da ću se pridržavati svih pravila i zahtjeva povezanih s mojom karticom Blink",
+        "acknowledgeSolicitation": "Potvrđujem da podnošenje zahtjeva za karticu Blink ne predstavlja neovlašteno oglašavanje"
       },
       "CardPreapproved": {
-        "title": "Unaprijed ste odobreni za Blink Visa karticu!",
+        "title": "Vaša Blink kartica je spremna!",
+        "subtitle": "Sada možete aktivirati svoju karticu i početi je koristiti",
         "buttonText": "Zatvori"
+      },
+      "CardDeclined": {
+        "title": "Nismo mogli odobriti vaš zahtjev za karticu",
+        "subtitle": "Vaš upravitelj računa javit će vam se."
       },
       "CardProcessing": {
         "title": "Obrađujemo vašu prijavu",
-        "subtitle": "Obavijestit ćemo te čim budemo spremni",
-        "buttonText": "Zatvori"
+        "subtitle": "Ovo može potrajati do jedne minute"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Migrirajte sada na račun bez skrbništva",
       "body": "Više ne možete primati sredstva na svoj skrbnički račun. Blink je ukinuo skrbničku uslugu u vašoj regiji i ovaj će račun biti deaktiviran do kraja dana {date}.\n\nMigrirajte sada na račun bez skrbništva.",
+      "bodyLevelZero": "Više ne možete primati sredstva na ovaj probni račun. Blink zatvara probne račune i ovaj će račun biti deaktiviran do kraja dana {date}.\n\nMigrirajte sada na račun bez skrbništva.",
       "migrateCta": "Migriraj sada"
     },
     "reminderBulletin": {
       "title": "Važno",
       "body": "Prijeđite na račun bez skrbništva putem vođene migracije ili podignite sredstva prije {date}. Primanje prestaje {receiveStopsDate}.",
+      "bodySingleDate": "Prijeđite na račun bez skrbništva putem vođene migracije ili podignite sredstva prije {date} — sve se prenosi u nekoliko dodira.",
+      "bodyLevelZero": "Prijeđite na račun bez skrbništva putem vođene migracije ili podignite sredstva prije {date}.",
       "bodyReceiveDisabled": "Primanje je prestalo. Prijeđite na račun bez skrbništva putem vođene migracije ili podignite sredstva prije {date}.",
       "migrateCta": "Migriraj"
     },
     "offboardBulletin": {
       "title": "Važno",
-      "body": "Vaš račun registriran je u regiji u kojoj ne možemo nuditi račune. Podignite svoja sredstva prije 31. kolovoza. Primanje prestaje 10. kolovoza."
+      "bodyTwoDates": "Blink ne može nuditi skrbničke račune u vašoj regiji. Podignite svoja sredstva prije {date} — bez ikakvih naknada Blinka. Primanje prestaje {receiveStopsDate}. Ako smatrate da je vaš račun pogođen greškom, svoje trenutačno prebivalište možete potvrditi u aplikaciji.",
+      "bodySingleDate": "Blink ne može nuditi skrbničke račune u vašoj regiji. Podignite svoja sredstva prije {date} — bez ikakvih naknada Blinka. Ako smatrate da je vaš račun pogođen greškom, svoje trenutačno prebivalište možete potvrditi u aplikaciji.",
+      "bodyReceiveOff": "Blink ne može nuditi skrbničke račune u vašoj regiji. Podignite svoja sredstva prije {date} — bez ikakvih naknada Blinka. Primanje je isključeno. Ako smatrate da je vaš račun pogođen greškom, svoje trenutačno prebivalište možete potvrditi u aplikaciji."
     },
     "dollarBalanceModal": {
       "title": "Ne možemo migrirati vaš dolarski saldo",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Nešto je pošlo po zlu pri nastavku migracije. Molimo započnite je ponovno.",
     "migrationRequiredBody": "Vrijeme je da migrirate svoj skrbnički račun na račun bez skrbništva.",
     "migrationRequiredForcedBody": "Vrijeme je da migrirate svoj skrbnički račun na račun bez skrbništva. To je obavezno iz regulatornih razloga.\n\nBez brige, non-custodial će ti dugoročno biti bolji.",
+    "migrationRequiredForcedBodyLevelZero": "Blink zatvara probne račune. Prenesite svoj saldo na račun bez skrbništva. Potrebno je samo nekoliko dodira.",
     "migrationGateTitle": "Račun nije dostupan",
     "migrationGateBody": "Iz regulatornih razloga ne možemo pružati custodial račune u tvojoj regiji. Prenesi svoja sredstva na non-custodial račun uz Blink slijedeći sljedeće korake ili nas kontaktiraj na <link>{email}</link>",
+    "migrationGateBodyLevelZero": "Probni računi sada su zatvoreni. Vaš saldo je siguran. Prenesite ga na račun bez skrbništva slijedeći sljedeće korake, besplatno i bez vremenskog ograničenja, ili nas kontaktirajte na <link>{email}</link>",
     "bitcoinBalance": "Stanje Bitcoina",
     "dollarBalance": "Stanje u dolarima",
     "moveToNonCustodial": "Prebaci na ne-skrbnički",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Čitanje iz međuspremnika nije uspjelo. Unesite svoju sigurnosnu frazu ručno.",
     "enterWord": "Riječ",
     "invalidMnemonic": "Neispravna pričuvna fraza. Provjerite je li redoslijed riječi točan.",
+    "invalidPhrase": "Neispravna pričuvna fraza. Provjerite je li redoslijed riječi točan. Ako se problem nastavi, kontaktirajte <link>podršku</link>.",
+    "invalidWord": "Neispravna riječ, provjerite pravopis",
     "restoring": "Obnavljanje vašeg novčanika...",
     "restoreSuccess": "Novčanik uspješno obnovljen",
     "restoreFailed": "Obnova novčanika nije uspjela. Pokušajte ponovo.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Iznos je ispod minimuma potrebnog za ovo plaćanje. Pokušajte s većim iznosom.",
     "networkError": "Problem s mrežnom vezom. Provjerite vezu i pokušajte ponovno.",
     "invalidInput": "Detalji plaćanja izgledaju nevažeći. Molimo provjerite i pokušajte ponovno.",
-    "generic": "Plaćanje nije moglo biti dovršeno. Pokušajte ponovno za trenutak ili upotrijebite manji iznos."
+    "generic": "Plaćanje nije moglo biti dovršeno. Pokušajte ponovno za trenutak ili upotrijebite manji iznos.",
+    "outcomeUnknown": "Ovo plaćanje je možda već izvršeno. Provjerite povijest transakcija prije ponovnog slanja.",
+    "earlierConversionPending": "Vaša prethodna konverzija još se potvrđuje. Pokušajte ponovno za nekoliko minuta.",
+    "earlierPaymentFound": "Vaše prethodno plaćanje na ovo odredište već je izvršeno, na drugi iznos. Provjerite ga prije ponovnog slanja.",
+    "earlierConversionFound": "Vaša prethodna konverzija već je izvršena, na drugi iznos. Provjerite je u povijesti transakcija prije ponovne konverzije.",
+    "convertedMeanwhile": "Upravo je izvršena konverzija približno ovog iznosa. Provjerite stanje prije nego što ponovno potvrdite ovu."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Ovaj račun je stvoren na mreži {network}. Prebacite se na {network} kako biste ga koristili."

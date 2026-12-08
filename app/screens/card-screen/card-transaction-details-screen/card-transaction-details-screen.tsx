@@ -11,10 +11,19 @@ import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { CardTransactionDetailsFragment } from "@app/graphql/generated"
+import { useCardData } from "@app/hooks/use-card-data"
+import { CardTransactionDetailsFragment, TransactionStatus } from "@app/graphql/generated"
+import { toBtcMoneyAmount } from "@app/types/amounts"
+import { getCountryLabel } from "@app/utils/address-metadata"
+import { toMajorUnit } from "@app/utils/helper"
 import { toastShow } from "@app/utils/toast"
 import { fonts } from "@app/rne-theme/fonts"
 
+import {
+  formatDeclineReason,
+  formatPaymentMethod,
+  merchantIcon,
+} from "../utils/card-display"
 import { useCardTransaction } from "./hooks/use-card-transaction"
 
 // Temporary constant used as a placeholder for fields not yet available in Phase 2/3.
@@ -33,13 +42,14 @@ export const CardTransactionDetailsScreen: React.FC = () => {
   } = useTheme()
   const { LL, locale } = useI18nContext()
   const { feedbackEmailAddress } = useRemoteConfig()
-  const { formatCurrency } = useDisplayCurrency()
+  const { formatCurrency, formatMoneyAmount } = useDisplayCurrency()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const route = useRoute<CardTransactionDetailsScreenRouteProp>()
 
-  const { transactionId } = route.params
+  const { transactionId, cardId } = route.params
 
   const { transaction } = useCardTransaction(transactionId)
+  const { cards } = useCardData()
   const hasNavigatedBack = useRef(false)
 
   const timeFormatter = useMemo(
@@ -69,12 +79,59 @@ export const CardTransactionDetailsScreen: React.FC = () => {
     return null
   }
 
+  /** blink-card sends the amount in cents. */
   const formattedAmount = formatCurrency({
-    amountInMajorUnits: transaction.amount,
+    amountInMajorUnits: toMajorUnit(transaction.amount),
     currency: transaction.currency,
   })
 
   const formattedTime = timeFormatter.format(new Date(transaction.createdAt))
+
+  /** The transaction names the card that paid by its last four. One that predates that
+   *  falls back to the card whose list it was opened from. */
+  const cardUsedLastFour =
+    transaction.cardLastFour ?? cards?.find(({ id }) => id === cardId)?.lastFour
+  const cardUsedLabel = cardUsedLastFour
+    ? LL.CardFlow.TransactionDetails.cardUsedValue({ lastFour: cardUsedLastFour })
+    : UNAVAILABLE
+  /** The enriched category is stored as the card network sends it, so an empty one falls
+   *  back as a missing one does. */
+  const category =
+    transaction.enrichedMerchantCategory || transaction.merchantCategory || UNAVAILABLE
+  const merchantCountry = transaction.merchantCountry
+    ? getCountryLabel(transaction.merchantCountry)
+    : undefined
+  const location =
+    [transaction.merchantCity, merchantCountry].filter(Boolean).join(", ") || UNAVAILABLE
+  const mccCode = transaction.merchantCategoryCode ?? UNAVAILABLE
+  const paymentMethod = transaction.paymentMethod
+    ? formatPaymentMethod(
+        transaction.paymentMethod,
+        LL.CardFlow.TransactionDetails.PaymentMethods,
+      )
+    : UNAVAILABLE
+  const isDeclined = transaction.status === TransactionStatus.Declined
+  const declineReasonItems = isDeclined
+    ? [
+        {
+          label: LL.CardFlow.TransactionDetails.declineReason(),
+          value: formatDeclineReason(
+            transaction.declineReason,
+            LL.CardFlow.TransactionDetails.DeclineReasons,
+          ),
+        },
+      ]
+    : []
+  /** blink-card sends the rate in dollars per bitcoin, and no rate without sats. */
+  const { btcRate, satsAmount } = transaction
+  const isRateKnown = typeof btcRate === "number"
+  const isSatsAmountKnown = typeof satsAmount === "number"
+  const bitcoinRate = isRateKnown
+    ? formatCurrency({ amountInMajorUnits: btcRate, currency: "USD" })
+    : UNAVAILABLE
+  const bitcoinSpent = isSatsAmountKnown
+    ? formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(satsAmount) })
+    : UNAVAILABLE
 
   const supportTeam = LL.CardFlow.TransactionDetails.supportTeam()
   const helpText = LL.CardFlow.TransactionDetails.transactionHelpDescription({
@@ -104,12 +161,13 @@ export const CardTransactionDetailsScreen: React.FC = () => {
             },
             {
               label: LL.CardFlow.TransactionDetails.cardUsed(),
-              value: UNAVAILABLE,
+              value: cardUsedLabel,
             },
             {
               label: LL.CardFlow.TransactionDetails.paymentMethod(),
-              value: UNAVAILABLE,
+              value: paymentMethod,
             },
+            ...declineReasonItems,
           ]}
         />
 
@@ -122,15 +180,15 @@ export const CardTransactionDetailsScreen: React.FC = () => {
             },
             {
               label: LL.CardFlow.TransactionDetails.category(),
-              value: UNAVAILABLE,
+              value: category,
             },
             {
               label: LL.CardFlow.TransactionDetails.location(),
-              value: UNAVAILABLE,
+              value: location,
             },
             {
               label: LL.CardFlow.TransactionDetails.mccCode(),
-              value: UNAVAILABLE,
+              value: mccCode,
             },
           ]}
         />
@@ -140,11 +198,11 @@ export const CardTransactionDetailsScreen: React.FC = () => {
           items={[
             {
               label: LL.CardFlow.TransactionDetails.bitcoinRate(),
-              value: UNAVAILABLE,
+              value: bitcoinRate,
             },
             {
               label: LL.CardFlow.TransactionDetails.bitcoinSpent(),
-              value: UNAVAILABLE,
+              value: bitcoinSpent,
             },
             {
               label: LL.CardFlow.TransactionDetails.conversionFee(),
@@ -202,7 +260,11 @@ const TransactionHero: React.FC<TransactionHeroProps> = ({
   return (
     <View style={styles.heroContainer}>
       <View style={styles.iconContainer}>
-        <GaloyIcon name="storefront" size={34} color={colors.accent} />
+        <GaloyIcon
+          name={merchantIcon(transaction.merchantCategoryCode)}
+          size={34}
+          color={colors.accent}
+        />
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.amount}>{formattedAmount}</Text>

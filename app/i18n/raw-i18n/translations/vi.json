@@ -2354,15 +2354,57 @@
     "title": "Xác nhận thanh toán",
     "totalLabel": "Tổng cộng:",
     "totalExceed": "Tổng vượt quá số dư của bạn là {balance: string}",
+    "feeExceedsAmount": "Phí mạng lưới cao hơn số tiền bạn đang gửi",
     "maxFeeSelected": "Đây là mức phí tối đa bạn sẽ phải trả cho giao dịch này. Nó có thể sẽ ít hơn sau khi thanh toán được thực hiện.",
     "invoiceAlreadyPaid": "Hóa đơn này đã được thanh toán",
     "somethingWentWrong": "Đã xảy ra sự cố",
+    "priceUpdated": "Giá đã thay đổi nên số tiền đã được cập nhật. Hãy kiểm tra trước khi gửi.",
+    "priceMovedTitle": "Giá đã thay đổi",
+    "priceMovedBody": "Giá đã thay đổi nên chưa có gì được gửi. Hãy kiểm tra số tiền mới và trượt lại.",
+    "priceMovedAction": "Kiểm tra số tiền mới",
+    "unpaidConversionTitle": "Thanh toán không thành công",
+    "unpaidConversionBody": "Chưa có gì được gửi. Đô la của bạn giờ là bitcoin trong ví Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Chưa có gì được gửi. Đô la của bạn đang được đổi lại, trừ vài xu.",
+    "convertToDollars": "Đổi sang đô la",
+    "balanceUpdated": "Số tiền đã thay đổi sau khi tính lại phí.",
+    "feeUpdated": "Phí đã thay đổi nên số tiền đã được cập nhật.",
+    "sendAllKeepsMoving": "Số dư của bạn liên tục thay đổi nên chưa có gì được gửi. Hãy thử lại sau giây lát.",
+    "sendAllFeeChanged": "Phí đã thay đổi nên chưa có gì được gửi. Hãy thử lại sau giây lát.",
+    "sendAllUnavailable": "Hiện không thể gửi toàn bộ số dư. Hãy nhập số tiền thay thế.",
+    "sendAllAddressCantReceive": "Địa chỉ này không thể nhận toàn bộ số dư của bạn. Hãy nhập số tiền nhỏ hơn.",
+    "sendAllAddressMaximum": "Địa chỉ này không thể nhận toàn bộ số dư của bạn. Địa chỉ này chỉ nhận tối đa {maxAmount: string}.",
+    "sendAllBelowMinimum": "Sau khi trừ phí, số tiền còn lại để gửi thấp hơn mức tối thiểu {minAmount: string} của địa chỉ này.",
+    "sendAllBalanceTooLow": "Số dư của bạn quá thấp để trả phí.",
     "paymentAlreadyAttempted": "Thanh toán đã được thử.\n\nNếu bạn muốn gửi lại khoản thanh toán này, hãy bắt đầu lại từ đầu.",
-    "slideToConfirm": "Vuốt để Xác nhận",
+    "paymentMayStillLand": "Vui lòng đợi một chút, giao dịch có thể sẽ sớm hoàn tất. Tiền của bạn sẽ đến nơi an toàn hoặc vẫn ở lại với bạn.",
     "slideConfirming": "Đang xác nhận...",
+    "slideToSend": "Vuốt để Gửi",
+    "calculatingFee": "Đang tính phí…",
+    "sendProgress": {
+      "reviewing": "Đang xem xét",
+      "signing": "Đang ký",
+      "findingRoute": "Đang tìm đường",
+      "broadcasting": "Đang phát",
+      "checkingDelivery": "Đang kiểm tra giao nhận",
+      "almostThere": "Sắp xong",
+      "anyTimeNow": "Sắp rồi",
+      "hangTight": "Chờ chút nhé",
+      "stillOnItsWay": "Vẫn đang trên đường"
+    },
     "copiedDestination": "Đã sao chép địa chỉ đích vào bộ nhớ tạm",
-    "lightningRecommended": "Phí cao! Chúng tôi khuyên bạn nên dùng Lightning.",
-    "usdRemainderSweep": "Số dư còn lại {remaining: string} ({remainingSats: string}) sẽ được chuyển đổi thành Bitcoin. Tối thiểu USD: {minimum: string}."
+    "lightningRecommended": "Phí cao. Chúng tôi khuyên bạn nên dùng Lightning.",
+    "sending": "Đang gửi",
+    "sent": "Đã gửi",
+    "receipt": "Biên nhận",
+    "sentAnnouncement": "Đã gửi, {amount: string}",
+    "fromBalance": "Từ số dư",
+    "details": "Chi tiết",
+    "changeAmount": "Đổi số tiền",
+    "tryAgain": "Thử lại",
+    "home": "Nhà",
+    "dustSweepSheetTitle": "Trước khi gửi",
+    "usdRemainderSweep": "Số dư còn lại {remaining: string} ({remainingSats: string}) sẽ được chuyển đổi thành Bitcoin. Tối thiểu USD: {minimum: string}.",
+    "sendAnyway": "Tôi đã kiểm tra lịch sử, vẫn gửi"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "Tên người dùng {bankName: string} hiện là địa chỉ {bankName: string}.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Địa chỉ nhiều khả năng vẫn đúng. Hãy thử lại sau giây lát, hoặc xin người nhận hóa đơn LN hay địa chỉ BTC.",
     "selfPaymentError": "{lnAddress: string} là địa chỉ {bankName: string} của bạn.",
     "selfPaymentAdvice": "Nếu bạn muốn gửi tiền đến một tài khoản khác mà bạn sở hữu, bạn có thể sử dụng hóa đơn, địa chỉ LN hoặc BTC để thay thế.",
+    "ownOnchainAddress": "Đây là địa chỉ ví của chính bạn. Bạn không thể gửi thanh toán on-chain cho chính mình.",
     "lnAddressError": "Chúng tôi không thể truy cập địa chỉ Lightning này. Nếu bạn chắc chắn rằng nó tồn tại, bạn có thể thử lại sau.",
     "lnurlServiceError": "Chúng tôi không thể xử lý mã này. Mã có thể đã hết hạn hoặc dịch vụ tạm thời không khả dụng.",
     "lnAddressAdvice": "Đảm bảo viết đúng chính tả hoặc yêu cầu người nhận cung cấp hóa đơn hoặc địa chỉ BTC.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Giao dịch sẽ được gửi vào mempool",
     "amount": "Số tiền",
-    "amountExceed": "Số tiền vượt quá số dư {balance: string} của bạn",
+    "addAmount": "Thêm số tiền",
+    "slideToSelectAmount": "Vuốt để chọn số tiền",
+    "lowFunds": "Không đủ số dư",
+    "amountExceed": "Vượt quá số dư khả dụng",
     "amountExceedsLimit": "Amount exceeds your remaining daily limit of {limit: string}",
+    "amountExceedsLimitUpgrade": "Số tiền vượt quá hạn mức hằng ngày còn lại của bạn là {limit: string}. Để tăng hạn mức, hãy <link>Nâng cấp</link>",
+    "amountExceedsLimitSupport": "Số tiền vượt quá hạn mức hằng ngày còn lại của bạn là {limit: string}. Để tăng hạn mức, hãy <link>Liên hệ hỗ trợ</link>",
+    "exceedsDailyLimit": "Vượt quá hạn mức hằng ngày của bạn",
+    "amountMaximum": "Tối đa {maxAmount: string}",
+    "amountMinimum": "Tối thiểu {minAmount: string}",
+    "errorLineHint": "Hiển thị chi tiết",
+    "limitsUnavailable": "Chúng tôi không thể kiểm tra hạn mức hằng ngày của bạn. Hãy thử lại sau giây lát.",
+    "problemSheetTitle": "Một vấn đề nhỏ",
+    "changeDestination": "Đổi điểm đến",
+    "recipientUnreachableTitle": "Không thể kết nối với người nhận",
+    "recipientWrongAmountTitle": "Người nhận đã ghi sai số tiền",
     "upgradeAccountToIncreaseLimit": "Upgrade your account to increase your limit",
     "amountIsRequired": "Số tiền là bắt buộc",
     "cost": "Chi phí",
@@ -2425,13 +2482,15 @@
     "title": "Gửi Bitcoin",
     "failedToFetchLnurlInvoice": "Không lấy được hóa đơn lnurl",
     "lnurlInvoiceIncorrectAmount": "Máy chủ LNURL phản hồi với một hóa đơn có số tiền không chính xác.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Cảnh báo phí cao!",
-      "content": "Phí của bạn lớn hơn 50% so với số tiền gửi. Bạn có chắc muốn tiếp tục không?\n\nĐể giảm phí, hãy yêu cầu người nhận chấp nhận giao dịch qua Lightning",
-      "confirmButton": "Tôi chắc chắn 100%"
+      "body": "Phí của bạn cao hơn 25% số tiền bạn gửi. Bạn có chắc muốn tiếp tục không?",
+      "cancelPayment": "Hủy thanh toán",
+      "acceptFee": "Chấp nhận phí"
     },
     "copiedDestination": "Đã sao chép địa chỉ đích vào bộ nhớ tạm",
-    "pendingPayment": "Khoản thanh toán đã được gửi nhưng chưa được xác nhận.\n\nCó thể khoản thanh toán sẽ không được xác nhận, trong trường hợp đó tiền sẽ được trả lại tài khoản của bạn.",
+    "pendingTitle": "Giao dịch đang chờ",
+    "pendingBody": "Vui lòng đợi một chút, giao dịch sẽ sớm hoàn tất.",
     "copySuccessMessage": "Sao chép tin nhắn thành công vào bộ nhớ tạm",
     "openSuccessUrl": "Mở URL thành công trong trình duyệt",
     "copySecretMessage": "Sao chép tin nhắn bí mật vào bộ nhớ tạm",
@@ -2453,10 +2512,11 @@
     "slow": "Tiết kiệm",
     "recommended": "Đề xuất",
     "walletOffline": "Ví của bạn đang ngoại tuyến. Vui lòng kiểm tra kết nối và thử lại.",
-    "sdkInsufficientFunds": "Không đủ số dư cho giao dịch này.",
-    "sdkAmountTooLow": "Số tiền quá thấp cho giao dịch on-chain.",
+    "sdkInsufficientFunds": "Không đủ số dư",
+    "sdkAmountTooLow": "Quá thấp cho on-chain",
     "sdkNetworkError": "Lỗi mạng. Vui lòng kiểm tra kết nối và thử lại.",
-    "sdkGenericError": "Không thể ước tính phí. Vui lòng thử số tiền khác."
+    "sdkGenericError": "Không thể ước tính phí. Vui lòng thử số tiền khác.",
+    "onchainSelfPayment": "Đây là địa chỉ ví của chính bạn. Bạn không thể gửi thanh toán on-chain cho chính mình."
   },
   "SettingsScreen": {
     "createAddress": "Tạo địa chỉ Lightning",
@@ -2536,7 +2596,23 @@
         "title": "Biến động giá",
         "description": "Thông báo về giá Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Màn hình nhận thanh toán",
+    "incomingTransactionSplash": "Hiển thị màn hình",
+    "splashMinimum": "Số tiền tối thiểu (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Bạn đã nhận",
+    "pendingOnchain": "Đang chờ trên chuỗi",
+    "note": "Ghi chú",
+    "dontShowAgain": "Đừng hiện lại nữa",
+    "details": "Chi tiết",
+    "announcement": "Bạn đã nhận {amount}",
+    "tapToShow": "Chạm để hiện",
+    "announcementHidden": "Đã nhận thanh toán",
+    "announcementPending": "Đang chờ trên chuỗi, {amount}",
+    "toastOn": "Đã bật màn hình nhận thanh toán",
+    "toastOff": "Đã tắt màn hình nhận thanh toán"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Tài khoản của bạn có hơn $5",
@@ -2758,6 +2834,7 @@
     "title": "Set {bankName: string} address",
     "mainTitle": "Chọn Địa chỉ Lightning",
     "setLightningAddress": "Đặt địa chỉ Lightning",
+    "addressSet": "Đã đặt địa chỉ Lightning",
     "Errors": {
       "tooShort": "Address must be at least 3 characters long",
       "tooLong": "Address must be at most 50 characters long",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "To confirm your email address, enter the code we just sent you on {email: string}",
+    "emailVerified": "Đã xác minh email",
     "success": "Email {email: string} confirmed successfully"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "Ghi chú",
     "notification": "Thông báo",
     "ok": "OK",
+    "okay": "Được rồi",
     "or": "or",
     "openWallet": "Mở ví",
     "onchain": "Trên chuỗi",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Set amount"
   },
+  "Accessibility": {
+    "deleteKey": "Xóa",
+    "swapCurrencyHint": "Chuyển đơn vị tiền tệ bạn dùng để nhập số tiền",
+    "switchToWallet": "Chuyển sang {wallet: string}",
+    "copy": "Sao chép",
+    "balanceHidden": "Số dư đang ẩn",
+    "revealBalanceHint": "Hiển thị số dư của bạn trên màn hình này"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "I need to update my app to the latest version. I'm using the {os: string} app with version {version: string}.",
     "versionNotSupported": "This mobile version is no longer supported",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Chưa có giao dịch",
       "addFunds": "Nạp tiền",
       "transactionsTitle": "Giao dịch",
-      "title": "Thẻ Visa",
+      "title": "Thẻ Blink",
       "noCardAvailable": "Không có thẻ nào khả dụng",
       "cardNotUsable": "Thẻ này hiện không khả dụng để sử dụng",
       "cardUpdateError": "Không thể cập nhật trạng thái thẻ"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Biểu phí Thẻ Blink",
-      "effectiveDate": "Có hiệu lực từ ngày 1 tháng 7 năm 2026",
+      "effectiveDate": "Có hiệu lực từ {date}",
       "sections": {
         "cardFees": "Phí thẻ",
         "transactionFees": "Phí giao dịch",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Phí thường niên",
-          "subtitle": "Được miễn trong năm đầu tiên kể từ ngày phát hành Thẻ",
-          "value": "{amount: string} / năm"
+          "subtitle": "Thẻ Blink không có phí thường niên"
         },
         "cardReplacement": {
           "title": "Thay thế thẻ"
@@ -3283,13 +3369,9 @@
           "title": "Phí giao dịch nước ngoài",
           "subtitle": "Áp dụng cho mỗi giao dịch bằng loại tiền tệ khác đô la Mỹ"
         },
-        "maximumOverdraft": {
-          "title": "Thấu chi tối đa",
-          "subtitle": "Phải được hoàn trả trong vòng 7 ngày"
-        },
-        "lateRepaymentFee": {
-          "title": "Phí hoàn trả trễ hạn",
-          "subtitle": "Được tính nếu khoản thấu chi không được hoàn trả trong vòng 7 ngày"
+        "noOverdraft": {
+          "title": "Không cho phép thấu chi",
+          "value": "Không áp dụng"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Khi một giao dịch yêu cầu chuyển đổi BTC sang USD, việc chuyển đổi được thực hiện theo tỷ giá hối đoái hiện hành, có thể bao gồm khoản chênh lệch phản ánh chi phí chuyển đổi."
       },
       "feesUpdateNotice": {
-        "text": "Phí có thể được cập nhật theo thời gian. Blink sẽ thông báo trước ít nhất 30 ngày trước khi bất kỳ thay đổi phí nào có hiệu lực, theo",
+        "text": "Phí thành viên Blink Orange, nếu có, thuộc về Blink và không nằm trong biểu phí này. Phí thẻ có thể được cập nhật theo thời gian với thông báo trước ít nhất 30 ngày, theo",
         "linkText": "Thỏa thuận Chủ thẻ"
       },
       "creditModeNotice": "Chế độ Tín dụng hiện không hoạt động. Nếu Chế độ Tín dụng được kích hoạt, lãi suất, phí và các công bố về quyền lập hóa đơn hiện hành sẽ được cung cấp trước khi kích hoạt.",
       "additionalDetails": {
         "title": "Chi tiết phí bổ sung",
-        "overdraft": {
-          "label": "Thấu chi",
-          "text": ". Trong một số trường hợp nhất định, một giao dịch có thể được chấp thuận khiến Số dư Thẻ của bạn giảm xuống dưới 0. Thấu chi tối đa là {maxOverdraft: string}. Bạn phải hoàn trả khoản thấu chi trong vòng 7 ngày bằng cách chuyển thêm tiền vào Số dư Thẻ của bạn."
-        },
         "foreignCurrency": {
           "label": "Ngoại tệ",
           "text": ". Nếu bạn thực hiện giao dịch bằng ngoại tệ, mạng lưới thẻ sẽ chuyển đổi sang USD bằng quy trình chuyển đổi riêng của mình. Tỷ giá vào ngày xử lý có thể khác với ngày giao dịch."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Điều khoản và điều kiện thẻ",
       "privacyPolicy": "Chính sách bảo mật thẻ",
       "closeCardAccount": "Đóng tài khoản thẻ",
-      "closeCardAccountDescription": "Đóng vĩnh viễn thẻ Visa của bạn",
+      "closeCardAccountDescription": "Đóng vĩnh viễn thẻ Blink của bạn",
       "addToAppleWallet": "Them vao Apple Wallet",
       "notificationToggleError": "Không thể cập nhật cài đặt thông báo",
-      "closeCardWarning": "Hành động này là vĩnh viễn. Thẻ Visa của bạn sẽ bị hủy và không thể kích hoạt lại.",
+      "closeCardWarning": "Hành động này là vĩnh viễn. Thẻ Blink của bạn sẽ bị hủy và không thể kích hoạt lại.",
       "closeCardTypeClose": "Vui lòng nhập \"{close}\" để xác nhận",
       "closeCardClose": "đóng",
       "closeCardFinalConfirmTitle": "Xác Nhận Cuối Cùng",
       "closeCardFinalConfirmMessage": "Bạn có chắc chắn muốn đóng tài khoản thẻ không? Không thể hoàn tác hành động này.",
       "closeCardPendingTransactions": "Bạn có giao dịch đang chờ xử lý. Vui lòng đợi cho đến khi chúng được xử lý trước khi đóng thẻ.",
-      "closeCardBalanceWarning": "Thẻ của bạn có số dư {balance}. Vui lòng rút tiền trước khi đóng. Bạn vẫn muốn tiếp tục?",
+      "closeCardBalanceWarning": "Thẻ của bạn có số dư {balance}. Vui lòng rút tiền trước khi đóng.",
+      "closeCardBalanceUnknown": "Chúng tôi không thể kiểm tra số dư thẻ của bạn. Vui lòng thử lại sau giây lát.",
       "closeCardSuccessTitle": "Tài Khoản Thẻ Đã Đóng",
-      "closeCardSuccessSubtitle": "Thẻ Visa của bạn đã bị đóng vĩnh viễn.",
+      "closeCardSuccessSubtitle": "Thẻ Blink của bạn đã bị đóng vĩnh viễn.",
       "closeCardSuccessButton": "Quay Về Trang Chủ",
       "closeCardError": "Không thể đóng tài khoản thẻ. Vui lòng liên hệ hỗ trợ."
     },
@@ -3399,7 +3478,25 @@
       "time": "Thời gian",
       "transactionId": "ID",
       "cardUsed": "Thẻ sử dụng",
+      "cardUsedValue": "Thẻ Blink •••• {lastFour}",
       "paymentMethod": "Phương thức thanh toán",
+      "PaymentMethods": {
+        "contactless": "Không tiếp xúc",
+        "chip": "Chip",
+        "swipe": "Quẹt thẻ",
+        "online": "Trực tuyến",
+        "other": "Khác"
+      },
+      "declineReason": "Lý do bị từ chối",
+      "DeclineReasons": {
+        "insufficientFunds": "Không đủ số dư",
+        "limitExceeded": "Đã đạt hạn mức thẻ",
+        "incorrectPin": "Mã PIN không đúng",
+        "cardExpired": "Thẻ đã hết hạn",
+        "cardLocked": "Thẻ đã bị đóng băng",
+        "suspectedFraud": "Nghi ngờ gian lận",
+        "other": "Bị mạng lưới thẻ từ chối"
+      },
       "merchantInformation": "Thông tin đơn vị",
       "merchant": "Đơn vị",
       "category": "Danh mục",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Thông tin cá nhân",
-      "blinkVisaCardholder": "Chủ thẻ Blink Visa",
+      "blinkCardholder": "Chủ thẻ Blink",
       "kycVerifiedInformation": "Thông tin KYC đã xác minh",
       "kycVerifiedDescription": "Tên, ngày sinh và địa chỉ của bạn đã được xác minh qua quy trình KYC của chúng tôi. Bạn có thể thay đổi thông tin bằng cách làm lại quy trình KYC. Chúng tôi không đảm bảo phê duyệt.",
       "changeKycInformation": "Thay đổi thông tin KYC",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Them vao vi di dong",
       "addYourCard": "Them the cua ban",
-      "addYourCardDescription": "Them the Blink Visa vao vi di dong de thanh toan nhanh chong va an toan",
-      "addTo": "Them vao",
-      "Benefits": {
-        "title": "Loi ich cua vi di dong",
-        "contactless": "Thanh toan khong tiep xuc tai hang trieu dia diem",
-        "security": "Bao mat nang cao voi xac thuc sinh trac hoc",
-        "noPhysicalCard": "Khong can mang theo the vat ly",
-        "worksLocked": "Hoat dong ngay ca khi dien thoai bi khoa"
-      }
+      "addYourCardDescription": "Thêm thẻ Blink vào ví di động để thanh toán nhanh chóng và an toàn",
+      "addTo": "Them vao"
     },
     "CardStatus": {
-      "title": "Thẻ Visa",
+      "title": "Thẻ Blink",
       "CardApproved": {
         "title": "Chúc mừng!",
-        "subtitle": "Thẻ Blink Visa của bạn đã được kích hoạt.",
+        "subtitle": "Thẻ Blink của bạn đã được kích hoạt.",
         "buttonLabel": "Đặt thẻ vật lý",
         "buttonLabelDashboard": "Bảng điều khiển"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Vui lòng đảm bảo địa chỉ của bạn chính xác và đầy đủ.",
       "noPOBoxes": "Thẻ không thể giao đến hộp thư bưu điện",
       "signatureRequired": "Có thể yêu cầu chữ ký khi nhận hàng",
-      "supportedRegions": "Địa chỉ phải nằm trong vùng giao hàng được hỗ trợ"
+      "supportedRegions": "Địa chỉ phải nằm trong vùng giao hàng được hỗ trợ",
+      "useKycAddress": "Dùng địa chỉ KYC làm địa chỉ giao hàng",
+      "kycAddress": "Địa chỉ KYC",
+      "PrivacyTip": {
+        "title": "Mẹo về quyền riêng tư",
+        "description": "Thẻ sẽ được gửi đến địa chỉ này trong một phong bì kín đáo. Để tăng quyền riêng tư, bạn có thể gửi đến một địa chỉ khác nhà bạn."
+      }
+    },
+    "Delivery": {
+      "courier": "Giao hàng qua đơn vị chuyển phát",
+      "snailMail": "Giao hàng qua bưu điện thường",
+      "snailMailUnavailable": "Quá thiếu tin cậy để hỗ trợ",
+      "businessDays": "{day1}-{day2} ngày làm việc",
+      "free": "MIỄN PHÍ"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Chọn tốc độ giao hàng",
-        "subtitle": "Chọn tốc độ bạn muốn nhận thẻ mới",
-        "standardDelivery": "Giao hàng tiêu chuẩn",
-        "expressDelivery": "Giao hàng nhanh",
-        "businessDays": "{day1}-{day2} ngày làm việc",
-        "free": "MIỄN PHÍ",
-        "shippingAddress": "Địa chỉ giao hàng",
-        "useRegisteredAddress": "Sử dụng địa chỉ đã đăng ký làm địa chỉ giao hàng",
-        "chooseDeliverySpeed": "Chọn tốc độ giao hàng"
+        "subtitle": "Chọn tốc độ bạn muốn nhận thẻ mới"
       },
       "Confirm": {
         "title": "Xem lại yêu cầu của bạn",
@@ -3577,24 +3673,15 @@
         "delivery": "Giao hàng",
         "submitRequest": "Gửi yêu cầu",
         "importantInformation": "Thông tin quan trọng",
+        "samePin": "Thẻ mới của bạn sẽ có cùng mã PIN",
         "issueType": "Lý do",
         "deliveryTime": "Thời gian giao hàng",
-        "shippingCost": "Phí giao hàng",
-        "DamagedInfo": {
-          "bullet1": "Thẻ hiện tại của bạn sẽ vẫn hoạt động cho đến khi thẻ mới đến",
-          "bullet2": "Thẻ mới của bạn sẽ có số thẻ mới",
-          "bullet3": "Hủy thẻ bị hỏng của bạn khi thẻ mới đến"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Thẻ của bạn đã được khóa để bảo vệ bạn",
-          "bullet2": "Thẻ mới của bạn sẽ có số thẻ mới",
-          "bullet3": "Thẻ cũ của bạn sẽ bị hủy vĩnh viễn"
-        }
+        "shippingCost": "Phí giao hàng"
       },
       "Status": {
         "title": "Thẻ mới của bạn đang trên đường đến!",
         "subtitle": "Đơn đặt hàng giao thẻ Blink của bạn đã được gửi.",
-        "buttonLabel": "Bảng điều khiển"
+        "buttonLabel": "Quay lại bảng điều khiển"
       },
       "title": "Thay thẻ",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Đặt thẻ vật lý của bạn",
-        "subtitle": "Nhận thẻ Blink Visa được giao đến địa chỉ của bạn.",
-        "registeredAddress": "Địa chỉ đã đăng ký",
-        "useRegisteredAddress": "Dùng địa chỉ đã đăng ký làm địa chỉ giao hàng",
-        "delivery": "Giao hàng",
-        "standardDelivery": "Giao hàng tiêu chuẩn",
-        "expressDelivery": "Giao hàng nhanh",
-        "businessDays": "{day1}-{day2} ngày làm việc",
-        "free": "MIỄN PHÍ",
-        "deliveryInformation": "Thông tin giao hàng",
-        "bullet1": "Bạn sẽ nhận thông tin theo dõi qua email",
-        "bullet2": "Có thể cần chữ ký khi giao hàng",
-        "bullet3": "Thẻ sẽ được gửi trong bao bì kín đáo",
-        "bullet4": "Kích hoạt thẻ khi nhận được",
-        "cardFeatures": "Tính năng của thẻ",
-        "feature1": "Công nghệ thanh toán không tiếp xúc",
-        "feature2": "Chip EMV tăng cường bảo mật",
-        "feature3": "Dải từ để chấp nhận rộng rãi",
-        "feature4": "Tên của bạn được dập nổi trên thẻ",
-        "important": "Quan trọng"
+        "delivery": "Giao hàng"
       },
       "Confirm": {
         "title": "Xác nhận đơn hàng",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Thời gian giao hàng",
         "shippingCost": "Phí giao hàng",
         "shippingAddress": "Địa chỉ giao hàng",
-        "placeOrder": "Đặt hàng",
-        "important": "Quan trọng",
-        "bullet1": "Thẻ ảo của bạn sẽ vẫn hoạt động trong khi chờ thẻ vật lý",
-        "bullet2": "Bạn cần kích hoạt thẻ vật lý khi nhận được",
-        "bullet3": "Cả hai thẻ sẽ có cùng số thẻ và thông tin",
-        "bullet4": "Không thể thay đổi địa chỉ giao hàng sau khi đặt hàng"
+        "placeOrder": "Đặt hàng"
       },
       "errors": {
         "createFailed": "Không thể đặt thẻ vật lý của bạn. Vui lòng thử lại."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Xác minh",
       "CardSubscription": {
         "subscribeTitle": "Đăng ký",
-        "paymentTitle": "Thanh toán",
         "acceptButton": "Chấp nhận",
-        "payButton": "Tiếp tục và Thanh toán",
-        "cardTitle": "Blink Riêng tư",
+        "cardTitle": "Blink Orange",
+        "free": "Miễn phí",
+        "forNow": "hiện tại",
         "perYear": "mỗi năm",
+        "freeBreakdown": {
+          "card": "Thẻ Blink",
+          "memberBenefits": "Các quyền lợi thành viên khác"
+        },
         "status": {
-          "label": "Trạng thái",
           "specialOfferLabel": "Ưu đãi đặc biệt",
-          "paymentPending": "Đang Chờ Thanh toán",
           "firstYearFree": "Năm đầu tiên miễn phí"
         },
         "renewalDate": {
           "label": "Ngày gia hạn"
         },
-        "agreement": {
-          "text": "Tôi đồng ý với",
-          "termsOfService": "Điều khoản Dịch vụ",
-          "privacyPolicy": "Chính sách Quyền riêng tư",
-          "cardholderAgreement": "Thỏa thuận Chủ thẻ",
-          "and": "và"
-        },
         "feeSchedule": {
           "text": "Tôi đã xem xét và đồng ý với",
           "linkText": "Biểu Phí Blink Card"
         },
-        "renew": "Tôi hiểu rằng gói đăng ký của tôi sẽ tự động gia hạn sau {months: number} tháng"
+        "renew": "Tôi hiểu rằng gói đăng ký của tôi sẽ tự động gia hạn sau {months: number} tháng",
+        "freeNotice": "Tôi hiểu rằng Blink Orange hiện miễn phí và có thể áp dụng phí thành viên sau này, kèm thông báo trước"
+      },
+      "CardVerifyIdentity": {
+        "title": "Xác minh danh tính của bạn",
+        "description": "Để kích hoạt Thẻ Blink, đơn vị phát hành thẻ cần xác minh bạn là ai (KYC). Bạn sẽ cần:",
+        "requirements": {
+          "governmentId": "Giấy tờ tùy thân do chính phủ cấp",
+          "selfie": "Ảnh selfie / kiểm tra người thật",
+          "proofOfAddress": "Bằng chứng địa chỉ",
+          "questions": "Một vài câu hỏi về bạn"
+        },
+        "buttonText": "Tiếp tục"
       },
       "CardIntroducing": {
         "title": "Giới thiệu",
         "cardInfo": {
-          "bitcoinCard": "Thẻ Visa Blink",
+          "bitcoinCard": "Thẻ Blink",
           "for": "dành cho",
-          "maximalist": "Người theo chủ nghĩa Bitcoin tối đa"
+          "bitcoiners": "Bitcoiner"
         },
         "buttonText": "Tiếp tục"
       },
       "CardDetails": {
-        "title": "Đặc quyền bổ sung",
+        "title": "Bao gồm những gì",
         "features": {
-          "accountManager": "Quản lý tài khoản chuyên trách",
-          "support": "Hỗ trợ ưu tiên",
-          "onchainDeposits": "Hoàn 50% phí giao dịch",
-          "circularEconomies": "100 $ cho kinh tế tuần hoàn"
+          "card": {
+            "title": "Thẻ Blink",
+            "subtitle": "thẻ Visa của bạn, sẵn sàng ngay hôm nay"
+          },
+          "accountManager": {
+            "title": "Quản lý tài khoản cá nhân",
+            "subtitle": "và hỗ trợ ưu tiên"
+          },
+          "onOffRamping": "Nạp và rút tiền"
         },
-        "andMore": "... và nhiều hơn nữa vào năm 2026",
+        "availableIn": "trong {months} tháng",
+        "footnote": "Một số tính năng sẽ có trong vòng {months} tháng. Thẻ đã sẵn sàng ngay hôm nay.",
         "buttonText": "Tiếp tục"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Chào mừng bạn",
-          "subtitle": "Đến Blink Riêng tư",
+          "subtitle": "Đến Blink Orange",
           "paragraphs": {
-            "body1": "Ai đó đã nghĩ về bạn và đề xuất rằng chúng tôi nên mời bạn tham gia Blink Riêng tư. Có lẽ vì bạn là một Bitcoiner tuyệt vời.",
-            "body2": "Mục tiêu của chúng tôi cho năm 2026 là lấp đầy chương trình với nhiều ưu đãi đến mức việc gia hạn năm sau là điều hiển nhiên."
+            "body1": "Ai đó đã nghĩ về bạn và đề xuất rằng chúng tôi nên mời bạn tham gia Blink Orange. Có lẽ vì bạn là một Bitcoiner tuyệt vời.",
+            "body2": "Blink Orange là cấp độ đầu tiên trong chương trình thành viên của Blink dành cho Bitcoiner, chỉ dành cho người được mời. Thẻ Blink và người quản lý tài khoản cá nhân của bạn là hai trong số những dịch vụ đầu tiên chúng tôi cung cấp — phần còn lại chúng tôi sẽ xây dựng đến năm 2027."
           }
         },
         "buttonText": "Bắt đầu nào"
-      },
-      "LoadingCard": {
-        "title": "Chúng tôi đang xử lý thẻ của bạn",
-        "subtitle": "Chúng tôi sẽ thông báo khi thẻ sẵn sàng",
-        "codingBackend": "...đang viết mã backend",
-        "buttonText": "Tuyệt"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Nghề nghiệp",
-            "placeholder": "Chọn nghề nghiệp của bạn"
+            "placeholder": "Chọn"
           },
           "annualSalaryRange": {
             "label": "Thu nhập hàng năm",
-            "placeholder": "Chọn mức thu nhập của bạn"
+            "placeholder": "Chọn mức lương"
           },
           "accountPurpose": {
             "label": "Mục đích tài khoản",
@@ -3800,7 +3871,6 @@
             "placeholder": "Chọn mức chi tiêu của bạn"
           }
         },
-        "buttonText": "Gửi đơn đăng ký",
         "select": "chọn"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": ", và",
           "cardTermsLinkText": "Điều khoản Thẻ Blink"
         },
-        "certifyAccuracy": "Tôi xác nhận rằng thông tin tôi đã cung cấp là chính xác và tôi sẽ tuân thủ mọi quy tắc và yêu cầu liên quan đến Thẻ Blink Visa của tôi",
-        "acknowledgeSolicitation": "Tôi thừa nhận rằng việc đăng ký Thẻ Blink Visa không cấu thành hành vi chào mời trái phép"
+        "certifyAccuracy": "Tôi xác nhận rằng thông tin tôi đã cung cấp là chính xác và tôi sẽ tuân thủ mọi quy tắc và yêu cầu liên quan đến Thẻ Blink của tôi",
+        "acknowledgeSolicitation": "Tôi thừa nhận rằng việc đăng ký Thẻ Blink không cấu thành hành vi chào mời trái phép"
       },
       "CardPreapproved": {
-        "title": "Bạn đã được phê duyệt trước cho thẻ Blink Visa!",
+        "title": "Thẻ Blink của bạn đã sẵn sàng!",
+        "subtitle": "Giờ bạn có thể kích hoạt thẻ và bắt đầu sử dụng",
         "buttonText": "Đóng"
+      },
+      "CardDeclined": {
+        "title": "Chúng tôi không thể phê duyệt đơn đăng ký thẻ của bạn",
+        "subtitle": "Người quản lý tài khoản sẽ liên hệ với bạn."
       },
       "CardProcessing": {
         "title": "Đang xử lý đơn đăng ký của bạn",
-        "subtitle": "Chúng tôi sẽ thông báo cho bạn ngay khi chúng tôi sẵn sàng",
-        "buttonText": "Đóng"
+        "subtitle": "Quá trình này có thể mất tới một phút"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Hãy chuyển ngay sang tài khoản không lưu ký",
       "body": "Bạn không còn có thể nhận tiền vào tài khoản lưu ký của mình. Blink đã ngừng dịch vụ lưu ký tại khu vực của bạn và tài khoản này sẽ bị vô hiệu hóa vào cuối ngày {date}.\n\nHãy chuyển ngay sang tài khoản không lưu ký.",
+      "bodyLevelZero": "Bạn không còn có thể nhận tiền vào tài khoản dùng thử này. Blink đang đóng các tài khoản dùng thử và tài khoản này sẽ bị vô hiệu hóa vào cuối ngày {date}.\n\nHãy chuyển ngay sang tài khoản không lưu ký.",
       "migrateCta": "Chuyển ngay"
     },
     "reminderBulletin": {
       "title": "Quan trọng",
       "body": "Hãy chuyển sang tài khoản không lưu ký qua quy trình di chuyển có hướng dẫn, hoặc rút tiền, trước {date}. Việc nhận sẽ dừng vào {receiveStopsDate}.",
+      "bodySingleDate": "Hãy chuyển sang tài khoản không lưu ký qua quy trình di chuyển có hướng dẫn, hoặc rút tiền, trước {date} — mọi thứ được chuyển chỉ với vài lần chạm.",
+      "bodyLevelZero": "Hãy chuyển sang tài khoản không lưu ký qua quy trình di chuyển có hướng dẫn, hoặc rút tiền, trước {date}.",
       "bodyReceiveDisabled": "Việc nhận đã dừng. Hãy chuyển sang tài khoản không lưu ký qua quy trình di chuyển có hướng dẫn, hoặc rút tiền, trước {date}.",
       "migrateCta": "Chuyển"
     },
     "offboardBulletin": {
       "title": "Quan trọng",
-      "body": "Tài khoản của bạn được đăng ký ở khu vực mà chúng tôi không thể cung cấp tài khoản. Hãy rút tiền của bạn trước ngày 31 tháng 8. Việc nhận tiền sẽ dừng vào ngày 10 tháng 8."
+      "bodyTwoDates": "Blink không thể cung cấp tài khoản lưu ký tại khu vực của bạn. Hãy rút tiền của bạn trước {date} — không mất bất kỳ khoản phí nào của Blink. Việc nhận tiền sẽ dừng vào {receiveStopsDate}. Nếu bạn cho rằng tài khoản của mình bị ảnh hưởng do nhầm lẫn, bạn có thể xác minh nơi cư trú hiện tại trong ứng dụng.",
+      "bodySingleDate": "Blink không thể cung cấp tài khoản lưu ký tại khu vực của bạn. Hãy rút tiền của bạn trước {date} — không mất bất kỳ khoản phí nào của Blink. Nếu bạn cho rằng tài khoản của mình bị ảnh hưởng do nhầm lẫn, bạn có thể xác minh nơi cư trú hiện tại trong ứng dụng.",
+      "bodyReceiveOff": "Blink không thể cung cấp tài khoản lưu ký tại khu vực của bạn. Hãy rút tiền của bạn trước {date} — không mất bất kỳ khoản phí nào của Blink. Việc nhận tiền đã tắt. Nếu bạn cho rằng tài khoản của mình bị ảnh hưởng do nhầm lẫn, bạn có thể xác minh nơi cư trú hiện tại trong ứng dụng."
     },
     "dollarBalanceModal": {
       "title": "Chúng tôi không thể di chuyển số dư đô la của bạn",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Đã xảy ra lỗi khi tiếp tục quá trình chuyển của bạn. Vui lòng bắt đầu lại.",
     "migrationRequiredBody": "Đã đến lúc chuyển tài khoản lưu ký của bạn sang tài khoản không lưu ký.",
     "migrationRequiredForcedBody": "Đã đến lúc chuyển tài khoản lưu ký của bạn sang tài khoản không lưu ký. Điều này là bắt buộc vì lý do quy định.\n\nĐừng lo lắng, non-custodial sẽ tốt hơn cho bạn về lâu dài.",
+    "migrationRequiredForcedBodyLevelZero": "Blink đang đóng các tài khoản dùng thử. Hãy chuyển số dư của bạn sang tài khoản không lưu ký. Chỉ mất vài lần chạm.",
     "migrationGateTitle": "Không thể truy cập tài khoản",
     "migrationGateBody": "Vì lý do quy định, chúng tôi không thể cung cấp tài khoản custodial ở khu vực của bạn. Hãy chuyển tiền của bạn sang tài khoản non-custodial với Blink bằng cách làm theo các bước tiếp theo hoặc liên hệ với chúng tôi tại <link>{email}</link>",
+    "migrationGateBodyLevelZero": "Các tài khoản dùng thử hiện đã đóng. Số dư của bạn vẫn an toàn. Hãy chuyển số dư sang tài khoản không lưu ký bằng cách làm theo các bước tiếp theo, miễn phí và không giới hạn thời gian, hoặc liên hệ với chúng tôi tại <link>{email}</link>",
     "bitcoinBalance": "Số dư Bitcoin",
     "dollarBalance": "Số dư đô la",
     "moveToNonCustodial": "Chuyển sang non-custodial",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Không thể đọc từ bộ nhớ tạm. Vui lòng nhập cụm từ sao lưu của bạn theo cách thủ công.",
     "enterWord": "Từ",
     "invalidMnemonic": "Cụm từ sao lưu không hợp lệ. Vui lòng kiểm tra xem thứ tự các từ có chính xác không.",
+    "invalidPhrase": "Cụm từ sao lưu không hợp lệ. Vui lòng kiểm tra xem thứ tự các từ có chính xác không. Liên hệ <link>Bộ phận hỗ trợ</link> nếu sự cố vẫn tiếp diễn.",
+    "invalidWord": "Từ không hợp lệ, vui lòng kiểm tra chính tả",
     "restoring": "Đang khôi phục ví...",
     "restoreSuccess": "Khôi phục ví thành công",
     "restoreFailed": "Khôi phục ví thất bại. Vui lòng thử lại.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Số tiền dưới mức tối thiểu cần thiết cho khoản thanh toán này. Hãy thử số tiền lớn hơn.",
     "networkError": "Sự cố kết nối mạng. Kiểm tra kết nối và thử lại.",
     "invalidInput": "Chi tiết thanh toán có vẻ không hợp lệ. Vui lòng xem lại và thử lại.",
-    "generic": "Không thể hoàn tất thanh toán. Hãy thử lại sau một lát, hoặc dùng số tiền nhỏ hơn."
+    "generic": "Không thể hoàn tất thanh toán. Hãy thử lại sau một lát, hoặc dùng số tiền nhỏ hơn.",
+    "outcomeUnknown": "Khoản thanh toán này có thể đã được thực hiện. Hãy kiểm tra lịch sử giao dịch trước khi gửi lại.",
+    "earlierConversionPending": "Lần chuyển đổi trước của bạn vẫn đang được xác nhận. Hãy thử lại sau vài phút.",
+    "earlierPaymentFound": "Khoản thanh toán trước đó của bạn tới địa chỉ này đã được thực hiện, với số tiền khác. Hãy kiểm tra trước khi gửi lại.",
+    "earlierConversionFound": "Lần chuyển đổi trước của bạn đã được thực hiện, với số tiền khác. Hãy kiểm tra trong lịch sử giao dịch trước khi chuyển đổi lại.",
+    "convertedMeanwhile": "Một lần chuyển đổi với số tiền gần bằng vừa được thực hiện. Hãy kiểm tra số dư trước khi xác nhận lại lần này."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Tài khoản này được tạo trên {network}. Chuyển sang {network} để sử dụng."

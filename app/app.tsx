@@ -42,6 +42,7 @@ import { BackupStateProvider } from "./self-custodial/providers/backup-state"
 import { SelfCustodialFiatRatesProvider } from "./self-custodial/providers/fiat-rates"
 import { SelfCustodialWalletProvider } from "./self-custodial/providers/wallet"
 import { GaloyClient } from "./graphql/client"
+import { UsableHeightProvider } from "./hooks/use-is-small-device"
 import { NetworkErrorComponent } from "./graphql/network-error-component"
 import TypesafeI18n from "./i18n/i18n-react"
 import { loadLocale } from "./i18n/i18n-util.sync"
@@ -51,6 +52,11 @@ import { NavigationContainerWrapper } from "./navigation/navigation-container-wr
 import { RootStack } from "./navigation/root-navigator"
 import { MigrationBlockerProvider } from "./screens/account-migration/hooks/use-migration-blocker"
 import { ErrorScreen } from "./screens/error-screen"
+import {
+  IncomingTransactionSplashProvider,
+  SelfCustodialSplashMount,
+} from "./screens/receive-bitcoin-screen/incoming-transaction-splash"
+import { MyLnUpdateSub } from "./screens/receive-bitcoin-screen/my-ln-updates-sub"
 import { PersistentStateProvider } from "./store/persistent-state"
 import { detectDefaultLocale } from "./utils/locale-detector"
 import "./utils/logs"
@@ -105,18 +111,27 @@ export const App = () => (
                                           <EnhancedModePromptProvider>
                                             <RestrictedRegionProvider>
                                               <NotificationsProvider>
-                                                <AppStateWrapper />
-                                                <PushNotificationComponent />
-                                                <AutoConvertListenerMount />
-                                                <AccountModeSyncMount />
-                                                <TelemetryContextMount />
-                                                <RegionCheckTelemetryMount />
-                                                <DisplayCurrencyFromRegionMount />
-                                                <RecoveryBundleListenerMount />
-                                                <LaunchCleanupMount />
-                                                <RootStack />
-                                                <NetworkErrorComponent />
-                                                <ActionModals />
+                                                <IncomingTransactionSplashProvider>
+                                                  <MyLnUpdateSub>
+                                                    <AppStateWrapper />
+                                                    <PushNotificationComponent />
+                                                    <AutoConvertListenerMount />
+                                                    <AccountModeSyncMount />
+                                                    <TelemetryContextMount />
+                                                    <RegionCheckTelemetryMount />
+                                                    <DisplayCurrencyFromRegionMount />
+                                                    <RecoveryBundleListenerMount />
+                                                    <LaunchCleanupMount />
+                                                    {/* Every screen that sizes itself to the
+                                                        device reads its usable height from here. */}
+                                                    <UsableHeightProvider>
+                                                      <RootStack />
+                                                    </UsableHeightProvider>
+                                                    <NetworkErrorComponent />
+                                                    <ActionModals />
+                                                    <SelfCustodialSplashMount />
+                                                  </MyLnUpdateSub>
+                                                </IncomingTransactionSplashProvider>
                                               </NotificationsProvider>
                                             </RestrictedRegionProvider>
                                           </EnhancedModePromptProvider>

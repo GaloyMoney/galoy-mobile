@@ -2354,15 +2354,57 @@
     "title": "Potvrďte platbu",
     "totalLabel": "Celkem:",
     "totalExceed": "Celková částka přesahuje váš zůstatek ve výši {balance: string}",
+    "feeExceedsAmount": "Síťový poplatek je vyšší než částka, kterou posíláte",
     "maxFeeSelected": "Jedná se o maximální poplatek, který vám bude za tuto transakci účtován. Po provedení platby může být nakonec nižší.",
     "invoiceAlreadyPaid": "Tato faktura již byla zaplacena",
     "somethingWentWrong": "Něco se pokazilo",
+    "priceUpdated": "Cena se změnila, proto byly částky aktualizovány. Před odesláním je zkontrolujte.",
+    "priceMovedTitle": "Cena se změnila",
+    "priceMovedBody": "Cena se změnila, takže se nic neodeslalo. Zkontroluj novou částku a posuň znovu.",
+    "priceMovedAction": "Zkontrolovat novou částku",
+    "unpaidConversionTitle": "Platba neprošla",
+    "unpaidConversionBody": "Nic se neodeslalo. Tvoje dolary jsou teď bitcoin v tvé bitcoinové peněžence.",
+    "unpaidConversionConvertingBackBody": "Nic se neodeslalo. Tvoje dolary se převádějí zpět, bez pár centů.",
+    "convertToDollars": "Převést na dolary",
+    "balanceUpdated": "Částka se po přepočtu poplatku změnila.",
+    "feeUpdated": "Poplatek se změnil, proto byly částky aktualizovány.",
+    "sendAllKeepsMoving": "Váš zůstatek se stále měnil, proto nebylo nic odesláno. Zkuste to za chvíli znovu.",
+    "sendAllFeeChanged": "Poplatek se změnil, proto nebylo nic odesláno. Zkuste to za chvíli znovu.",
+    "sendAllUnavailable": "Odeslání celého zůstatku teď není k dispozici. Zadejte místo toho částku.",
+    "sendAllAddressCantReceive": "Tato adresa nemůže přijmout celý váš zůstatek. Zadejte menší částku.",
+    "sendAllAddressMaximum": "Tato adresa nemůže přijmout celý váš zůstatek. Přijme nejvýše {maxAmount: string}.",
+    "sendAllBelowMinimum": "Po odečtení poplatku je částka k odeslání nižší než minimum této adresy, které činí {minAmount: string}.",
+    "sendAllBalanceTooLow": "Váš zůstatek je příliš nízký na pokrytí poplatku.",
     "paymentAlreadyAttempted": "Platba již byla pokusena.\n\nPokud chcete tuto platbu odeslat znovu, začněte od začátku.",
-    "slideToConfirm": "Přejeďte pro potvrzení",
+    "paymentMayStillLand": "Chvíli počkejte, platba nejspíš brzy projde. Vaše peníze buď bezpečně dorazí, nebo vám zůstanou.",
     "slideConfirming": "Potvrzování...",
+    "slideToSend": "Přejeďte pro odeslání",
+    "calculatingFee": "Výpočet poplatku…",
+    "sendProgress": {
+      "reviewing": "Kontrola",
+      "signing": "Podepisování",
+      "findingRoute": "Hledání trasy",
+      "broadcasting": "Vysílání",
+      "checkingDelivery": "Ověřování doručení",
+      "almostThere": "Skoro hotovo",
+      "anyTimeNow": "Každou chvíli",
+      "hangTight": "Vydržte",
+      "stillOnItsWay": "Stále na cestě"
+    },
     "copiedDestination": "Cíl zkopírován do schránky",
-    "lightningRecommended": "Vysoký poplatek! Doporučujeme Lightning.",
-    "usdRemainderSweep": "Zbývajících {remaining: string} ({remainingSats: string}) bude převedeno na Bitcoin. Minimum v USD: {minimum: string}."
+    "lightningRecommended": "Vysoký poplatek. Doporučujeme Lightning.",
+    "sending": "Odesílání",
+    "sent": "Odesláno",
+    "receipt": "Účtenka",
+    "sentAnnouncement": "Odesláno, {amount: string}",
+    "fromBalance": "Ze zůstatku",
+    "details": "Podrobnosti",
+    "changeAmount": "Změnit částku",
+    "tryAgain": "Zkusit znovu",
+    "home": "Domů",
+    "dustSweepSheetTitle": "Před odesláním",
+    "usdRemainderSweep": "Zbývajících {remaining: string} ({remainingSats: string}) bude převedeno na Bitcoin. Minimum v USD: {minimum: string}.",
+    "sendAnyway": "Historie zkontrolována, přesto odeslat"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "Uživatelská jména {bankName: string} jsou nyní adresy {bankName: string}.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Adresa je nejspíš v pořádku. Zkuste to za chvíli znovu, nebo požádejte příjemce o LN fakturu či BTC adresu.",
     "selfPaymentError": "{lnAddress: string} je vaše {bankName: string} adresa.",
     "selfPaymentAdvice": "Pokud chcete poslat peníze na jiný účet, který vlastníte, můžete místo toho použít LN fakturu nebo adresu nebo BTC adresu.",
+    "ownOnchainAddress": "Toto je adresa vaší vlastní peněženky. Nemůžete poslat on-chain platbu sami sobě.",
     "lnAddressError": "Na tuto Lightning adresu se nemůžeme připojit. Pokud jste si jisti, že existuje, zkuste to prosím za chvíli.",
     "lnurlServiceError": "Tento kód se nepodařilo zpracovat. Mohl vypršet, nebo je služba dočasně nedostupná.",
     "lnAddressAdvice": "Ujistěte se, že máte správný text, nebo požádejte příjemce o LN fakturu nebo BTC adresu.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Transakce by měla být odeslána do mempoolu",
     "amount": "Částka",
-    "amountExceed": "Částka přesahuje váš zůstatek ve výši {balance: string}",
+    "addAmount": "Přidat částku",
+    "slideToSelectAmount": "Přejeďte pro výběr částky",
+    "lowFunds": "Nedostatek prostředků",
+    "amountExceed": "Překračuje dostupný zůstatek",
     "amountExceedsLimit": "Částka přesahuje váš zbývající denní limit {limit: string}",
+    "amountExceedsLimitUpgrade": "Částka přesahuje váš zbývající denní limit {limit: string}. Pro navýšení limitu <link>vylepšete účet</link>",
+    "amountExceedsLimitSupport": "Částka přesahuje váš zbývající denní limit {limit: string}. Pro navýšení limitu <link>kontaktujte podporu</link>",
+    "exceedsDailyLimit": "Překračuje váš denní limit",
+    "amountMaximum": "Maximálně {maxAmount: string}",
+    "amountMinimum": "Minimálně {minAmount: string}",
+    "errorLineHint": "Zobrazí podrobnosti",
+    "limitsUnavailable": "Nepodařilo se ověřit váš denní limit. Zkuste to za chvíli znovu.",
+    "problemSheetTitle": "Malý problém",
+    "changeDestination": "Změnit příjemce",
+    "recipientUnreachableTitle": "Nepodařilo se spojit s příjemcem",
+    "recipientWrongAmountTitle": "Příjemce uvedl špatnou částku",
     "upgradeAccountToIncreaseLimit": "Upgradujte svůj účet a zvyšte svůj limit",
     "amountIsRequired": "Je požadována částka",
     "cost": "Náklady",
@@ -2425,13 +2482,15 @@
     "title": "Odeslat Bitcoin",
     "failedToFetchLnurlInvoice": "Nepodařilo se načíst lnurl fakturu",
     "lnurlInvoiceIncorrectAmount": "Server lnurl odpověděl fakturou s nesprávnou částkou.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Upozornění na vysoký poplatek!",
-      "content": "Váš poplatek je více než o 50 % vyšší než odesílaná částka. Opravdu chcete pokračovat?\n\nPro snížení poplatků požádejte příjemce, aby přijal transakci přes Lightning",
-      "confirmButton": "Jsem si 100% jistý/á"
+      "body": "Váš poplatek je více než 25% z odesílané částky. Opravdu chcete pokračovat?",
+      "cancelPayment": "Zrušit platbu",
+      "acceptFee": "Přijmout poplatek"
     },
     "copiedDestination": "Cíl zkopírován do schránky",
-    "pendingPayment": "Platba byla odeslána, ale dosud nebyla potvrzena.\n\nJe možné, že platba nebude potvrzena a v takovém případě budou prostředky vráceny na váš účet.",
+    "pendingTitle": "Transakce čeká na potvrzení",
+    "pendingBody": "Chvíli strpení, brzy by měla projít.",
     "copySuccessMessage": "Zkopírovat zprávu o úspěchu do schránky",
     "openSuccessUrl": "Otevřít URL úspěchu v prohlížeči",
     "copySecretMessage": "Zkopírovat tajnou zprávu do schránky",
@@ -2453,10 +2512,11 @@
     "slow": "Ekonomický",
     "recommended": "Doporučeno",
     "walletOffline": "Vaše peněženka je offline. Zkontrolujte prosím připojení a zkuste to znovu.",
-    "sdkInsufficientFunds": "Nedostatek prostředků pro tuto transakci.",
-    "sdkAmountTooLow": "Částka je příliš nízká pro on-chain transakci.",
+    "sdkInsufficientFunds": "Nedostatek prostředků",
+    "sdkAmountTooLow": "Příliš málo pro on-chain",
     "sdkNetworkError": "Chyba sítě. Zkontrolujte připojení a zkuste to znovu.",
-    "sdkGenericError": "Nelze odhadnout poplatky. Zkuste jiný částku."
+    "sdkGenericError": "Nelze odhadnout poplatky. Zkuste jiný částku.",
+    "onchainSelfPayment": "Toto je adresa vaší vlastní peněženky. Nemůžete poslat on-chain platbu sami sobě."
   },
   "SettingsScreen": {
     "createAddress": "Vytvořit Lightning adresu",
@@ -2536,7 +2596,23 @@
         "title": "Změny cen",
         "description": "Oznámení o ceně Bitcoinu."
       }
-    }
+    },
+    "splashGroup": "Obrazovka přijaté platby",
+    "incomingTransactionSplash": "Zobrazit obrazovku",
+    "splashMinimum": "Minimální částka (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Přijali jste",
+    "pendingOnchain": "Čekající onchain",
+    "note": "Poznámka",
+    "dontShowAgain": "Tohle už nezobrazovat",
+    "details": "Podrobnosti",
+    "announcement": "Přijali jste {amount}",
+    "tapToShow": "Klepnutím zobrazíte",
+    "announcementHidden": "Platba přijata",
+    "announcementPending": "Čekající onchain, {amount}",
+    "toastOn": "Obrazovka přijaté platby je zapnutá",
+    "toastOff": "Obrazovka přijaté platby je vypnutá"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Váš účet má více než $5",
@@ -2758,6 +2834,7 @@
     "title": "Vaše {bankName: string} adresa",
     "mainTitle": "Zvolte Lightning adresu",
     "setLightningAddress": "Nastavit Lightning adresu",
+    "addressSet": "Lightning adresa nastavena",
     "Errors": {
       "tooShort": "Adresa musí mít alespoň 3 znaky",
       "tooLong": "Adresa může mít maximálně 50 znaků",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Chcete-li potvrdit svou e-mailovou adresu, zadejte kód, který jsme vám právě zaslali, na {email: string}.",
+    "emailVerified": "E-mail ověřen",
     "success": "E-mail {email: string} úspěšně potvrzen"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "Poznámka",
     "notification": "Upozornění",
     "ok": "OK",
+    "okay": "Dobře",
     "or": "nebo",
     "openWallet": "Otevřít peněženku",
     "onchain": "Onchain",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Nastavit částku"
   },
+  "Accessibility": {
+    "deleteKey": "Smazat",
+    "swapCurrencyHint": "Přepne měnu, ve které zadáváte částku",
+    "switchToWallet": "Přepnout na {wallet: string}",
+    "copy": "Kopírovat",
+    "balanceHidden": "Zůstatek skrytý",
+    "revealBalanceHint": "Zobrazí váš zůstatek na této obrazovce"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Potřebuji aktualizovat aplikaci na nejnovější verzi. Používám aplikaci {os: string} s verzí {version: string}.",
     "versionNotSupported": "Tato mobilní verze již není podporována",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Zatím žádné transakce",
       "addFunds": "Přidat prostředky",
       "transactionsTitle": "Transakce",
-      "title": "Karta Visa",
+      "title": "Blink Card",
       "noCardAvailable": "Žádné karty k dispozici",
       "cardNotUsable": "Tato karta není momentálně k dispozici k použití",
       "cardUpdateError": "Nepodařilo se aktualizovat stav karty"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Sazebník poplatků karty Blink",
-      "effectiveDate": "Platné od 1. července 2026",
+      "effectiveDate": "Platné od {date}",
       "sections": {
         "cardFees": "Poplatky za kartu",
         "transactionFees": "Poplatky za transakce",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Roční poplatek",
-          "subtitle": "Prominut na první rok od data vydání karty",
-          "value": "{amount: string} / rok"
+          "subtitle": "Blink Card nemá žádný roční poplatek"
         },
         "cardReplacement": {
           "title": "Výměna karty"
@@ -3283,13 +3369,9 @@
           "title": "Poplatek za zahraniční transakci",
           "subtitle": "Účtováno za každou transakci v jiné měně než v amerických dolarech"
         },
-        "maximumOverdraft": {
-          "title": "Maximální přečerpání",
-          "subtitle": "Musí být splaceno do 7 dnů"
-        },
-        "lateRepaymentFee": {
-          "title": "Poplatek za pozdní splacení",
-          "subtitle": "Účtuje se, pokud přečerpání není splaceno do 7 dnů"
+        "noOverdraft": {
+          "title": "Přečerpání není povoleno",
+          "value": "N/A"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Pokud transakce vyžaduje konverzi BTC na USD, konverze se provádí za aktuální směnný kurz, který může zahrnovat rozpětí odrážející náklady na konverzi."
       },
       "feesUpdateNotice": {
-        "text": "Poplatky mohou být čas od času aktualizovány. Blink poskytne oznámení nejméně 30 dní předem, než jakékoli změny poplatků vstoupí v platnost, v souladu se",
+        "text": "Členský poplatek Blink Orange, pokud nějaký je, náleží společnosti Blink a není součástí tohoto sazebníku. Poplatky za kartu mohou být čas od času aktualizovány s oznámením nejméně 30 dní předem, v souladu se",
         "linkText": "Smlouvou s držitelem karty"
       },
       "creditModeNotice": "Kreditní režim není momentálně aktivní. Pokud bude Kreditní režim aktivován, budou příslušné úrokové sazby, poplatky a informace o fakturačních právech poskytnuty před aktivací.",
       "additionalDetails": {
         "title": "Další podrobnosti o poplatcích",
-        "overdraft": {
-          "label": "Přečerpání",
-          "text": ". Za určitých okolností může být schválena transakce, která způsobí pokles zůstatku vaší karty pod nulu. Maximální přečerpání je {maxOverdraft: string}. Přečerpání musíte splatit do 7 dnů převodem dalších prostředků na zůstatek vaší karty."
-        },
         "foreignCurrency": {
           "label": "Cizí měna",
           "text": ". Pokud provedete transakci v cizí měně, karetní síť ji převede na USD pomocí vlastních konverzních postupů. Kurz v den zpracování se může lišit od data transakce."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Podmínky karty",
       "privacyPolicy": "Zásady ochrany osobních údajů karty",
       "closeCardAccount": "Zrušit účet karty",
-      "closeCardAccountDescription": "Trvale zrušte svou kartu Visa",
+      "closeCardAccountDescription": "Trvale zrušte svou Blink Card",
       "addToAppleWallet": "Pridat do Apple Wallet",
       "notificationToggleError": "Nepodařilo se aktualizovat nastavení oznámení",
-      "closeCardWarning": "Tato akce je trvalá. Vaše karta Visa bude zrušena a nelze ji znovu aktivovat.",
+      "closeCardWarning": "Tato akce je trvalá. Vaše Blink Card bude zrušena a nelze ji znovu aktivovat.",
       "closeCardTypeClose": "Pro potvrzení napište \"{close}\"",
       "closeCardClose": "zavřít",
       "closeCardFinalConfirmTitle": "Závěrečné potvrzení",
       "closeCardFinalConfirmMessage": "Jste si jisti, že chcete zavřít svůj karetní účet? Toto nelze vrátit zpět.",
       "closeCardPendingTransactions": "Máte nevyřízené transakce. Počkejte prosím, než budou vyřízeny, než kartu zavřete.",
-      "closeCardBalanceWarning": "Vaše karta má zůstatek {balance}. Před zavřením prosím vyberte své prostředky. Chcete přesto pokračovat?",
+      "closeCardBalanceWarning": "Vaše karta má zůstatek {balance}. Před zavřením prosím vyberte své prostředky.",
+      "closeCardBalanceUnknown": "Nepodařilo se nám ověřit zůstatek vaší karty. Zkuste to prosím za chvíli znovu.",
       "closeCardSuccessTitle": "Karetní účet uzavřen",
-      "closeCardSuccessSubtitle": "Vaše karta Visa byla trvale uzavřena.",
+      "closeCardSuccessSubtitle": "Vaše Blink Card byla trvale uzavřena.",
       "closeCardSuccessButton": "Zpět na úvodní stránku",
       "closeCardError": "Nepodařilo se zavřít karetní účet. Kontaktujte prosím podporu."
     },
@@ -3399,7 +3478,25 @@
       "time": "Čas",
       "transactionId": "ID",
       "cardUsed": "Použitá karta",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Platební metoda",
+      "PaymentMethods": {
+        "contactless": "Bezkontaktně",
+        "chip": "Čip",
+        "swipe": "Magnetický proužek",
+        "online": "Online",
+        "other": "Jiné"
+      },
+      "declineReason": "Důvod zamítnutí",
+      "DeclineReasons": {
+        "insufficientFunds": "Nedostatek prostředků",
+        "limitExceeded": "Dosažen limit karty",
+        "incorrectPin": "Nesprávný PIN",
+        "cardExpired": "Platnost karty vypršela",
+        "cardLocked": "Karta zmrazena",
+        "suspectedFraud": "Podezření na podvod",
+        "other": "Zamítnuto karetní sítí"
+      },
       "merchantInformation": "Informace o obchodníkovi",
       "merchant": "Obchodník",
       "category": "Kategorie",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Osobní údaje",
-      "blinkVisaCardholder": "Držitel karty Blink Visa",
+      "blinkCardholder": "Držitel Blink Card",
       "kycVerifiedInformation": "Ověřené KYC informace",
       "kycVerifiedDescription": "Vaše jméno, datum narození a adresa jsou ověřeny prostřednictvím našeho KYC procesu. Informace můžete změnit opětovným provedením KYC procesu. Schválení nezaručujeme.",
       "changeKycInformation": "Změnit KYC informace",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Pridat do mobilni penezenky",
       "addYourCard": "Pridejte svou kartu",
-      "addYourCardDescription": "Pridejte svou kartu Blink Visa do mobilni penezenky pro rychle a bezpecne platby",
-      "addTo": "Pridat do",
-      "Benefits": {
-        "title": "Vyhody mobilni penezenky",
-        "contactless": "Bezkontaktni platby na milionech mist",
-        "security": "Zvysena bezpecnost s biometrickou autentizaci",
-        "noPhysicalCard": "Neni treba nosit fyzickou kartu",
-        "worksLocked": "Funguje i pri zamknutem telefonu"
-      }
+      "addYourCardDescription": "Přidejte svou Blink Card do mobilní peněženky pro rychlé a bezpečné platby",
+      "addTo": "Pridat do"
     },
     "CardStatus": {
-      "title": "Karta Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Gratulujeme!",
-        "subtitle": "Vaše karta Blink Visa byla aktivována.",
+        "subtitle": "Vaše Blink Card byla aktivována.",
         "buttonLabel": "Objednat fyzickou kartu",
         "buttonLabelDashboard": "Přehled"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Ujistěte se, že vaše adresa je přesná a úplná.",
       "noPOBoxes": "Karty nelze doručit na poštovní schránky",
       "signatureRequired": "Při doručení může být vyžadován podpis",
-      "supportedRegions": "Adresa musí být v podporovaných oblastech doručení"
+      "supportedRegions": "Adresa musí být v podporovaných oblastech doručení",
+      "useKycAddress": "Použít adresu z KYC jako doručovací adresu",
+      "kycAddress": "Adresa z KYC",
+      "PrivacyTip": {
+        "title": "Tip pro soukromí",
+        "description": "Karta bude odeslána na tuto adresu v nenápadné obálce. Pro větší soukromí ji můžete nechat poslat na jinou adresu, než je váš domov."
+      }
+    },
+    "Delivery": {
+      "courier": "Doručení kurýrem",
+      "snailMail": "Doručení běžnou poštou",
+      "snailMailUnavailable": "Příliš nespolehlivé, než abychom ho nabízeli",
+      "businessDays": "{day1}-{day2} pracovních dnů",
+      "free": "ZDARMA"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Vyberte rychlost doručení",
-        "subtitle": "Vyberte, jak rychle chcete obdržet novou kartu",
-        "standardDelivery": "Standardní doručení",
-        "expressDelivery": "Expresní doručení",
-        "businessDays": "{day1}-{day2} pracovních dnů",
-        "free": "ZDARMA",
-        "shippingAddress": "Doručovací adresa",
-        "useRegisteredAddress": "Použít registrovanou adresu jako doručovací",
-        "chooseDeliverySpeed": "Zvolte rychlost doručení"
+        "subtitle": "Vyberte, jak rychle chcete obdržet novou kartu"
       },
       "Confirm": {
         "title": "Zkontrolujte svou žádost",
@@ -3577,24 +3673,15 @@
         "delivery": "Doručení",
         "submitRequest": "Odeslat žádost",
         "importantInformation": "Důležité informace",
+        "samePin": "Vaše nová karta bude mít stejný PIN",
         "issueType": "Důvod",
         "deliveryTime": "Doba doručení",
-        "shippingCost": "Cena doručení",
-        "DamagedInfo": {
-          "bullet1": "Vaše současná karta zůstane aktivní, dokud nedorazí nová",
-          "bullet2": "Vaše nová karta bude mít nové číslo karty",
-          "bullet3": "Zničte svou poškozenou kartu, když dorazí nová"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Vaše karta byla uzamčena pro vaši ochranu",
-          "bullet2": "Vaše nová karta bude mít nové číslo karty",
-          "bullet3": "Vaše stará karta bude trvale zrušena"
-        }
+        "shippingCost": "Cena doručení"
       },
       "Status": {
         "title": "Vaše nová karta je na cestě!",
         "subtitle": "Objednávka doručení vaší karty Blink byla odeslána.",
-        "buttonLabel": "Přehled"
+        "buttonLabel": "Zpět na přehled"
       },
       "title": "Vyměnit kartu",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Objednejte si fyzickou kartu",
-        "subtitle": "Nechte si doručit svou kartu Blink Visa na adresu.",
-        "registeredAddress": "Registrovaná adresa",
-        "useRegisteredAddress": "Použít registrovanou adresu jako doručovací adresu",
-        "delivery": "Doručení",
-        "standardDelivery": "Standardní doručení",
-        "expressDelivery": "Expresní doručení",
-        "businessDays": "{day1}-{day2} pracovních dnů",
-        "free": "ZDARMA",
-        "deliveryInformation": "Informace o doručení",
-        "bullet1": "Informace o sledování obdržíte e‑mailem",
-        "bullet2": "Při doručení může být vyžadován podpis",
-        "bullet3": "Karta bude odeslána v diskrétním balení",
-        "bullet4": "Aktivujte kartu, až dorazí",
-        "cardFeatures": "Vlastnosti karty",
-        "feature1": "Technologie bezkontaktních plateb",
-        "feature2": "EMV čip pro vyšší bezpečnost",
-        "feature3": "Magnetický proužek pro univerzální akceptaci",
-        "feature4": "Vaše jméno vyražené na kartě",
-        "important": "Důležité"
+        "delivery": "Doručení"
       },
       "Confirm": {
         "title": "Potvrďte objednávku",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Doba doručení",
         "shippingCost": "Cena dopravy",
         "shippingAddress": "Doručovací adresa",
-        "placeOrder": "Odeslat objednávku",
-        "important": "Důležité",
-        "bullet1": "Virtuální karta zůstane aktivní, zatímco budete čekat na fyzickou kartu",
-        "bullet2": "Po doručení budete muset fyzickou kartu aktivovat",
-        "bullet3": "Obě karty budou mít stejné číslo a údaje",
-        "bullet4": "Doručovací adresu nelze po zadání objednávky změnit"
+        "placeOrder": "Odeslat objednávku"
       },
       "errors": {
         "createFailed": "Nepodařilo se objednat vaši fyzickou kartu. Zkuste to prosím znovu."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Ověření",
       "CardSubscription": {
         "subscribeTitle": "Předplatit",
-        "paymentTitle": "Platba",
         "acceptButton": "Přijmout",
-        "payButton": "Pokračovat a Zaplatit",
-        "cardTitle": "Blink Privátní",
+        "cardTitle": "Blink Orange",
+        "free": "Zdarma",
+        "forNow": "prozatím",
         "perYear": "za rok",
+        "freeBreakdown": {
+          "card": "Blink Card",
+          "memberBenefits": "Další členské výhody"
+        },
         "status": {
-          "label": "Stav",
           "specialOfferLabel": "Speciální nabídka",
-          "paymentPending": "Platba Čeká",
           "firstYearFree": "První rok zdarma"
         },
         "renewalDate": {
           "label": "Datum obnovení"
         },
-        "agreement": {
-          "text": "Souhlasím s",
-          "termsOfService": "Podmínkami služby",
-          "privacyPolicy": "Zásadami ochrany osobních údajů",
-          "cardholderAgreement": "Smlouvou držitele karty",
-          "and": "a"
-        },
         "feeSchedule": {
           "text": "Zkontroloval jsem a souhlasím se dokumentem",
           "linkText": "Sazebník poplatků Blink Card"
         },
-        "renew": "Rozumím, že mé předplatné se automaticky obnoví za {months: number} měsíců"
+        "renew": "Rozumím, že mé předplatné se automaticky obnoví za {months: number} měsíců",
+        "freeNotice": "Rozumím, že Blink Orange je prozatím zdarma a že členský poplatek může být později zaveden, s předchozím upozorněním"
+      },
+      "CardVerifyIdentity": {
+        "title": "Ověřte svou totožnost",
+        "description": "K aktivaci vaší Blink Card musí vydavatel karty ověřit, kdo jste (KYC). Budete potřebovat:",
+        "requirements": {
+          "governmentId": "Úřední doklad totožnosti",
+          "selfie": "Selfie / ověření živosti",
+          "proofOfAddress": "Doklad o adrese",
+          "questions": "Několik otázek o vás"
+        },
+        "buttonText": "Pokračovat"
       },
       "CardIntroducing": {
         "title": "Představujeme",
         "cardInfo": {
-          "bitcoinCard": "Karta Blink Visa",
+          "bitcoinCard": "Blink Card",
           "for": "pro",
-          "maximalist": "Bitcoin maximalisty"
+          "bitcoiners": "Bitcoinery"
         },
         "buttonText": "Pokračovat"
       },
       "CardDetails": {
-        "title": "Další výhody",
+        "title": "Co je zahrnuto",
         "features": {
-          "accountManager": "Vyhrazený správce účtu",
-          "support": "Prioritní podpora",
-          "onchainDeposits": "50% zpět z transakčních poplatků",
-          "circularEconomies": "100 $ pro cirkulární ekonomiky"
+          "card": {
+            "title": "Blink Card",
+            "subtitle": "vaše karta Visa, připravená už dnes"
+          },
+          "accountManager": {
+            "title": "Osobní správce účtu",
+            "subtitle": "a prioritní podpora"
+          },
+          "onOffRamping": "Vklad a výběr peněz"
         },
-        "andMore": "... a další přijdou v roce 2026",
+        "availableIn": "za {months} měsíců",
+        "footnote": "Některé funkce budou dostupné do {months} měsíců. Karta je připravená už dnes.",
         "buttonText": "Pokračovat"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Vítejte na palubě",
-          "subtitle": "V Blink Privátní",
+          "subtitle": "V Blink Orange",
           "paragraphs": {
-            "body1": "Někdo na vás myslel a navrhl, že bychom vás měli pozvat do Blink Privátní. Pravděpodobně proto, že jste skvělý Bitcoiner.",
-            "body2": "Naším cílem pro rok 2026 je naplnit program tolika výhodami, že bude zřejmé, že se vyplatí příští rok obnovit."
+            "body1": "Někdo na vás myslel a navrhl, že bychom vás měli pozvat do Blink Orange. Pravděpodobně proto, že jste skvělý Bitcoiner.",
+            "body2": "Blink Orange je první úroveň členství v Blinku pro Bitcoinery, pouze na pozvání. Blink Card a váš osobní správce účtu jsou dvě z prvních služeb, které nabízíme — zbytek budujeme do roku 2027."
           }
         },
         "buttonText": "Pojďme na to"
-      },
-      "LoadingCard": {
-        "title": "Pracujeme na vaší kartě",
-        "subtitle": "Upozorníme vás, jakmile bude připravena",
-        "codingBackend": "...kódujeme backend",
-        "buttonText": "Skvěle"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Povolání",
-            "placeholder": "Vyberte své povolání"
+            "placeholder": "Vyberte"
           },
           "annualSalaryRange": {
             "label": "Roční plat",
-            "placeholder": "Vyberte svůj platový rozsah"
+            "placeholder": "Vyberte plat"
           },
           "accountPurpose": {
             "label": "Účel účtu",
@@ -3800,7 +3871,6 @@
             "placeholder": "Vyberte svůj rozsah výdajů"
           }
         },
-        "buttonText": "Odeslat žádost",
         "select": "vybrat"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": " a",
           "cardTermsLinkText": "podmínkami karty Blink"
         },
-        "certifyAccuracy": "Potvrzuji, že informace, které jsem poskytl, jsou přesné a že budu dodržovat všechna pravidla a požadavky týkající se mé karty Blink Visa",
-        "acknowledgeSolicitation": "Beru na vědomí, že žádost o kartu Blink Visa nepředstavuje neoprávněné oslovení"
+        "certifyAccuracy": "Potvrzuji, že informace, které jsem poskytl, jsou přesné a že budu dodržovat všechna pravidla a požadavky týkající se mé karty Blink",
+        "acknowledgeSolicitation": "Beru na vědomí, že žádost o kartu Blink nepředstavuje neoprávněné oslovení"
       },
       "CardPreapproved": {
-        "title": "Byli jste předschváleni pro kartu Blink Visa!",
+        "title": "Vaše Blink Card je připravena!",
+        "subtitle": "Nyní si můžete kartu aktivovat a začít ji používat",
         "buttonText": "Zavřít"
+      },
+      "CardDeclined": {
+        "title": "Vaši žádost o kartu jsme nemohli schválit",
+        "subtitle": "Váš správce účtu se vám ozve."
       },
       "CardProcessing": {
         "title": "Zpracováváme vaši žádost",
-        "subtitle": "Dáme ti vědět, jakmile budeme připraveni",
-        "buttonText": "Zavřít"
+        "subtitle": "Může to trvat až minutu"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Přejděte nyní na non-custodial účet",
       "body": "Na svůj custodial účet již nemůžete přijímat prostředky. Blink ukončil custodial službu ve vašem regionu a tento účet bude deaktivován do konce dne {date}.\n\nPřejděte nyní na non-custodial účet.",
+      "bodyLevelZero": "Na tento zkušební účet již nemůžete přijímat prostředky. Blink ruší zkušební účty a tento účet bude deaktivován do konce dne {date}.\n\nPřejděte nyní na non-custodial účet.",
       "migrateCta": "Migrovat nyní"
     },
     "reminderBulletin": {
       "title": "Důležité",
       "body": "Přejděte na non-custodial účet pomocí řízené migrace, nebo si vyberte prostředky, před {date}. Přijímání končí {receiveStopsDate}.",
+      "bodySingleDate": "Přejděte na non-custodial účet pomocí řízené migrace, nebo si vyberte prostředky, před {date} — vše přesunete několika klepnutími.",
+      "bodyLevelZero": "Přejděte na non-custodial účet pomocí řízené migrace, nebo si vyberte prostředky, před {date}.",
       "bodyReceiveDisabled": "Přijímání skončilo. Přejděte na non-custodial účet pomocí řízené migrace, nebo si vyberte prostředky, před {date}.",
       "migrateCta": "Migrovat"
     },
     "offboardBulletin": {
       "title": "Důležité",
-      "body": "Váš účet je registrován v regionu, kde nemůžeme nabízet účty. Vyberte své prostředky před 31. srpnem. Přijímání se zastaví 10. srpna."
+      "bodyTwoDates": "Blink nemůže ve vašem regionu nabízet custodial účty. Vyberte své prostředky před {date} — bez jakýchkoli poplatků Blink. Přijímání končí {receiveStopsDate}. Pokud se domníváte, že se to vašeho účtu týká omylem, můžete v aplikaci ověřit své současné bydliště.",
+      "bodySingleDate": "Blink nemůže ve vašem regionu nabízet custodial účty. Vyberte své prostředky před {date} — bez jakýchkoli poplatků Blink. Pokud se domníváte, že se to vašeho účtu týká omylem, můžete v aplikaci ověřit své současné bydliště.",
+      "bodyReceiveOff": "Blink nemůže ve vašem regionu nabízet custodial účty. Vyberte své prostředky před {date} — bez jakýchkoli poplatků Blink. Přijímání je vypnuté. Pokud se domníváte, že se to vašeho účtu týká omylem, můžete v aplikaci ověřit své současné bydliště."
     },
     "dollarBalanceModal": {
       "title": "Váš dolarový zůstatek nemůžeme migrovat",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Při pokračování migrace se něco pokazilo. Začněte ji prosím znovu.",
     "migrationRequiredBody": "Je čas migrovat váš custodial účet na non-custodial účet.",
     "migrationRequiredForcedBody": "Je čas migrovat váš custodial účet na non-custodial účet. Je to vyžadováno z regulatorních důvodů.\n\nNení třeba se obávat, non-custodial pro tebe bude z dlouhodobého hlediska lepší.",
+    "migrationRequiredForcedBodyLevelZero": "Blink ruší zkušební účty. Převeďte svůj zůstatek na non-custodial účet. Zabere to jen pár klepnutí.",
     "migrationGateTitle": "Účet není přístupný",
     "migrationGateBody": "Z regulatorních důvodů nemůžeme ve tvém regionu poskytovat custodial účty. Převeď své prostředky na non-custodial účet u Blink podle následujících kroků nebo nás kontaktuj na <link>{email}</link>",
+    "migrationGateBodyLevelZero": "Zkušební účty jsou nyní zrušeny. Váš zůstatek je v bezpečí. Převeďte ho na non-custodial účet podle následujících kroků, zdarma a bez časového omezení, nebo nás kontaktujte na <link>{email}</link>",
     "bitcoinBalance": "Zůstatek Bitcoinu",
     "dollarBalance": "Zůstatek v dolarech",
     "moveToNonCustodial": "Přejít na non-custodial",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Nepodařilo se číst ze schránky. Zadejte prosím zálohovací frázi ručně.",
     "enterWord": "Slovo",
     "invalidMnemonic": "Neplatná záložní fráze. Zkontrolujte prosím, zda je pořadí slov správné.",
+    "invalidPhrase": "Neplatná záložní fráze. Zkontrolujte prosím, zda je pořadí slov správné. Pokud problém přetrvává, kontaktujte <link>podporu</link>.",
+    "invalidWord": "Neplatné slovo, zkontroluj prosím pravopis",
     "restoring": "Obnovování vaší peněženky...",
     "restoreSuccess": "Peněženka úspěšně obnovena",
     "restoreFailed": "Obnova peněženky selhala. Zkuste to prosím znovu.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Částka je pod minimem požadovaným pro tuto platbu. Zkuste větší částku.",
     "networkError": "Problém se síťovým připojením. Zkontrolujte připojení a zkuste to znovu.",
     "invalidInput": "Detaily platby vypadají neplatně. Zkontrolujte je a zkuste to znovu.",
-    "generic": "Platbu nebylo možné dokončit. Zkuste to za chvíli znovu nebo použijte menší částku."
+    "generic": "Platbu nebylo možné dokončit. Zkuste to za chvíli znovu nebo použijte menší částku.",
+    "outcomeUnknown": "Tato platba už možná proběhla. Než ji odešlete znovu, zkontrolujte historii transakcí.",
+    "earlierConversionPending": "Váš předchozí převod se stále potvrzuje. Zkuste to znovu za několik minut.",
+    "earlierPaymentFound": "Vaše předchozí platba na tento cíl už proběhla, ale na jinou částku. Než odešlete znovu, zkontrolujte ji.",
+    "earlierConversionFound": "Váš předchozí převod už proběhl, ale na jinou částku. Než provedete převod znovu, zkontrolujte ho v historii transakcí.",
+    "convertedMeanwhile": "Právě proběhl převod na podobnou částku. Než tento převod znovu potvrdíte, zkontrolujte svůj zůstatek."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Tento účet byl vytvořen v síti {network}. Chcete-li jej použít, přepněte na {network}."

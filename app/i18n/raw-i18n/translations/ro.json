@@ -2354,15 +2354,57 @@
     "title": "Confirmați plata",
     "totalLabel": "Total:",
     "totalExceed": "Total depășește soldul {sold: string}",
+    "feeExceedsAmount": "Taxa de rețea depășește suma pe care o trimiteți",
     "maxFeeSelected": "Aceasta este taxa maximă care vi se va percepe pentru această tranzacție. Poate ajunge să fie mai mică odată ce plata a fost efectuată.",
     "invoiceAlreadyPaid": "Această factură a fost deja plătită",
     "somethingWentWrong": "Ceva nu a mers bine",
+    "priceUpdated": "Prețul s-a modificat, așa că sumele au fost actualizate. Verificați-le înainte de a trimite.",
+    "priceMovedTitle": "Prețul s-a schimbat",
+    "priceMovedBody": "Prețul s-a schimbat, așa că nu s-a trimis nimic. Verifică noua sumă și glisează din nou.",
+    "priceMovedAction": "Verifică noua sumă",
+    "unpaidConversionTitle": "Plata nu a reușit",
+    "unpaidConversionBody": "Nu s-a trimis nimic. Dolarii tăi sunt acum bitcoin în portofelul tău Bitcoin.",
+    "unpaidConversionConvertingBackBody": "Nu s-a trimis nimic. Dolarii tăi sunt convertiți înapoi, minus câțiva cenți.",
+    "convertToDollars": "Convertește în dolari",
+    "balanceUpdated": "Suma s-a modificat după recalcularea taxei.",
+    "feeUpdated": "Taxa s-a modificat, așa că sumele au fost actualizate.",
+    "sendAllKeepsMoving": "Soldul dumneavoastră s-a tot modificat, așa că nu s-a trimis nimic. Încercați din nou peste câteva momente.",
+    "sendAllFeeChanged": "Taxa s-a modificat, așa că nu s-a trimis nimic. Încercați din nou peste câteva momente.",
+    "sendAllUnavailable": "Trimiterea întregului sold nu este disponibilă acum. Introduceți în schimb o sumă.",
+    "sendAllAddressCantReceive": "Această adresă nu poate primi întregul dumneavoastră sold. Introduceți o sumă mai mică.",
+    "sendAllAddressMaximum": "Această adresă nu poate primi întregul dumneavoastră sold. Acceptă până la {maxAmount: string}.",
+    "sendAllBelowMinimum": "După taxă, suma rămasă de trimis este sub minimul acestei adrese, de {minAmount: string}.",
+    "sendAllBalanceTooLow": "Soldul dumneavoastră este prea mic pentru a acoperi taxa.",
     "paymentAlreadyAttempted": "Plata deja încercată.\n\nDacă doriți să trimiteți din nou această plată, începeți de la zero.",
-    "slideToConfirm": "Glisați pentru a confirma",
+    "paymentMayStillLand": "Așteptați puțin, probabil plata va reuși în curând. Banii dumneavoastră vor ajunge în siguranță sau vor rămâne la dumneavoastră.",
     "slideConfirming": "Confirmare...",
+    "slideToSend": "Glisați pentru a trimite",
+    "calculatingFee": "Se calculează taxa…",
+    "sendProgress": {
+      "reviewing": "Verificare",
+      "signing": "Semnare",
+      "findingRoute": "Se caută ruta",
+      "broadcasting": "Difuzare",
+      "checkingDelivery": "Se verifică livrarea",
+      "almostThere": "Aproape gata",
+      "anyTimeNow": "Din clipă în clipă",
+      "hangTight": "Mai rezistă puțin",
+      "stillOnItsWay": "Încă pe drum"
+    },
     "copiedDestination": "Destinație copiată în clipboard",
-    "lightningRecommended": "Taxă mare! Vă recomandăm Lightning.",
-    "usdRemainderSweep": "Soldul rămas {remaining: string} ({remainingSats: string}) va fi convertit în Bitcoin. Minim USD: {minimum: string}."
+    "lightningRecommended": "Taxă mare. Vă recomandăm Lightning.",
+    "sending": "Trimitere",
+    "sent": "Trimis",
+    "receipt": "Chitanță",
+    "sentAnnouncement": "Trimis, {amount: string}",
+    "fromBalance": "Din sold",
+    "details": "Detalii",
+    "changeAmount": "Schimbă suma",
+    "tryAgain": "Încercați din nou",
+    "home": "Acasă",
+    "dustSweepSheetTitle": "Înainte de a trimite",
+    "usdRemainderSweep": "Soldul rămas {remaining: string} ({remainingSats: string}) va fi convertit în Bitcoin. Minim USD: {minimum: string}.",
+    "sendAnyway": "Mi-am verificat istoricul, trimite oricum"
   },
   "SendBitcoinDestinationScreen": {
     "usernameNowAddress": "Numele de utilizator {bankName: string} sunt acum adrese {bankName: string}.",
@@ -2378,6 +2420,7 @@
     "destinationUnverifiableAdvice": "Adresa este probabil corectă. Încearcă din nou într-o clipă sau cere destinatarului o factură LN ori o adresă BTC.",
     "selfPaymentError": "{lnAddress: string} este adresa {bankName: string}.",
     "selfPaymentAdvice": "Dacă doriți să trimiteți bani către un alt cont pe care îl dețineți, puteți utiliza în schimb o factură, o adresă LN sau BTC.",
+    "ownOnchainAddress": "Aceasta este adresa propriului portofel. Nu vă puteți trimite o plată on-chain dumneavoastră înșivă.",
     "lnAddressError": "Nu putem avea acces la această adresă Lightning. Dacă sunteți sigur că există, puteți încerca din nou mai târziu.",
     "lnurlServiceError": "Nu am putut procesa acest cod. Este posibil să fi expirat sau serviciul să fie temporar indisponibil.",
     "lnAddressAdvice": "Asigurați-vă că ortografia este corectă sau cereți destinatarului o factură sau o adresă BTC.",
@@ -2405,8 +2448,22 @@
   "SendBitcoinScreen": {
     "willBeSentToMempoolBy": "Tranzacția trebuie trimisă la mempool",
     "amount": "Suma",
-    "amountExceed": "Suma depășește soldul de {balance: string}",
+    "addAmount": "Adaugă suma",
+    "slideToSelectAmount": "Glisați pentru a alege suma",
+    "lowFunds": "Fonduri insuficiente",
+    "amountExceed": "Depășește soldul disponibil",
     "amountExceedsLimit": "Suma depășește limita zilnică rămasă de {limit: string}",
+    "amountExceedsLimitUpgrade": "Suma depășește limita zilnică rămasă de {limit: string}. Pentru a-ți mări limita, <link>Fă upgrade</link>",
+    "amountExceedsLimitSupport": "Suma depășește limita zilnică rămasă de {limit: string}. Pentru a-ți mări limita, <link>Contactează asistența</link>",
+    "exceedsDailyLimit": "Depășește limita ta zilnică",
+    "amountMaximum": "Maximum {maxAmount: string}",
+    "amountMinimum": "Minimum {minAmount: string}",
+    "errorLineHint": "Afișează detaliile",
+    "limitsUnavailable": "Nu am putut verifica limita dumneavoastră zilnică. Încercați din nou peste câteva momente.",
+    "problemSheetTitle": "O mică problemă",
+    "changeDestination": "Schimbă destinația",
+    "recipientUnreachableTitle": "Destinatarul nu a putut fi contactat",
+    "recipientWrongAmountTitle": "Destinatarul a indicat o sumă greșită",
     "upgradeAccountToIncreaseLimit": "Faceți upgrade la cont pentru a vă crește limita",
     "amountIsRequired": "Suma este necesară",
     "cost": "Cost",
@@ -2425,13 +2482,15 @@
     "title": "Trimite Bitcoin",
     "failedToFetchLnurlInvoice": "Nu s-a reușit preluarea facturii lnurl",
     "lnurlInvoiceIncorrectAmount": "Serverul lnurl a răspuns cu o factură cu o sumă incorectă.",
-    "confirmFeesModal": {
+    "highFeeSheet": {
       "title": "Alertă de taxă mare!",
-      "content": "Taxa este cu peste 50% mai mare decât suma trimisă. Sunteți sigur că doriți să continuați?\n\nPentru a reduce taxele, cereți destinatarului să accepte tranzacția via Lightning",
-      "confirmButton": "Sunt 100% sigur"
+      "body": "Taxa ta este mai mare de 25% din suma pe care o trimiți. Sigur vrei să continui?",
+      "cancelPayment": "Anulează plata",
+      "acceptFee": "Acceptă taxa"
     },
     "copiedDestination": "Destinație copiată în clipboard",
-    "pendingPayment": "Plata a fost trimisă, dar nu s-a confirmată încă.\n\nEste posibil ca plata să nu se confirme, caz în care fondurile vor fi returnate în contul dvs.",
+    "pendingTitle": "Tranzacție în așteptare",
+    "pendingBody": "Mai așteaptă puțin, ar trebui să se finalizeze în curând.",
     "copySuccessMessage": "Mesajul a fost copiat cu succes.",
     "openSuccessUrl": "URL-ul a fost copiat cu succes în browser.",
     "copySecretMessage": "Copiază mesajul secret în clipboard.",
@@ -2453,10 +2512,11 @@
     "slow": "Economic",
     "recommended": "Recomandat",
     "walletOffline": "Portofelul tău este offline. Te rugăm să verifici conexiunea și să încerci din nou.",
-    "sdkInsufficientFunds": "Fonduri insuficiente pentru această tranzacție.",
-    "sdkAmountTooLow": "Suma este prea mică pentru o tranzacție on-chain.",
+    "sdkInsufficientFunds": "Fonduri insuficiente",
+    "sdkAmountTooLow": "Prea puțin pentru on-chain",
     "sdkNetworkError": "Eroare de rețea. Verificați conexiunea și încercați din nou.",
-    "sdkGenericError": "Nu se pot estima comisioanele. Încercați o sumă diferită."
+    "sdkGenericError": "Nu se pot estima comisioanele. Încercați o sumă diferită.",
+    "onchainSelfPayment": "Aceasta este adresa propriului portofel. Nu vă puteți trimite o plată on-chain dumneavoastră înșivă."
   },
   "SettingsScreen": {
     "createAddress": "Creează adresă Lightning",
@@ -2536,7 +2596,23 @@
         "title": "Modificări de preț",
         "description": "Notificări despre prețul Bitcoin."
       }
-    }
+    },
+    "splashGroup": "Ecran pentru plată primită",
+    "incomingTransactionSplash": "Afișează ecranul",
+    "splashMinimum": "Sumă minimă (SAT)"
+  },
+  "IncomingTransactionSplash": {
+    "youReceived": "Ați primit",
+    "pendingOnchain": "Onchain în așteptare",
+    "note": "Notă",
+    "dontShowAgain": "Nu mai afișa",
+    "details": "Detalii",
+    "announcement": "Ați primit {amount}",
+    "tapToShow": "Atingeți pentru a afișa",
+    "announcementHidden": "Plată primită",
+    "announcementPending": "Onchain în așteptare, {amount}",
+    "toastOn": "Ecranul pentru plată primită e activat",
+    "toastOff": "Ecranul pentru plată primită e dezactivat"
   },
   "AccountScreen": {
     "fundsMoreThan5Dollars": "Contul dvs. are mai mult de 5 USD",
@@ -2758,6 +2834,7 @@
     "title": "Setare {bankName: string} adresă",
     "mainTitle": "Alegeți Adresa Lightning",
     "setLightningAddress": "Setare adresă Lightning",
+    "addressSet": "Adresă Lightning setată",
     "Errors": {
       "tooShort": "Adresa trebuie să aibă cel puțin 3 caractere",
       "tooLong": "Adresa poate să aibă cel mult 50 de caractere",
@@ -2881,6 +2958,7 @@
   },
   "EmailRegistrationValidateScreen": {
     "header": "Pentru a vă confirma adresa de e-mail, introduceți codul pe care tocmai vi l-am trimis pe {email: string}",
+    "emailVerified": "E-mail verificat",
     "success": "E-mail {email: string} confirmat cu succes"
   },
   "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
     "note": "Notă",
     "notification": "Notificare",
     "ok": "OK",
+    "okay": "Bine",
     "or": "sau",
     "openWallet": "Deschideți portofelul",
     "onchain": "Onchain",
@@ -3119,6 +3198,14 @@
   "AmountInputButton": {
     "tapToSetAmount": "Setați suma"
   },
+  "Accessibility": {
+    "deleteKey": "Șterge",
+    "swapCurrencyHint": "Schimbă moneda în care introduceți suma",
+    "switchToWallet": "Treci la {wallet: string}",
+    "copy": "Copiați",
+    "balanceHidden": "Sold ascuns",
+    "revealBalanceHint": "Afișează soldul pe acest ecran"
+  },
   "AppUpdate": {
     "needToUpdateSupportMessage": "Trebuie să-mi actualizez aplicația la cea mai recentă versiune. Folosesc aplicația {os: string} cu versiunea {version: string}.",
     "versionNotSupported": "Această versiune mobilă nu mai este acceptată",
@@ -3217,7 +3304,7 @@
       "emptyTransactions": "Încă nu există tranzacții",
       "addFunds": "Adaugă fonduri",
       "transactionsTitle": "Tranzacții",
-      "title": "Card Visa",
+      "title": "Blink Card",
       "noCardAvailable": "Niciun card disponibil",
       "cardNotUsable": "Acest card nu este disponibil pentru utilizare în acest moment",
       "cardUpdateError": "Nu s-a putut actualiza starea cardului"
@@ -3260,7 +3347,7 @@
     },
     "CardFeeSchedule": {
       "title": "Grila de taxe a cardului Blink",
-      "effectiveDate": "În vigoare de la 1 iulie 2026",
+      "effectiveDate": "În vigoare de la {date}",
       "sections": {
         "cardFees": "Taxe pentru card",
         "transactionFees": "Taxe de tranzacție",
@@ -3269,8 +3356,7 @@
       "fees": {
         "annualFee": {
           "title": "Taxă anuală",
-          "subtitle": "Scutită în primul an de la data emiterii cardului",
-          "value": "{amount: string} / an"
+          "subtitle": "Blink Card nu are taxă anuală"
         },
         "cardReplacement": {
           "title": "Înlocuirea cardului"
@@ -3283,13 +3369,9 @@
           "title": "Taxă de tranzacție externă",
           "subtitle": "Aplicată fiecărei tranzacții într-o monedă diferită de dolarul american"
         },
-        "maximumOverdraft": {
-          "title": "Descoperit maxim",
-          "subtitle": "Trebuie rambursat în termen de 7 zile"
-        },
-        "lateRepaymentFee": {
-          "title": "Taxă de rambursare întârziată",
-          "subtitle": "Se percepe dacă descoperitul nu este rambursat în termen de 7 zile"
+        "noOverdraft": {
+          "title": "Descoperitul de cont nu este permis",
+          "value": "N/A"
         }
       },
       "btcConversion": {
@@ -3297,16 +3379,12 @@
         "body": "Când o tranzacție necesită conversia BTC în USD, conversia se execută la cursul de schimb în vigoare, care poate include o marjă ce reflectă costul conversiei."
       },
       "feesUpdateNotice": {
-        "text": "Taxele pot fi actualizate din când în când. Blink va notifica cu cel puțin 30 de zile înainte ca orice modificare a taxelor să intre în vigoare, în conformitate cu",
+        "text": "Taxa de membru Blink Orange, dacă există, aparține Blink și nu face parte din această listă. Taxele cardului pot fi actualizate din când în când cu o notificare de cel puțin 30 de zile, în conformitate cu",
         "linkText": "Acordul deținătorului de card"
       },
       "creditModeNotice": "Modul Credit nu este activ în prezent. Dacă Modul Credit este activat, ratele dobânzii, taxele și informațiile privind drepturile de facturare aplicabile vor fi furnizate înainte de activare.",
       "additionalDetails": {
         "title": "Detalii suplimentare despre taxe",
-        "overdraft": {
-          "label": "Descoperit de cont",
-          "text": ". În anumite circumstanțe, o tranzacție poate fi aprobată, ceea ce face ca soldul cardului tău să scadă sub zero. Descoperitul maxim este de {maxOverdraft: string}. Trebuie să rambursezi descoperitul în termen de 7 zile transferând fonduri suplimentare în soldul cardului tău."
-        },
         "foreignCurrency": {
           "label": "Monedă străină",
           "text": ". Dacă efectuezi o tranzacție într-o monedă străină, rețeaua cardului o convertește în USD folosind propriile proceduri de conversie. Cursul de la data procesării poate diferi de data tranzacției."
@@ -3377,18 +3455,19 @@
       "termsAndConditions": "Termeni și condiții card",
       "privacyPolicy": "Politica de confidențialitate card",
       "closeCardAccount": "Închide contul cardului",
-      "closeCardAccountDescription": "Închide permanent cardul tău Visa",
+      "closeCardAccountDescription": "Închide permanent Blink Card-ul tău",
       "addToAppleWallet": "Adauga in Apple Wallet",
       "notificationToggleError": "Actualizarea setărilor de notificare a eșuat",
-      "closeCardWarning": "Această acțiune este permanentă. Cardul tău Visa va fi anulat și nu poate fi reactivat.",
+      "closeCardWarning": "Această acțiune este permanentă. Blink Card-ul tău va fi anulat și nu poate fi reactivat.",
       "closeCardTypeClose": "Te rugăm să tastezi \"{close}\" pentru a confirma",
       "closeCardClose": "închide",
       "closeCardFinalConfirmTitle": "Confirmare Finală",
       "closeCardFinalConfirmMessage": "Ești sigur că vrei să închizi contul de card? Aceasta nu poate fi anulată.",
       "closeCardPendingTransactions": "Ai tranzacții în așteptare. Te rugăm să aștepți până sunt procesate înainte de a închide cardul.",
-      "closeCardBalanceWarning": "Cardul tău are un sold de {balance}. Te rugăm să retragi fondurile înainte de a închide. Vrei să continui oricum?",
+      "closeCardBalanceWarning": "Cardul tău are un sold de {balance}. Te rugăm să retragi fondurile înainte de a închide.",
+      "closeCardBalanceUnknown": "Nu am putut verifica soldul cardului tău. Te rugăm să încerci din nou peste câteva momente.",
       "closeCardSuccessTitle": "Cont de Card Închis",
-      "closeCardSuccessSubtitle": "Cardul tău Visa a fost închis permanent.",
+      "closeCardSuccessSubtitle": "Blink Card-ul tău a fost închis permanent.",
       "closeCardSuccessButton": "Înapoi la Pagina Principală",
       "closeCardError": "Nu s-a putut închide contul de card. Te rugăm să contactezi suportul."
     },
@@ -3399,7 +3478,25 @@
       "time": "Ora",
       "transactionId": "ID",
       "cardUsed": "Card folosit",
+      "cardUsedValue": "Blink Card •••• {lastFour}",
       "paymentMethod": "Metodă de plată",
+      "PaymentMethods": {
+        "contactless": "Contactless",
+        "chip": "Cip",
+        "swipe": "Bandă magnetică",
+        "online": "Online",
+        "other": "Altele"
+      },
+      "declineReason": "Motivul refuzului",
+      "DeclineReasons": {
+        "insufficientFunds": "Fonduri insuficiente",
+        "limitExceeded": "Limita cardului a fost atinsă",
+        "incorrectPin": "PIN incorect",
+        "cardExpired": "Card expirat",
+        "cardLocked": "Card înghețat",
+        "suspectedFraud": "Suspiciune de fraudă",
+        "other": "Refuzat de rețeaua cardului"
+      },
       "merchantInformation": "Informații comerciant",
       "merchant": "Comerciant",
       "category": "Categorie",
@@ -3419,7 +3516,7 @@
     },
     "PersonalDetails": {
       "title": "Detalii personale",
-      "blinkVisaCardholder": "Deținător card Blink Visa",
+      "blinkCardholder": "Deținător Blink Card",
       "kycVerifiedInformation": "Informații KYC verificate",
       "kycVerifiedDescription": "Numele, data nașterii și adresa dumneavoastră sunt verificate prin procesul nostru KYC. Puteți modifica informațiile refăcând procesul KYC. Nu garantăm aprobarea.",
       "changeKycInformation": "Modifică informațiile KYC",
@@ -3445,21 +3542,14 @@
     "AddToMobileWallet": {
       "title": "Adauga in portofelul mobil",
       "addYourCard": "Adauga cardul tau",
-      "addYourCardDescription": "Adauga cardul Blink Visa in portofelul mobil pentru plati rapide si sigure",
-      "addTo": "Adauga in",
-      "Benefits": {
-        "title": "Beneficiile portofelului mobil",
-        "contactless": "Plati contactless in milioane de locatii",
-        "security": "Securitate imbunatatita cu autentificare biometrica",
-        "noPhysicalCard": "Nu e nevoie sa porti cardul fizic",
-        "worksLocked": "Functioneaza chiar si cand telefonul e blocat"
-      }
+      "addYourCardDescription": "Adaugă Blink Card-ul în portofelul mobil pentru plăți rapide și sigure",
+      "addTo": "Adauga in"
     },
     "CardStatus": {
-      "title": "Card Visa",
+      "title": "Blink Card",
       "CardApproved": {
         "title": "Felicitări!",
-        "subtitle": "Cardul tău Blink Visa a fost activat.",
+        "subtitle": "Blink Card-ul tău a fost activat.",
         "buttonLabel": "Comandă card fizic",
         "buttonLabelDashboard": "Panou"
       },
@@ -3499,7 +3589,20 @@
       "importantDescription": "Asigurați-vă că adresa dumneavoastră este corectă și completă.",
       "noPOBoxes": "Cardurile nu pot fi livrate la căsuțe poștale",
       "signatureRequired": "Semnătura poate fi necesară la livrare",
-      "supportedRegions": "Adresa trebuie să fie în regiunile de livrare acceptate"
+      "supportedRegions": "Adresa trebuie să fie în regiunile de livrare acceptate",
+      "useKycAddress": "Folosește adresa KYC ca adresă de livrare",
+      "kycAddress": "Adresa KYC",
+      "PrivacyTip": {
+        "title": "Sfat de confidențialitate",
+        "description": "Cardul va fi trimis la această adresă într-un plic discret. Pentru mai multă confidențialitate, poate vrei să-l trimiți la o altă adresă decât acasă."
+      }
+    },
+    "Delivery": {
+      "courier": "Livrare prin curier",
+      "snailMail": "Livrare prin poștă obișnuită",
+      "snailMailUnavailable": "Prea nesigur pentru a fi oferit",
+      "businessDays": "{day1}-{day2} zile lucrătoare",
+      "free": "GRATUIT"
     },
     "PinScreens": {
       "common": {
@@ -3561,14 +3664,7 @@
       },
       "Delivery": {
         "title": "Alege viteza de livrare",
-        "subtitle": "Selectează cât de repede dorești să primești noul card",
-        "standardDelivery": "Livrare standard",
-        "expressDelivery": "Livrare expresă",
-        "businessDays": "{day1}-{day2} zile lucrătoare",
-        "free": "GRATUIT",
-        "shippingAddress": "Adresa de expediere",
-        "useRegisteredAddress": "Folosește adresa înregistrată ca adresă de expediere",
-        "chooseDeliverySpeed": "Alegeți viteza de livrare"
+        "subtitle": "Selectează cât de repede dorești să primești noul card"
       },
       "Confirm": {
         "title": "Verifică solicitarea ta",
@@ -3577,24 +3673,15 @@
         "delivery": "Livrare",
         "submitRequest": "Trimite solicitarea",
         "importantInformation": "Informații importante",
+        "samePin": "Noul tău card va avea același PIN",
         "issueType": "Motiv",
         "deliveryTime": "Timp de livrare",
-        "shippingCost": "Cost de livrare",
-        "DamagedInfo": {
-          "bullet1": "Cardul tău actual va rămâne activ până când sosește cel nou",
-          "bullet2": "Noul tău card va avea un număr de card nou",
-          "bullet3": "Distruge cardul tău deteriorat când sosește cel nou"
-        },
-        "LostStolenInfo": {
-          "bullet1": "Cardul tău a fost blocat pentru protecția ta",
-          "bullet2": "Noul tău card va avea un număr de card nou",
-          "bullet3": "Cardul tău vechi va fi anulat permanent"
-        }
+        "shippingCost": "Cost de livrare"
       },
       "Status": {
         "title": "Noul tău card este pe drum!",
         "subtitle": "Comanda pentru livrarea cardului tău Blink a fost trimisă.",
-        "buttonLabel": "Panou"
+        "buttonLabel": "Înapoi la panou"
       },
       "title": "Înlocuire card",
       "errors": {
@@ -3611,25 +3698,7 @@
       },
       "Shipping": {
         "title": "Comandă cardul tău fizic",
-        "subtitle": "Primește cardul tău Blink Visa la adresa ta.",
-        "registeredAddress": "Adresă înregistrată",
-        "useRegisteredAddress": "Folosește adresa înregistrată ca adresă de livrare",
-        "delivery": "Livrare",
-        "standardDelivery": "Livrare standard",
-        "expressDelivery": "Livrare expres",
-        "businessDays": "{day1}-{day2} zile lucrătoare",
-        "free": "GRATUIT",
-        "deliveryInformation": "Informații de livrare",
-        "bullet1": "Vei primi informații de urmărire prin e-mail",
-        "bullet2": "La livrare poate fi necesară o semnătură",
-        "bullet3": "Cardul va fi expediat în ambalaj discret",
-        "bullet4": "Activează-ți cardul când ajunge",
-        "cardFeatures": "Caracteristici ale cardului",
-        "feature1": "Tehnologie de plată contactless",
-        "feature2": "Cip EMV pentru securitate sporită",
-        "feature3": "Bandă magnetică pentru acceptare universală",
-        "feature4": "Numele tău embosat pe card",
-        "important": "Important"
+        "delivery": "Livrare"
       },
       "Confirm": {
         "title": "Confirmă comanda",
@@ -3640,12 +3709,7 @@
         "deliveryTime": "Timp de livrare",
         "shippingCost": "Cost de livrare",
         "shippingAddress": "Adresă de livrare",
-        "placeOrder": "Plasează comanda",
-        "important": "Important",
-        "bullet1": "Cardul tău virtual va rămâne activ cât timp aștepți cardul fizic",
-        "bullet2": "Va trebui să activezi cardul fizic când ajunge",
-        "bullet3": "Ambele carduri vor avea același număr și aceleași detalii",
-        "bullet4": "Adresa de livrare nu poate fi schimbată după plasarea comenzii"
+        "placeOrder": "Plasează comanda"
       },
       "errors": {
         "createFailed": "Nu s-a putut comanda cardul tău fizic. Te rugăm să încerci din nou."
@@ -3655,69 +3719,76 @@
       "kycHeaderTitle": "Verificare",
       "CardSubscription": {
         "subscribeTitle": "Abonare",
-        "paymentTitle": "Plată",
         "acceptButton": "Acceptă",
-        "payButton": "Continuă și Plătește",
-        "cardTitle": "Blink Privat",
+        "cardTitle": "Blink Orange",
+        "free": "Gratuit",
+        "forNow": "deocamdată",
         "perYear": "pe an",
+        "freeBreakdown": {
+          "card": "Blink Card",
+          "memberBenefits": "Alte beneficii pentru membri"
+        },
         "status": {
-          "label": "Status",
           "specialOfferLabel": "Ofertă specială",
-          "paymentPending": "Plată în Așteptare",
           "firstYearFree": "Primul an gratuit"
         },
         "renewalDate": {
           "label": "Data de reînoire"
         },
-        "agreement": {
-          "text": "Sunt de acord cu",
-          "termsOfService": "Termenii Serviciului",
-          "privacyPolicy": "Politica de Confidențialitate",
-          "cardholderAgreement": "Acordul Deținătorului de Card",
-          "and": "și"
-        },
         "feeSchedule": {
           "text": "Am examinat și sunt de acord cu",
           "linkText": "Grila de Tarife Blink Card"
         },
-        "renew": "Înțeleg că abonamentul meu se va reînnoi automat în {months: number} luni"
+        "renew": "Înțeleg că abonamentul meu se va reînnoi automat în {months: number} luni",
+        "freeNotice": "Înțeleg că Blink Orange este gratuit deocamdată și că ulterior ar putea fi introdusă o taxă de membru, cu notificare prealabilă"
+      },
+      "CardVerifyIdentity": {
+        "title": "Verificați-vă identitatea",
+        "description": "Pentru a vă activa Blink Card, emitentul cardului trebuie să verifice cine sunteți (KYC). Veți avea nevoie de:",
+        "requirements": {
+          "governmentId": "Un act de identitate emis de stat",
+          "selfie": "Un selfie / verificare de prezență",
+          "proofOfAddress": "Dovada adresei",
+          "questions": "Câteva întrebări despre dumneavoastră"
+        },
+        "buttonText": "Continuă"
       },
       "CardIntroducing": {
         "title": "Prezentare",
         "cardInfo": {
-          "bitcoinCard": "Cardul Visa Blink",
+          "bitcoinCard": "Blink Card",
           "for": "pentru",
-          "maximalist": "Maximaliștii Bitcoin"
+          "bitcoiners": "Bitcoineri"
         },
         "buttonText": "Continuă"
       },
       "CardDetails": {
-        "title": "Avantaje suplimentare",
+        "title": "Ce este inclus",
         "features": {
-          "accountManager": "Manager de cont dedicat",
-          "support": "Suport prioritar",
-          "onchainDeposits": "50% înapoi din comisioanele de tranzacție",
-          "circularEconomies": "100 $ pentru economii circulare"
+          "card": {
+            "title": "Blink Card",
+            "subtitle": "cardul tău Visa, gata astăzi"
+          },
+          "accountManager": {
+            "title": "Manager de cont personal",
+            "subtitle": "și asistență prioritară"
+          },
+          "onOffRamping": "Intrări și ieșiri de bani"
         },
-        "andMore": "... și mai multe vin în 2026",
+        "availableIn": "în {months} luni",
+        "footnote": "Unele funcții vor fi disponibile în cel mult {months} luni. Cardul este gata astăzi.",
         "buttonText": "Continuă"
       },
       "WelcomeOnboard": {
         "welcomeMessage": {
           "title": "Bun venit la bord",
-          "subtitle": "La Blink Privat",
+          "subtitle": "La Blink Orange",
           "paragraphs": {
-            "body1": "Cineva s-a gândit la tine și a sugerat că ar trebui să te invităm la Blink Privat. Probabil pentru că ești un Bitcoiner grozav.",
-            "body2": "Obiectivul nostru pentru 2026 este să umplem programul cu atâtea avantaje încât va fi evident să reînnoiești anul viitor."
+            "body1": "Cineva s-a gândit la tine și a sugerat că ar trebui să te invităm la Blink Orange. Probabil pentru că ești un Bitcoiner grozav.",
+            "body2": "Blink Orange este primul nivel al calității de membru Blink pentru Bitcoineri, doar pe bază de invitație. Blink Card și managerul tău personal de cont sunt două dintre primele servicii pe care le oferim — restul îl construim până în 2027."
           }
         },
         "buttonText": "Hai să mergem"
-      },
-      "LoadingCard": {
-        "title": "Lucrăm la cardul tău",
-        "subtitle": "Te vom notifica când va fi gata",
-        "codingBackend": "...programăm backend-ul",
-        "buttonText": "Grozav"
       },
       "WelcomeInvest": {
         "welcomeMessage": {
@@ -3785,11 +3856,11 @@
         "fields": {
           "occupation": {
             "label": "Ocupație",
-            "placeholder": "Selectează ocupația ta"
+            "placeholder": "Selectează"
           },
           "annualSalaryRange": {
             "label": "Salariu anual",
-            "placeholder": "Selectează intervalul salarial"
+            "placeholder": "Selectează salariul"
           },
           "accountPurpose": {
             "label": "Scopul contului",
@@ -3800,7 +3871,6 @@
             "placeholder": "Selectează intervalul de cheltuieli"
           }
         },
-        "buttonText": "Trimite cererea",
         "select": "selectează"
       },
       "Acknowledgement": {
@@ -3816,17 +3886,21 @@
           "and": ", și",
           "cardTermsLinkText": "Termenii cardului Blink"
         },
-        "certifyAccuracy": "Certific că informațiile pe care le-am furnizat sunt exacte și că voi respecta toate regulile și cerințele legate de cardul meu Blink Visa",
-        "acknowledgeSolicitation": "Recunosc că solicitarea cardului Blink Visa nu constituie o solicitare neautorizată"
+        "certifyAccuracy": "Certific că informațiile pe care le-am furnizat sunt exacte și că voi respecta toate regulile și cerințele legate de cardul meu Blink",
+        "acknowledgeSolicitation": "Recunosc că solicitarea cardului Blink nu constituie o solicitare neautorizată"
       },
       "CardPreapproved": {
-        "title": "Ați fost pre-aprobat pentru cardul Blink Visa!",
+        "title": "Blink Card-ul dumneavoastră este gata!",
+        "subtitle": "Acum vă puteți activa cardul și puteți începe să îl folosiți",
         "buttonText": "Închide"
+      },
+      "CardDeclined": {
+        "title": "Nu am putut aproba cererea dumneavoastră de card",
+        "subtitle": "Managerul dumneavoastră de cont vă va contacta."
       },
       "CardProcessing": {
         "title": "Se procesează cererea ta",
-        "subtitle": "Te vom anunța de îndată ce vom fi pregătiți",
-        "buttonText": "Închide"
+        "subtitle": "Acest lucru poate dura până la un minut"
       }
     }
   },
@@ -3942,17 +4016,22 @@
     "migrateNowModal": {
       "title": "Migrează acum către un cont non-custodial",
       "body": "Nu mai poți primi fonduri în contul tău custodial. Blink a întrerupt serviciul custodial în regiunea ta, iar acest cont va fi inactivat până la sfârșitul zilei de {date}.\n\nMigrează acum către un cont non-custodial.",
+      "bodyLevelZero": "Nu mai poți primi fonduri în acest cont de probă. Blink închide conturile de probă, iar acest cont va fi inactivat până la sfârșitul zilei de {date}.\n\nMigrează acum către un cont non-custodial.",
       "migrateCta": "Migrează acum"
     },
     "reminderBulletin": {
       "title": "Important",
       "body": "Treci la un cont non-custodial prin migrarea ghidată sau retrage-ți fondurile înainte de {date}. Primirea se oprește pe {receiveStopsDate}.",
+      "bodySingleDate": "Treci la un cont non-custodial prin migrarea ghidată sau retrage-ți fondurile înainte de {date} — totul se mută în câteva atingeri.",
+      "bodyLevelZero": "Treci la un cont non-custodial prin migrarea ghidată sau retrage-ți fondurile înainte de {date}.",
       "bodyReceiveDisabled": "Primirea s-a oprit. Treci la un cont non-custodial prin migrarea ghidată sau retrage-ți fondurile înainte de {date}.",
       "migrateCta": "Migrează"
     },
     "offboardBulletin": {
       "title": "Important",
-      "body": "Contul tău este înregistrat într-o regiune în care nu putem oferi conturi. Retrage-ți fondurile înainte de 31 august. Primirea se oprește pe 10 august."
+      "bodyTwoDates": "Blink nu poate oferi conturi custodial în regiunea ta. Retrage-ți fondurile înainte de {date} — fără niciun cost din partea Blink. Primirea se oprește pe {receiveStopsDate}. Dacă crezi că acest lucru îți afectează contul din greșeală, îți poți verifica reședința actuală în aplicație.",
+      "bodySingleDate": "Blink nu poate oferi conturi custodial în regiunea ta. Retrage-ți fondurile înainte de {date} — fără niciun cost din partea Blink. Dacă crezi că acest lucru îți afectează contul din greșeală, îți poți verifica reședința actuală în aplicație.",
+      "bodyReceiveOff": "Blink nu poate oferi conturi custodial în regiunea ta. Retrage-ți fondurile înainte de {date} — fără niciun cost din partea Blink. Primirea este oprită. Dacă crezi că acest lucru îți afectează contul din greșeală, îți poți verifica reședința actuală în aplicație."
     },
     "dollarBalanceModal": {
       "title": "Nu îți putem migra soldul în dolari",
@@ -4008,8 +4087,10 @@
     "resumeFailed": "Ceva nu a mers bine la reluarea migrării. Te rugăm să o începi din nou.",
     "migrationRequiredBody": "Este timpul să îți migrezi contul custodial către un cont non-custodial.",
     "migrationRequiredForcedBody": "Este timpul să îți migrezi contul custodial către un cont non-custodial. Este necesar din motive de reglementare.\n\nNu-ți face griji, non-custodial va fi mai bun pentru tine pe termen lung.",
+    "migrationRequiredForcedBodyLevelZero": "Blink închide conturile de probă. Mută-ți soldul într-un cont non-custodial. Durează doar câteva atingeri.",
     "migrationGateTitle": "Cont inaccesibil",
     "migrationGateBody": "Din motive de reglementare nu putem oferi conturi custodial în regiunea ta. Transferă-ți fondurile într-un cont non-custodial cu Blink urmând pașii următori sau contactează-ne la <link>{email}</link>",
+    "migrationGateBodyLevelZero": "Conturile de probă sunt acum închise. Soldul tău este în siguranță. Mută-l într-un cont non-custodial urmând pașii următori, gratuit și fără limită de timp, sau contactează-ne la <link>{email}</link>",
     "bitcoinBalance": "Sold Bitcoin",
     "dollarBalance": "Sold în dolari",
     "moveToNonCustodial": "Treci la non-custodial",
@@ -4083,6 +4164,8 @@
     "pasteFailed": "Nu s-a putut citi din clipboard. Vă rugăm să introduceți fraza de backup manual.",
     "enterWord": "Cuvânt",
     "invalidMnemonic": "Frază de backup invalidă. Verificați dacă ordinea cuvintelor este corectă.",
+    "invalidPhrase": "Frază de backup invalidă. Verificați dacă ordinea cuvintelor este corectă. Contactați <link>Asistența</link> dacă problema persistă.",
+    "invalidWord": "Cuvânt invalid, verificați ortografia",
     "restoring": "Se restaurează portofelul...",
     "restoreSuccess": "Portofel restaurat cu succes",
     "restoreFailed": "Restaurarea a eșuat. Încercați din nou.",
@@ -4276,7 +4359,12 @@
     "belowMinimum": "Suma este sub minimul necesar pentru această plată. Încearcă o sumă mai mare.",
     "networkError": "Problemă de conexiune la rețea. Verifică conexiunea și încearcă din nou.",
     "invalidInput": "Detaliile plății par invalide. Te rog verifică și încearcă din nou.",
-    "generic": "Plata nu a putut fi finalizată. Încearcă din nou într-un moment, sau folosește o sumă mai mică."
+    "generic": "Plata nu a putut fi finalizată. Încearcă din nou într-un moment, sau folosește o sumă mai mică.",
+    "outcomeUnknown": "Este posibil ca această plată să fi fost deja efectuată. Verifică istoricul tranzacțiilor înainte de a o trimite din nou.",
+    "earlierConversionPending": "Conversia ta anterioară este încă în curs de confirmare. Încearcă din nou peste câteva minute.",
+    "earlierPaymentFound": "Plata ta anterioară către această destinație a fost deja efectuată, pentru o altă sumă. Verifică-o înainte de a trimite din nou.",
+    "earlierConversionFound": "Conversia ta anterioară a fost deja efectuată, pentru o altă sumă. Verific-o în istoricul tranzacțiilor înainte de a converti din nou.",
+    "convertedMeanwhile": "Tocmai a fost efectuată o conversie de aproximativ aceeași sumă. Verifică-ți soldul înainte de a o confirma din nou pe aceasta."
   },
   "SelfCustodialNetworkMismatch": {
     "toast": "Acest cont a fost creat pe {network}. Comută la {network} pentru a-l folosi."

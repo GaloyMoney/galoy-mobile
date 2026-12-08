@@ -28,12 +28,19 @@ import {
   type FeatureFlagOverrides,
 } from "@app/config/feature-flag-overrides"
 import {
+  SEND_FAULT_MODES,
+  SendFaultMode,
+  setSendFaultMode,
+  useSendFaultMode,
+} from "@app/config/send-fault-injection"
+import {
   OUTAGE_MODES,
   OutageMode,
   setSimulatedOutage,
   useSimulatedOutage,
   type SimulatedOutage,
 } from "@app/config/simulated-outage"
+import { isSendFaultInjectionAvailable } from "@app/graphql/send-fault-injection-link"
 import {
   testBulletinsStore,
   useTestBulletins,
@@ -87,6 +94,8 @@ export const DeveloperScreen: React.FC = () => {
 
   const simulatedOutage = useSimulatedOutage()
   const flagOverrides = useFeatureFlagOverrides()
+  const sendFaultMode = useSendFaultMode()
+  const canInjectSendFaults = isSendFaultInjectionAvailable(appConfig.galoyInstance.id)
 
   const { data: dataLevel } = useLevelQuery({ fetchPolicy: "cache-only" })
   const level = String(dataLevel?.me?.defaultAccount?.level)
@@ -338,6 +347,16 @@ export const DeveloperScreen: React.FC = () => {
           {__DEV__ && (
             <SimulatedOutageControls
               outage={simulatedOutage}
+              buttonStyles={{
+                selected: styles.selectedInstanceButton,
+                notSelected: styles.notSelectedInstanceButton,
+              }}
+              headerStyle={styles.textHeader}
+            />
+          )}
+          {canInjectSendFaults && (
+            <SendFaultControls
+              mode={sendFaultMode}
               buttonStyles={{
                 selected: styles.selectedInstanceButton,
                 notSelected: styles.notSelectedInstanceButton,
@@ -664,6 +683,44 @@ const SimulatedOutageControls: React.FC<{
       containerStyle={outageButtonContainer}
       onPress={() => DevSettings.reload()}
     />
+  </View>
+)
+
+const SEND_FAULT_MODE_LABELS: Record<SendFaultMode, string> = {
+  [SendFaultMode.Off]: "Off",
+  [SendFaultMode.DropAnswer]: "Drop the answer",
+  [SendFaultMode.FailBeforeSend]: "Fail before sending",
+  [SendFaultMode.SlowThenDrop]: "Drop the answer after 90 s",
+  [SendFaultMode.HistoryDown]: "Fail the history lookups",
+}
+
+/**
+ * Breaks custodial sends on purpose, to try on staging what the app does with a send
+ * whose outcome was lost. Dev builds against staging only; held in memory, so a relaunch
+ * turns it off.
+ */
+const SendFaultControls: React.FC<{
+  mode: SendFaultMode
+  buttonStyles: OutageButtonStyles
+  headerStyle: StyleProp<TextStyle>
+}> = ({ mode, buttonStyles, headerStyle }) => (
+  <View>
+    <Text style={headerStyle}>Break custodial sends (staging)</Text>
+    {SEND_FAULT_MODES.map((option) => {
+      const isSelected = mode === option
+      const style = isSelected ? buttonStyles.selected : buttonStyles.notSelected
+      return (
+        <Button
+          key={option}
+          title={SEND_FAULT_MODE_LABELS[option]}
+          onPress={() => setSendFaultMode(option)}
+          {...testProps(`send fault ${option}`)}
+          buttonStyle={style}
+          titleStyle={style}
+          containerStyle={style}
+        />
+      )
+    })}
   </View>
 )
 
