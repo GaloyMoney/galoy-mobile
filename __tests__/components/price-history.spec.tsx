@@ -77,7 +77,13 @@ jest.mock("react-native-reanimated", () => {
   const { TextInput } = jest.requireActual("react-native")
 
   type Factory<T> = () => T
-  const useDerivedValue = <T,>(factory: Factory<T>) => ({ value: factory() })
+  // Like Reanimated, later updates land on the UI thread after the commit, so a
+  // read during render keeps returning the value from the first render.
+  const useDerivedValue = <T,>(factory: Factory<T>) => {
+    const ref: { current: { value: T } | null } = ReactActual.useRef(null)
+    if (ref.current === null) ref.current = { value: factory() }
+    return ref.current
+  }
   const useAnimatedProps = <T,>(factory: Factory<T>) => factory()
 
   type AnimatedComponentProps = {
@@ -189,6 +195,25 @@ describe("PriceHistory", () => {
     const { getAllByDisplayValue } = render(<PriceHistory />)
 
     expect(getAllByDisplayValue("").length).toBeGreaterThan(0)
+  })
+
+  it("keeps the latest price in the rendered text after the prices load on a mounted screen", () => {
+    mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined })
+
+    const { rerender, getAllByDisplayValue } = render(<PriceHistory />)
+
+    mockUseBtcPriceListQuery.mockReturnValue({
+      loading: false,
+      data: {
+        btcPriceList: [
+          makePricePoint(1700000000, 800_000_000),
+          makePricePoint(1700100000, 1_000_000_000),
+        ],
+      },
+    })
+    rerender(<PriceHistory />)
+
+    expect(getAllByDisplayValue("$100000.00").length).toBeGreaterThan(0)
   })
 
   it("still surfaces the latest price even when intermediate prices are null", () => {
