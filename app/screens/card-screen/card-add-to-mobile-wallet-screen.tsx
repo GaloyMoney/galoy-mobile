@@ -6,9 +6,10 @@ import { RouteProp, useRoute } from "@react-navigation/native"
 import { Screen } from "@app/components/screen"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { BlinkCard } from "@app/components/blink-card/blink-card"
-import { AddToWalletButton, InfoCard } from "@app/components/card-screen"
+import { AddToWalletButton } from "@app/components/card-screen"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { fonts } from "@app/rne-theme/fonts"
 
 import { useAddToWallet } from "./hooks/use-add-to-wallet"
 
@@ -50,18 +51,6 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
         {canAddToWallet ? (
           <AddToWalletButton onPress={addToWallet} disabled={isAdding} />
         ) : null}
-
-        <InfoCard
-          title={LL.CardFlow.AddToMobileWallet.Benefits.title()}
-          bulletItems={[
-            LL.CardFlow.AddToMobileWallet.Benefits.contactless(),
-            LL.CardFlow.AddToMobileWallet.Benefits.security(),
-            LL.CardFlow.AddToMobileWallet.Benefits.noPhysicalCard(),
-            LL.CardFlow.AddToMobileWallet.Benefits.worksLocked(),
-          ]}
-          showIcon={false}
-          size="lg"
-        />
       </View>
     </Screen>
   )
@@ -89,8 +78,7 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     color: colors.textOnBackground,
     fontSize: 20,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 24,
     textAlign: "center",
     maxWidth: 264,
@@ -98,8 +86,7 @@ const useStyles = makeStyles(({ colors }) => ({
   subtitle: {
     color: colors.textMuted,
     fontSize: 12,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 18,
     textAlign: "center",
     maxWidth: 264,

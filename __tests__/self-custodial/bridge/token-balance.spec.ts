@@ -1,5 +1,6 @@
 import {
   findUsdbToken,
+  fetchUsdbBalance,
   fetchUsdbDecimals,
 } from "@app/self-custodial/bridge/token-balance"
 
@@ -83,6 +84,36 @@ describe("findUsdbToken", () => {
     const info = { tokenBalances: { "other-token": otherToken } } as never
 
     expect(findUsdbToken(info)).toBeUndefined()
+  })
+})
+
+/** blink-wip#2426: what a dollar send-all sends, and what a conversion caps itself to. */
+describe("fetchUsdbBalance", () => {
+  it("returns the USDB the wallet holds, to the base unit", async () => {
+    const sdk = {
+      getInfo: jest.fn().mockResolvedValue({
+        tokenBalances: {
+          "other-token": otherToken,
+          "test-token-id": { ...usdbToken, balance: BigInt(1_179_711) },
+        },
+      }),
+    } as never
+
+    await expect(fetchUsdbBalance(sdk)).resolves.toBe(BigInt(1_179_711))
+  })
+
+  it("returns 0 when the wallet holds no USDB", async () => {
+    const sdk = { getInfo: jest.fn().mockResolvedValue({ tokenBalances: {} }) } as never
+
+    await expect(fetchUsdbBalance(sdk)).resolves.toBe(BigInt(0))
+  })
+
+  it("reads without waiting for a sync, as the rest of the wallet's reads do", async () => {
+    const getInfo = jest.fn().mockResolvedValue({ tokenBalances: {} })
+
+    await fetchUsdbBalance({ getInfo } as never)
+
+    expect(getInfo).toHaveBeenCalledWith({ ensureSynced: false })
   })
 })
 

@@ -1,11 +1,14 @@
 import React from "react"
-import { StyleProp, TextStyle } from "react-native"
+import { AccessibilityRole, StyleProp, TextStyle } from "react-native"
 
 import { makeStyles, Text } from "@rn-vui/themed"
+import { fonts } from "@app/rne-theme/fonts"
 
 type TagHandler = {
   style?: StyleProp<TextStyle>
   onPress?: () => void
+  /** A tag that acts when pressed says so to a screen reader, e.g. `"link"`. */
+  accessibilityRole?: AccessibilityRole
 }
 
 type RichTextProps = {
@@ -33,7 +36,12 @@ export const RichText: React.FC<RichTextProps> = ({ text, tags, style }) => {
     const [, tag, inner] = match
     const handler = allTags[tag]
     return (
-      <Text key={i} style={handler?.style} onPress={handler?.onPress}>
+      <Text
+        key={i}
+        style={handler?.style}
+        onPress={handler?.onPress}
+        accessibilityRole={handler?.accessibilityRole}
+      >
         {inner}
       </Text>
     )
@@ -49,7 +57,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textMuted,
   },
   bold: {
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   link: {

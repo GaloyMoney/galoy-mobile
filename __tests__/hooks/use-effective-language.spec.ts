@@ -19,6 +19,7 @@ let mockPersistentState = {
   galoyAuthToken: "",
   activeAccountId: undefined as string | undefined,
   selfCustodialLanguageByAccountId: undefined as Record<string, string> | undefined,
+  phoneLanguageSentByUserId: undefined as Record<string, string> | undefined,
 }
 
 jest.mock("@app/graphql/generated", () => ({
@@ -52,12 +53,14 @@ describe("useEffectiveLanguage", () => {
       galoyAuthToken: "",
       activeAccountId: undefined,
       selfCustodialLanguageByAccountId: undefined,
+      phoneLanguageSentByUserId: undefined,
     }
     mockUseLanguageQuery.mockReturnValue({ data: undefined, loading: false })
   })
 
   describe("custodial path", () => {
     beforeEach(() => {
+      mockUpdateLanguageMutation.mockResolvedValue({ data: undefined })
       mockUseIsAuthed.mockReturnValue(true)
       mockUseAccountRegistry.mockReturnValue({
         activeAccount: { type: AccountType.Custodial },
@@ -109,6 +112,141 @@ describe("useEffectiveLanguage", () => {
       })
 
       expect(mockUpdateState).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("custodial path with the phone's language sent for the member", () => {
+    const savedFor = (language: string) => ({
+      data: {
+        userUpdateLanguage: { errors: [], user: { id: "user-1", language } },
+      },
+    })
+
+    beforeEach(() => {
+      mockUseIsAuthed.mockReturnValue(true)
+      mockUseAccountRegistry.mockReturnValue({
+        activeAccount: { type: AccountType.Custodial },
+      })
+      mockPersistentState = {
+        ...mockPersistentState,
+        phoneLanguageSentByUserId: { "user-1": "es" },
+      }
+      mockUseLanguageQuery.mockReturnValue({
+        data: { me: { id: "user-1", language: "es" } },
+        loading: false,
+      })
+    })
+
+    it("reads core holding it as Default, so the app keeps following the phone", () => {
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      expect(result.current.language).toBe("DEFAULT")
+    })
+
+    it("reads a language picked since as the pick", () => {
+      mockUseLanguageQuery.mockReturnValue({
+        data: { me: { id: "user-1", language: "fr" } },
+        loading: false,
+      })
+
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      expect(result.current.language).toBe("fr")
+    })
+
+    it("forgets it once a pick is saved, so a pick of the same language stays a pick", async () => {
+      mockUpdateLanguageMutation.mockResolvedValue(savedFor("es"))
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      await act(async () => {
+        await result.current.setLanguage("es")
+      })
+
+      expect(mockUpdateLanguageMutation).toHaveBeenCalledWith({
+        variables: { input: { language: "es" } },
+      })
+      const updater = mockUpdateState.mock.calls[0][0]
+      expect(updater(mockPersistentState).phoneLanguageSentByUserId).toEqual({})
+    })
+
+    it("keeps it when core refuses the pick", async () => {
+      mockUpdateLanguageMutation.mockResolvedValue({
+        data: {
+          userUpdateLanguage: {
+            errors: [{ message: "Invalid value" }],
+            user: { id: "user-1", language: "es" },
+          },
+        },
+      })
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      await act(async () => {
+        await result.current.setLanguage("lg")
+      })
+
+      expect(mockUpdateState).not.toHaveBeenCalled()
+    })
+
+    it("forgets it for the member core saved the pick for", async () => {
+      mockUpdateLanguageMutation.mockResolvedValue({
+        data: {
+          userUpdateLanguage: { errors: [], user: { id: "user-2", language: "fr" } },
+        },
+      })
+      mockPersistentState = {
+        ...mockPersistentState,
+        phoneLanguageSentByUserId: { "user-1": "es", "user-2": "de" },
+      }
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      await act(async () => {
+        await result.current.setLanguage("fr")
+      })
+
+      const updater = mockUpdateState.mock.calls[0][0]
+      expect(updater(mockPersistentState).phoneLanguageSentByUserId).toEqual({
+        "user-1": "es",
+      })
+    })
+
+    it("keeps it when core saves without naming the member", async () => {
+      mockUpdateLanguageMutation.mockResolvedValue({
+        data: { userUpdateLanguage: { errors: [], user: null } },
+      })
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      await act(async () => {
+        await result.current.setLanguage("fr")
+      })
+
+      expect(mockUpdateState).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("custodial path with nothing sent for the member", () => {
+    beforeEach(() => {
+      mockUseIsAuthed.mockReturnValue(true)
+      mockUseAccountRegistry.mockReturnValue({
+        activeAccount: { type: AccountType.Custodial },
+      })
+    })
+
+    /** What was sent can be recorded while the pick is on its way, so a saved pick always
+     *  forgets it, and forgetting nothing leaves the state as it was. */
+    it("still forgets what was sent once a pick is saved", async () => {
+      mockUpdateLanguageMutation.mockResolvedValue({
+        data: {
+          userUpdateLanguage: { errors: [], user: { id: "user-1", language: "fr" } },
+        },
+      })
+      const { result } = renderHook(() => useEffectiveLanguage())
+
+      await act(async () => {
+        await result.current.setLanguage("fr")
+      })
+
+      const updater = mockUpdateState.mock.calls[0][0]
+      expect(updater(mockPersistentState)).toBe(mockPersistentState)
     })
   })
 

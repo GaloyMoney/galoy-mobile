@@ -31,6 +31,7 @@ import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { NotificationBadge } from "@app/components/notification-badge"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { fonts } from "@app/rne-theme/fonts"
 import { CurrencyPill, useEqualPillWidth } from "../atomic/currency-pill"
 
 /** The skeleton fills the row exactly, so the balances replace it without moving the list. */
@@ -220,7 +221,7 @@ const WalletOverview: React.FC<Props> = ({
   return (
     <View style={styles.container}>
       <View style={styles.myAccounts}>
-        <Text type="p1" bold {...testProps(LL.HomeScreen.myAccounts())}>
+        <Text type="p1" {...testProps(LL.HomeScreen.myAccounts())}>
           {LL.HomeScreen.myAccounts()}
         </Text>
         <Pressable onPress={toggleHideAmount}>
@@ -442,7 +443,7 @@ const useStyles = makeStyles(({ colors }) => ({
     textAlign: "right",
   },
   boldBalance: {
-    fontFamily: "SourceSansPro-Bold",
+    fontFamily: fonts.bold,
   },
   loaderContainer: {
     flex: 1,

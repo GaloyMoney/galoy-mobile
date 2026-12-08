@@ -2,6 +2,7 @@ import React from "react"
 import {
   BackHandler,
   Modal,
+  Platform,
   Pressable,
   StyleProp,
   View,
@@ -25,7 +26,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 
-import { useI18nContext } from "@app/i18n/i18n-react"
 import { makeStyles } from "@rn-vui/themed"
 
 // Dragged this much further down than the snap point it started from, the sheet
@@ -52,6 +52,7 @@ export const BOTTOM_OVERHANG = 1
 
 /** @see `bottom-sheet.spec` — the drag is only reachable from a test by name. */
 export const PAN_TEST_ID = "bottom-sheet-pan"
+export const SCRIM_TEST_ID = "bottom-sheet-scrim"
 
 type SharedProps = {
   isVisible: boolean
@@ -73,6 +74,11 @@ type SharedProps = {
   contentContainerStyle?: StyleProp<ViewStyle>
   scrollTestID?: string
   testID?: string
+  /**
+   * Which edges carry the 1px `neutral` outline. The app's sheets draw it on the
+   * top and both sides; Send 3.0's sheets draw the top edge only.
+   */
+  outline?: "topAndSides" | "top"
 }
 
 /**
@@ -102,6 +108,12 @@ type ModalProps = SharedProps & {
    * so it can only be dragged down.
    */
   expandable?: boolean
+  /**
+   * Called once the sheet's window has gone after a close. React Native can't
+   * present a modal while another is still leaving, so a modal that follows
+   * this sheet is opened from here rather than alongside the close.
+   */
+  onHidden?: () => void
 }
 
 /**
@@ -122,6 +134,7 @@ type InlineProps = SharedProps & {
   heightRatio?: never
   restsOnHeader?: never
   expandable?: never
+  onHidden?: never
 }
 
 type Props = ModalProps | InlineProps
@@ -136,6 +149,7 @@ type Props = ModalProps | InlineProps
  *
  * The silhouette in `useStyles` is the app's, not this component's invention —
  * a caller wanting a different one is a question for design rather than a prop.
+ * The one design has asked for so far is `outline="top"`.
  *
  * Built here rather than taken from `@gorhom/bottom-sheet`, which is broken on
  * this stack — see the note in `amount-input-modal.tsx` for the issue links.
@@ -157,6 +171,7 @@ export const BottomSheet: React.FC<Props> = ({
   header,
   restsOnHeader = false,
   expandable = true,
+  onHidden,
   headerStyle,
   headerTestID,
   footer,
@@ -165,8 +180,8 @@ export const BottomSheet: React.FC<Props> = ({
   contentContainerStyle,
   scrollTestID,
   testID,
+  outline = "topAndSides",
 }) => {
-  const { LL } = useI18nContext()
   const styles = useStyles()
   const { height: windowHeight } = useWindowDimensions()
 
@@ -232,6 +247,19 @@ export const BottomSheet: React.FC<Props> = ({
   onCloseRef.current = onClose
   const reportClose = React.useCallback(() => onCloseRef.current(), [])
 
+  // Read through a ref for the same reason as `onClose`.
+  const onHiddenRef = React.useRef(onHidden)
+  onHiddenRef.current = onHidden
+  const reportHidden = React.useCallback(() => onHiddenRef.current?.(), [])
+  // iOS reports through the Modal's `onDismiss` once its window has gone. Android's
+  // window goes with the commit that takes `visible` away, so it is reported after it.
+  const wasShown = React.useRef(isVisible)
+  React.useEffect(() => {
+    const hadBeenShown = wasShown.current
+    wasShown.current = isVisible
+    if (hadBeenShown && !isVisible && !isInline && Platform.OS !== "ios") reportHidden()
+  }, [isVisible, isInline, reportHidden])
+
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
   // Read straight off the scroll view, so the pan can tell a drag on a list
   // that is already at its top from one that is scrolling it back up.
@@ -296,8 +324,9 @@ export const BottomSheet: React.FC<Props> = ({
       setLeaving(false)
     }
     // On its way out, nothing that changed has anything to say about where the
-    // sheet should rest.
-    if (isDismissing.value) return
+    // sheet should rest. A sheet shown again just now isn't on its way out: the
+    // flag cleared above still reads true until the UI thread has taken it.
+    if (hadBeenVisible && isDismissing.value) return
     // Follow the measurement only while resting low. A header can grow after
     // the sheet has arrived — details landing on it — and a sheet the user has
     // already pulled up must not drop back down under them when that happens.
@@ -456,6 +485,7 @@ export const BottomSheet: React.FC<Props> = ({
       <Animated.View
         style={[
           styles.sheet,
+          outline === "top" && styles.sheetTopOutline,
           isInline
             ? styles.sheetInline
             : { height: sheetHeight + BOTTOM_OVERHANG, marginBottom: -BOTTOM_OVERHANG },
@@ -467,9 +497,10 @@ export const BottomSheet: React.FC<Props> = ({
             : undefined
         }
         testID={testID}
-        // VoiceOver's escape (a two-finger Z) is how a screen reader user
-        // backs out of something, and the drag that closes this is not one
-        // they can make. It closes the way the X and the back button do.
+        // A screen reader stays inside a modal sheet, and its escape gesture closes it the
+        // way the scrim and Android back do. An inline sheet leaves the screen around it
+        // readable, as it does to touch.
+        accessibilityViewIsModal={!isInline}
         onAccessibilityEscape={escape}
       >
         <View style={styles.handle} />
@@ -521,16 +552,20 @@ export const BottomSheet: React.FC<Props> = ({
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onClose}
+      onDismiss={reportHidden}
     >
       {/* Gestures inside a Modal need their own root on Android — the one in
           app.tsx does not reach into a separate window. */}
       <GestureHandlerRootView style={styles.root}>
         <Animated.View style={[styles.backdrop, backdropStyle]}>
+          {/* Touch only: read first, a full-screen "Close" stood between a screen reader
+              and the sheet's message. Its escape gesture closes the sheet instead. */}
           <Pressable
             style={styles.backdropPress}
             onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={LL.common.close()}
+            testID={SCRIM_TEST_ID}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
           />
         </Animated.View>
 
@@ -570,6 +605,10 @@ const useStyles = makeStyles(({ colors }) => ({
     borderBottomWidth: 0,
     borderColor: colors.neutral,
     paddingTop: 8,
+  },
+  sheetTopOutline: {
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
   },
   // Fills the slot the layout gives it, so the surface above shrinks by exactly
   // this sheet's height rather than being covered by it.

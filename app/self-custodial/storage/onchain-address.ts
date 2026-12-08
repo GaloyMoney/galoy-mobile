@@ -7,6 +7,12 @@ import {
 } from "@app/types/transaction"
 import { recordAppError } from "@app/utils/error-reporting"
 
+import {
+  appendToAddressHistory,
+  includesAddress,
+  loadAddressHistory,
+} from "./onchain-address-history"
+
 const keyFor = (accountId: string) => `selfCustodialOnchainAddress:${accountId}`
 
 /**
@@ -128,11 +134,39 @@ export const loadIssuedOnchainAddress = async (
   return read.ok ? read.issued : null
 }
 
-/** Whether the record was written. Never throws. */
+/**
+ * Whether `address` is one this app handed out for the account: the history, plus the
+ * record's current address, which also covers one handed out before the history was
+ * kept. What cannot be read answers false, and the send goes ahead as it would have
+ * without the check. Never throws.
+ */
+export const isIssuedOnchainAddressOf = async (
+  accountId: string,
+  address: string,
+): Promise<boolean> => {
+  const [issued, history] = await Promise.all([
+    loadIssuedOnchainAddress(accountId),
+    loadAddressHistory(accountId),
+  ])
+  const ownAddresses = issued ? [issued.address, ...history] : history
+  return includesAddress(ownAddresses, address)
+}
+
+/**
+ * Whether the record was written. Never throws.
+ *
+ * The only way an address enters or leaves the record, so it keeps the history in step:
+ * the address being replaced and the new one go into the history first. One saved before
+ * the history was kept moves into it here, and no caller can drop one by calling things
+ * in the wrong order.
+ */
 export const saveIssuedOnchainAddress = async (
   accountId: string,
   value: IssuedOnchainAddress,
 ): Promise<boolean> => {
+  const replaced = await loadIssuedOnchainAddress(accountId)
+  const replacedAddresses = replaced ? [replaced.address] : []
+  await appendToAddressHistory(accountId, [...replacedAddresses, value.address])
   try {
     await AsyncStorage.setItem(keyFor(accountId), JSON.stringify(value))
     return true

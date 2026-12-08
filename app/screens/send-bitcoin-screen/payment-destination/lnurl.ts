@@ -1,12 +1,12 @@
-import axios from "axios"
 import { getParams } from "js-lnurl"
-import { requestPayServiceParams, LnUrlPayServiceResponse, FetcGetArgs } from "lnurl-pay"
+import { requestPayServiceParams, LnUrlPayServiceResponse } from "lnurl-pay"
 
 import {
   AccountDefaultWalletLazyQueryHookResult,
   WalletCurrency,
 } from "@app/graphql/generated"
 import { toBtcMoneyAmount } from "@app/types/amounts"
+import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
 import {
   BareLnurlDecodeStatus,
   decodeBareLnurl,
@@ -35,32 +35,6 @@ export type ResolveLnurlDestinationParams = {
 }
 
 const SERVER_ERROR_STATUS = 500
-const LNURL_ERROR_STATUS = "ERROR"
-
-type LnurlServiceFailure = Error & { readonly isLnurlServiceFailure: true }
-
-const lnurlServiceFailure = (reason: string): LnurlServiceFailure =>
-  Object.assign(new Error(reason), { isLnurlServiceFailure: true as const })
-
-/**
- * LUD-06 lets a service report its own failure with HTTP 200 and a body of
- * {status: "ERROR"}, which is how blink's own swap provider announces an outage.
- * lnurl-pay turns that into a plain Error carrying the service's reason text,
- * indistinguishable from its own input validation by the time it reaches a caller,
- * so the distinction is drawn here while the response is still whole. The URL
- * arrives already vetted: lnurl-pay checks it is a URL and refuses onion hosts
- * before calling a fetcher, and the app vets the lnurl this was derived from.
- */
-const fetchLnurlPayJson = async ({
-  url,
-  params,
-}: FetcGetArgs): Promise<Record<string, unknown>> => {
-  const { data } = await axios.get(url, { params })
-  if (data?.status === LNURL_ERROR_STATUS) {
-    throw lnurlServiceFailure(String(data.reason ?? ""))
-  }
-  return data
-}
 
 /**
  * lnurl-pay rejects for three different things: an address it cannot even build a

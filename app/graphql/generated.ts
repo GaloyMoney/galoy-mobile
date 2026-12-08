@@ -266,6 +266,7 @@ export type AccountWindDown = {
   readonly __typename: 'AccountWindDown';
   readonly finalDeadline: Scalars['Timestamp']['output'];
   readonly gateArmsAt: Scalars['Timestamp']['output'];
+  readonly reason: WindDownReason;
   readonly receiveDisabledAt: Scalars['Timestamp']['output'];
   readonly status: WindDownStatus;
   readonly timezone: Scalars['String']['output'];
@@ -537,11 +538,52 @@ export type Card = {
   readonly id: Scalars['ID']['output'];
   readonly lastFour: Scalars['String']['output'];
   readonly monthlyLimitCents?: Maybe<Scalars['Int']['output']>;
+  /** When a PIN change through `cardPinUpdate` last succeeded; null if never. */
+  readonly pinSetAt?: Maybe<Scalars['DateTime']['output']>;
   readonly shippingAddress?: Maybe<ShippingAddress>;
   readonly spendingLimitStatus: ReadonlyArray<SpendingLimitStatus>;
   readonly spendingLimits: ReadonlyArray<SpendingLimit>;
   readonly spendingToggles: ReadonlyArray<SpendingToggle>;
   readonly status: CardStatus;
+  /**
+   * When the app first reported the card added to Apple Pay or Google Pay;
+   * null if never.
+   */
+  readonly walletAddedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+/**
+ * The member's card activation. It runs once, starting with their first card,
+ * so a physical card or a replacement doesn't start it again.
+ */
+export type CardActivation = {
+  readonly __typename: 'CardActivation';
+  /** When the member finished the activation; null until then. */
+  readonly setupCompletedAt?: Maybe<Scalars['DateTime']['output']>;
+  /**
+   * Where the member is in the activation. Only meaningful while
+   * `setupCompletedAt` is null.
+   */
+  readonly step: CardActivationStep;
+};
+
+/** The steps of the card activation, in the order the app shows them. */
+export const CardActivationStep = {
+  /** The card is active; the app offers a wallet or the physical card. */
+  Activated: 'ACTIVATED',
+  /** Choosing bitcoin or dollars for the Card Balance. */
+  BalanceUnit: 'BALANCE_UNIT',
+  /** The offer of the way not taken first: the physical card or a wallet. */
+  OfferOtherWay: 'OFFER_OTHER_WAY',
+  /** Setting the card's PIN. */
+  Pin: 'PIN',
+  /** The first top-up of the Card Balance. */
+  TopUp: 'TOP_UP'
+} as const;
+
+export type CardActivationStep = typeof CardActivationStep[keyof typeof CardActivationStep];
+export type CardActivationStepUpdateInput = {
+  readonly step: CardActivationStep;
 };
 
 /** Balance in satoshis */
@@ -552,25 +594,104 @@ export type CardBalance = {
   readonly posted: Scalars['Int']['output'];
 };
 
+/** The member's Card Balance: the bitcoin held as collateral for their card. */
 export type CardCollateralBalance = {
   readonly __typename: 'CardCollateralBalance';
+  /** Sats the card can spend now: the figure to show as the Card Balance. */
   readonly availableSats: Scalars['Int']['output'];
+  /** Sats held by card payments that haven't settled yet. */
   readonly pendingSats: Scalars['Int']['output'];
+  /** Sats settled into the Card Balance. */
   readonly settledSats: Scalars['Int']['output'];
 };
 
-export type CardCollateralDeposit = {
-  readonly __typename: 'CardCollateralDeposit';
-  readonly newAvailableBalance: Scalars['Int']['output'];
-  readonly satAmount: Scalars['Int']['output'];
-  readonly transferId: Scalars['ID']['output'];
+/** A deposit into the Card Balance and how far it got. */
+export type CardCollateralDepositIntent = {
+  readonly __typename: 'CardCollateralDepositIntent';
+  /**
+   * The sats credited to the Card Balance for the payment that consumed the
+   * deposit; null until it is CONSUMED. An onchain deposit credits what
+   * settled, which can differ from the declared amount. Payments after that
+   * one are in `lateCredits`.
+   */
+  readonly creditedSats?: Maybe<Scalars['Int']['output']>;
+  /** The amount the member said they would send. */
+  readonly declaredAmountSats: Scalars['Int']['output'];
+  readonly expiresAt: Scalars['DateTime']['output'];
+  readonly id: Scalars['ID']['output'];
+  /**
+   * Payments that arrived after the deposit stopped waiting for one, oldest
+   * first.
+   */
+  readonly lateCredits: ReadonlyArray<CardCollateralLateCredit>;
+  readonly method: CardCollateralDepositMethod;
+  readonly status: CardCollateralDepositIntentStatus;
 };
 
-export type CardCollateralDepositInput = {
+export type CardCollateralDepositIntentCreateInput = {
   readonly amountSats: Scalars['Int']['input'];
-  readonly blinkTxId: Scalars['String']['input'];
+  readonly method: CardCollateralDepositMethod;
 };
 
+export type CardCollateralDepositIntentCreatePayload = {
+  readonly __typename: 'CardCollateralDepositIntentCreatePayload';
+  readonly destination: Scalars['String']['output'];
+  readonly expiresAt: Scalars['DateTime']['output'];
+  readonly intentId: Scalars['ID']['output'];
+  readonly method: CardCollateralDepositMethod;
+};
+
+/** Where a deposit into the Card Balance stands. */
+export const CardCollateralDepositIntentStatus = {
+  /** The Card Balance was credited. */
+  Consumed: 'CONSUMED',
+  /**
+   * No payment arrived while the intent was waiting: it expired, or a newer
+   * Lightning invoice replaced it. A payment that arrives afterwards is
+   * still credited and shows in `lateCredits`.
+   */
+  Expired: 'EXPIRED',
+  /** Crediting the Card Balance failed; it needs a look from support. */
+  Failed: 'FAILED',
+  /** Waiting for the member's payment. */
+  Pending: 'PENDING',
+  /** The payment arrived and the Card Balance is being credited. */
+  Processing: 'PROCESSING'
+} as const;
+
+export type CardCollateralDepositIntentStatus = typeof CardCollateralDepositIntentStatus[keyof typeof CardCollateralDepositIntentStatus];
+export const CardCollateralDepositMethod = {
+  Lightning: 'LIGHTNING',
+  Onchain: 'ONCHAIN'
+} as const;
+
+export type CardCollateralDepositMethod = typeof CardCollateralDepositMethod[keyof typeof CardCollateralDepositMethod];
+/**
+ * A payment to a deposit's invoice or address after the deposit stopped
+ * waiting for one: after it expired, after a newer invoice replaced it, or
+ * after an earlier payment was credited. It's credited to the Card Balance
+ * on its own.
+ */
+export type CardCollateralLateCredit = {
+  readonly __typename: 'CardCollateralLateCredit';
+  /** The sats that settled, which is what the Card Balance is credited. */
+  readonly amountSats: Scalars['Int']['output'];
+  /** When the Card Balance was credited; null until CREDITED. */
+  readonly creditedAt?: Maybe<Scalars['DateTime']['output']>;
+  readonly status: CardCollateralLateCreditStatus;
+};
+
+/** Where a late payment's credit to the Card Balance stands. */
+export const CardCollateralLateCreditStatus = {
+  /** The Card Balance was credited. */
+  Credited: 'CREDITED',
+  /** The Card Balance is being credited. */
+  Crediting: 'CREDITING',
+  /** Crediting the Card Balance failed; it needs a look from support. */
+  Failed: 'FAILED'
+} as const;
+
+export type CardCollateralLateCreditStatus = typeof CardCollateralLateCreditStatus[keyof typeof CardCollateralLateCreditStatus];
 export type CardConsumerApplicationCreateInput = {
   readonly accountPurpose: Scalars['String']['input'];
   readonly annualSalary: Scalars['String']['input'];
@@ -630,8 +751,40 @@ export type CardCreateInput = {
   readonly status?: InputMaybe<CardStatus>;
 };
 
+/**
+ * Why the network declined a card payment, normalized from what Rain reports
+ * to the reasons a member can act on or understand.
+ */
+export const CardDeclineReason = {
+  CardExpired: 'CARD_EXPIRED',
+  CardLocked: 'CARD_LOCKED',
+  IncorrectPin: 'INCORRECT_PIN',
+  InsufficientFunds: 'INSUFFICIENT_FUNDS',
+  LimitExceeded: 'LIMIT_EXCEEDED',
+  /** Any other reason. */
+  Other: 'OTHER',
+  SuspectedFraud: 'SUSPECTED_FRAUD'
+} as const;
+
+export type CardDeclineReason = typeof CardDeclineReason[keyof typeof CardDeclineReason];
+/** How the new card travels to the member. Courier is the one way today. */
+export const CardDeliveryOption = {
+  Courier: 'COURIER'
+} as const;
+
+export type CardDeliveryOption = typeof CardDeliveryOption[keyof typeof CardDeliveryOption];
 export type CardHolder = {
   readonly __typename: 'CardHolder';
+  /**
+   * The address Rain keeps from the application (the KYC address), with the
+   * cardholder's phone; null when Rain has none.
+   */
+  readonly address?: Maybe<CardholderAddress>;
+  /**
+   * The date of birth Rain keeps from the application (`YYYY-MM-DD`); null
+   * when Rain has none.
+   */
+  readonly dateOfBirth?: Maybe<Scalars['String']['output']>;
   readonly firstName: Scalars['String']['output'];
   readonly lastName: Scalars['String']['output'];
 };
@@ -653,6 +806,17 @@ export type CardMerchant = {
   readonly website?: Maybe<Scalars['String']['output']>;
 };
 
+/** How a card payment was authorized, normalized from what Rain reports. */
+export const CardPaymentMethod = {
+  Chip: 'CHIP',
+  Contactless: 'CONTACTLESS',
+  Online: 'ONLINE',
+  /** A method outside this list. */
+  Other: 'OTHER',
+  Swipe: 'SWIPE'
+} as const;
+
+export type CardPaymentMethod = typeof CardPaymentMethod[keyof typeof CardPaymentMethod];
 export type CardPinUpdateInput = {
   readonly cardId: Scalars['ID']['input'];
   readonly encryptedPin: Scalars['String']['input'];
@@ -660,14 +824,79 @@ export type CardPinUpdateInput = {
   readonly sessionId: Scalars['String']['input'];
 };
 
-export type CardReplaceInput = {
-  readonly cardId: Scalars['ID']['input'];
+/**
+ * What Apple Pay and Google Pay need to take a card, for the app's wallet
+ * SDK. It carries a card secret and the cardholder's details, so it is never
+ * logged.
+ */
+export type CardProvisioningData = {
+  readonly __typename: 'CardProvisioningData';
+  /**
+   * Rain's time-based secret for the card. It expires soon, so fetch it right
+   * before adding the card, and don't keep it.
+   */
+  readonly cardSecret: Scalars['String']['output'];
+  /**
+   * The cardholder's address and phone, which Google Pay asks for; null when
+   * Rain has no address for the cardholder.
+   */
+  readonly cardholderAddress?: Maybe<CardholderAddress>;
+  /**
+   * The name printed on the card, or the cardholder's name when the card has
+   * none.
+   */
+  readonly displayName: Scalars['String']['output'];
+  /** The card id the wallet SDK takes: Rain's processor card id, not `Card.id`. */
+  readonly processorCardId: Scalars['String']['output'];
 };
 
+export type CardReplaceInput = {
+  readonly cardId: Scalars['ID']['input'];
+  readonly deliveryOption: CardDeliveryOption;
+  readonly reason: CardReplacementReason;
+  /** Where the new card is shipped: the KYC address or another one. */
+  readonly shippingAddress: ShippingAddressInput;
+};
+
+/** A member's request to replace a card. */
+export type CardReplacement = {
+  readonly __typename: 'CardReplacement';
+  /** The card being replaced. */
+  readonly cardId: Scalars['ID']['output'];
+  readonly deliveryOption: CardDeliveryOption;
+  readonly id: Scalars['ID']['output'];
+  readonly reason: CardReplacementReason;
+  readonly requestedAt: Scalars['DateTime']['output'];
+  readonly shippingAddress: ShippingAddress;
+  readonly status: CardReplacementStatus;
+};
+
+/** Why the member replaces their card. */
+export const CardReplacementReason = {
+  Damaged: 'DAMAGED',
+  Lost: 'LOST',
+  Stolen: 'STOLEN'
+} as const;
+
+export type CardReplacementReason = typeof CardReplacementReason[keyof typeof CardReplacementReason];
+/** Where a replacement request stands. */
+export const CardReplacementStatus = {
+  /**
+   * Kept with what the member chose. Nothing is sent to Rain until the
+   * replacement's payment and Rain's rule per reason are defined.
+   */
+  Requested: 'REQUESTED'
+} as const;
+
+export type CardReplacementStatus = typeof CardReplacementStatus[keyof typeof CardReplacementStatus];
 export type CardSecretsEncrypted = {
   readonly __typename: 'CardSecretsEncrypted';
   readonly encryptedCvc: EncryptedData;
   readonly encryptedPan: EncryptedData;
+  /** The card's expiry month (`MM`); null until Rain issued the card. */
+  readonly expirationMonth?: Maybe<Scalars['String']['output']>;
+  /** The card's expiry year (`YYYY`); null until Rain issued the card. */
+  readonly expirationYear?: Maybe<Scalars['String']['output']>;
 };
 
 export type CardSpendingLimitRemoveInput = {
@@ -719,10 +948,23 @@ export const CardStatus = {
 export type CardStatus = typeof CardStatus[keyof typeof CardStatus];
 export type CardTransaction = {
   readonly __typename: 'CardTransaction';
+  /**
+   * In cents of `currency`: the settled amount once settled, the authorized
+   * amount before.
+   */
   readonly amount: Scalars['Int']['output'];
+  /**
+   * The bitcoin price the payment was converted at, in dollars per BTC, from
+   * its amount and sats; null without sats.
+   */
+  readonly btcRate?: Maybe<Scalars['Float']['output']>;
   readonly cardId: Scalars['String']['output'];
+  /** The last four digits of the card that paid. */
+  readonly cardLastFour?: Maybe<Scalars['String']['output']>;
   readonly createdAt: Scalars['DateTime']['output'];
   readonly currency: Scalars['String']['output'];
+  /** Why the network declined the payment; null when Rain didn't say. */
+  readonly declineReason?: Maybe<CardDeclineReason>;
   readonly enrichedMerchantCategory?: Maybe<Scalars['String']['output']>;
   readonly enrichedMerchantName?: Maybe<Scalars['String']['output']>;
   readonly id: Scalars['ID']['output'];
@@ -734,6 +976,13 @@ export type CardTransaction = {
   readonly merchantCity?: Maybe<Scalars['String']['output']>;
   readonly merchantCountry?: Maybe<Scalars['String']['output']>;
   readonly merchantName: Scalars['String']['output'];
+  /** How the payment was authorized; null when Rain didn't say. */
+  readonly paymentMethod?: Maybe<CardPaymentMethod>;
+  /**
+   * The sats the payment took: the settled sats once settled, the authorized
+   * sats before; null when not known.
+   */
+  readonly satsAmount?: Maybe<Scalars['Int']['output']>;
   readonly status: TransactionStatus;
 };
 
@@ -772,6 +1021,25 @@ export type CardUpdateInput = {
   readonly virtualCardArt?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type CardWalletAddConfirmInput = {
+  readonly cardId: Scalars['ID']['input'];
+};
+
+/** The cardholder's address and phone, as Rain keeps them from the application. */
+export type CardholderAddress = {
+  readonly __typename: 'CardholderAddress';
+  readonly city: Scalars['String']['output'];
+  readonly countryCode: Scalars['String']['output'];
+  readonly line1: Scalars['String']['output'];
+  readonly line2?: Maybe<Scalars['String']['output']>;
+  /** The cardholder's full name */
+  readonly name: Scalars['String']['output'];
+  /** `+<country code><number>` when Rain has both; null without a phone. */
+  readonly phoneNumber?: Maybe<Scalars['String']['output']>;
+  readonly postalCode: Scalars['String']['output'];
+  readonly region: Scalars['String']['output'];
+};
+
 export type CentAmountPayload = {
   readonly __typename: 'CentAmountPayload';
   readonly amount?: Maybe<Scalars['CentAmount']['output']>;
@@ -783,6 +1051,8 @@ export type ConsumerAccount = Account & {
   readonly btcWallet?: Maybe<BtcWallet>;
   readonly callbackEndpoints: ReadonlyArray<CallbackEndpoint>;
   readonly callbackPortalUrl: Scalars['String']['output'];
+  /** The member's card activation; null until they have a card. */
+  readonly cardActivation?: Maybe<CardActivation>;
   readonly cardConsumerApplications: ReadonlyArray<ConsumerApplication>;
   readonly cards: ReadonlyArray<Card>;
   /** return CSV stream, base64 encoded, of the list of transactions in the wallet */
@@ -1279,6 +1549,23 @@ export type LnInvoicePaymentInput = {
   readonly walletId: Scalars['WalletId']['input'];
 };
 
+export type LnInvoicePaymentSendAllInput = {
+  /** Amount from lnInvoiceSendAllFeeProbe. Required for an invoice with no amount; must be omitted for an invoice with an amount, which is paid at its own amount. */
+  readonly amount?: InputMaybe<Scalars['SatAmount']['input']>;
+  /** Fee from lnInvoiceSendAllFeeProbe. It includes a routing allowance; the part the payment does not use is not refunded. */
+  readonly fee: Scalars['SatAmount']['input'];
+  /** Optional memo to associate with the lightning invoice. */
+  readonly memo?: InputMaybe<Scalars['Memo']['input']>;
+  /**
+   * Invoice to pay. For an invoice with no amount, the invoice used with lnInvoiceSendAllFeeProbe.
+   * For an invoice with an amount (such as LNURL), not the first invoice used to quote
+   * but a second invoice requested for the amount returned by lnInvoiceSendAllFeeProbe.
+   */
+  readonly paymentRequest: Scalars['LnPaymentRequest']['input'];
+  /** BTC wallet ID to empty. Must belong to the account of the current user. */
+  readonly walletId: Scalars['WalletId']['input'];
+};
+
 export type LnInvoicePaymentStatus = {
   readonly __typename: 'LnInvoicePaymentStatus';
   readonly paymentHash?: Maybe<Scalars['PaymentHash']['output']>;
@@ -1306,6 +1593,28 @@ export type LnInvoicePaymentStatusPayload = {
   readonly paymentPreimage?: Maybe<Scalars['LnPaymentPreImage']['output']>;
   readonly paymentRequest?: Maybe<Scalars['LnPaymentRequest']['output']>;
   readonly status?: Maybe<InvoicePaymentStatus>;
+};
+
+export type LnInvoiceSendAllFeeProbeInput = {
+  /**
+   * Invoice to quote. An invoice with no amount is quoted directly.
+   * An invoice with an amount (such as an LNURL invoice) is only used to quote: request it for exactly the wallet balance.
+   * A larger invoice is accepted but is probed at its own amount and may quote a smaller amount;
+   * a smaller one fails with SEND_ALL_INVOICE_AMOUNT_TOO_LOW.
+   * The payment then needs a second invoice for the returned amount.
+   */
+  readonly paymentRequest: Scalars['LnPaymentRequest']['input'];
+  /** BTC wallet ID to empty. Must belong to the account of the current user. */
+  readonly walletId: Scalars['WalletId']['input'];
+};
+
+export type LnInvoiceSendAllFeeProbePayload = {
+  readonly __typename: 'LnInvoiceSendAllFeeProbePayload';
+  /** Largest amount the wallet balance can send to the invoice. */
+  readonly amount?: Maybe<Scalars['SatAmount']['output']>;
+  readonly errors: ReadonlyArray<Error>;
+  /** Fee charged for the send, equal to the wallet balance minus amount. */
+  readonly fee?: Maybe<Scalars['SatAmount']['output']>;
 };
 
 export type LnNoAmountInvoice = Invoice & {
@@ -1558,17 +1867,36 @@ export type Mutation = {
   readonly callbackEndpointDelete: SuccessPayload;
   readonly captchaCreateChallenge: CaptchaCreateChallengePayload;
   readonly captchaRequestAuthCode: SuccessPayload;
-  readonly cardCollateralDeposit: CardCollateralDeposit;
+  /**
+   * Records that the member finished their card activation. Refused without
+   * a card. Idempotent: the first time is kept.
+   */
+  readonly cardActivationComplete: CardActivation;
+  /**
+   * Moves the member's card activation to `step`, forward or back. Refused
+   * without a card, and once the activation is complete.
+   */
+  readonly cardActivationStepUpdate: CardActivation;
+  readonly cardCollateralDepositIntentCreate: CardCollateralDepositIntentCreatePayload;
   readonly cardConsumerApplicationCreate: ConsumerApplication;
   readonly cardConsumerApplicationManualCreate: ConsumerApplication;
   readonly cardConsumerApplicationUpdate: ConsumerApplication;
   readonly cardCreate: Card;
   readonly cardPinUpdate: Scalars['Boolean']['output'];
-  readonly cardReplace: Card;
+  /**
+   * Asks to replace the member's card: the reason, where to ship the new
+   * one and how. The request is kept; blink-card doesn't call Rain yet.
+   */
+  readonly cardReplace: CardReplacement;
   readonly cardSpendingLimitRemove: CardSpendingLimitRemovePayload;
   readonly cardSpendingLimitSet: CardSpendingLimitSetPayload;
   readonly cardSpendingToggleSet: CardSpendingToggleSetPayload;
   readonly cardUpdate: Card;
+  /**
+   * Records that the app added the card to Apple Pay or Google Pay.
+   * Idempotent: the first time is kept.
+   */
+  readonly cardWalletAddConfirm: Card;
   readonly contactCreate: ContactPayload;
   readonly deviceNotificationTokenCreate: SuccessPayload;
   readonly feedbackSubmit: SuccessPayload;
@@ -1608,6 +1936,36 @@ export type Mutation = {
    * Returns payment status (success, failed, pending, already_paid).
    */
   readonly lnInvoicePaymentSend: PaymentSendPayload;
+  /**
+   * Pay a lightning invoice with the whole balance of a BTC wallet, using a quote from lnInvoiceSendAllFeeProbe.
+   * For an invoice with no amount, pass the probed invoice with the quoted amount and fee.
+   * For an invoice with an amount (such as LNURL), the quote comes from a first invoice for exactly the wallet balance;
+   * pass a second invoice requested for the quoted amount, the quoted fee and no amount.
+   * The fee includes a routing allowance; the part the payment does not use is not refunded.
+   * The wallet ends at zero when it succeeds. Returns payment status (success, failed, pending, already_paid).
+   * Error codes: SEND_ALL_REQUOTE_REQUIRED (the balance no longer equals amount plus fee; nothing was paid),
+   * SEND_ALL_INVALID_FEE (the fee is not a valid quote for the invoice; nothing was paid),
+   * SEND_ALL_DISABLED (send-all is turned off).
+   * Request a new quote after SEND_ALL_REQUOTE_REQUIRED or SEND_ALL_INVALID_FEE.
+   * A wallet emptied since the quote fails with SEND_ALL_REQUOTE_REQUIRED.
+   * A USD wallet is refused; only BTC wallets can be emptied this way.
+   */
+  readonly lnInvoicePaymentSendAll: PaymentSendPayload;
+  /**
+   * Quote a Lightning payment of the whole BTC wallet balance.
+   * Returns the largest amount the balance can send and the fee, which together equal the balance.
+   * The fee includes the service fee and a routing allowance; the part of the allowance the payment does not use is not refunded.
+   * For an invoice with no amount, pass the same invoice, amount and fee to lnInvoicePaymentSendAll.
+   * For an invoice with an amount (such as LNURL): request a first invoice for exactly the wallet balance and probe with it
+   * (a larger invoice is accepted but probes a larger amount and may quote less), request a second invoice for the returned amount,
+   * and pay the second invoice with lnInvoicePaymentSendAll, passing the fee and no amount.
+   * The wallet ends at zero when the payment succeeds.
+   * Error codes: SEND_ALL_DISABLED (send-all is turned off), SEND_ALL_INVOICE_AMOUNT_TOO_LOW (the invoice amount is below the balance);
+   * lnInvoicePaymentSendAll can also return SEND_ALL_REQUOTE_REQUIRED and SEND_ALL_INVALID_FEE.
+   * An empty wallet, or one too small to cover any amount plus fees, is refused with INSUFFICIENT_BALANCE.
+   * A USD wallet is refused; only BTC wallets can be emptied this way.
+   */
+  readonly lnInvoiceSendAllFeeProbe: LnInvoiceSendAllFeeProbePayload;
   /**
    * Returns a lightning invoice for an associated wallet.
    * Can be used to receive any supported currency value (currently USD or BTC).
@@ -1764,8 +2122,13 @@ export type MutationCaptchaRequestAuthCodeArgs = {
 };
 
 
-export type MutationCardCollateralDepositArgs = {
-  input: CardCollateralDepositInput;
+export type MutationCardActivationStepUpdateArgs = {
+  input: CardActivationStepUpdateInput;
+};
+
+
+export type MutationCardCollateralDepositIntentCreateArgs = {
+  input: CardCollateralDepositIntentCreateInput;
 };
 
 
@@ -1816,6 +2179,11 @@ export type MutationCardSpendingToggleSetArgs = {
 
 export type MutationCardUpdateArgs = {
   input: CardUpdateInput;
+};
+
+
+export type MutationCardWalletAddConfirmArgs = {
+  input: CardWalletAddConfirmInput;
 };
 
 
@@ -1876,6 +2244,16 @@ export type MutationLnInvoiceFeeProbeArgs = {
 
 export type MutationLnInvoicePaymentSendArgs = {
   input: LnInvoicePaymentInput;
+};
+
+
+export type MutationLnInvoicePaymentSendAllArgs = {
+  input: LnInvoicePaymentSendAllInput;
+};
+
+
+export type MutationLnInvoiceSendAllFeeProbeArgs = {
+  input: LnInvoiceSendAllFeeProbeInput;
 };
 
 
@@ -2355,10 +2733,38 @@ export type Query = {
   readonly beta: Scalars['Boolean']['output'];
   readonly btcPriceList?: Maybe<ReadonlyArray<Maybe<PricePoint>>>;
   readonly businessMapMarkers: ReadonlyArray<MapMarker>;
+  /** @deprecated A stub with fixed values. The Card Balance is cardCollateralBalance. */
   readonly cardBalance: CardBalance;
+  /**
+   * The member's Card Balance: the bitcoin held as collateral for their
+   * card. Show `availableSats`.
+   */
   readonly cardCollateralBalance: CardCollateralBalance;
+  /**
+   * Where the member's deposit into the Card Balance stands, and the sats it
+   * credited; null when the member has no deposit with this id.
+   */
+  readonly cardCollateralDepositIntent?: Maybe<CardCollateralDepositIntent>;
+  /**
+   * Rain's public key, which encrypts the secret the app sends as
+   * `cardSecretsEncrypted`'s `sessionId`; only for a token that can write.
+   */
   readonly cardEncryptionPublicKey: Scalars['String']['output'];
+  /**
+   * The cardholder's name, date of birth and KYC address; only for a token
+   * that can write.
+   */
   readonly cardHolder: CardHolder;
+  /**
+   * What Apple Pay and Google Pay need to take the caller's card: Rain's
+   * processor card id and secret, the name on the card, and the
+   * cardholder's address. Only the card's owner, allowed to write, gets it.
+   */
+  readonly cardProvisioningData: CardProvisioningData;
+  /**
+   * The card's PAN and CVC, encrypted for the caller's session; only for a
+   * token that can write.
+   */
   readonly cardSecretsEncrypted: CardSecretsEncrypted;
   readonly cardTransactionsPaginated: CardTransactionConnection;
   readonly countryCode: Scalars['String']['output'];
@@ -2415,7 +2821,17 @@ export type QueryCardBalanceArgs = {
 };
 
 
+export type QueryCardCollateralDepositIntentArgs = {
+  intentId: Scalars['ID']['input'];
+};
+
+
 export type QueryCardHolderArgs = {
+  cardId: Scalars['ID']['input'];
+};
+
+
+export type QueryCardProvisioningDataArgs = {
   cardId: Scalars['ID']['input'];
 };
 
@@ -3295,6 +3711,12 @@ export const WelcomeRange = {
 } as const;
 
 export type WelcomeRange = typeof WelcomeRange[keyof typeof WelcomeRange];
+export const WindDownReason = {
+  LevelZero: 'LEVEL_ZERO',
+  Region: 'REGION'
+} as const;
+
+export type WindDownReason = typeof WindDownReason[keyof typeof WindDownReason];
 export const WindDownStatus = {
   GatedClosed: 'GATED_CLOSED',
   PreCutoff: 'PRE_CUTOFF',
@@ -3366,6 +3788,50 @@ export type CustodialRestrictionsQueryVariables = Exact<{ [key: string]: never; 
 
 
 export type CustodialRestrictionsQuery = { readonly __typename: 'Query', readonly custodialRestrictions: { readonly __typename: 'CustodialRestrictions', readonly dollarBalance: boolean, readonly transfer: boolean } };
+
+export type SendAttemptAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SendAttemptAccountQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
+
+export type SendAttemptNetworkQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SendAttemptNetworkQuery = { readonly __typename: 'Query', readonly globals?: { readonly __typename: 'Globals', readonly network: Network } | null };
+
+export type SendAttemptKnownTransactionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SendAttemptKnownTransactionsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly createdAt: number } }> | null } | null } } | null };
+
+export type SendAttemptTransactionFragment = { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } };
+
+export type SendAttemptByPaymentHashQueryVariables = Exact<{
+  walletId: Scalars['WalletId']['input'];
+  paymentHash: Scalars['PaymentHash']['input'];
+}>;
+
+
+export type SendAttemptByPaymentHashQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById: { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } }> } | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } }> } } } | null };
+
+export type SendAttemptsToAddressQueryVariables = Exact<{
+  walletId: Scalars['WalletId']['input'];
+  address: Scalars['OnChainAddress']['input'];
+  first?: InputMaybe<Scalars['Int']['input']>;
+  after?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type SendAttemptsToAddressQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById: { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByAddress?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } } }> | null } | null } | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByAddress?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } } }> | null } | null } } } | null };
+
+export type SendAttemptsFromWalletQueryVariables = Exact<{
+  walletIds?: InputMaybe<ReadonlyArray<Scalars['WalletId']['input']> | Scalars['WalletId']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  after?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type SendAttemptsFromWalletQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly transactions?: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor?: string | null }, readonly edges?: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn' } | { readonly __typename: 'InitiationViaOnChain' } } }> | null } | null } } | null };
 
 export type AnalyticsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3450,12 +3916,10 @@ export type LevelQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type LevelQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly level: AccountLevel } } | null };
 
-export type CardBalanceQueryVariables = Exact<{
-  cardId: Scalars['ID']['input'];
-}>;
+export type CardCollateralBalanceQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CardBalanceQuery = { readonly __typename: 'Query', readonly cardBalance: { readonly __typename: 'CardBalance', readonly available: number, readonly pending: number, readonly posted: number } };
+export type CardCollateralBalanceQuery = { readonly __typename: 'Query', readonly cardCollateralBalance: { readonly __typename: 'CardCollateralBalance', readonly availableSats: number, readonly pendingSats: number } };
 
 export type CardQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3597,7 +4061,7 @@ export type MigrationCommitMutation = { readonly __typename: 'Mutation', readonl
 export type WindDownQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type WindDownQuery = { readonly __typename: 'Query', readonly windDown?: { readonly __typename: 'AccountWindDown', readonly status: WindDownStatus, readonly receiveDisabledAt: number, readonly finalDeadline: number, readonly gateArmsAt: number, readonly timezone: string } | null };
+export type WindDownQuery = { readonly __typename: 'Query', readonly windDown?: { readonly __typename: 'AccountWindDown', readonly status: WindDownStatus, readonly reason: WindDownReason, readonly receiveDisabledAt: number, readonly finalDeadline: number, readonly gateArmsAt: number, readonly timezone: string } | null };
 
 export type CardUpdateMutationVariables = Exact<{
   input: CardUpdateInput;
@@ -3613,7 +4077,7 @@ export type CardTransactionsPaginatedQueryVariables = Exact<{
 }>;
 
 
-export type CardTransactionsPaginatedQuery = { readonly __typename: 'Query', readonly cardTransactionsPaginated: { readonly __typename: 'CardTransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'CardTransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly status: TransactionStatus, readonly createdAt: string, readonly cardId: string } }>, readonly pageInfo: { readonly __typename: 'CardTransactionPageInfo', readonly endCursor?: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null } } };
+export type CardTransactionsPaginatedQuery = { readonly __typename: 'Query', readonly cardTransactionsPaginated: { readonly __typename: 'CardTransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'CardTransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'CardTransaction', readonly cardId: string, readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory?: string | null, readonly enrichedMerchantCategory?: string | null, readonly merchantCategoryCode?: string | null, readonly merchantCity?: string | null, readonly merchantCountry?: string | null, readonly status: TransactionStatus, readonly createdAt: string, readonly satsAmount?: number | null, readonly btcRate?: number | null, readonly cardLastFour?: string | null, readonly paymentMethod?: CardPaymentMethod | null, readonly declineReason?: CardDeclineReason | null } }>, readonly pageInfo: { readonly __typename: 'CardTransactionPageInfo', readonly endCursor?: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor?: string | null } } };
 
 export type CardSpendingControlsFragment = { readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: SpendingCategory, readonly period: SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: SpendingCategory, readonly enabled: boolean }> };
 
@@ -3650,12 +4114,28 @@ export type CardUpdateLimitsMutationVariables = Exact<{
 
 export type CardUpdateLimitsMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly dailyLimitCents?: number | null, readonly monthlyLimitCents?: number | null } };
 
+export type CardHolderKycQueryVariables = Exact<{
+  cardId: Scalars['ID']['input'];
+}>;
+
+
+export type CardHolderKycQuery = { readonly __typename: 'Query', readonly cardHolder: { readonly __typename: 'CardHolder', readonly dateOfBirth?: string | null, readonly address?: { readonly __typename: 'CardholderAddress', readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly countryCode: string } | null } };
+
 export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string } | null }> } } | null };
+export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly phone?: string | null, readonly email?: { readonly __typename: 'Email', readonly address?: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName?: string | null, readonly lastName?: string | null, readonly onboardingStatus?: OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress?: { readonly __typename: 'ShippingAddress', readonly firstName?: string | null, readonly lastName?: string | null, readonly line1: string, readonly line2?: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country?: string | null, readonly countryCode: string, readonly phoneNumber: string } | null }> } } | null };
 
-export type CardTransactionDetailsFragment = { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly status: TransactionStatus, readonly createdAt: string };
+export type CardCloseMutationVariables = Exact<{
+  input: CardUpdateInput;
+}>;
+
+
+export type CardCloseMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly status: CardStatus } };
+
+export type CardTransactionDetailsFragment = { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory?: string | null, readonly enrichedMerchantCategory?: string | null, readonly merchantCategoryCode?: string | null, readonly merchantCity?: string | null, readonly merchantCountry?: string | null, readonly status: TransactionStatus, readonly createdAt: string };
+
+export type CardTransactionEnrichmentFragment = { readonly __typename: 'CardTransaction', readonly satsAmount?: number | null, readonly btcRate?: number | null, readonly cardLastFour?: string | null, readonly paymentMethod?: CardPaymentMethod | null, readonly declineReason?: CardDeclineReason | null };
 
 export type CardEncryptionPublicKeyQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3668,7 +4148,24 @@ export type CardSecretsEncryptedQueryVariables = Exact<{
 }>;
 
 
-export type CardSecretsEncryptedQuery = { readonly __typename: 'Query', readonly cardSecretsEncrypted: { readonly __typename: 'CardSecretsEncrypted', readonly encryptedPan: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string }, readonly encryptedCvc: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string } } };
+export type CardSecretsEncryptedQuery = { readonly __typename: 'Query', readonly cardSecretsEncrypted: { readonly __typename: 'CardSecretsEncrypted', readonly expirationMonth?: string | null, readonly expirationYear?: string | null, readonly encryptedPan: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string }, readonly encryptedCvc: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string } } };
+
+export type CardApplicationStatusQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CardApplicationStatusQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus }> } } | null };
+
+export type CardConsumerApplicationCreateMutationVariables = Exact<{
+  input: CardConsumerApplicationCreateInput;
+}>;
+
+
+export type CardConsumerApplicationCreateMutation = { readonly __typename: 'Mutation', readonly cardConsumerApplicationCreate: { readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: ApplicationStatus } };
+
+export type CardKycStatusQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CardKycStatusQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly onboardingStatus?: OnboardingStatus | null, readonly flowType?: KycFlowType | null } } | null };
 
 export type LnInvoiceCreateOnBehalfOfRecipientMutationVariables = Exact<{
   input: LnInvoiceCreateOnBehalfOfRecipientInput;
@@ -3696,7 +4193,7 @@ export type CardReplaceMutationVariables = Exact<{
 }>;
 
 
-export type CardReplaceMutation = { readonly __typename: 'Mutation', readonly cardReplace: { readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: CardType, readonly status: CardStatus } };
+export type CardReplaceMutation = { readonly __typename: 'Mutation', readonly cardReplace: { readonly __typename: 'CardReplacement', readonly id: string } };
 
 export type ConversionScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3883,7 +4380,7 @@ export type PaymentRequestQuery = { readonly __typename: 'Query', readonly globa
 export type MyLnUpdatesSubscriptionVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyLnUpdatesSubscription = { readonly __typename: 'Subscription', readonly myUpdates: { readonly __typename: 'MyUpdatesPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly update?: { readonly __typename: 'IntraLedgerUpdate' } | { readonly __typename: 'LnUpdate', readonly paymentHash: string, readonly status: InvoicePaymentStatus } | { readonly __typename: 'OnChainUpdate' } | { readonly __typename: 'Price' } | { readonly __typename: 'RealtimePrice' } | null } };
+export type MyLnUpdatesSubscription = { readonly __typename: 'Subscription', readonly myUpdates: { readonly __typename: 'MyUpdatesPayload', readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly update?: { readonly __typename: 'IntraLedgerUpdate', readonly txNotificationType: TxNotificationType, readonly transaction: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } | { readonly __typename: 'LnUpdate', readonly status: InvoicePaymentStatus, readonly transaction: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } | { readonly __typename: 'OnChainUpdate', readonly txNotificationType: TxNotificationType, readonly transaction: { readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly memo?: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia: { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null } | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string } | { readonly __typename: 'InitiationViaOnChain', readonly address: string }, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId?: string | null, readonly counterPartyUsername?: string | null, readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash?: string | null, readonly arrivalInMempoolEstimatedAt?: number | null } } } | { readonly __typename: 'Price' } | { readonly __typename: 'RealtimePrice' } | null } };
 
 export type OnChainTxFeeBySpeedQueryVariables = Exact<{
   walletId: Scalars['WalletId']['input'];
@@ -3911,14 +4408,6 @@ export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables = Exact<{
 
 
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery = { readonly __typename: 'Query', readonly fast: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly medium: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly slow: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number } };
-
-export type TransactionsByPaymentHashQueryVariables = Exact<{
-  walletId: Scalars['WalletId']['input'];
-  paymentHash: Scalars['PaymentHash']['input'];
-}>;
-
-
-export type TransactionsByPaymentHashQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById: { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number }> } | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: TxStatus, readonly direction: TxDirection, readonly createdAt: number }> } } } | null };
 
 export type ScanningQrCodeScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3978,6 +4467,13 @@ export type LnUsdInvoiceFeeProbeMutationVariables = Exact<{
 
 
 export type LnUsdInvoiceFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnUsdInvoiceFeeProbe: { readonly __typename: 'SatAmountPayload', readonly amount?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
+
+export type LnInvoiceSendAllFeeProbeMutationVariables = Exact<{
+  input: LnInvoiceSendAllFeeProbeInput;
+}>;
+
+
+export type LnInvoiceSendAllFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnInvoiceSendAllFeeProbe: { readonly __typename: 'LnInvoiceSendAllFeeProbePayload', readonly amount?: number | null, readonly fee?: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }> } };
 
 export type LnNoAmountUsdInvoiceFeeProbeMutationVariables = Exact<{
   input: LnNoAmountUsdInvoiceFeeProbeInput;
@@ -4050,6 +4546,13 @@ export type LnInvoicePaymentSendMutationVariables = Exact<{
 
 
 export type LnInvoicePaymentSendMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain' } } | null } };
+
+export type LnInvoicePaymentSendAllMutationVariables = Exact<{
+  input: LnInvoicePaymentSendAllInput;
+}>;
+
+
+export type LnInvoicePaymentSendAllMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSendAll: { readonly __typename: 'PaymentSendPayload', readonly status?: PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code?: string | null }>, readonly transaction?: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia: { readonly __typename: 'SettlementViaIntraLedger', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaLn', readonly preImage?: string | null } | { readonly __typename: 'SettlementViaOnChain' } } | null } };
 
 export type LnNoAmountUsdInvoicePaymentSendMutationVariables = Exact<{
   input: LnNoAmountUsdInvoicePaymentInput;
@@ -4261,6 +4764,20 @@ export type WalletsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type WalletsQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly wallets: ReadonlyArray<{ readonly __typename: 'BTCWallet', readonly walletCurrency: WalletCurrency, readonly id: string } | { readonly __typename: 'UsdWallet', readonly walletCurrency: WalletCurrency, readonly id: string }> } } | null };
 
+export const SendAttemptTransactionFragmentDoc = gql`
+    fragment SendAttemptTransaction on Transaction {
+  id
+  status
+  direction
+  createdAt
+  initiationVia {
+    ... on InitiationViaIntraLedger {
+      counterPartyWalletId
+      counterPartyUsername
+    }
+  }
+}
+    `;
 export const TransactionFragmentDoc = gql`
     fragment Transaction on Transaction {
   __typename
@@ -4346,8 +4863,22 @@ export const CardTransactionDetailsFragmentDoc = gql`
   amount
   currency
   merchantName
+  merchantCategory
+  enrichedMerchantCategory
+  merchantCategoryCode
+  merchantCity
+  merchantCountry
   status
   createdAt
+}
+    `;
+export const CardTransactionEnrichmentFragmentDoc = gql`
+    fragment CardTransactionEnrichment on CardTransaction {
+  satsAmount
+  btcRate
+  cardLastFour
+  paymentMethod
+  declineReason
 }
     `;
 export const BtcMapPlaceSubmitDocument = gql`
@@ -4810,6 +5341,303 @@ export type CustodialRestrictionsQueryHookResult = ReturnType<typeof useCustodia
 export type CustodialRestrictionsLazyQueryHookResult = ReturnType<typeof useCustodialRestrictionsLazyQuery>;
 export type CustodialRestrictionsSuspenseQueryHookResult = ReturnType<typeof useCustodialRestrictionsSuspenseQuery>;
 export type CustodialRestrictionsQueryResult = Apollo.QueryResult<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>;
+export const SendAttemptAccountDocument = gql`
+    query sendAttemptAccount {
+  me {
+    id
+    defaultAccount {
+      id
+    }
+  }
+}
+    `;
+
+/**
+ * __useSendAttemptAccountQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptAccountQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptAccountQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptAccountQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useSendAttemptAccountQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
+      }
+export function useSendAttemptAccountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
+        }
+export function useSendAttemptAccountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
+        }
+export type SendAttemptAccountQueryHookResult = ReturnType<typeof useSendAttemptAccountQuery>;
+export type SendAttemptAccountLazyQueryHookResult = ReturnType<typeof useSendAttemptAccountLazyQuery>;
+export type SendAttemptAccountSuspenseQueryHookResult = ReturnType<typeof useSendAttemptAccountSuspenseQuery>;
+export type SendAttemptAccountQueryResult = Apollo.QueryResult<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>;
+export const SendAttemptNetworkDocument = gql`
+    query sendAttemptNetwork {
+  globals {
+    network
+  }
+}
+    `;
+
+/**
+ * __useSendAttemptNetworkQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptNetworkQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptNetworkQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptNetworkQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useSendAttemptNetworkQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
+      }
+export function useSendAttemptNetworkLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
+        }
+export function useSendAttemptNetworkSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
+        }
+export type SendAttemptNetworkQueryHookResult = ReturnType<typeof useSendAttemptNetworkQuery>;
+export type SendAttemptNetworkLazyQueryHookResult = ReturnType<typeof useSendAttemptNetworkLazyQuery>;
+export type SendAttemptNetworkSuspenseQueryHookResult = ReturnType<typeof useSendAttemptNetworkSuspenseQuery>;
+export type SendAttemptNetworkQueryResult = Apollo.QueryResult<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>;
+export const SendAttemptKnownTransactionsDocument = gql`
+    query sendAttemptKnownTransactions {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: 20) {
+        edges {
+          node {
+            id
+            createdAt
+          }
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useSendAttemptKnownTransactionsQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptKnownTransactionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptKnownTransactionsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptKnownTransactionsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useSendAttemptKnownTransactionsQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
+      }
+export function useSendAttemptKnownTransactionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
+        }
+export function useSendAttemptKnownTransactionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
+        }
+export type SendAttemptKnownTransactionsQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsQuery>;
+export type SendAttemptKnownTransactionsLazyQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsLazyQuery>;
+export type SendAttemptKnownTransactionsSuspenseQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsSuspenseQuery>;
+export type SendAttemptKnownTransactionsQueryResult = Apollo.QueryResult<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>;
+export const SendAttemptByPaymentHashDocument = gql`
+    query sendAttemptByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByPaymentHash(paymentHash: $paymentHash) {
+          ...SendAttemptTransaction
+        }
+      }
+    }
+  }
+}
+    ${SendAttemptTransactionFragmentDoc}`;
+
+/**
+ * __useSendAttemptByPaymentHashQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptByPaymentHashQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptByPaymentHashQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptByPaymentHashQuery({
+ *   variables: {
+ *      walletId: // value for 'walletId'
+ *      paymentHash: // value for 'paymentHash'
+ *   },
+ * });
+ */
+export function useSendAttemptByPaymentHashQuery(baseOptions: Apollo.QueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables> & ({ variables: SendAttemptByPaymentHashQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
+      }
+export function useSendAttemptByPaymentHashLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
+        }
+export function useSendAttemptByPaymentHashSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
+        }
+export type SendAttemptByPaymentHashQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashQuery>;
+export type SendAttemptByPaymentHashLazyQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashLazyQuery>;
+export type SendAttemptByPaymentHashSuspenseQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashSuspenseQuery>;
+export type SendAttemptByPaymentHashQueryResult = Apollo.QueryResult<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>;
+export const SendAttemptsToAddressDocument = gql`
+    query sendAttemptsToAddress($walletId: WalletId!, $address: OnChainAddress!, $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByAddress(address: $address, first: $first, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          edges {
+            node {
+              ...SendAttemptTransaction
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    ${SendAttemptTransactionFragmentDoc}`;
+
+/**
+ * __useSendAttemptsToAddressQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptsToAddressQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptsToAddressQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptsToAddressQuery({
+ *   variables: {
+ *      walletId: // value for 'walletId'
+ *      address: // value for 'address'
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *   },
+ * });
+ */
+export function useSendAttemptsToAddressQuery(baseOptions: Apollo.QueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables> & ({ variables: SendAttemptsToAddressQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
+      }
+export function useSendAttemptsToAddressLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
+        }
+export function useSendAttemptsToAddressSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
+        }
+export type SendAttemptsToAddressQueryHookResult = ReturnType<typeof useSendAttemptsToAddressQuery>;
+export type SendAttemptsToAddressLazyQueryHookResult = ReturnType<typeof useSendAttemptsToAddressLazyQuery>;
+export type SendAttemptsToAddressSuspenseQueryHookResult = ReturnType<typeof useSendAttemptsToAddressSuspenseQuery>;
+export type SendAttemptsToAddressQueryResult = Apollo.QueryResult<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>;
+export const SendAttemptsFromWalletDocument = gql`
+    query sendAttemptsFromWallet($walletIds: [WalletId!], $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: $first, after: $after, walletIds: $walletIds) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        edges {
+          node {
+            ...SendAttemptTransaction
+          }
+        }
+      }
+    }
+  }
+}
+    ${SendAttemptTransactionFragmentDoc}`;
+
+/**
+ * __useSendAttemptsFromWalletQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptsFromWalletQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptsFromWalletQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptsFromWalletQuery({
+ *   variables: {
+ *      walletIds: // value for 'walletIds'
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *   },
+ * });
+ */
+export function useSendAttemptsFromWalletQuery(baseOptions?: Apollo.QueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
+      }
+export function useSendAttemptsFromWalletLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
+        }
+export function useSendAttemptsFromWalletSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
+        }
+export type SendAttemptsFromWalletQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletQuery>;
+export type SendAttemptsFromWalletLazyQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletLazyQuery>;
+export type SendAttemptsFromWalletSuspenseQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletSuspenseQuery>;
+export type SendAttemptsFromWalletQueryResult = Apollo.QueryResult<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>;
 export const AnalyticsDocument = gql`
     query analytics {
   me {
@@ -5420,48 +6248,46 @@ export type LevelQueryHookResult = ReturnType<typeof useLevelQuery>;
 export type LevelLazyQueryHookResult = ReturnType<typeof useLevelLazyQuery>;
 export type LevelSuspenseQueryHookResult = ReturnType<typeof useLevelSuspenseQuery>;
 export type LevelQueryResult = Apollo.QueryResult<LevelQuery, LevelQueryVariables>;
-export const CardBalanceDocument = gql`
-    query cardBalance($cardId: ID!) {
-  cardBalance(cardId: $cardId) {
-    available
-    pending
-    posted
+export const CardCollateralBalanceDocument = gql`
+    query cardCollateralBalance {
+  cardCollateralBalance {
+    availableSats
+    pendingSats
   }
 }
     `;
 
 /**
- * __useCardBalanceQuery__
+ * __useCardCollateralBalanceQuery__
  *
- * To run a query within a React component, call `useCardBalanceQuery` and pass it any options that fit your needs.
- * When your component renders, `useCardBalanceQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * To run a query within a React component, call `useCardCollateralBalanceQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralBalanceQuery` returns an object from Apollo Client that contains loading, error, and data properties
  * you can use to render your UI.
  *
  * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
  *
  * @example
- * const { data, loading, error } = useCardBalanceQuery({
+ * const { data, loading, error } = useCardCollateralBalanceQuery({
  *   variables: {
- *      cardId: // value for 'cardId'
  *   },
  * });
  */
-export function useCardBalanceQuery(baseOptions: Apollo.QueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables> & ({ variables: CardBalanceQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useCardCollateralBalanceQuery(baseOptions?: Apollo.QueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
+        return Apollo.useQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
       }
-export function useCardBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables>) {
+export function useCardCollateralBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
+          return Apollo.useLazyQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
         }
-export function useCardBalanceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables>) {
+export function useCardCollateralBalanceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
+          return Apollo.useSuspenseQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
         }
-export type CardBalanceQueryHookResult = ReturnType<typeof useCardBalanceQuery>;
-export type CardBalanceLazyQueryHookResult = ReturnType<typeof useCardBalanceLazyQuery>;
-export type CardBalanceSuspenseQueryHookResult = ReturnType<typeof useCardBalanceSuspenseQuery>;
-export type CardBalanceQueryResult = Apollo.QueryResult<CardBalanceQuery, CardBalanceQueryVariables>;
+export type CardCollateralBalanceQueryHookResult = ReturnType<typeof useCardCollateralBalanceQuery>;
+export type CardCollateralBalanceLazyQueryHookResult = ReturnType<typeof useCardCollateralBalanceLazyQuery>;
+export type CardCollateralBalanceSuspenseQueryHookResult = ReturnType<typeof useCardCollateralBalanceSuspenseQuery>;
+export type CardCollateralBalanceQueryResult = Apollo.QueryResult<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>;
 export const CardDocument = gql`
     query card {
   me {
@@ -6504,6 +7330,7 @@ export const WindDownDocument = gql`
     query windDown {
   windDown {
     status
+    reason
     receiveDisabledAt
     finalDeadline
     gateArmsAt
@@ -6583,12 +7410,8 @@ export const CardTransactionsPaginatedDocument = gql`
     edges {
       cursor
       node {
-        id
-        amount
-        currency
-        merchantName
-        status
-        createdAt
+        ...CardTransactionDetails
+        ...CardTransactionEnrichment
         cardId
       }
     }
@@ -6600,7 +7423,8 @@ export const CardTransactionsPaginatedDocument = gql`
     }
   }
 }
-    `;
+    ${CardTransactionDetailsFragmentDoc}
+${CardTransactionEnrichmentFragmentDoc}`;
 
 /**
  * __useCardTransactionsPaginatedQuery__
@@ -6828,6 +7652,54 @@ export function useCardUpdateLimitsMutation(baseOptions?: Apollo.MutationHookOpt
 export type CardUpdateLimitsMutationHookResult = ReturnType<typeof useCardUpdateLimitsMutation>;
 export type CardUpdateLimitsMutationResult = Apollo.MutationResult<CardUpdateLimitsMutation>;
 export type CardUpdateLimitsMutationOptions = Apollo.BaseMutationOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
+export const CardHolderKycDocument = gql`
+    query cardHolderKyc($cardId: ID!) {
+  cardHolder(cardId: $cardId) {
+    dateOfBirth
+    address {
+      line1
+      line2
+      city
+      region
+      postalCode
+      countryCode
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardHolderKycQuery__
+ *
+ * To run a query within a React component, call `useCardHolderKycQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardHolderKycQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardHolderKycQuery({
+ *   variables: {
+ *      cardId: // value for 'cardId'
+ *   },
+ * });
+ */
+export function useCardHolderKycQuery(baseOptions: Apollo.QueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables> & ({ variables: CardHolderKycQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+      }
+export function useCardHolderKycLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+        }
+export function useCardHolderKycSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+        }
+export type CardHolderKycQueryHookResult = ReturnType<typeof useCardHolderKycQuery>;
+export type CardHolderKycLazyQueryHookResult = ReturnType<typeof useCardHolderKycLazyQuery>;
+export type CardHolderKycSuspenseQueryHookResult = ReturnType<typeof useCardHolderKycSuspenseQuery>;
+export type CardHolderKycQueryResult = Apollo.QueryResult<CardHolderKycQuery, CardHolderKycQueryVariables>;
 export const PersonalDetailsDocument = gql`
     query personalDetails {
   me {
@@ -6854,6 +7726,7 @@ export const PersonalDetailsDocument = gql`
             postalCode
             country
             countryCode
+            phoneNumber
           }
         }
       }
@@ -6893,6 +7766,40 @@ export type PersonalDetailsQueryHookResult = ReturnType<typeof usePersonalDetail
 export type PersonalDetailsLazyQueryHookResult = ReturnType<typeof usePersonalDetailsLazyQuery>;
 export type PersonalDetailsSuspenseQueryHookResult = ReturnType<typeof usePersonalDetailsSuspenseQuery>;
 export type PersonalDetailsQueryResult = Apollo.QueryResult<PersonalDetailsQuery, PersonalDetailsQueryVariables>;
+export const CardCloseDocument = gql`
+    mutation cardClose($input: CardUpdateInput!) {
+  cardUpdate(input: $input) {
+    id
+    status
+  }
+}
+    `;
+export type CardCloseMutationFn = Apollo.MutationFunction<CardCloseMutation, CardCloseMutationVariables>;
+
+/**
+ * __useCardCloseMutation__
+ *
+ * To run a mutation, you first call `useCardCloseMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardCloseMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardCloseMutation, { data, loading, error }] = useCardCloseMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardCloseMutation(baseOptions?: Apollo.MutationHookOptions<CardCloseMutation, CardCloseMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardCloseMutation, CardCloseMutationVariables>(CardCloseDocument, options);
+      }
+export type CardCloseMutationHookResult = ReturnType<typeof useCardCloseMutation>;
+export type CardCloseMutationResult = Apollo.MutationResult<CardCloseMutation>;
+export type CardCloseMutationOptions = Apollo.BaseMutationOptions<CardCloseMutation, CardCloseMutationVariables>;
 export const CardEncryptionPublicKeyDocument = gql`
     query cardEncryptionPublicKey {
   cardEncryptionPublicKey
@@ -6941,6 +7848,8 @@ export const CardSecretsEncryptedDocument = gql`
       iv
       data
     }
+    expirationMonth
+    expirationYear
   }
 }
     `;
@@ -6978,6 +7887,134 @@ export type CardSecretsEncryptedQueryHookResult = ReturnType<typeof useCardSecre
 export type CardSecretsEncryptedLazyQueryHookResult = ReturnType<typeof useCardSecretsEncryptedLazyQuery>;
 export type CardSecretsEncryptedSuspenseQueryHookResult = ReturnType<typeof useCardSecretsEncryptedSuspenseQuery>;
 export type CardSecretsEncryptedQueryResult = Apollo.QueryResult<CardSecretsEncryptedQuery, CardSecretsEncryptedQueryVariables>;
+export const CardApplicationStatusDocument = gql`
+    query cardApplicationStatus {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cardConsumerApplications {
+          id
+          applicationStatus
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardApplicationStatusQuery__
+ *
+ * To run a query within a React component, call `useCardApplicationStatusQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardApplicationStatusQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardApplicationStatusQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCardApplicationStatusQuery(baseOptions?: Apollo.QueryHookOptions<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(CardApplicationStatusDocument, options);
+      }
+export function useCardApplicationStatusLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(CardApplicationStatusDocument, options);
+        }
+export function useCardApplicationStatusSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>(CardApplicationStatusDocument, options);
+        }
+export type CardApplicationStatusQueryHookResult = ReturnType<typeof useCardApplicationStatusQuery>;
+export type CardApplicationStatusLazyQueryHookResult = ReturnType<typeof useCardApplicationStatusLazyQuery>;
+export type CardApplicationStatusSuspenseQueryHookResult = ReturnType<typeof useCardApplicationStatusSuspenseQuery>;
+export type CardApplicationStatusQueryResult = Apollo.QueryResult<CardApplicationStatusQuery, CardApplicationStatusQueryVariables>;
+export const CardConsumerApplicationCreateDocument = gql`
+    mutation cardConsumerApplicationCreate($input: CardConsumerApplicationCreateInput!) {
+  cardConsumerApplicationCreate(input: $input) {
+    id
+    applicationStatus
+  }
+}
+    `;
+export type CardConsumerApplicationCreateMutationFn = Apollo.MutationFunction<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>;
+
+/**
+ * __useCardConsumerApplicationCreateMutation__
+ *
+ * To run a mutation, you first call `useCardConsumerApplicationCreateMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardConsumerApplicationCreateMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardConsumerApplicationCreateMutation, { data, loading, error }] = useCardConsumerApplicationCreateMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardConsumerApplicationCreateMutation(baseOptions?: Apollo.MutationHookOptions<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>(CardConsumerApplicationCreateDocument, options);
+      }
+export type CardConsumerApplicationCreateMutationHookResult = ReturnType<typeof useCardConsumerApplicationCreateMutation>;
+export type CardConsumerApplicationCreateMutationResult = Apollo.MutationResult<CardConsumerApplicationCreateMutation>;
+export type CardConsumerApplicationCreateMutationOptions = Apollo.BaseMutationOptions<CardConsumerApplicationCreateMutation, CardConsumerApplicationCreateMutationVariables>;
+export const CardKycStatusDocument = gql`
+    query cardKycStatus {
+  me {
+    id
+    defaultAccount {
+      ... on ConsumerAccount {
+        id
+        onboardingStatus
+        flowType
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardKycStatusQuery__
+ *
+ * To run a query within a React component, call `useCardKycStatusQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardKycStatusQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardKycStatusQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCardKycStatusQuery(baseOptions?: Apollo.QueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(CardKycStatusDocument, options);
+      }
+export function useCardKycStatusLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(CardKycStatusDocument, options);
+        }
+export function useCardKycStatusSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardKycStatusQuery, CardKycStatusQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<CardKycStatusQuery, CardKycStatusQueryVariables>(CardKycStatusDocument, options);
+        }
+export type CardKycStatusQueryHookResult = ReturnType<typeof useCardKycStatusQuery>;
+export type CardKycStatusLazyQueryHookResult = ReturnType<typeof useCardKycStatusLazyQuery>;
+export type CardKycStatusSuspenseQueryHookResult = ReturnType<typeof useCardKycStatusSuspenseQuery>;
+export type CardKycStatusQueryResult = Apollo.QueryResult<CardKycStatusQuery, CardKycStatusQueryVariables>;
 export const LnInvoiceCreateOnBehalfOfRecipientDocument = gql`
     mutation lnInvoiceCreateOnBehalfOfRecipient($input: LnInvoiceCreateOnBehalfOfRecipientInput!) {
   lnInvoiceCreateOnBehalfOfRecipient(input: $input) {
@@ -7087,9 +8124,6 @@ export const CardReplaceDocument = gql`
     mutation cardReplace($input: CardReplaceInput!) {
   cardReplace(input: $input) {
     id
-    lastFour
-    cardType
-    status
   }
 }
     `;
@@ -8456,13 +9490,27 @@ export const MyLnUpdatesDocument = gql`
     }
     update {
       ... on LnUpdate {
-        paymentHash
         status
+        transaction {
+          ...Transaction
+        }
+      }
+      ... on IntraLedgerUpdate {
+        txNotificationType
+        transaction {
+          ...Transaction
+        }
+      }
+      ... on OnChainUpdate {
+        txNotificationType
+        transaction {
+          ...Transaction
+        }
       }
     }
   }
 }
-    `;
+    ${TransactionFragmentDoc}`;
 
 /**
  * __useMyLnUpdatesSubscription__
@@ -8674,59 +9722,6 @@ export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryHookResult = ReturnType<t
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery>;
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQuery>;
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryResult = Apollo.QueryResult<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>;
-export const TransactionsByPaymentHashDocument = gql`
-    query transactionsByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
-  me {
-    id
-    defaultAccount {
-      id
-      walletById(walletId: $walletId) {
-        id
-        transactionsByPaymentHash(paymentHash: $paymentHash) {
-          id
-          status
-          direction
-          createdAt
-        }
-      }
-    }
-  }
-}
-    `;
-
-/**
- * __useTransactionsByPaymentHashQuery__
- *
- * To run a query within a React component, call `useTransactionsByPaymentHashQuery` and pass it any options that fit your needs.
- * When your component renders, `useTransactionsByPaymentHashQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useTransactionsByPaymentHashQuery({
- *   variables: {
- *      walletId: // value for 'walletId'
- *      paymentHash: // value for 'paymentHash'
- *   },
- * });
- */
-export function useTransactionsByPaymentHashQuery(baseOptions: Apollo.QueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables> & ({ variables: TransactionsByPaymentHashQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
-      }
-export function useTransactionsByPaymentHashLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
-        }
-export function useTransactionsByPaymentHashSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
-        }
-export type TransactionsByPaymentHashQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashQuery>;
-export type TransactionsByPaymentHashLazyQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashLazyQuery>;
-export type TransactionsByPaymentHashSuspenseQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashSuspenseQuery>;
-export type TransactionsByPaymentHashQueryResult = Apollo.QueryResult<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>;
 export const ScanningQrCodeScreenDocument = gql`
     query scanningQRCodeScreen {
   globals {
@@ -9180,6 +10175,44 @@ export function useLnUsdInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHoo
 export type LnUsdInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnUsdInvoiceFeeProbeMutation>;
 export type LnUsdInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnUsdInvoiceFeeProbeMutation>;
 export type LnUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>;
+export const LnInvoiceSendAllFeeProbeDocument = gql`
+    mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
+  lnInvoiceSendAllFeeProbe(input: $input) {
+    errors {
+      message
+      code
+    }
+    amount
+    fee
+  }
+}
+    `;
+export type LnInvoiceSendAllFeeProbeMutationFn = Apollo.MutationFunction<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>;
+
+/**
+ * __useLnInvoiceSendAllFeeProbeMutation__
+ *
+ * To run a mutation, you first call `useLnInvoiceSendAllFeeProbeMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useLnInvoiceSendAllFeeProbeMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [lnInvoiceSendAllFeeProbeMutation, { data, loading, error }] = useLnInvoiceSendAllFeeProbeMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useLnInvoiceSendAllFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>(LnInvoiceSendAllFeeProbeDocument, options);
+      }
+export type LnInvoiceSendAllFeeProbeMutationHookResult = ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>;
+export type LnInvoiceSendAllFeeProbeMutationResult = Apollo.MutationResult<LnInvoiceSendAllFeeProbeMutation>;
+export type LnInvoiceSendAllFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>;
 export const LnNoAmountUsdInvoiceFeeProbeDocument = gql`
     mutation lnNoAmountUsdInvoiceFeeProbe($input: LnNoAmountUsdInvoiceFeeProbeInput!) {
   lnNoAmountUsdInvoiceFeeProbe(input: $input) {
@@ -9562,6 +10595,54 @@ export function useLnInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHoo
 export type LnInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendMutation>;
 export type LnInvoicePaymentSendMutationResult = Apollo.MutationResult<LnInvoicePaymentSendMutation>;
 export type LnInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>;
+export const LnInvoicePaymentSendAllDocument = gql`
+    mutation lnInvoicePaymentSendAll($input: LnInvoicePaymentSendAllInput!) {
+  lnInvoicePaymentSendAll(input: $input) {
+    errors {
+      message
+      code
+    }
+    status
+    transaction {
+      createdAt
+      settlementVia {
+        ... on SettlementViaLn {
+          preImage
+        }
+        ... on SettlementViaIntraLedger {
+          preImage
+        }
+      }
+    }
+  }
+}
+    `;
+export type LnInvoicePaymentSendAllMutationFn = Apollo.MutationFunction<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>;
+
+/**
+ * __useLnInvoicePaymentSendAllMutation__
+ *
+ * To run a mutation, you first call `useLnInvoicePaymentSendAllMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useLnInvoicePaymentSendAllMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [lnInvoicePaymentSendAllMutation, { data, loading, error }] = useLnInvoicePaymentSendAllMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useLnInvoicePaymentSendAllMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>(LnInvoicePaymentSendAllDocument, options);
+      }
+export type LnInvoicePaymentSendAllMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendAllMutation>;
+export type LnInvoicePaymentSendAllMutationResult = Apollo.MutationResult<LnInvoicePaymentSendAllMutation>;
+export type LnInvoicePaymentSendAllMutationOptions = Apollo.BaseMutationOptions<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>;
 export const LnNoAmountUsdInvoicePaymentSendDocument = gql`
     mutation lnNoAmountUsdInvoicePaymentSend($input: LnNoAmountUsdInvoicePaymentInput!) {
   lnNoAmountUsdInvoicePaymentSend(input: $input) {
@@ -11175,18 +12256,33 @@ export type ResolversTypes = {
   CaptchaCreateChallengeResult: ResolverTypeWrapper<CaptchaCreateChallengeResult>;
   CaptchaRequestAuthCodeInput: CaptchaRequestAuthCodeInput;
   Card: ResolverTypeWrapper<Card>;
+  CardActivation: ResolverTypeWrapper<CardActivation>;
+  CardActivationStep: CardActivationStep;
+  CardActivationStepUpdateInput: CardActivationStepUpdateInput;
   CardBalance: ResolverTypeWrapper<CardBalance>;
   CardCollateralBalance: ResolverTypeWrapper<CardCollateralBalance>;
-  CardCollateralDeposit: ResolverTypeWrapper<CardCollateralDeposit>;
-  CardCollateralDepositInput: CardCollateralDepositInput;
+  CardCollateralDepositIntent: ResolverTypeWrapper<CardCollateralDepositIntent>;
+  CardCollateralDepositIntentCreateInput: CardCollateralDepositIntentCreateInput;
+  CardCollateralDepositIntentCreatePayload: ResolverTypeWrapper<CardCollateralDepositIntentCreatePayload>;
+  CardCollateralDepositIntentStatus: CardCollateralDepositIntentStatus;
+  CardCollateralDepositMethod: CardCollateralDepositMethod;
+  CardCollateralLateCredit: ResolverTypeWrapper<CardCollateralLateCredit>;
+  CardCollateralLateCreditStatus: CardCollateralLateCreditStatus;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
   CardCreateInput: CardCreateInput;
+  CardDeclineReason: CardDeclineReason;
+  CardDeliveryOption: CardDeliveryOption;
   CardHolder: ResolverTypeWrapper<CardHolder>;
   CardMerchant: ResolverTypeWrapper<CardMerchant>;
+  CardPaymentMethod: CardPaymentMethod;
   CardPinUpdateInput: CardPinUpdateInput;
+  CardProvisioningData: ResolverTypeWrapper<CardProvisioningData>;
   CardReplaceInput: CardReplaceInput;
+  CardReplacement: ResolverTypeWrapper<CardReplacement>;
+  CardReplacementReason: CardReplacementReason;
+  CardReplacementStatus: CardReplacementStatus;
   CardSecretsEncrypted: ResolverTypeWrapper<CardSecretsEncrypted>;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
   CardSpendingLimitRemovePayload: ResolverTypeWrapper<CardSpendingLimitRemovePayload>;
@@ -11201,6 +12297,8 @@ export type ResolversTypes = {
   CardTransactionPageInfo: ResolverTypeWrapper<CardTransactionPageInfo>;
   CardType: CardType;
   CardUpdateInput: CardUpdateInput;
+  CardWalletAddConfirmInput: CardWalletAddConfirmInput;
+  CardholderAddress: ResolverTypeWrapper<CardholderAddress>;
   CentAmount: ResolverTypeWrapper<Scalars['CentAmount']['output']>;
   CentAmountPayload: ResolverTypeWrapper<CentAmountPayload>;
   ConsumerAccount: ResolverTypeWrapper<ConsumerAccount>;
@@ -11266,11 +12364,14 @@ export type ResolversTypes = {
   LnInvoiceFeeProbeInput: LnInvoiceFeeProbeInput;
   LnInvoicePayload: ResolverTypeWrapper<LnInvoicePayload>;
   LnInvoicePaymentInput: LnInvoicePaymentInput;
+  LnInvoicePaymentSendAllInput: LnInvoicePaymentSendAllInput;
   LnInvoicePaymentStatus: ResolverTypeWrapper<LnInvoicePaymentStatus>;
   LnInvoicePaymentStatusByHashInput: LnInvoicePaymentStatusByHashInput;
   LnInvoicePaymentStatusByPaymentRequestInput: LnInvoicePaymentStatusByPaymentRequestInput;
   LnInvoicePaymentStatusInput: LnInvoicePaymentStatusInput;
   LnInvoicePaymentStatusPayload: ResolverTypeWrapper<LnInvoicePaymentStatusPayload>;
+  LnInvoiceSendAllFeeProbeInput: LnInvoiceSendAllFeeProbeInput;
+  LnInvoiceSendAllFeeProbePayload: ResolverTypeWrapper<LnInvoiceSendAllFeeProbePayload>;
   LnNoAmountInvoice: ResolverTypeWrapper<LnNoAmountInvoice>;
   LnNoAmountInvoiceCreateInput: LnNoAmountInvoiceCreateInput;
   LnNoAmountInvoiceCreateOnBehalfOfRecipientInput: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput;
@@ -11436,6 +12537,7 @@ export type ResolversTypes = {
   WelcomeLeaderboardInput: WelcomeLeaderboardInput;
   WelcomeProfile: ResolverTypeWrapper<WelcomeProfile>;
   WelcomeRange: WelcomeRange;
+  WindDownReason: WindDownReason;
   WindDownStatus: WindDownStatus;
 };
 
@@ -11490,10 +12592,14 @@ export type ResolversParentTypes = {
   CaptchaCreateChallengeResult: CaptchaCreateChallengeResult;
   CaptchaRequestAuthCodeInput: CaptchaRequestAuthCodeInput;
   Card: Card;
+  CardActivation: CardActivation;
+  CardActivationStepUpdateInput: CardActivationStepUpdateInput;
   CardBalance: CardBalance;
   CardCollateralBalance: CardCollateralBalance;
-  CardCollateralDeposit: CardCollateralDeposit;
-  CardCollateralDepositInput: CardCollateralDepositInput;
+  CardCollateralDepositIntent: CardCollateralDepositIntent;
+  CardCollateralDepositIntentCreateInput: CardCollateralDepositIntentCreateInput;
+  CardCollateralDepositIntentCreatePayload: CardCollateralDepositIntentCreatePayload;
+  CardCollateralLateCredit: CardCollateralLateCredit;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
@@ -11501,7 +12607,9 @@ export type ResolversParentTypes = {
   CardHolder: CardHolder;
   CardMerchant: CardMerchant;
   CardPinUpdateInput: CardPinUpdateInput;
+  CardProvisioningData: CardProvisioningData;
   CardReplaceInput: CardReplaceInput;
+  CardReplacement: CardReplacement;
   CardSecretsEncrypted: CardSecretsEncrypted;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
   CardSpendingLimitRemovePayload: CardSpendingLimitRemovePayload;
@@ -11514,6 +12622,8 @@ export type ResolversParentTypes = {
   CardTransactionEdge: CardTransactionEdge;
   CardTransactionPageInfo: CardTransactionPageInfo;
   CardUpdateInput: CardUpdateInput;
+  CardWalletAddConfirmInput: CardWalletAddConfirmInput;
+  CardholderAddress: CardholderAddress;
   CentAmount: Scalars['CentAmount']['output'];
   CentAmountPayload: CentAmountPayload;
   ConsumerAccount: ConsumerAccount;
@@ -11573,11 +12683,14 @@ export type ResolversParentTypes = {
   LnInvoiceFeeProbeInput: LnInvoiceFeeProbeInput;
   LnInvoicePayload: LnInvoicePayload;
   LnInvoicePaymentInput: LnInvoicePaymentInput;
+  LnInvoicePaymentSendAllInput: LnInvoicePaymentSendAllInput;
   LnInvoicePaymentStatus: LnInvoicePaymentStatus;
   LnInvoicePaymentStatusByHashInput: LnInvoicePaymentStatusByHashInput;
   LnInvoicePaymentStatusByPaymentRequestInput: LnInvoicePaymentStatusByPaymentRequestInput;
   LnInvoicePaymentStatusInput: LnInvoicePaymentStatusInput;
   LnInvoicePaymentStatusPayload: LnInvoicePaymentStatusPayload;
+  LnInvoiceSendAllFeeProbeInput: LnInvoiceSendAllFeeProbeInput;
+  LnInvoiceSendAllFeeProbePayload: LnInvoiceSendAllFeeProbePayload;
   LnNoAmountInvoice: LnNoAmountInvoice;
   LnNoAmountInvoiceCreateInput: LnNoAmountInvoiceCreateInput;
   LnNoAmountInvoiceCreateOnBehalfOfRecipientInput: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput;
@@ -11820,6 +12933,7 @@ export type AccountUpdateNotificationSettingsPayloadResolvers<ContextType = any,
 export type AccountWindDownResolvers<ContextType = any, ParentType extends ResolversParentTypes['AccountWindDown'] = ResolversParentTypes['AccountWindDown']> = {
   finalDeadline?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   gateArmsAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
+  reason?: Resolver<ResolversTypes['WindDownReason'], ParentType, ContextType>;
   receiveDisabledAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['WindDownStatus'], ParentType, ContextType>;
   timezone?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -11960,11 +13074,19 @@ export type CardResolvers<ContextType = any, ParentType extends ResolversParentT
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   lastFour?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   monthlyLimitCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  pinSetAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   shippingAddress?: Resolver<Maybe<ResolversTypes['ShippingAddress']>, ParentType, ContextType>;
   spendingLimitStatus?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimitStatus']>, ParentType, ContextType>;
   spendingLimits?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimit']>, ParentType, ContextType>;
   spendingToggles?: Resolver<ReadonlyArray<ResolversTypes['SpendingToggle']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CardStatus'], ParentType, ContextType>;
+  walletAddedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardActivationResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardActivation'] = ResolversParentTypes['CardActivation']> = {
+  setupCompletedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  step?: Resolver<ResolversTypes['CardActivationStep'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -11982,14 +13104,35 @@ export type CardCollateralBalanceResolvers<ContextType = any, ParentType extends
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CardCollateralDepositResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDeposit'] = ResolversParentTypes['CardCollateralDeposit']> = {
-  newAvailableBalance?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  satAmount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  transferId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+export type CardCollateralDepositIntentResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDepositIntent'] = ResolversParentTypes['CardCollateralDepositIntent']> = {
+  creditedSats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  declaredAmountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  lateCredits?: Resolver<ReadonlyArray<ResolversTypes['CardCollateralLateCredit']>, ParentType, ContextType>;
+  method?: Resolver<ResolversTypes['CardCollateralDepositMethod'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardCollateralDepositIntentStatus'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardCollateralDepositIntentCreatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDepositIntentCreatePayload'] = ResolversParentTypes['CardCollateralDepositIntentCreatePayload']> = {
+  destination?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  intentId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  method?: Resolver<ResolversTypes['CardCollateralDepositMethod'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardCollateralLateCreditResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralLateCredit'] = ResolversParentTypes['CardCollateralLateCredit']> = {
+  amountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  creditedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardCollateralLateCreditStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type CardHolderResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardHolder'] = ResolversParentTypes['CardHolder']> = {
+  address?: Resolver<Maybe<ResolversTypes['CardholderAddress']>, ParentType, ContextType>;
+  dateOfBirth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   firstName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   lastName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
@@ -12012,9 +13155,30 @@ export type CardMerchantResolvers<ContextType = any, ParentType extends Resolver
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type CardProvisioningDataResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardProvisioningData'] = ResolversParentTypes['CardProvisioningData']> = {
+  cardSecret?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  cardholderAddress?: Resolver<Maybe<ResolversTypes['CardholderAddress']>, ParentType, ContextType>;
+  displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  processorCardId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CardReplacementResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardReplacement'] = ResolversParentTypes['CardReplacement']> = {
+  cardId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  deliveryOption?: Resolver<ResolversTypes['CardDeliveryOption'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  reason?: Resolver<ResolversTypes['CardReplacementReason'], ParentType, ContextType>;
+  requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  shippingAddress?: Resolver<ResolversTypes['ShippingAddress'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardReplacementStatus'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type CardSecretsEncryptedResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSecretsEncrypted'] = ResolversParentTypes['CardSecretsEncrypted']> = {
   encryptedCvc?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
   encryptedPan?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
+  expirationMonth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  expirationYear?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -12038,9 +13202,12 @@ export type CardSpendingToggleSetPayloadResolvers<ContextType = any, ParentType 
 
 export type CardTransactionResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransaction'] = ResolversParentTypes['CardTransaction']> = {
   amount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  btcRate?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   cardId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  cardLastFour?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   currency?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  declineReason?: Resolver<Maybe<ResolversTypes['CardDeclineReason']>, ParentType, ContextType>;
   enrichedMerchantCategory?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   enrichedMerchantName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -12052,6 +13219,8 @@ export type CardTransactionResolvers<ContextType = any, ParentType extends Resol
   merchantCity?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   merchantCountry?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   merchantName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  paymentMethod?: Resolver<Maybe<ResolversTypes['CardPaymentMethod']>, ParentType, ContextType>;
+  satsAmount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['TransactionStatus'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -12076,6 +13245,18 @@ export type CardTransactionPageInfoResolvers<ContextType = any, ParentType exten
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type CardholderAddressResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardholderAddress'] = ResolversParentTypes['CardholderAddress']> = {
+  city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  line1?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  line2?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  phoneNumber?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  postalCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  region?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export interface CentAmountScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['CentAmount'], any> {
   name: 'CentAmount';
 }
@@ -12090,6 +13271,7 @@ export type ConsumerAccountResolvers<ContextType = any, ParentType extends Resol
   btcWallet?: Resolver<Maybe<ResolversTypes['BTCWallet']>, ParentType, ContextType>;
   callbackEndpoints?: Resolver<ReadonlyArray<ResolversTypes['CallbackEndpoint']>, ParentType, ContextType>;
   callbackPortalUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  cardActivation?: Resolver<Maybe<ResolversTypes['CardActivation']>, ParentType, ContextType>;
   cardConsumerApplications?: Resolver<ReadonlyArray<ResolversTypes['ConsumerApplication']>, ParentType, ContextType>;
   cards?: Resolver<ReadonlyArray<ResolversTypes['Card']>, ParentType, ContextType>;
   csvTransactions?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<ConsumerAccountCsvTransactionsArgs, 'walletIds'>>;
@@ -12403,6 +13585,13 @@ export type LnInvoicePaymentStatusPayloadResolvers<ContextType = any, ParentType
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type LnInvoiceSendAllFeeProbePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoiceSendAllFeeProbePayload'] = ResolversParentTypes['LnInvoiceSendAllFeeProbePayload']> = {
+  amount?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
+  errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
+  fee?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type LnNoAmountInvoiceResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnNoAmountInvoice'] = ResolversParentTypes['LnNoAmountInvoice']> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   externalId?: Resolver<ResolversTypes['TxExternalId'], ParentType, ContextType>;
@@ -12518,17 +13707,20 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   callbackEndpointDelete?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationCallbackEndpointDeleteArgs, 'input'>>;
   captchaCreateChallenge?: Resolver<ResolversTypes['CaptchaCreateChallengePayload'], ParentType, ContextType>;
   captchaRequestAuthCode?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationCaptchaRequestAuthCodeArgs, 'input'>>;
-  cardCollateralDeposit?: Resolver<ResolversTypes['CardCollateralDeposit'], ParentType, ContextType, RequireFields<MutationCardCollateralDepositArgs, 'input'>>;
+  cardActivationComplete?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType>;
+  cardActivationStepUpdate?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType, RequireFields<MutationCardActivationStepUpdateArgs, 'input'>>;
+  cardCollateralDepositIntentCreate?: Resolver<ResolversTypes['CardCollateralDepositIntentCreatePayload'], ParentType, ContextType, RequireFields<MutationCardCollateralDepositIntentCreateArgs, 'input'>>;
   cardConsumerApplicationCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationCreateArgs, 'input'>>;
   cardConsumerApplicationManualCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationManualCreateArgs, 'input'>>;
   cardConsumerApplicationUpdate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationUpdateArgs, 'input'>>;
   cardCreate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardCreateArgs, 'input'>>;
   cardPinUpdate?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCardPinUpdateArgs, 'input'>>;
-  cardReplace?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardReplaceArgs, 'input'>>;
+  cardReplace?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplaceArgs, 'input'>>;
   cardSpendingLimitRemove?: Resolver<ResolversTypes['CardSpendingLimitRemovePayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitRemoveArgs, 'input'>>;
   cardSpendingLimitSet?: Resolver<ResolversTypes['CardSpendingLimitSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitSetArgs, 'input'>>;
   cardSpendingToggleSet?: Resolver<ResolversTypes['CardSpendingToggleSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingToggleSetArgs, 'input'>>;
   cardUpdate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardUpdateArgs, 'input'>>;
+  cardWalletAddConfirm?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardWalletAddConfirmArgs, 'input'>>;
   contactCreate?: Resolver<ResolversTypes['ContactPayload'], ParentType, ContextType, RequireFields<MutationContactCreateArgs, 'input'>>;
   deviceNotificationTokenCreate?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationDeviceNotificationTokenCreateArgs, 'input'>>;
   feedbackSubmit?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationFeedbackSubmitArgs, 'input'>>;
@@ -12541,6 +13733,8 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   lnInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
   lnInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceFeeProbeArgs, 'input'>>;
   lnInvoicePaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendArgs, 'input'>>;
+  lnInvoicePaymentSendAll?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendAllArgs, 'input'>>;
+  lnInvoiceSendAllFeeProbe?: Resolver<ResolversTypes['LnInvoiceSendAllFeeProbePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceSendAllFeeProbeArgs, 'input'>>;
   lnNoAmountInvoiceCreate?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateArgs, 'input'>>;
   lnNoAmountInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
   lnNoAmountInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceFeeProbeArgs, 'input'>>;
@@ -12771,8 +13965,10 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   businessMapMarkers?: Resolver<ReadonlyArray<ResolversTypes['MapMarker']>, ParentType, ContextType>;
   cardBalance?: Resolver<ResolversTypes['CardBalance'], ParentType, ContextType, RequireFields<QueryCardBalanceArgs, 'cardId'>>;
   cardCollateralBalance?: Resolver<ResolversTypes['CardCollateralBalance'], ParentType, ContextType>;
+  cardCollateralDepositIntent?: Resolver<Maybe<ResolversTypes['CardCollateralDepositIntent']>, ParentType, ContextType, RequireFields<QueryCardCollateralDepositIntentArgs, 'intentId'>>;
   cardEncryptionPublicKey?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardHolder?: Resolver<ResolversTypes['CardHolder'], ParentType, ContextType, RequireFields<QueryCardHolderArgs, 'cardId'>>;
+  cardProvisioningData?: Resolver<ResolversTypes['CardProvisioningData'], ParentType, ContextType, RequireFields<QueryCardProvisioningDataArgs, 'cardId'>>;
   cardSecretsEncrypted?: Resolver<ResolversTypes['CardSecretsEncrypted'], ParentType, ContextType, RequireFields<QueryCardSecretsEncryptedArgs, 'cardId' | 'sessionId'>>;
   cardTransactionsPaginated?: Resolver<ResolversTypes['CardTransactionConnection'], ParentType, ContextType, RequireFields<QueryCardTransactionsPaginatedArgs, 'cardId' | 'first'>>;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -13258,11 +14454,16 @@ export type Resolvers<ContextType = any> = {
   CaptchaCreateChallengePayload?: CaptchaCreateChallengePayloadResolvers<ContextType>;
   CaptchaCreateChallengeResult?: CaptchaCreateChallengeResultResolvers<ContextType>;
   Card?: CardResolvers<ContextType>;
+  CardActivation?: CardActivationResolvers<ContextType>;
   CardBalance?: CardBalanceResolvers<ContextType>;
   CardCollateralBalance?: CardCollateralBalanceResolvers<ContextType>;
-  CardCollateralDeposit?: CardCollateralDepositResolvers<ContextType>;
+  CardCollateralDepositIntent?: CardCollateralDepositIntentResolvers<ContextType>;
+  CardCollateralDepositIntentCreatePayload?: CardCollateralDepositIntentCreatePayloadResolvers<ContextType>;
+  CardCollateralLateCredit?: CardCollateralLateCreditResolvers<ContextType>;
   CardHolder?: CardHolderResolvers<ContextType>;
   CardMerchant?: CardMerchantResolvers<ContextType>;
+  CardProvisioningData?: CardProvisioningDataResolvers<ContextType>;
+  CardReplacement?: CardReplacementResolvers<ContextType>;
   CardSecretsEncrypted?: CardSecretsEncryptedResolvers<ContextType>;
   CardSpendingLimitRemovePayload?: CardSpendingLimitRemovePayloadResolvers<ContextType>;
   CardSpendingLimitSetPayload?: CardSpendingLimitSetPayloadResolvers<ContextType>;
@@ -13271,6 +14472,7 @@ export type Resolvers<ContextType = any> = {
   CardTransactionConnection?: CardTransactionConnectionResolvers<ContextType>;
   CardTransactionEdge?: CardTransactionEdgeResolvers<ContextType>;
   CardTransactionPageInfo?: CardTransactionPageInfoResolvers<ContextType>;
+  CardholderAddress?: CardholderAddressResolvers<ContextType>;
   CentAmount?: GraphQLScalarType;
   CentAmountPayload?: CentAmountPayloadResolvers<ContextType>;
   ConsumerAccount?: ConsumerAccountResolvers<ContextType>;
@@ -13320,6 +14522,7 @@ export type Resolvers<ContextType = any> = {
   LnInvoicePayload?: LnInvoicePayloadResolvers<ContextType>;
   LnInvoicePaymentStatus?: LnInvoicePaymentStatusResolvers<ContextType>;
   LnInvoicePaymentStatusPayload?: LnInvoicePaymentStatusPayloadResolvers<ContextType>;
+  LnInvoiceSendAllFeeProbePayload?: LnInvoiceSendAllFeeProbePayloadResolvers<ContextType>;
   LnNoAmountInvoice?: LnNoAmountInvoiceResolvers<ContextType>;
   LnNoAmountInvoicePayload?: LnNoAmountInvoicePayloadResolvers<ContextType>;
   LnPaymentPreImage?: GraphQLScalarType;

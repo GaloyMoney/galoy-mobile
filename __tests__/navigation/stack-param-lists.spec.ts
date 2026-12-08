@@ -45,15 +45,4 @@ describe("canGoBackFromChooseExperience", () => {
       }),
     ).toBe(false)
   })
-
-  /** The migration reaches this screen with the provisioned account backed up, so the step
-   *  behind it is one the user already completed and must not repeat. */
-  it("refuses the migration entry, which arrives past its backup", () => {
-    expect(
-      canGoBackFromChooseExperience({
-        route: ChooseExperienceContinueRoute.BalancesOverview,
-        accountId: "migration-account",
-      }),
-    ).toBe(false)
-  })
 })

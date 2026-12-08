@@ -42,6 +42,11 @@ const CLOCK_SKEW_LIMIT_MS = 10 * 60 * 1000
 export const isDeviceClockSkewed = (): boolean =>
   latestClockSkewMs !== null && Math.abs(latestClockSkewMs) > CLOCK_SKEW_LIMIT_MS
 
+/** The server's clock now, as the latest response read it, or undefined before any
+ *  response has: what a time the server stamps (a transaction's) is compared with. */
+export const serverNowMs = (nowMs: number = Date.now()): number | undefined =>
+  latestClockSkewMs === null ? undefined : nowMs + latestClockSkewMs
+
 /** Resets the observed skew; for test isolation, never called in production. */
 export const resetObservedClockSkew = (): void => {
   latestClockSkewMs = null

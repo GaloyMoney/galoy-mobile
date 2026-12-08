@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from "react"
+import React, { useState, useCallback } from "react"
 import { View, TextInput, Keyboard, Modal } from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
@@ -9,13 +10,12 @@ import { radius } from "@app/rne-theme/radius"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { Screen } from "@app/components/screen"
 import {
   validateUsername,
   SetUsernameError,
 } from "@app/components/set-lightning-address-modal"
-import { SuccessIconAnimation } from "@app/components/success-animation"
+import { SuccessScreen } from "@app/components/success-screen"
 
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -25,6 +25,7 @@ import {
   MyUserIdDocument,
   MyUserIdQuery,
 } from "@app/graphql/generated"
+import { fonts } from "@app/rne-theme/fonts"
 
 gql`
   mutation userUpdateUsername($input: UserUpdateUsernameInput!) {
@@ -47,8 +48,6 @@ gql`
     }
   }
 `
-
-const SUCCESS_DELAY = 2000
 
 export const SetLightningAddressScreen: React.FC<{
   route: RouteProp<RootStackParamList, "setLightningAddress">
@@ -141,19 +140,13 @@ export const SetLightningAddressScreen: React.FC<{
     setShowSuccess(true)
   }
 
-  useEffect(() => {
-    if (!showSuccess) return
-
-    const time = setTimeout(() => {
-      if (onboarding) {
-        navigateSupportNoBackAllow()
-        return
-      }
-      navigation.navigate("settings")
-    }, SUCCESS_DELAY)
-
-    return () => clearTimeout(time)
-  }, [showSuccess, onboarding, navigation, navigateSupportNoBackAllow])
+  const leaveAfterSuccess = useCallback(() => {
+    if (onboarding) {
+      navigateSupportNoBackAllow()
+      return
+    }
+    navigation.navigate("settings")
+  }, [onboarding, navigation, navigateSupportNoBackAllow])
 
   let errorMessage = ""
   switch (error) {
@@ -181,18 +174,16 @@ export const SetLightningAddressScreen: React.FC<{
     <Screen>
       <Modal
         visible={showSuccess}
-        transparent
         animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setShowSuccess(false)}
       >
-        <View style={styles.successAnimationContainer}>
-          <SuccessIconAnimation>
-            <GaloyIcon name="lightning-address" size={110} />
-            <Text type="h2" style={styles.successText}>
-              {LL.common.success()}
-            </Text>
-          </SuccessIconAnimation>
-        </View>
+        <SuccessScreen
+          title={LL.SetAddressModal.addressSet()}
+          subtitle={`${username}@${lnAddressHostname}`}
+          onHoldEnd={leaveAfterSuccess}
+        />
       </Modal>
 
       <View style={styles.content}>
@@ -205,6 +196,7 @@ export const SetLightningAddressScreen: React.FC<{
           style={[styles.textInputContainerStyle, isFieldFocused && styles.fieldFocused]}
         >
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             autoCorrect={false}
             autoComplete="off"
             style={styles.textInputStyle}
@@ -241,17 +233,6 @@ export const SetLightningAddressScreen: React.FC<{
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  successText: {
-    marginTop: 20,
-    textAlign: "center",
-    alignSelf: "center",
-  },
-  successAnimationContainer: {
-    flex: 1,
-    backgroundColor: colors.backgroundDefault,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   content: {
     flex: 1,
     paddingHorizontal: 20,
@@ -282,6 +263,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceFocused,
   },
   textInputStyle: {
+    fontFamily: fonts.regular,
     flex: 1,
     fontSize: 18,
     color: colors.textOnBackground,

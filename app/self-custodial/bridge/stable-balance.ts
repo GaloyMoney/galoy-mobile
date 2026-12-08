@@ -25,3 +25,7 @@ export const deactivateStableBalance = (sdk: BreezSdkInterface): Promise<void> =
       stableBalanceActiveLabel: new StableBalanceActiveLabel.Unset(),
     }),
   )
+
+/** With stable balance on, the SDK turns sats it receives back into dollars by itself. */
+export const isStableBalanceActive = async (sdk: BreezSdkInterface): Promise<boolean> =>
+  (await sdk.getUserSettings()).stableBalanceActiveLabel !== undefined

@@ -11,9 +11,10 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toastShow } from "@app/utils/toast"
 
 import { useCardData } from "@app/hooks"
+import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
-import { Delivery, EMPTY_ADDRESS } from "../types"
+import { isAddressValid } from "../utils"
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
   useLockCard,
@@ -43,12 +44,19 @@ export const ReplaceCardScreen: React.FC = () => {
   const route = useRoute<RouteProp<RootStackParamList, "replaceCardScreen">>()
   const { cardId } = route.params
 
-  const { card, loading: cardLoading } = useCardData()
-  const { initialAddress, loading: addressLoading } = useShippingAddressData()
+  const { card, cards, loading: cardLoading } = useCardData()
+  const {
+    initialAddress,
+    kycAddress,
+    phone,
+    loading: addressLoading,
+  } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
   const { lockCard, loading: lockLoading } = useLockCard()
 
-  const isVirtualCard = card?.cardType === CardType.Virtual
+  /** The card being replaced, which need not be the account's first one. */
+  const replacedCard = cards?.find(({ id }) => id === cardId) ?? card
+  const isVirtualCard = replacedCard?.cardType === CardType.Virtual
 
   const {
     currentStep,
@@ -57,7 +65,7 @@ export const ReplaceCardScreen: React.FC = () => {
     state,
     setSelectedIssue,
     setSelectedDelivery,
-    toggleUseRegisteredAddress,
+    toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
     completeFlow,
@@ -72,10 +80,25 @@ export const ReplaceCardScreen: React.FC = () => {
     return stepOrder.map((step) => labelMap[step])
   }, [LL, stepOrder])
 
-  const registeredAddress = useMemo(
-    () => initialAddress ?? EMPTY_ADDRESS,
-    [initialAddress],
+  /** A virtual card ships nothing, yet blink-card takes an address: the one on file. A
+   *  physical card ships to the KYC address once the member picks it, else to the
+   *  address they typed, which never starts as home (D42). */
+  const isCustomAddressSent = !isVirtualCard && !state.useKycAddress
+  const chosenAddress = state.useKycAddress ? kycAddress : state.customAddress
+  const shippingAddress = isVirtualCard ? initialAddress : chosenAddress
+  const isCustomAddressValid = useMemo(
+    () => isAddressValid(state.customAddress, { checkFullName: false }),
+    [state.customAddress],
   )
+  /** A typed address has to pass the form's checks; one on file only has to exist. */
+  const isShippingAddressReady = isCustomAddressSent
+    ? isCustomAddressValid
+    : shippingAddress !== null
+  const hasPhoneNumber = phone !== ""
+  /** Everything the request sends: the address and the courier's phone. */
+  const isRequestReady = isShippingAddressReady && hasPhoneNumber
+  /** Only a request with everything it needs goes out. */
+  const requestAddress = isRequestReady ? shippingAddress : null
 
   const handleReportIssueContinue = useCallback(async () => {
     if (!state.selectedIssue) return
@@ -92,8 +115,17 @@ export const ReplaceCardScreen: React.FC = () => {
   }, [state.selectedIssue, lockCard, cardId, goToNextStep])
 
   const handleSubmit = useCallback(async () => {
-    const result = await replaceCard(cardId)
-    if (!result) {
+    if (!state.selectedIssue) return
+    /** Fails closed on the same check that enables the buttons. */
+    if (!requestAddress) return
+
+    const isRequested = await replaceCard({
+      cardId,
+      issue: state.selectedIssue,
+      shippingAddress: requestAddress,
+      phoneNumber: phone,
+    })
+    if (!isRequested) {
       if (state.selectedIssue !== Issue.Damaged) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
@@ -111,18 +143,28 @@ export const ReplaceCardScreen: React.FC = () => {
       navigateTo: "cardDashboardScreen",
       iconName: "delivery",
       iconColor: colors.success,
-      lastFour: result.lastFour,
-      cardId: result.id,
+      /** blink-card keeps the request and makes the new card later: none to show yet. */
+      showCard: false,
+      showAddToWallet: false,
     })
   }, [
     replaceCard,
     cardId,
     state.selectedIssue,
+    requestAddress,
+    phone,
     completeFlow,
     navigation,
     LL,
     colors.success,
   ])
+
+  /** A second tap can land before the loading state disables the button. */
+  const { run: runSubmitOnce } = useInFlightGuard()
+  const submitOnce = useCallback(
+    () => runSubmitOnce(handleSubmit),
+    [runSubmitOnce, handleSubmit],
+  )
 
   const loading = replaceLoading || lockLoading
 
@@ -144,11 +186,10 @@ export const ReplaceCardScreen: React.FC = () => {
           iconColor: colors.success,
           title: LL.CardFlow.ReplaceCard.Delivery.title(),
           subtitle: LL.CardFlow.ReplaceCard.Delivery.subtitle(),
-          buttonLabel: state.selectedDelivery
-            ? LL.common.continue()
-            : LL.CardFlow.ReplaceCard.Delivery.chooseDeliverySpeed(),
+          buttonLabel: LL.common.continue(),
           onButtonPress: goToNextStep,
-          isButtonDisabled: !state.selectedDelivery,
+          /** The courier starts chosen, so Continue waits only on the request itself. */
+          isButtonDisabled: !isRequestReady,
         }
       case Step.Confirm:
         return {
@@ -157,8 +198,8 @@ export const ReplaceCardScreen: React.FC = () => {
           title: LL.CardFlow.ReplaceCard.Confirm.title(),
           subtitle: LL.CardFlow.ReplaceCard.Confirm.subtitle(),
           buttonLabel: LL.CardFlow.ReplaceCard.Confirm.submitRequest(),
-          onButtonPress: handleSubmit,
-          isButtonDisabled: false,
+          onButtonPress: submitOnce,
+          isButtonDisabled: !isRequestReady,
         }
     }
   }, [
@@ -167,9 +208,9 @@ export const ReplaceCardScreen: React.FC = () => {
     LL,
     handleReportIssueContinue,
     state.selectedIssue,
-    state.selectedDelivery,
+    isRequestReady,
     goToNextStep,
-    handleSubmit,
+    submitOnce,
   ])
 
   const stepContent = useMemo((): React.ReactNode => {
@@ -186,23 +227,17 @@ export const ReplaceCardScreen: React.FC = () => {
           <DeliveryStep
             selectedDelivery={state.selectedDelivery}
             onSelectDelivery={setSelectedDelivery}
-            hasRegisteredAddress={initialAddress !== null}
-            registeredAddress={registeredAddress}
-            useRegisteredAddress={state.useRegisteredAddress}
-            onToggleUseRegisteredAddress={toggleUseRegisteredAddress}
+            kycAddress={kycAddress}
+            useKycAddress={state.useKycAddress}
+            onToggleUseKycAddress={toggleUseKycAddress}
             customAddress={state.customAddress}
             onCustomAddressChange={setCustomAddress}
           />
         )
       case Step.Confirm:
         if (!state.selectedIssue) return null
-        if (!isVirtualCard && !state.selectedDelivery) return null
         return (
-          <ConfirmStep
-            issueType={state.selectedIssue}
-            deliveryType={state.selectedDelivery ?? Delivery.Standard}
-            isVirtualCard={isVirtualCard}
-          />
+          <ConfirmStep issueType={state.selectedIssue} isVirtualCard={isVirtualCard} />
         )
     }
   }, [
@@ -210,9 +245,8 @@ export const ReplaceCardScreen: React.FC = () => {
     state,
     setSelectedIssue,
     setSelectedDelivery,
-    initialAddress,
-    registeredAddress,
-    toggleUseRegisteredAddress,
+    kycAddress,
+    toggleUseKycAddress,
     setCustomAddress,
     isVirtualCard,
   ])

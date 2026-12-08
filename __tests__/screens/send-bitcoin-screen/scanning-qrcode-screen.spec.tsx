@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react-native"
 
 import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { i18nObject } from "@app/i18n/i18n-util"
 import { Network } from "@app/graphql/generated"
 import {
   DestinationDirection,
@@ -177,10 +178,10 @@ describe("ScanningQRCodeScreen", () => {
     )
   })
 
-  it("calls resolveDestination with the SDK when active wallet is self-custodial", async () => {
+  it("calls resolveDestination with the SDK and its account when active wallet is self-custodial", async () => {
     const sdk = { id: "self-custodial-sdk" }
     mockScanContext.mockReturnValue(selfCustodialScanContext)
-    mockSelfCustodialWallet.mockReturnValue({ sdk })
+    mockSelfCustodialWallet.mockReturnValue({ sdk, connectedAccountId: "sc-account-1" })
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
@@ -193,9 +194,38 @@ describe("ScanningQRCodeScreen", () => {
 
     expect(mockResolveDestination).toHaveBeenCalledWith(
       expect.objectContaining({ rawInput: "sparkrt1qabc" }),
-      { sdk, network: mockSparkNetwork.Regtest },
+      { sdk, network: mockSparkNetwork.Regtest, accountId: "sc-account-1" },
       "blink.sv",
     )
+  })
+
+  it("tells the wallet's own on-chain address apart and keeps scanning", async () => {
+    mockResolveDestination.mockResolvedValue({
+      valid: false,
+      invalidReason: InvalidDestinationReason.OwnOnchainAddress,
+      invalidPaymentDestination: {},
+    })
+    const LL = i18nObject("en")
+
+    await renderScreen()
+    await fireScan("bc1pown")
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        LL.ScanningQRCodeScreen.invalidTitle(),
+        LL.SendBitcoinDestinationScreen.ownOnchainAddress(),
+        expect.anything(),
+      ),
+    )
+    expect(mockReplace).not.toHaveBeenCalled()
+
+    const [, , buttons] = alertSpy.mock.calls[0]
+    await act(async () => {
+      buttons?.[0].onPress?.()
+    })
+    await fireScan("bc1pother")
+
+    expect(mockResolveDestination).toHaveBeenCalledTimes(2)
   })
 
   it("forwards adapter lnurlDomains=[] to resolveDestination in self-custodial mode (avoids intraledger lookup)", async () => {

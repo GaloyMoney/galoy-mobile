@@ -1,10 +1,21 @@
-import React, { useRef } from "react"
-import { View, TextInput, StyleProp, ViewStyle, TouchableOpacity } from "react-native"
+import React, { useEffect, useRef, useState } from "react"
+import {
+  Keyboard,
+  Pressable,
+  View,
+  TextInput,
+  StyleProp,
+  ViewStyle,
+  TouchableOpacity,
+} from "react-native"
+import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import { isIos } from "@app/utils/helper"
 
 import { radius } from "@app/rne-theme/radius"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
 import { makeStyles, useTheme } from "@rn-vui/themed"
+import { fonts } from "@app/rne-theme/fonts"
 
 import { GaloyIcon } from "../atomic/galoy-icon"
 
@@ -30,11 +41,21 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   fontSize = 16,
 }) => {
   const { LL } = useI18nContext()
-  const styles = useStyles({ editable: Boolean(editable), big })
+  const [isFocused, setIsFocused] = useState(false)
+  const styles = useStyles({ editable: Boolean(editable), big, isFocused })
   const {
     theme: { colors },
   } = useTheme()
   const textInputRef = useRef<TextInput>(null)
+
+  /** Android's back gesture closes the keyboard but keeps the field focused; let go of it
+   *  too, so the field never looks focused with no keyboard to type on. */
+  useEffect(() => {
+    const sub = Keyboard.addListener("keyboardDidHide", () =>
+      textInputRef.current?.blur(),
+    )
+    return () => sub.remove()
+  }, [])
 
   const focusTextInput = () => {
     if (textInputRef.current) {
@@ -42,36 +63,58 @@ export const NoteInput: React.FC<NoteInputProps> = ({
     }
   }
   return (
-    <View style={[styles.fieldBackground, style]}>
+    // The whole field focuses the input, since the input itself is only one line tall. Not
+    // an element of its own for a screen reader, which reaches the input directly.
+    <Pressable
+      style={[styles.fieldBackground, style]}
+      onPress={focusTextInput}
+      accessible={false}
+    >
       <View style={styles.noteContainer}>
         <TextInput
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           {...testProps("add-note")}
+          accessibilityLabel={LL.NoteInput.addNote()}
           style={[styles.noteInput, { fontSize }]}
           placeholder={LL.NoteInput.addNote()}
           placeholderTextColor={colors.textOnBackground}
           onChangeText={onChangeText}
-          onBlur={onBlur}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => {
+            setIsFocused(false)
+            onBlur?.()
+          }}
           value={value}
           editable={editable}
           selectTextOnFocus
           maxLength={500}
           ref={textInputRef}
         />
-        <TouchableOpacity style={styles.noteIconContainer} onPress={focusTextInput}>
-          <GaloyIcon name={"note"} size={iconSize} color={colors.accent} />
+        {/* The same target as the field, so a screen reader skips it. */}
+        <TouchableOpacity
+          style={styles.noteIconContainer}
+          onPress={focusTextInput}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <GaloyIcon name={"pencil"} size={iconSize} color={colors.accent} />
         </TouchableOpacity>
       </View>
-    </View>
+    </Pressable>
   )
 }
 
 const useStyles = makeStyles(
-  ({ colors }, { editable, big }: { editable: boolean; big: boolean }) => ({
+  (
+    { colors },
+    { editable, big, isFocused }: { editable: boolean; big: boolean; isFocused: boolean },
+  ) => ({
     fieldBackground: {
       flexDirection: "row",
       borderStyle: "solid",
       overflow: "hidden",
-      backgroundColor: colors.surfaceInteractive,
+      /** Lifts to grey6 while typed in, as the conversion fields do. */
+      backgroundColor: isFocused ? colors.surfacePressed : colors.surfaceInteractive,
       paddingHorizontal: 10,
       borderRadius: radius.default,
       alignItems: "center",
@@ -97,8 +140,12 @@ const useStyles = makeStyles(
     noteInput: {
       flex: 1,
       color: colors.textOnBackground,
-      fontWeight: "400",
-      lineHeight: 20,
+      fontFamily: fonts.regular,
+      /** iOS lays a single-line input's text out from its baseline, so a fixed line height
+       *  only adds room above it and the text sits low; its own font metrics centre it. */
+      ...(isIos ? {} : { lineHeight: 20 }),
+      /** No platform padding, so the field's min height and font scale set its size. */
+      paddingVertical: 0,
     },
   }),
 )

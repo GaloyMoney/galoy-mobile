@@ -1,26 +1,37 @@
 import { useCallback } from "react"
 import { gql } from "@apollo/client"
 
-import { CardType, useCardReplaceMutation } from "@app/graphql/generated"
+import {
+  CardDeliveryOption,
+  CardReplacementReason,
+  useCardReplaceMutation,
+} from "@app/graphql/generated"
 import { getErrorMessages } from "@app/graphql/utils"
 import { useI18nContext } from "@app/i18n/i18n-react"
+import { ShippingAddress } from "@app/screens/card-screen/types"
 import { toastShow } from "@app/utils/toast"
+
+import { Issue, IssueType } from "../steps/types"
 
 gql`
   mutation cardReplace($input: CardReplaceInput!) {
     cardReplace(input: $input) {
       id
-      lastFour
-      cardType
-      status
     }
   }
 `
 
-type ReplaceResult = {
-  id: string
-  lastFour: string
-  cardType: CardType
+const REPLACEMENT_REASONS: Record<IssueType, CardReplacementReason> = {
+  [Issue.Lost]: CardReplacementReason.Lost,
+  [Issue.Stolen]: CardReplacementReason.Stolen,
+  [Issue.Damaged]: CardReplacementReason.Damaged,
+}
+
+type ReplaceCardRequest = {
+  cardId: string
+  issue: IssueType
+  shippingAddress: ShippingAddress
+  phoneNumber: string
 }
 
 export const useReplaceCard = () => {
@@ -28,32 +39,41 @@ export const useReplaceCard = () => {
   const { LL } = useI18nContext()
 
   const replaceCard = useCallback(
-    async (cardId: string): Promise<ReplaceResult | null> => {
+    async ({
+      cardId,
+      issue,
+      shippingAddress,
+      phoneNumber,
+    }: ReplaceCardRequest): Promise<boolean> => {
       try {
         const { data, errors } = await cardReplaceMutation({
-          variables: { input: { cardId } },
+          variables: {
+            input: {
+              cardId,
+              reason: REPLACEMENT_REASONS[issue],
+              shippingAddress: { ...shippingAddress, phoneNumber },
+              /** blink-card ships every replacement by courier, its only option. */
+              deliveryOption: CardDeliveryOption.Courier,
+            },
+          },
         })
 
         if (errors) {
           toastShow({ message: getErrorMessages(errors), LL })
-          return null
+          return false
         }
 
         if (!data?.cardReplace) {
           toastShow({ message: LL.CardFlow.ReplaceCard.errors.replaceFailed(), LL })
-          return null
+          return false
         }
 
-        return {
-          id: data.cardReplace.id,
-          lastFour: data.cardReplace.lastFour,
-          cardType: data.cardReplace.cardType,
-        }
+        return true
       } catch (err) {
         if (err instanceof Error) {
           toastShow({ message: err.message, LL })
         }
-        return null
+        return false
       }
     },
     [cardReplaceMutation, LL],

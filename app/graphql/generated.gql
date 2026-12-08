@@ -19,8 +19,38 @@ fragment CardTransactionDetails on CardTransaction {
   amount
   currency
   merchantName
+  merchantCategory
+  enrichedMerchantCategory
+  merchantCategoryCode
+  merchantCity
+  merchantCountry
   status
   createdAt
+  __typename
+}
+
+fragment CardTransactionEnrichment on CardTransaction {
+  satsAmount
+  btcRate
+  cardLastFour
+  paymentMethod
+  declineReason
+  __typename
+}
+
+fragment SendAttemptTransaction on Transaction {
+  id
+  status
+  direction
+  createdAt
+  initiationVia {
+    ... on InitiationViaIntraLedger {
+      counterPartyWalletId
+      counterPartyUsername
+      __typename
+    }
+    __typename
+  }
   __typename
 }
 
@@ -320,6 +350,22 @@ mutation captchaRequestAuthCode($input: CaptchaRequestAuthCodeInput!) {
   }
 }
 
+mutation cardClose($input: CardUpdateInput!) {
+  cardUpdate(input: $input) {
+    id
+    status
+    __typename
+  }
+}
+
+mutation cardConsumerApplicationCreate($input: CardConsumerApplicationCreateInput!) {
+  cardConsumerApplicationCreate(input: $input) {
+    id
+    applicationStatus
+    __typename
+  }
+}
+
 mutation cardCreate($input: CardCreateInput!) {
   cardCreate(input: $input) {
     id
@@ -337,9 +383,6 @@ mutation cardPinUpdate($input: CardPinUpdateInput!) {
 mutation cardReplace($input: CardReplaceInput!) {
   cardReplace(input: $input) {
     id
-    lastFour
-    cardType
-    status
     __typename
   }
 }
@@ -525,6 +568,46 @@ mutation lnInvoicePaymentSend($input: LnInvoicePaymentInput!) {
       }
       __typename
     }
+    __typename
+  }
+}
+
+mutation lnInvoicePaymentSendAll($input: LnInvoicePaymentSendAllInput!) {
+  lnInvoicePaymentSendAll(input: $input) {
+    errors {
+      message
+      code
+      __typename
+    }
+    status
+    transaction {
+      createdAt
+      settlementVia {
+        ... on SettlementViaLn {
+          preImage
+          __typename
+        }
+        ... on SettlementViaIntraLedger {
+          preImage
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
+  lnInvoiceSendAllFeeProbe(input: $input) {
+    errors {
+      message
+      code
+      __typename
+    }
+    amount
+    fee
     __typename
   }
 }
@@ -1345,11 +1428,29 @@ query card {
   }
 }
 
-query cardBalance($cardId: ID!) {
-  cardBalance(cardId: $cardId) {
-    available
-    pending
-    posted
+query cardApplicationStatus {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cardConsumerApplications {
+          id
+          applicationStatus
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query cardCollateralBalance {
+  cardCollateralBalance {
+    availableSats
+    pendingSats
     __typename
   }
 }
@@ -1366,6 +1467,38 @@ query cardHolder($cardId: ID!) {
   }
 }
 
+query cardHolderKyc($cardId: ID!) {
+  cardHolder(cardId: $cardId) {
+    dateOfBirth
+    address {
+      line1
+      line2
+      city
+      region
+      postalCode
+      countryCode
+      __typename
+    }
+    __typename
+  }
+}
+
+query cardKycStatus {
+  me {
+    id
+    defaultAccount {
+      ... on ConsumerAccount {
+        id
+        onboardingStatus
+        flowType
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
 query cardSecretsEncrypted($cardId: ID!, $sessionId: String!) {
   cardSecretsEncrypted(cardId: $cardId, sessionId: $sessionId) {
     encryptedPan {
@@ -1378,6 +1511,8 @@ query cardSecretsEncrypted($cardId: ID!, $sessionId: String!) {
       data
       __typename
     }
+    expirationMonth
+    expirationYear
     __typename
   }
 }
@@ -1405,12 +1540,8 @@ query cardTransactionsPaginated($cardId: ID!, $first: Int!, $after: String) {
     edges {
       cursor
       node {
-        id
-        amount
-        currency
-        merchantName
-        status
-        createdAt
+        ...CardTransactionDetails
+        ...CardTransactionEnrichment
         cardId
         __typename
       }
@@ -1979,6 +2110,7 @@ query personalDetails {
             postalCode
             country
             countryCode
+            phoneNumber
             __typename
           }
           __typename
@@ -2076,6 +2208,121 @@ query scanningQRCodeScreen {
       id
       handle
       username
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptAccount {
+  me {
+    id
+    defaultAccount {
+      id
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByPaymentHash(paymentHash: $paymentHash) {
+          ...SendAttemptTransaction
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptKnownTransactions {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: 20) {
+        edges {
+          node {
+            id
+            createdAt
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptNetwork {
+  globals {
+    network
+    __typename
+  }
+}
+
+query sendAttemptsFromWallet($walletIds: [WalletId!], $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: $first, after: $after, walletIds: $walletIds) {
+        pageInfo {
+          hasNextPage
+          endCursor
+          __typename
+        }
+        edges {
+          node {
+            ...SendAttemptTransaction
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query sendAttemptsToAddress($walletId: WalletId!, $address: OnChainAddress!, $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByAddress(address: $address, first: $first, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+            __typename
+          }
+          edges {
+            node {
+              ...SendAttemptTransaction
+              __typename
+            }
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
       __typename
     }
     __typename
@@ -2332,28 +2579,6 @@ query transactionOwnershipProbe($first: Int) {
   }
 }
 
-query transactionsByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
-  me {
-    id
-    defaultAccount {
-      id
-      walletById(walletId: $walletId) {
-        id
-        transactionsByPaymentHash(paymentHash: $paymentHash) {
-          id
-          status
-          direction
-          createdAt
-          __typename
-        }
-        __typename
-      }
-      __typename
-    }
-    __typename
-  }
-}
-
 query walletOverviewScreen {
   me {
     id
@@ -2408,6 +2633,7 @@ query warningSecureAccount {
 query windDown {
   windDown {
     status
+    reason
     receiveDisabledAt
     finalDeadline
     gateArmsAt
@@ -2424,8 +2650,27 @@ subscription myLnUpdates {
     }
     update {
       ... on LnUpdate {
-        paymentHash
         status
+        transaction {
+          ...Transaction
+          __typename
+        }
+        __typename
+      }
+      ... on IntraLedgerUpdate {
+        txNotificationType
+        transaction {
+          ...Transaction
+          __typename
+        }
+        __typename
+      }
+      ... on OnChainUpdate {
+        txNotificationType
+        transaction {
+          ...Transaction
+          __typename
+        }
         __typename
       }
       __typename

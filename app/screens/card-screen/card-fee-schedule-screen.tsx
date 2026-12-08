@@ -13,9 +13,13 @@ import { WalletCurrency } from "@app/graphql/generated"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { toUsdMoneyAmount } from "@app/types/amounts"
 import { openExternalUrl } from "@app/utils/external"
 import { staticSurface } from "@app/rne-theme/surfaces"
 import { groupTitleGap } from "@app/rne-theme/tokens"
+import { fonts } from "@app/rne-theme/fonts"
+
+import { formatCalendarDate } from "./utils/card-display"
 
 type Fee = {
   title: string
@@ -58,33 +62,35 @@ export const CardFeeScheduleScreen: React.FC = () => {
   const {
     theme: { colors },
   } = useTheme()
-  const { LL } = useI18nContext()
+  const { LL, locale } = useI18nContext()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   const feeSchedule = LL.CardFlow.CardFeeSchedule
   const { fees, sections, btcConversion, feesUpdateNotice, additionalDetails } =
     feeSchedule
 
-  const { formatCurrency } = useDisplayCurrency()
+  const { formatCurrency, formatMoneyAmount } = useDisplayCurrency()
   const {
-    cardSubscriptionPriceUsd,
     cardReplacementFeeUsd,
     cardUsdTransactionFeePercent,
     cardForeignTransactionFeePercent,
-    cardMaxOverdraftUsd,
-    cardLateRepaymentFeeUsd,
+    cardFeeScheduleEffectiveDate,
     cardCardholderAgreementUrl,
   } = useRemoteConfig()
 
   const formatUsd = (amountInMajorUnits: number) =>
     formatCurrency({ amountInMajorUnits, currency: WalletCurrency.Usd })
 
-  const annualFeeAmount = formatUsd(cardSubscriptionPriceUsd)
+  /** The card has no annual fee; the membership, if it ever costs anything, is billed
+   *  apart and is not part of this schedule. */
+  const annualFeeAmount = formatMoneyAmount({
+    moneyAmount: toUsdMoneyAmount(0),
+    noFractionDigits: true,
+  })
   const cardReplacementAmount = formatUsd(cardReplacementFeeUsd)
   const usdTransactionFeeAmount = `${cardUsdTransactionFeePercent}%`
   const foreignTransactionFeeAmount = `${cardForeignTransactionFeePercent}%`
-  const maximumOverdraftAmount = formatUsd(cardMaxOverdraftUsd)
-  const lateRepaymentFeeAmount = formatUsd(cardLateRepaymentFeeUsd)
+  const effectiveDate = formatCalendarDate(cardFeeScheduleEffectiveDate, locale)
 
   const [isDetailsExpanded, setIsDetailsExpanded] = React.useState(true)
 
@@ -92,7 +98,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
     {
       title: fees.annualFee.title(),
       subtitle: fees.annualFee.subtitle(),
-      value: fees.annualFee.value({ amount: annualFeeAmount }),
+      value: annualFeeAmount,
     },
     {
       title: fees.cardReplacement.title(),
@@ -113,21 +119,17 @@ export const CardFeeScheduleScreen: React.FC = () => {
   ]
   const overdraftFees: Fee[] = [
     {
-      title: fees.maximumOverdraft.title(),
-      subtitle: fees.maximumOverdraft.subtitle(),
-      value: maximumOverdraftAmount,
-    },
-    {
-      title: fees.lateRepaymentFee.title(),
-      subtitle: fees.lateRepaymentFee.subtitle(),
-      value: lateRepaymentFeeAmount,
+      title: fees.noOverdraft.title(),
+      value: fees.noOverdraft.value(),
     },
   ]
 
   return (
     <Screen>
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.effective}>{feeSchedule.effectiveDate()}</Text>
+        <Text style={styles.effective}>
+          {feeSchedule.effectiveDate({ date: effectiveDate })}
+        </Text>
 
         <FeeSection label={sections.cardFees()} fees={cardFees} />
         <FeeSection label={sections.transactionFees()} fees={transactionFees} />
@@ -172,14 +174,6 @@ export const CardFeeScheduleScreen: React.FC = () => {
 
         {isDetailsExpanded ? (
           <View style={styles.detailsCard}>
-            <Text style={styles.detailsParagraph}>
-              <Text style={styles.detailsBold}>
-                {additionalDetails.overdraft.label()}
-              </Text>
-              {additionalDetails.overdraft.text({
-                maxOverdraft: maximumOverdraftAmount,
-              })}
-            </Text>
             <Text style={styles.detailsParagraph}>
               <Text style={styles.detailsBold}>
                 {additionalDetails.foreignCurrency.label()}
@@ -246,7 +240,7 @@ const useStyles = makeStyles(({ colors }) => ({
   rowTitle: {
     fontSize: 12,
     lineHeight: 18,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   rowSubtitle: {
@@ -257,7 +251,7 @@ const useStyles = makeStyles(({ colors }) => ({
   rowValue: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
     textAlign: "right",
   },
@@ -279,7 +273,7 @@ const useStyles = makeStyles(({ colors }) => ({
   noticeTitle: {
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   noticeBody: {
@@ -304,7 +298,7 @@ const useStyles = makeStyles(({ colors }) => ({
   infoLink: {
     fontSize: 12,
     lineHeight: 18,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.accent,
   },
   expandTitleRow: {
@@ -329,7 +323,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   detailsBold: {
-    fontWeight: "700",
+    fontFamily: fonts.bold,
   },
   buttonsContainer: {
     justifyContent: "flex-end",

@@ -13,6 +13,7 @@ import { CurrencyPill } from "@app/components/atomic/currency-pill"
 import { WalletCurrency } from "@app/graphql/generated"
 import { APPROXIMATE_PREFIX } from "@app/config"
 import type { InputRef } from "@app/types/themed-input"
+import { fonts } from "@app/rne-theme/fonts"
 
 export type WalletAmountRowProps = {
   inputRef: React.RefObject<InputRef | null>
@@ -88,9 +89,20 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
         </View>
         <View style={styles.walletSelectorBalanceContainer}>
           <Text style={styles.primaryBalanceText}>{balancePrimary}</Text>
-          {balanceSecondary && (
+          {/** The secondary line is always laid out, invisible when there is nothing to show,
+           *  so both wallet rows are the same height from the first frame. */}
+          {balanceSecondary ? (
             <Text style={styles.secondaryBalanceText}>
               {APPROXIMATE_PREFIX} {balanceSecondary}
+            </Text>
+          ) : (
+            <Text
+              style={[styles.secondaryBalanceText, styles.hiddenLine]}
+              testID="wallet-amount-row-secondary-placeholder"
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            >
+              {" "}
             </Text>
           )}
         </View>
@@ -157,6 +169,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 14,
     color: colors.textSecondary,
   },
+  hiddenLine: { opacity: 0 },
   primaryNumberContainer: { flex: 1 },
   primaryNumberText: {
     fontSize: 20,
@@ -165,7 +178,7 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 0,
     margin: 0,
     color: colors.textOnBackground,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
   primaryNumberInputContainer: { borderBottomWidth: 0, paddingBottom: 0 },
   disabledOpacity: { opacity: 0.5 },

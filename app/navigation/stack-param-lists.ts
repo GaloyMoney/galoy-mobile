@@ -10,10 +10,14 @@ import {
   MerchantChoice,
   ReceiveDestination,
 } from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
-import { PaymentDetail } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
+import {
+  PaymentDetail,
+  PaymentDetailType,
+} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { PaymentSendCompletedStatus } from "@app/screens/send-bitcoin-screen/use-send-payment"
 import { DrainConversionReturn } from "@app/screens/conversion-flow/drain-conversion"
 import { AccountMode, AccountTypeMode, CreationBlockReason } from "@app/types/account"
+import { CardApplicationAnswers } from "@app/types/card-application"
 import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
 import { WalletDescriptor } from "@app/types/wallets"
 import {
@@ -36,7 +40,6 @@ export const isPhraseStep = (value: unknown): value is PhraseStep =>
 export const ChooseExperienceContinueRoute = {
   AcceptTerms: "acceptTermsAndConditions",
   BackupSuccess: "selfCustodialBackupSuccess",
-  BalancesOverview: "accountMigrationBalancesOverview",
 } as const
 export type ChooseExperienceContinueRoute =
   (typeof ChooseExperienceContinueRoute)[keyof typeof ChooseExperienceContinueRoute]
@@ -56,7 +59,7 @@ export type ChooseExperienceContinue = Extract<
 
 /** Whether the mode screen can offer a way back. Creation arrives from the account type
  *  screen with nothing provisioned yet, and settings opens it over a live session, so both
- *  have somewhere coherent to return to. Restore and migration arrive after the account is
+ *  have somewhere coherent to return to. Restore arrives after the account is
  *  already activated, and only the screen ahead resets to Primary: going back there strands
  *  a live account on an onboarding screen. */
 export const canGoBackFromChooseExperience = (
@@ -131,6 +134,8 @@ export type RootStackParamList = {
   }
   sendBitcoinDetails: {
     paymentDestination: PaymentDestination
+    /** Set when review's "Change amount" returns here: the amount starts again from zero. */
+    resetAmountAt?: number
     /** Handed on from the destination step; see it there. */
     sendingWalletId?: string
   }
@@ -139,6 +144,9 @@ export type RootStackParamList = {
   }
   sendBitcoinConfirmation: {
     paymentDetail: PaymentDetail<WalletCurrency>
+    /** The amount was picked on the slider: a send that goes out (sent or pending)
+     *  retires its hint. */
+    usedAmountSlider?: boolean
   }
   conversionDetails: undefined
   conversionConfirmation: {
@@ -166,9 +174,12 @@ export type RootStackParamList = {
     currencyFeeAmount?: string
     satFeeAmount?: string
     destination?: string
-    paymentType?: string
+    paymentType?: PaymentDetailType
     createdAt?: number
+    /** Review already played Sent, so the receipt opens straight away. */
+    hasShownSuccess?: boolean
   }
+  sendBitcoinPending: { paymentType?: PaymentDetailType } | undefined
   setLightningAddress: { onboarding?: boolean }
   language: undefined
   currency: undefined
@@ -282,7 +293,8 @@ export type RootStackParamList = {
   cardPersonalDetailsScreen: undefined
   cardSettingsScreen: undefined
   cardStatementsScreen: undefined
-  cardTransactionDetailsScreen: { transactionId: string }
+  /** `cardId` is the card whose list the transaction was opened from; a link carries none. */
+  cardTransactionDetailsScreen: { transactionId: string; cardId?: string }
   cardStatusScreen: {
     title: string
     subtitle: string
@@ -292,6 +304,9 @@ export type RootStackParamList = {
     iconColor?: string
     showCard?: boolean
     showAddToWallet?: boolean
+    /** The wallet button is the screen's main action, and the action above moves
+     *  under it as text while the wallet can take the card. */
+    isWalletPrimary?: boolean
     lastFour?: string
     cardId?: string
   }
@@ -310,8 +325,7 @@ export type RootStackParamList = {
   cardOnboardingDetailsScreen: undefined
   cardOnboardingWelcomeScreen: undefined
   cardOnboardingSubscribeScreen: undefined
-  cardOnboardingPaymentScreen: undefined
-  cardOnboardingLoadingScreen: undefined
+  cardOnboardingVerifyIdentityScreen: undefined
   cardOnboardingWelcomeInvestScreen: undefined
   cardOnboardingSelectInvestScreen: undefined
   cardOnboardingTermSheetScreen: { selectedAmountUsd: number }
@@ -325,9 +339,10 @@ export type RootStackParamList = {
   cardOnboardingDepositPendingScreen: undefined
   cardOnboardingCompanyValuationScreen: undefined
   cardOnboardingPersonalInfoScreen: undefined
-  cardOnboardingAcknowledgementScreen: undefined
+  cardOnboardingAcknowledgementScreen: CardApplicationAnswers
   cardOnboardingPreapprovedScreen: undefined
-  cardOnboardingProcessingScreen: undefined
+  cardOnboardingDeclinedScreen: undefined
+  cardOnboardingProcessingScreen: { applicationId: string }
   cardOnboardingApprovedScreen: undefined
   selfCustodialBackupMethod: undefined
   selfCustodialCloudBackup: undefined
@@ -342,7 +357,7 @@ export type RootStackParamList = {
   selfCustodialBackupBundleExport: undefined
   selfCustodialBackupSuccess: { reBackup?: boolean; message?: string } | undefined
   /** The settings entry applies the choice to the active account and returns. The
-   *  onboarding entries declare their onward step: restore and migration pass the
+   *  onboarding entries declare their onward step: restore passes the
    *  account id (mode stored now); creation has none yet, so the mode rides to wallet
    *  creation instead. */
   selfCustodialChooseExperience:
@@ -356,10 +371,6 @@ export type RootStackParamList = {
           | { route: typeof ChooseExperienceContinueRoute.AcceptTerms }
           | {
               route: typeof ChooseExperienceContinueRoute.BackupSuccess
-              accountId: string
-            }
-          | {
-              route: typeof ChooseExperienceContinueRoute.BalancesOverview
               accountId: string
             }
       }

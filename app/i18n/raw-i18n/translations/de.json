@@ -2354,15 +2354,57 @@
         "title": "Zahlung bestätigen",
         "totalLabel": "Gesamt:",
         "totalExceed": "Der Gesamtbetrag übersteigt dein Guthaben von {balance: string}",
+        "feeExceedsAmount": "Die Netzwerkgebühr ist höher als der Betrag, den du sendest",
         "maxFeeSelected": "Dies ist die maximale Transaktionsgebühr. Die tatsächlich gezahlte Gebühr kann weniger betragen.",
         "invoiceAlreadyPaid": "Diese Invoice ist bereits bezahlt worden",
-        "somethingWentWrong": "Etwas ist schief gegeangen",
+        "somethingWentWrong": "Etwas ist schiefgegangen",
+        "priceUpdated": "Der Preis hat sich geändert, deshalb wurden die Beträge aktualisiert. Prüfe sie vor dem Senden.",
+        "priceMovedTitle": "Der Preis hat sich geändert",
+        "priceMovedBody": "Der Preis hat sich geändert, deshalb wurde nichts gesendet. Prüfe den neuen Betrag und wische erneut.",
+        "priceMovedAction": "Neuen Betrag prüfen",
+        "unpaidConversionTitle": "Die Zahlung ist nicht durchgegangen",
+        "unpaidConversionBody": "Es wurde nichts gesendet. Deine Dollar sind jetzt Bitcoin in deiner Bitcoin-Wallet.",
+        "unpaidConversionConvertingBackBody": "Es wurde nichts gesendet. Deine Dollar werden zurückgewandelt, abzüglich ein paar Cent.",
+        "convertToDollars": "In Dollar umwandeln",
+        "balanceUpdated": "Der Betrag hat sich nach der Neuberechnung der Gebühr geändert.",
+        "feeUpdated": "Die Gebühr hat sich geändert, deshalb wurden die Beträge aktualisiert.",
+        "sendAllKeepsMoving": "Dein Guthaben hat sich mehrmals geändert, deshalb wurde nichts gesendet. Versuche es gleich noch einmal.",
+        "sendAllFeeChanged": "Die Gebühr hat sich geändert, deshalb wurde nichts gesendet. Versuche es gleich noch einmal.",
+        "sendAllUnavailable": "Dein gesamtes Guthaben zu senden ist gerade nicht möglich. Gib stattdessen einen Betrag ein.",
+        "sendAllAddressCantReceive": "Diese Adresse kann nicht dein gesamtes Guthaben empfangen. Gib einen kleineren Betrag ein.",
+        "sendAllAddressMaximum": "Diese Adresse kann nicht dein gesamtes Guthaben empfangen. Sie nimmt höchstens {maxAmount: string} an.",
+        "sendAllBelowMinimum": "Nach Abzug der Gebühr liegt der verbleibende Betrag unter dem Mindestbetrag dieser Adresse von {minAmount: string}.",
+        "sendAllBalanceTooLow": "Dein Guthaben reicht nicht, um die Gebühr zu decken.",
         "paymentAlreadyAttempted": "Die Zahlung wurde bereits versucht.\n\nWenn Sie diese Zahlung erneut senden möchten, beginnen Sie von vorne.",
-        "slideToConfirm": "Schiebe zur Bestätigung",
+        "paymentMayStillLand": "Warte einen Moment, die Zahlung geht wahrscheinlich bald durch. Dein Geld kommt sicher an oder bleibt bei dir.",
         "slideConfirming": "Bestätigend…",
+        "slideToSend": "Schiebe zum Senden",
+        "calculatingFee": "Gebühr wird berechnet…",
+        "sendProgress": {
+            "reviewing": "Wird geprüft",
+            "signing": "Wird signiert",
+            "findingRoute": "Route wird gesucht",
+            "broadcasting": "Wird übertragen",
+            "checkingDelivery": "Zustellung wird geprüft",
+            "almostThere": "Fast geschafft",
+            "anyTimeNow": "Jeden Moment",
+            "hangTight": "Kurz durchhalten",
+            "stillOnItsWay": "Noch unterwegs"
+        },
         "copiedDestination": "Ziel in die Zwischenablage kopiert",
-        "lightningRecommended": "Hohe Gebühr! Wir empfehlen Lightning.",
-        "usdRemainderSweep": "Restbetrag {remaining: string} ({remainingSats: string}) wird in Bitcoin umgewandelt. USD-Mindestbetrag: {minimum: string}."
+        "lightningRecommended": "Hohe Gebühr. Wir empfehlen Lightning.",
+        "sending": "Wird gesendet",
+        "sent": "Gesendet",
+        "receipt": "Beleg",
+        "sentAnnouncement": "Gesendet, {amount: string}",
+        "fromBalance": "Vom Guthaben",
+        "details": "Details",
+        "changeAmount": "Betrag ändern",
+        "tryAgain": "Erneut versuchen",
+        "home": "Home",
+        "dustSweepSheetTitle": "Bevor du sendest",
+        "usdRemainderSweep": "Restbetrag {remaining: string} ({remainingSats: string}) wird in Bitcoin umgewandelt. USD-Mindestbetrag: {minimum: string}.",
+        "sendAnyway": "Verlauf geprüft, trotzdem senden"
     },
     "SendBitcoinDestinationScreen": {
         "usernameNowAddress": "{bankName: string} Benutzernamen sind nun {bankName: string} Adressen.",
@@ -2378,6 +2420,7 @@
         "destinationUnverifiableAdvice": "Die Adresse ist wahrscheinlich in Ordnung. Versuch es gleich noch einmal oder bitte den Empfänger stattdessen um eine LN-Rechnung oder BTC-Adresse.",
         "selfPaymentError": "{lnAddress: string} ist deine {bankName: string} Adresse.",
         "selfPaymentAdvice": "Wenn Du Geld an ein anderes Konto von dir senden möchtest, nutze dafür eine Lightning Invoice, Lightning Adresse oder BTC Adresse.",
+        "ownOnchainAddress": "Das ist die Adresse Ihrer eigenen Wallet. Sie können keine On-Chain-Zahlung an sich selbst senden.",
         "lnAddressError": "Wir konnten diese Lightning Adresse nicht erreichen. Wenn Du dir sicher bist dass sie existiert, probiere es später erneut.",
         "lnurlServiceError": "Wir konnten diesen Code nicht verarbeiten. Möglicherweise ist er abgelaufen oder der Dienst ist vorübergehend nicht erreichbar.",
         "lnAddressAdvice": "Gehe sicher, dass Du alles richtig geschrieben hast oder frage den Empfänger nach einer Lightning Invoice oder BTC Adresse.",
@@ -2405,8 +2448,22 @@
     "SendBitcoinScreen": {
         "willBeSentToMempoolBy": "Transaktion sollte an den Mempool übermittelt werden",
         "amount": "Betrag",
-        "amountExceed": "Der Betrag übersteigt dein Guthaben von {balance: string}",
+        "addAmount": "Betrag hinzufügen",
+        "slideToSelectAmount": "Schiebe, um den Betrag zu wählen",
+        "lowFunds": "Nicht genügend Guthaben",
+        "amountExceed": "Übersteigt verfügbares Guthaben",
         "amountExceedsLimit": "Der Betrag übersteigt dein verbleibendes tägliches Limit von {limit: string}",
+        "amountExceedsLimitUpgrade": "Der Betrag übersteigt dein verbleibendes tägliches Limit von {limit: string}. Um dein Limit zu erhöhen: <link>Upgraden</link>",
+        "amountExceedsLimitSupport": "Der Betrag übersteigt dein verbleibendes tägliches Limit von {limit: string}. Um dein Limit zu erhöhen: <link>Support kontaktieren</link>",
+        "exceedsDailyLimit": "Übersteigt dein Tageslimit",
+        "amountMaximum": "Höchstens {maxAmount: string}",
+        "amountMinimum": "Mindestens {minAmount: string}",
+        "errorLineHint": "Zeigt die Details",
+        "limitsUnavailable": "Wir konnten dein tägliches Limit nicht prüfen. Versuche es gleich noch einmal.",
+        "problemSheetTitle": "Ein kleines Problem",
+        "changeDestination": "Empfänger ändern",
+        "recipientUnreachableTitle": "Empfänger nicht erreichbar",
+        "recipientWrongAmountTitle": "Der Empfänger hat einen falschen Betrag angegeben",
         "upgradeAccountToIncreaseLimit": "Upgrade deinen Account, um dein Limit zu erhöhen",
         "amountIsRequired": "Betrag ist erforderlich",
         "cost": "Kosten",
@@ -2425,13 +2482,15 @@
         "title": "Sende Bitcoin",
         "failedToFetchLnurlInvoice": "LNURL Invoice konnte nicht abgerufen werden",
         "lnurlInvoiceIncorrectAmount": "Der LNURL-Server hat mit einer Zahlungsaufforderung mit einem abweichenden Betrag geantwortet.",
-        "confirmFeesModal": {
+        "highFeeSheet": {
             "title": "Hochgebührenalarm!",
-            "content": "Ihre Gebühr ist mehr als 50% höher als der zu überweisende Betrag. Sind Sie sicher, dass Sie fortfahren möchten?\n\nUm die Gebühren zu reduzieren, bitten Sie den Empfänger, die Transaktion per Lightning zu akzeptieren",
-            "confirmButton": "Ich bin mir 100% sicher"
+            "body": "Deine Gebühr beträgt mehr als 25% des Betrags, den du sendest. Möchtest du wirklich fortfahren?",
+            "cancelPayment": "Zahlung abbrechen",
+            "acceptFee": "Gebühr akzeptieren"
         },
         "copiedDestination": "Ziel in die Zwischenablage kopiert",
-        "pendingPayment": "Die Zahlung wurde abgeschickt, aber noch nicht bestätigt.\n\nEs ist möglich, dass die Zahlung nicht bestätigt wird. In diesem Fall wird das Geld auf Ihr Konto zurückgebucht.",
+        "pendingTitle": "Transaktion ausstehend",
+        "pendingBody": "Einen Moment noch, sie sollte bald durchgehen.",
         "copySuccessMessage": "Copy success message to clipboard",
         "openSuccessUrl": "Open success URL in browser",
         "copySecretMessage": "Copy secret message to clipboard",
@@ -2453,10 +2512,11 @@
         "slow": "Sparsam",
         "recommended": "Empfohlen",
         "walletOffline": "Deine Wallet ist offline. Bitte überprüfe deine Verbindung und versuche es erneut.",
-        "sdkInsufficientFunds": "Nicht genügend Guthaben für diese Transaktion.",
-        "sdkAmountTooLow": "Der Betrag ist zu niedrig für eine On-Chain-Transaktion.",
+        "sdkInsufficientFunds": "Unzureichendes Guthaben",
+        "sdkAmountTooLow": "Zu niedrig für On-Chain",
         "sdkNetworkError": "Netzwerkfehler. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-        "sdkGenericError": "Gebühren können nicht geschätzt werden. Bitte versuchen Sie einen anderen Betrag."
+        "sdkGenericError": "Gebühren können nicht geschätzt werden. Bitte versuchen Sie einen anderen Betrag.",
+        "onchainSelfPayment": "Das ist die Adresse Ihrer eigenen Wallet. Sie können keine On-Chain-Zahlung an sich selbst senden."
     },
     "SettingsScreen": {
         "createAddress": "Lightning-Adresse erstellen",
@@ -2536,7 +2596,23 @@
                 "title": "Preisänderungen",
                 "description": "Benachrichtigungen über den Preis von Bitcoin."
             }
-        }
+        },
+        "splashGroup": "Anzeige bei Zahlungseingang",
+        "incomingTransactionSplash": "Bildschirm anzeigen",
+        "splashMinimum": "Mindestbetrag (SAT)"
+    },
+    "IncomingTransactionSplash": {
+        "youReceived": "Du hast erhalten",
+        "pendingOnchain": "Onchain ausstehend",
+        "note": "Notiz",
+        "dontShowAgain": "Nicht mehr anzeigen",
+        "details": "Details",
+        "announcement": "Du hast {amount} erhalten",
+        "tapToShow": "Antippen zum Anzeigen",
+        "announcementHidden": "Zahlung erhalten",
+        "announcementPending": "Onchain ausstehend, {amount}",
+        "toastOn": "Anzeige bei Zahlungseingang ist an",
+        "toastOff": "Anzeige bei Zahlungseingang ist aus"
     },
     "AccountScreen": {
         "fundsMoreThan5Dollars": "Ihr Konto hat mehr als $5",
@@ -2758,6 +2834,7 @@
         "title": "Erstelle {bankName: string} Adresse",
         "mainTitle": "Lightning-Adresse wählen",
         "setLightningAddress": "Setze Lightning Adresse",
+        "addressSet": "Lightning-Adresse festgelegt",
         "Errors": {
             "tooShort": "Die Adresse muss mindestens drei Zeichen haben",
             "tooLong": "Die Adresse darf nicht länger als 50 Zeichen sein",
@@ -2881,6 +2958,7 @@
     },
     "EmailRegistrationValidateScreen": {
         "header": "Gib den Code, den wir dir eben an {email: string} gesendet haben ein, um deine Email-Adresse zu bestätigen",
+        "emailVerified": "Email-Adresse bestätigt",
         "success": "Email-Adresse {email: string} erfolgreich bestätigt"
     },
     "EmailLoginInitiateScreen": {
@@ -2972,6 +3050,7 @@
         "note": "Notiz",
         "notification": "Benachrichtigungen",
         "ok": "OK",
+        "okay": "Okay",
         "or": "oder",
         "openWallet": "Wallet öffnen",
         "onchain": "Onchain",
@@ -3118,6 +3197,14 @@
     "AmountInputButton": {
         "tapToSetAmount": "Setze Betrag"
     },
+    "Accessibility": {
+        "deleteKey": "Löschen",
+        "swapCurrencyHint": "Wechselt die Währung für die Betragseingabe",
+        "switchToWallet": "Zu {wallet: string} wechseln",
+        "copy": "Kopieren",
+        "balanceHidden": "Guthaben ausgeblendet",
+        "revealBalanceHint": "Zeigt das Guthaben auf diesem Bildschirm"
+    },
     "AppUpdate": {
         "needToUpdateSupportMessage": "Ich muss meine App auf die neuste Version updaten. Ich nutze die {os: string} App mit Version {version: string}.",
         "versionNotSupported": "Diese mobile Version wird nicht mehr unterstützt",
@@ -3216,7 +3303,7 @@
             "emptyTransactions": "Noch keine Transaktionen",
             "addFunds": "Guthaben hinzufügen",
             "transactionsTitle": "Transaktionen",
-            "title": "Visa-Karte",
+            "title": "Blink Card",
             "noCardAvailable": "Keine Karten verfügbar",
             "cardNotUsable": "Diese Karte ist derzeit nicht verfügbar",
             "cardUpdateError": "Kartenstatus konnte nicht aktualisiert werden"
@@ -3227,7 +3314,7 @@
         "cardFrozenSubtitle": "Die Karte ist vorübergehend deaktiviert",
         "CardFeeSchedule": {
             "title": "Blink Card-Gebührenübersicht",
-            "effectiveDate": "Gültig ab 1. Juli 2026",
+            "effectiveDate": "Gültig ab {date}",
             "sections": {
                 "cardFees": "Kartengebühren",
                 "transactionFees": "Transaktionsgebühren",
@@ -3236,8 +3323,7 @@
             "fees": {
                 "annualFee": {
                     "title": "Jahresgebühr",
-                    "subtitle": "Im ersten Jahr ab dem Ausstellungsdatum der Karte erlassen",
-                    "value": "{amount: string} / Jahr"
+                    "subtitle": "Für die Blink Card fällt keine Jahresgebühr an"
                 },
                 "cardReplacement": {
                     "title": "Kartenersatz"
@@ -3250,13 +3336,9 @@
                     "title": "Auslandstransaktionsgebühr",
                     "subtitle": "Gilt für jede Transaktion in einer anderen Währung als US-Dollar"
                 },
-                "maximumOverdraft": {
-                    "title": "Maximale Überziehung",
-                    "subtitle": "Muss innerhalb von 7 Tagen zurückgezahlt werden"
-                },
-                "lateRepaymentFee": {
-                    "title": "Gebühr für verspätete Rückzahlung",
-                    "subtitle": "Wird erhoben, wenn die Überziehung nicht innerhalb von 7 Tagen zurückgezahlt wird"
+                "noOverdraft": {
+                    "title": "Keine Überziehung erlaubt",
+                    "value": "Entfällt"
                 }
             },
             "btcConversion": {
@@ -3264,16 +3346,12 @@
                 "body": "Wenn eine Transaktion die Umrechnung von BTC in USD erfordert, wird die Umrechnung zum aktuellen Wechselkurs durchgeführt, der einen Aufschlag enthalten kann, der die Umrechnungskosten widerspiegelt."
             },
             "feesUpdateNotice": {
-                "text": "Die Gebühren können von Zeit zu Zeit aktualisiert werden. Blink wird mindestens 30 Tage im Voraus benachrichtigen, bevor Gebührenänderungen in Kraft treten, gemäß der",
+                "text": "Die Mitgliedsgebühr von Blink Orange, falls vorhanden, gehört zu Blink und ist nicht Teil dieser Übersicht. Die Kartengebühren können von Zeit zu Zeit mit einer Frist von mindestens 30 Tagen aktualisiert werden, gemäß der",
                 "linkText": "Karteninhabervereinbarung"
             },
             "creditModeNotice": "Der Kreditmodus ist derzeit nicht aktiv. Wenn der Kreditmodus aktiviert wird, werden die geltenden Zinssätze, Gebühren und Offenlegungen zu Abrechnungsrechten vor der Aktivierung bereitgestellt.",
             "additionalDetails": {
                 "title": "Weitere Gebührendetails",
-                "overdraft": {
-                    "label": "Überziehung",
-                    "text": ". Unter bestimmten Umständen kann eine Transaktion genehmigt werden, die dazu führt, dass Ihr Kartenguthaben unter null fällt. Die maximale Überziehung beträgt {maxOverdraft: string}. Sie müssen die Überziehung innerhalb von 7 Tagen zurückzahlen, indem Sie zusätzliche Mittel auf Ihr Kartenguthaben überweisen."
-                },
                 "foreignCurrency": {
                     "label": "Fremdwährung",
                     "text": ". Wenn Sie eine Transaktion in einer Fremdwährung durchführen, rechnet das Kartennetzwerk sie mit seinen eigenen Umrechnungsverfahren in USD um. Der Kurs am Verarbeitungsdatum kann vom Transaktionsdatum abweichen."
@@ -3376,18 +3454,19 @@
             "termsAndConditions": "Karten-AGB",
             "privacyPolicy": "Karten-Datenschutzrichtlinie",
             "closeCardAccount": "Kartenkonto schließen",
-            "closeCardAccountDescription": "Schließen Sie Ihre Visa-Karte dauerhaft",
+            "closeCardAccountDescription": "Schließen Sie Ihre Blink Card dauerhaft",
             "addToAppleWallet": "Zu Apple Wallet hinzufuegen",
             "notificationToggleError": "Benachrichtigungseinstellungen konnten nicht aktualisiert werden",
-            "closeCardWarning": "Diese Aktion ist dauerhaft. Deine Visa-Karte wird gekündigt und kann nicht reaktiviert werden.",
+            "closeCardWarning": "Diese Aktion ist dauerhaft. Deine Blink Card wird gekündigt und kann nicht reaktiviert werden.",
             "closeCardTypeClose": "Bitte gib \"{close}\" zur Bestätigung ein",
             "closeCardClose": "schließen",
             "closeCardFinalConfirmTitle": "Letzte Bestätigung",
             "closeCardFinalConfirmMessage": "Bist du sicher, dass du dein Kartenkonto schließen möchtest? Dies kann nicht rückgängig gemacht werden.",
             "closeCardPendingTransactions": "Du hast ausstehende Transaktionen. Bitte warte, bis diese abgeschlossen sind, bevor du deine Karte schließt.",
-            "closeCardBalanceWarning": "Deine Karte hat ein Guthaben von {balance}. Bitte hebe dein Guthaben ab, bevor du schließt. Möchtest du trotzdem fortfahren?",
+            "closeCardBalanceWarning": "Deine Karte hat ein Guthaben von {balance}. Bitte hebe dein Guthaben ab, bevor du schließt.",
+            "closeCardBalanceUnknown": "Wir konnten das Guthaben deiner Karte nicht prüfen. Bitte versuche es gleich noch einmal.",
             "closeCardSuccessTitle": "Kartenkonto geschlossen",
-            "closeCardSuccessSubtitle": "Deine Visa-Karte wurde dauerhaft geschlossen.",
+            "closeCardSuccessSubtitle": "Deine Blink Card wurde dauerhaft geschlossen.",
             "closeCardSuccessButton": "Zurück zur Startseite",
             "closeCardError": "Kartenkonto konnte nicht geschlossen werden. Bitte kontaktiere den Support."
         },
@@ -3398,7 +3477,25 @@
             "time": "Zeit",
             "transactionId": "ID",
             "cardUsed": "Verwendete Karte",
+            "cardUsedValue": "Blink Card •••• {lastFour}",
             "paymentMethod": "Zahlungsmethode",
+            "PaymentMethods": {
+                "contactless": "Kontaktlos",
+                "chip": "Chip",
+                "swipe": "Magnetstreifen",
+                "online": "Online",
+                "other": "Sonstige"
+            },
+            "declineReason": "Ablehnungsgrund",
+            "DeclineReasons": {
+                "insufficientFunds": "Unzureichendes Guthaben",
+                "limitExceeded": "Kartenlimit erreicht",
+                "incorrectPin": "Falsche PIN",
+                "cardExpired": "Karte abgelaufen",
+                "cardLocked": "Karte eingefroren",
+                "suspectedFraud": "Betrugsverdacht",
+                "other": "Vom Kartennetzwerk abgelehnt"
+            },
             "merchantInformation": "Händlerinformationen",
             "merchant": "Händler",
             "category": "Kategorie",
@@ -3418,7 +3515,7 @@
         },
         "PersonalDetails": {
             "title": "Persönliche Daten",
-            "blinkVisaCardholder": "Blink Visa-Karteninhaber",
+            "blinkCardholder": "Blink Card-Inhaber",
             "kycVerifiedInformation": "KYC-verifizierte Informationen",
             "kycVerifiedDescription": "Ihr Name, Geburtsdatum und Adresse wurden durch unseren KYC-Prozess verifiziert. Sie können die Informationen ändern, indem Sie den KYC-Prozess erneut durchführen. Wir garantieren keine Genehmigung.",
             "changeKycInformation": "KYC-Informationen ändern",
@@ -3444,21 +3541,14 @@
         "AddToMobileWallet": {
             "title": "Zur mobilen Geldbörse hinzufügen",
             "addYourCard": "Füge deine Karte hinzu",
-            "addYourCardDescription": "Füge deine Blink Visa-Karte zu deiner mobilen Geldbörse für schnelle und sichere Zahlungen hinzu",
-            "addTo": "Hinzufügen zu",
-            "Benefits": {
-                "title": "Vorteile der mobilen Geldbörse",
-                "contactless": "Kontaktlose Zahlungen an Millionen von Standorten",
-                "security": "Erhöhte Sicherheit mit biometrischer Authentifizierung",
-                "noPhysicalCard": "Keine physische Karte erforderlich",
-                "worksLocked": "Funktioniert auch bei gesperrtem Telefon"
-            }
+            "addYourCardDescription": "Füge deine Blink Card zu deiner mobilen Geldbörse für schnelle und sichere Zahlungen hinzu",
+            "addTo": "Hinzufügen zu"
         },
         "CardStatus": {
-            "title": "Visa-Karte",
+            "title": "Blink Card",
             "CardApproved": {
                 "title": "Herzlichen Glückwunsch!",
-                "subtitle": "Deine Blink Visa-Karte wurde aktiviert.",
+                "subtitle": "Deine Blink Card wurde aktiviert.",
                 "buttonLabel": "Physische Karte bestellen",
                 "buttonLabelDashboard": "Übersicht"
             },
@@ -3498,7 +3588,20 @@
             },
             "noPOBoxes": "Karten können nicht an Postfächer geliefert werden",
             "signatureRequired": "Bei der Zustellung kann eine Unterschrift erforderlich sein",
-            "supportedRegions": "Die Adresse muss innerhalb der unterstützten Versandregionen liegen"
+            "supportedRegions": "Die Adresse muss innerhalb der unterstützten Versandregionen liegen",
+            "useKycAddress": "KYC-Adresse als Lieferadresse verwenden",
+            "kycAddress": "KYC-Adresse",
+            "PrivacyTip": {
+                "title": "Datenschutz-Tipp",
+                "description": "Die Karte wird in einem neutralen Umschlag an diese Adresse geschickt. Für mehr Privatsphäre können Sie sie an eine andere Adresse als Ihre Wohnadresse senden lassen."
+            }
+        },
+        "Delivery": {
+            "courier": "Kurierzustellung",
+            "snailMail": "Zustellung per Briefpost",
+            "snailMailUnavailable": "Zu unzuverlässig, um es anzubieten",
+            "businessDays": "{day1}-{day2} Werktage",
+            "free": "KOSTENLOS"
         },
         "PinScreens": {
             "common": {
@@ -3561,14 +3664,7 @@
             },
             "Delivery": {
                 "title": "Wählen Sie Ihre Liefergeschwindigkeit",
-                "subtitle": "Wählen Sie, wie schnell Sie Ihre neue Karte erhalten möchten",
-                "standardDelivery": "Standardlieferung",
-                "expressDelivery": "Expresslieferung",
-                "businessDays": "{day1}-{day2} Werktage",
-                "free": "KOSTENLOS",
-                "shippingAddress": "Lieferadresse",
-                "useRegisteredAddress": "Registrierte Adresse als Lieferadresse verwenden",
-                "chooseDeliverySpeed": "Liefergeschwindigkeit wählen"
+                "subtitle": "Wählen Sie, wie schnell Sie Ihre neue Karte erhalten möchten"
             },
             "Confirm": {
                 "title": "Überprüfen Sie Ihre Anfrage",
@@ -3579,22 +3675,13 @@
                 "deliveryTime": "Lieferzeit",
                 "shippingCost": "Lieferkosten",
                 "importantInformation": "Wichtige Informationen",
-                "DamagedInfo": {
-                    "bullet1": "Deine aktuelle Karte bleibt aktiv, bis die neue eintrifft",
-                    "bullet2": "Deine neue Karte wird eine neue Kartennummer haben",
-                    "bullet3": "Vernichte deine beschädigte Karte, wenn die neue eintrifft"
-                },
-                "LostStolenInfo": {
-                    "bullet1": "Deine Karte wurde zu deinem Schutz gesperrt",
-                    "bullet2": "Deine neue Karte wird eine neue Kartennummer haben",
-                    "bullet3": "Deine alte Karte wird dauerhaft storniert"
-                },
+                "samePin": "Deine neue Karte hat dieselbe PIN",
                 "submitRequest": "Anfrage absenden"
             },
             "Status": {
                 "title": "Ihre neue Karte ist unterwegs!",
                 "subtitle": "Bestellung zur Lieferung Ihrer Blink-Karte wurde eingereicht.",
-                "buttonLabel": "Dashboard"
+                "buttonLabel": "Zurück zum Dashboard"
             },
             "errors": {
                 "lockFailed": "Karte konnte nicht gesperrt werden. Bitte versuche es erneut.",
@@ -3610,25 +3697,7 @@
             },
             "Shipping": {
                 "title": "Bestellen Sie Ihre physische Karte",
-                "subtitle": "Lassen Sie sich Ihre Blink Visa Karte an Ihre Adresse liefern.",
-                "registeredAddress": "Registrierte Adresse",
-                "useRegisteredAddress": "Registrierte Adresse als Lieferadresse verwenden",
-                "delivery": "Lieferung",
-                "standardDelivery": "Standardlieferung",
-                "expressDelivery": "Expresslieferung",
-                "businessDays": "{day1}-{day2} Werktage",
-                "free": "KOSTENLOS",
-                "deliveryInformation": "Lieferinformationen",
-                "bullet1": "Sie erhalten Tracking-Informationen per E-Mail",
-                "bullet2": "Bei der Lieferung kann eine Unterschrift erforderlich sein",
-                "bullet3": "Die Karte wird in diskreter Verpackung versandt",
-                "bullet4": "Aktivieren Sie Ihre Karte, sobald sie ankommt",
-                "cardFeatures": "Kartenfunktionen",
-                "feature1": "Kontaktlose Zahlungstechnologie",
-                "feature2": "EMV-Chip für erhöhte Sicherheit",
-                "feature3": "Magnetstreifen für universelle Akzeptanz",
-                "feature4": "Ihr Name ist auf der Karte geprägt",
-                "important": "Wichtig"
+                "delivery": "Lieferung"
             },
             "Confirm": {
                 "title": "Bestellung bestätigen",
@@ -3639,12 +3708,7 @@
                 "deliveryTime": "Lieferzeit",
                 "shippingCost": "Versandkosten",
                 "shippingAddress": "Lieferadresse",
-                "placeOrder": "Bestellung aufgeben",
-                "important": "Wichtig",
-                "bullet1": "Ihre virtuelle Karte bleibt aktiv, während Sie auf die physische Karte warten",
-                "bullet2": "Sie müssen Ihre physische Karte aktivieren, wenn sie ankommt",
-                "bullet3": "Beide Karten haben dieselbe Kartennummer und dieselben Daten",
-                "bullet4": "Die Lieferadresse kann nach Aufgabe der Bestellung nicht mehr geändert werden"
+                "placeOrder": "Bestellung aufgeben"
             },
             "errors": {
                 "createFailed": "Die Bestellung Ihrer physischen Karte ist fehlgeschlagen. Bitte versuchen Sie es erneut."
@@ -3654,80 +3718,87 @@
             "kycHeaderTitle": "Verifizierung",
             "CardSubscription": {
                 "subscribeTitle": "Abonnieren",
-                "paymentTitle": "Zahlung",
                 "acceptButton": "Akzeptieren",
-                "payButton": "Fortfahren und Bezahlen",
-                "cardTitle": "Blink Privat",
+                "cardTitle": "Blink Orange",
+                "free": "Kostenlos",
+                "forNow": "vorerst",
                 "perYear": "pro Jahr",
+                "freeBreakdown": {
+                    "card": "Blink Card",
+                    "memberBenefits": "Weitere Mitgliedervorteile"
+                },
                 "status": {
-                    "label": "Status",
                     "specialOfferLabel": "Sonderangebot",
-                    "paymentPending": "Zahlung Ausstehend",
                     "firstYearFree": "Erstes Jahr kostenlos"
                 },
                 "renewalDate": {
                     "label": "Verlängerungsdatum"
                 },
-                "agreement": {
-                    "text": "Ich stimme den",
-                    "termsOfService": "Nutzungsbedingungen",
-                    "privacyPolicy": "Datenschutzrichtlinie",
-                    "cardholderAgreement": "Karteninhabervereinbarung",
-                    "and": "und"
-                },
                 "feeSchedule": {
                     "text": "Ich habe geprüft und akzeptiere die",
                     "linkText": "Blink Card-Gebührenübersicht"
                 },
-                "renew": "Ich verstehe, dass mein Abonnement automatisch in {months: number} Monaten verlängert wird"
+                "renew": "Ich verstehe, dass mein Abonnement automatisch in {months: number} Monaten verlängert wird",
+                "freeNotice": "Ich verstehe, dass Blink Orange vorerst kostenlos ist und dass später, nach vorheriger Ankündigung, eine Mitgliedsgebühr eingeführt werden kann"
+            },
+            "CardVerifyIdentity": {
+                "title": "Bestätigen Sie Ihre Identität",
+                "description": "Um Ihre Blink Card zu aktivieren, muss der Kartenherausgeber Ihre Identität überprüfen (KYC). Sie benötigen:",
+                "requirements": {
+                    "governmentId": "Einen amtlichen Ausweis",
+                    "selfie": "Ein Selfie / eine Lebenderkennung",
+                    "proofOfAddress": "Einen Adressnachweis",
+                    "questions": "Ein paar Fragen zu Ihrer Person"
+                },
+                "buttonText": "Weiter"
             },
             "CardIntroducing": {
                 "title": "Vorstellung",
                 "cardInfo": {
-                    "bitcoinCard": "Die Blink Visa-Karte",
+                    "bitcoinCard": "Die Blink Card",
                     "for": "für",
-                    "maximalist": "Bitcoin-Maximalisten"
+                    "bitcoiners": "Bitcoiner"
                 },
                 "buttonText": "Weiter"
             },
             "CardDetails": {
-                "title": "Zusätzliche Vorteile",
+                "title": "Was enthalten ist",
                 "features": {
-                    "accountManager": "Persönlicher Kontobetreuer",
-                    "support": "Prioritärer Support",
-                    "onchainDeposits": "50% Rückerstattung auf Transaktionsgebühren",
-                    "circularEconomies": "100 $ für zirkuläre Wirtschaften"
+                    "card": {
+                        "title": "Blink Card",
+                        "subtitle": "deine Visa-Karte, heute bereit"
+                    },
+                    "accountManager": {
+                        "title": "Persönlicher Kundenbetreuer",
+                        "subtitle": "und bevorzugter Support"
+                    },
+                    "onOffRamping": "Ein- und Auszahlungen"
                 },
-                "andMore": "... und mehr kommt 2026",
+                "availableIn": "in {months} Monaten",
+                "footnote": "Einige Funktionen sind innerhalb von {months} Monaten verfügbar. Die Karte ist schon heute bereit.",
                 "buttonText": "Weiter"
             },
             "WelcomeOnboard": {
                 "welcomeMessage": {
                     "title": "Willkommen an Bord",
-                    "subtitle": "Bei Blink Privat",
+                    "subtitle": "Bei Blink Orange",
                     "paragraphs": {
-                        "body1": "Jemand hat an dich gedacht und vorgeschlagen, dass wir dich zu Blink Privat einladen sollten. Wahrscheinlich weil du ein großartiger Bitcoiner bist.",
-                        "body2": "Unser Ziel für 2026 ist es, das Programm mit so vielen Vorteilen zu füllen, dass es offensichtlich sein wird, nächstes Jahr zu verlängern."
+                        "body1": "Jemand hat an dich gedacht und vorgeschlagen, dass wir dich zu Blink Orange einladen sollten. Wahrscheinlich weil du ein großartiger Bitcoiner bist.",
+                        "body2": "Blink Orange ist die erste Stufe der Blink-Mitgliedschaft für Bitcoiner, nur auf Einladung. Die Blink Card und dein persönlicher Kundenbetreuer sind zwei der ersten Leistungen, die wir anbieten — den Rest bauen wir bis 2027 auf."
                     }
                 },
                 "buttonText": "Los geht's"
-            },
-            "LoadingCard": {
-                "title": "Wir arbeiten an deiner Karte",
-                "subtitle": "Wir benachrichtigen dich, sobald sie da ist",
-                "codingBackend": "...Backend programmieren",
-                "buttonText": "Super"
             },
             "PersonalInformation": {
                 "title": "Letzter Schritt",
                 "fields": {
                     "occupation": {
                         "label": "Beruf",
-                        "placeholder": "Wähle deinen Beruf"
+                        "placeholder": "Auswählen"
                     },
                     "annualSalaryRange": {
                         "label": "Jahresgehalt",
-                        "placeholder": "Wähle deine Gehaltsspanne"
+                        "placeholder": "Gehalt auswählen"
                     },
                     "accountPurpose": {
                         "label": "Kontozweck",
@@ -3738,7 +3809,6 @@
                         "placeholder": "Wähle deine Ausgabenspanne"
                     }
                 },
-                "buttonText": "Antrag einreichen",
                 "select": "auswählen"
             },
             "Acknowledgement": {
@@ -3754,17 +3824,21 @@
                     "and": " und die",
                     "cardTermsLinkText": "Blink Card-Bedingungen"
                 },
-                "certifyAccuracy": "Ich bestätige, dass die von mir angegebenen Informationen korrekt sind und dass ich alle Regeln und Anforderungen im Zusammenhang mit meiner Blink Visa Card einhalten werde",
-                "acknowledgeSolicitation": "Ich erkenne an, dass die Beantragung der Blink Visa Card keine unbefugte Aufforderung darstellt"
+                "certifyAccuracy": "Ich bestätige, dass die von mir angegebenen Informationen korrekt sind und dass ich alle Regeln und Anforderungen im Zusammenhang mit meiner Blink Card einhalten werde",
+                "acknowledgeSolicitation": "Ich erkenne an, dass die Beantragung der Blink Card keine unbefugte Aufforderung darstellt"
             },
             "CardPreapproved": {
-                "title": "Sie wurden für die Blink Visa-Karte vorab genehmigt!",
+                "title": "Ihre Blink Card ist bereit!",
+                "subtitle": "Sie können Ihre Karte jetzt aktivieren und mit der Nutzung beginnen",
                 "buttonText": "Schließen"
+            },
+            "CardDeclined": {
+                "title": "Wir konnten Ihren Kartenantrag nicht genehmigen",
+                "subtitle": "Ihr Kundenbetreuer wird sich bei Ihnen melden."
             },
             "CardProcessing": {
                 "title": "Dein Antrag wird bearbeitet",
-                "subtitle": "Wir benachrichtigen dich, sobald wir bereit sind",
-                "buttonText": "Schließen"
+                "subtitle": "Das kann bis zu einer Minute dauern"
             },
             "WelcomeInvest": {
                 "welcomeMessage": {
@@ -3941,17 +4015,22 @@
         "migrateNowModal": {
             "title": "Migriere jetzt auf ein nicht-verwahrtes Konto",
             "body": "Du kannst keine Gelder mehr auf deinem verwahrten Konto empfangen. Blink hat den Verwahrdienst in deiner Region eingestellt und dieses Konto wird zum Ende des {date} deaktiviert.\n\nMigriere jetzt auf ein nicht-verwahrtes Konto.",
+            "bodyLevelZero": "Du kannst keine Gelder mehr auf diesem Probekonto empfangen. Blink schließt Probekonten und dieses Konto wird zum Ende des {date} deaktiviert.\n\nMigriere jetzt auf ein nicht-verwahrtes Konto.",
             "migrateCta": "Jetzt migrieren"
         },
         "reminderBulletin": {
             "title": "Wichtig",
             "body": "Wechsle bis zum {date} über die geführte Migration zu einem nicht-verwahrten Konto oder zahle dein Guthaben aus. Der Empfang endet am {receiveStopsDate}.",
+            "bodySingleDate": "Wechsle bis zum {date} über die geführte Migration zu einem nicht-verwahrten Konto oder zahle dein Guthaben aus — alles ist mit wenigen Fingertipps erledigt.",
+            "bodyLevelZero": "Wechsle bis zum {date} über die geführte Migration zu einem nicht-verwahrten Konto oder zahle dein Guthaben aus.",
             "bodyReceiveDisabled": "Der Empfang ist beendet. Wechsle bis zum {date} über die geführte Migration zu einem nicht-verwahrten Konto oder zahle dein Guthaben aus.",
             "migrateCta": "Migrieren"
         },
         "offboardBulletin": {
             "title": "Wichtig",
-            "body": "Dein Konto ist in einer Region registriert, in der wir keine Konten anbieten können. Hebe dein Guthaben vor dem 31. August ab. Der Empfang endet am 10. August."
+            "bodyTwoDates": "Blink kann in deiner Region keine verwahrten Konten anbieten. Hebe dein Guthaben vor dem {date} ab — ohne Gebühren von Blink. Der Empfang endet am {receiveStopsDate}. Wenn du glaubst, dass dein Konto irrtümlich betroffen ist, kannst du deinen aktuellen Wohnsitz in der App bestätigen.",
+            "bodySingleDate": "Blink kann in deiner Region keine verwahrten Konten anbieten. Hebe dein Guthaben vor dem {date} ab — ohne Gebühren von Blink. Wenn du glaubst, dass dein Konto irrtümlich betroffen ist, kannst du deinen aktuellen Wohnsitz in der App bestätigen.",
+            "bodyReceiveOff": "Blink kann in deiner Region keine verwahrten Konten anbieten. Hebe dein Guthaben vor dem {date} ab — ohne Gebühren von Blink. Der Empfang ist deaktiviert. Wenn du glaubst, dass dein Konto irrtümlich betroffen ist, kannst du deinen aktuellen Wohnsitz in der App bestätigen."
         },
         "dollarBalanceModal": {
             "title": "Wir können dein Dollar-Guthaben nicht migrieren",
@@ -4007,8 +4086,10 @@
         "resumeFailed": "Beim Fortsetzen deiner Migration ist etwas schiefgelaufen. Bitte starte sie erneut.",
         "migrationRequiredBody": "Es ist Zeit, dein verwahrtes Konto auf ein nicht-verwahrtes Konto zu migrieren.",
         "migrationRequiredForcedBody": "Es ist Zeit, dein verwahrtes Konto auf ein nicht-verwahrtes Konto zu migrieren. Dies ist aus regulatorischen Gründen erforderlich.\n\nKeine Sorge, Non-Custodial wird auf lange Sicht besser für dich sein.",
+        "migrationRequiredForcedBodyLevelZero": "Blink schließt Probekonten. Übertrage dein Guthaben auf ein nicht-verwahrtes Konto. Das dauert nur wenige Fingertipps.",
         "migrationGateTitle": "Konto nicht zugänglich",
         "migrationGateBody": "Aus regulatorischen Gründen können wir in deiner Region keine Custodial-Konten anbieten. Übertrage deine Gelder mit den folgenden Schritten auf ein Non-Custodial-Konto bei Blink oder kontaktiere uns unter <link>{email}</link>",
+        "migrationGateBodyLevelZero": "Probekonten sind jetzt geschlossen. Dein Guthaben ist sicher. Übertrage es mit den folgenden Schritten auf ein nicht-verwahrtes Konto, kostenlos und ohne Frist, oder kontaktiere uns unter <link>{email}</link>",
         "bitcoinBalance": "Bitcoin-Guthaben",
         "dollarBalance": "Dollar-Guthaben",
         "moveToNonCustodial": "Zu Non-Custodial wechseln",
@@ -4082,6 +4163,8 @@
         "pasteFailed": "Zwischenablage konnte nicht gelesen werden. Bitte gib deine Sicherungsphrase manuell ein.",
         "enterWord": "Wort",
         "invalidMnemonic": "Ungültige Backup-Phrase. Bitte überprüfe, ob die Wortreihenfolge korrekt ist.",
+        "invalidPhrase": "Ungültige Backup-Phrase. Bitte überprüfe, ob die Wortreihenfolge korrekt ist. Kontaktiere den <link>Support</link>, wenn das Problem weiterhin besteht.",
+        "invalidWord": "Ungültiges Wort, bitte überprüfe die Schreibweise",
         "restoring": "Wallet wird wiederhergestellt...",
         "restoreSuccess": "Wallet erfolgreich wiederhergestellt",
         "restoreFailed": "Wallet-Wiederherstellung fehlgeschlagen. Bitte versuche es erneut.",
@@ -4275,7 +4358,12 @@
         "belowMinimum": "Der Betrag liegt unter dem für diese Zahlung erforderlichen Minimum. Versuche einen größeren Betrag.",
         "networkError": "Netzwerkverbindungsproblem. Überprüfe deine Verbindung und versuche es erneut.",
         "invalidInput": "Die Zahlungsdetails scheinen ungültig zu sein. Bitte überprüfen und erneut versuchen.",
-        "generic": "Die Zahlung konnte nicht abgeschlossen werden. Versuche es in einem Moment erneut oder verwende einen kleineren Betrag."
+        "generic": "Die Zahlung konnte nicht abgeschlossen werden. Versuche es in einem Moment erneut oder verwende einen kleineren Betrag.",
+        "outcomeUnknown": "Diese Zahlung wurde möglicherweise bereits ausgeführt. Prüfe deinen Transaktionsverlauf, bevor du sie erneut sendest.",
+        "earlierConversionPending": "Dein früherer Umtausch wird noch bestätigt. Versuche es in ein paar Minuten erneut.",
+        "earlierPaymentFound": "Deine frühere Zahlung an dieses Ziel wurde bereits ausgeführt, mit einem anderen Betrag. Prüfe sie, bevor du erneut sendest.",
+        "earlierConversionFound": "Dein früherer Umtausch wurde bereits ausgeführt, mit einem anderen Betrag. Prüfe ihn in deinem Transaktionsverlauf, bevor du erneut umtauschst.",
+        "convertedMeanwhile": "Ein Umtausch über ungefähr diesen Betrag wurde gerade ausgeführt. Prüfe dein Guthaben, bevor du diesen erneut bestätigst."
     },
     "SelfCustodialNetworkMismatch": {
         "toast": "Dieses Konto wurde auf {network} erstellt. Wechsle zu {network}, um es zu verwenden."

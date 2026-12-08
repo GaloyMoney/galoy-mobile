@@ -3,6 +3,7 @@ import { View } from "react-native"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
+import { fonts } from "@app/rne-theme/fonts"
 
 type OptionRowProps = {
   icon: IconNamesType
@@ -12,6 +13,7 @@ type OptionRowProps = {
   value?: string
   valueColor?: string
   highlighted?: boolean
+  isDisabled?: boolean
   children?: React.ReactNode
 }
 
@@ -27,6 +29,7 @@ export const OptionRow: React.FC<OptionRowProps> = ({
   value,
   valueColor,
   highlighted = false,
+  isDisabled = false,
   children,
 }) => {
   const styles = useStyles({ highlighted })
@@ -35,13 +38,15 @@ export const OptionRow: React.FC<OptionRowProps> = ({
   } = useTheme()
 
   const resolvedValueColor = valueColor ?? colors.textOnBackground
+  const resolvedIconColor = isDisabled ? colors.textDisabled : iconColor
+  const disabledText = isDisabled ? { color: colors.textDisabled } : null
 
   return (
     <View style={styles.container}>
-      <GaloyIcon name={icon} size={16} color={iconColor} />
+      <GaloyIcon name={icon} size={16} color={resolvedIconColor} />
       <View style={styles.textContainer}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text style={[styles.title, disabledText]}>{title}</Text>
+        <Text style={[styles.subtitle, disabledText]}>{subtitle}</Text>
         {value && (
           <Text style={[styles.value, { color: resolvedValueColor }]}>{value}</Text>
         )}
@@ -67,21 +72,18 @@ const useStyles = makeStyles(({ colors }, { highlighted }: StyleProps) => ({
   title: {
     color: colors.textOnBackground,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   subtitle: {
     color: colors.textMuted,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   value: {
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
 }))

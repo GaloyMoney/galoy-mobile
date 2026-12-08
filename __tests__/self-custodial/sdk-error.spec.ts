@@ -2,6 +2,8 @@
 import {
   classifySdkError,
   getSdkErrorReason,
+  BalanceMovedError,
+  QuoteMovedError,
   SelfCustodialErrorCode,
 } from "@app/self-custodial/sdk-error"
 
@@ -42,6 +44,21 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
 const sdkError = (tag: string, inner?: readonly [string]) => ({ tag, inner })
 
 describe("classifySdkError", () => {
+  it("classifies a send-all stopped for a moved quote as QuoteMoved", () => {
+    expect(classifySdkError(new QuoteMovedError())).toBe(
+      SelfCustodialErrorCode.QuoteMoved,
+    )
+  })
+
+  /** blink-mobile#4476 review: a balance that moved is not a price that moved. */
+  it("classifies a dollar send-all stopped for a moved balance as BalanceMoved", () => {
+    const err = new BalanceMovedError()
+
+    expect(classifySdkError(err)).toBe(SelfCustodialErrorCode.BalanceMoved)
+    expect(err).toBeInstanceOf(QuoteMovedError)
+    expect(err.name).toBe("BalanceMovedError")
+  })
+
   it("classifies non-SdkError exceptions as Generic", () => {
     expect(classifySdkError(new Error("plain js error"))).toBe(
       SelfCustodialErrorCode.Generic,

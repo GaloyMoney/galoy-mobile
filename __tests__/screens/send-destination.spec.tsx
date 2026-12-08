@@ -1,10 +1,11 @@
 import React from "react"
-import { View } from "react-native"
+import { AccessibilityInfo, StyleSheet, View } from "react-native"
 import { it } from "@jest/globals"
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native"
 
 import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { INITIAL_FOCUS_DELAY_MS } from "@app/hooks/use-initial-accessibility-focus"
 import { i18nObject } from "@app/i18n/i18n-util"
 import SendBitcoinDestinationScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen"
 import {
@@ -126,6 +127,10 @@ jest.mock("@react-navigation/native", () => ({
     replace: mockReplace,
     setParams: jest.fn(),
   }),
+  useFocusEffect: (callback: () => undefined | (() => void)) => {
+    const { useEffect } = jest.requireActual("react")
+    useEffect(callback, [callback])
+  },
 }))
 
 const activeWalletWallets = [
@@ -159,6 +164,12 @@ const useScanContextMock = jest.fn(() => ({
 }))
 jest.mock("@app/hooks/use-scan-context", () => ({
   useScanContext: () => useScanContextMock(),
+}))
+
+const mockIsIssuedOnchainAddressOf = jest.fn()
+jest.mock("@app/self-custodial/storage/onchain-address", () => ({
+  ...jest.requireActual("@app/self-custodial/storage/onchain-address"),
+  isIssuedOnchainAddressOf: (...args: unknown[]) => mockIsIssuedOnchainAddressOf(...args),
 }))
 
 jest.mock("@app/self-custodial/payment-details/wrap-destination", () => ({
@@ -271,6 +282,16 @@ describe("SendBitcoinDestinationScreen", () => {
       invalidPaymentDestination,
     }
   }
+
+  const createOwnOnchainAddressResult = (): ParseDestinationResult => ({
+    valid: false,
+    invalidReason: InvalidDestinationReason.OwnOnchainAddress,
+    invalidPaymentDestination: {
+      valid: true,
+      paymentType: PaymentType.Onchain,
+      address: "bc1pown",
+    },
+  })
 
   it.each([
     {
@@ -675,6 +696,13 @@ describe("SendBitcoinDestinationScreen", () => {
       expectedText: (ll: ReturnType<typeof i18nObject>) =>
         ll.SendBitcoinDestinationScreen.invalidAmount(),
     },
+    {
+      name: "shows the on-chain self-payment error for the wallet's own address",
+      input: "bc1pown",
+      result: createOwnOnchainAddressResult(),
+      expectedText: (ll: ReturnType<typeof i18nObject>) =>
+        ll.SendBitcoinDestinationScreen.ownOnchainAddress(),
+    },
   ])("$name", async ({ input, result, expectedText }) => {
     parseDestinationMock.mockResolvedValue(result)
 
@@ -690,6 +718,34 @@ describe("SendBitcoinDestinationScreen", () => {
     await flushAsync()
 
     expect(await screen.findByText(expectedText(LL))).toBeTruthy()
+  })
+
+  it("starts screen reader focus on the destination field", async () => {
+    // react-native's jest mocks: no screen reader by default, and no focus sent.
+    const isScreenReaderEnabled = jest.mocked(AccessibilityInfo.isScreenReaderEnabled)
+    const sendAccessibilityEvent = jest.mocked(AccessibilityInfo.sendAccessibilityEvent)
+    isScreenReaderEnabled.mockResolvedValue(true)
+
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+    await act(
+      () =>
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, INITIAL_FOCUS_DELAY_MS + 50)
+        }),
+    )
+
+    const focused = sendAccessibilityEvent.mock.calls.map(
+      ([node, event]) =>
+        event === "focus" &&
+        (node as unknown as { props: { accessibilityLabel?: string } }).props
+          .accessibilityLabel,
+    )
+    expect(focused).toEqual([LL.SendBitcoinScreen.placeholder()])
+    isScreenReaderEnabled.mockResolvedValue(false)
   })
 
   it("validates clipboard content when pasting into the search input", async () => {
@@ -1400,6 +1456,38 @@ describe("SendBitcoinDestinationScreen paste buttons", () => {
     await flushEffects()
   })
 
+  it("keeps the search placeholder to one line, cut off at the end", async () => {
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    const placeholder = screen.getByText(LL.SendBitcoinScreen.placeholder())
+    expect(placeholder.props.numberOfLines).toBe(1)
+    expect(placeholder.props.ellipsizeMode).toBe("tail")
+
+    await flushEffects()
+  })
+
+  it("renders both paste labels in the bold face", async () => {
+    render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    )
+
+    const pasteLabels = screen.getAllByText(LL.common.paste())
+    expect(pasteLabels).toHaveLength(2)
+    pasteLabels.forEach((label) => {
+      expect(StyleSheet.flatten(label.props.style)).toMatchObject({
+        fontFamily: "SourceSansPro-Bold",
+      })
+    })
+
+    await flushEffects()
+  })
+
   describe("lnurlDomains gate by active wallet type", () => {
     beforeEach(() => {
       // mockReturnValue overrides survive jest.clearAllMocks(); reset to default.
@@ -1488,6 +1576,80 @@ describe("SendBitcoinDestinationScreen paste buttons", () => {
         expect.objectContaining({
           lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
         }),
+      )
+    })
+  })
+
+  /**
+   * The screen runs the real resolver, so this pins the connected account reaching the
+   * own-address check: without it the wallet's own address opens the amount step.
+   */
+  describe("the wallet's own on-chain address (self-custodial)", () => {
+    const ownAddress = "BC1POWN"
+
+    beforeEach(() => {
+      useActiveWalletMock.mockReturnValue({
+        isSelfCustodial: true,
+        isReady: true,
+        needsBackendAuth: false,
+        wallets: activeWalletWallets,
+        status: "ready",
+        accountType: "SelfCustodial",
+      })
+      useSelfCustodialWalletMock.mockReturnValue({
+        sdk: { parse: jest.fn() },
+        connectedAccountId: "sc-account-1",
+      } as never)
+      useScanContextMock.mockReturnValue({
+        myWalletIds: ["btc-wallet-id"],
+        bitcoinNetwork: "mainnet",
+        lnurlDomains: [],
+      })
+      parseDestinationMock.mockResolvedValue({
+        valid: true,
+        destinationDirection: DestinationDirection.Send,
+        validDestination: {
+          valid: true,
+          paymentType: PaymentType.Onchain,
+          address: ownAddress,
+        },
+        createPaymentDetail: jest.fn(),
+      } as ParseDestinationResult)
+      mockIsIssuedOnchainAddressOf.mockImplementation(
+        async (accountId: string, address: string) =>
+          accountId === "sc-account-1" && address === ownAddress,
+      )
+    })
+
+    it("shows the on-chain self-payment error for an address the wallet handed out", async () => {
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce(ownAddress)
+      render(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+        </ContextForScreen>,
+      )
+      const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder())
+      fireEvent.press(within(searchResponder).getByText(LL.common.paste()))
+      await flushAsync()
+      await flushAsync()
+
+      expect(mockIsIssuedOnchainAddressOf).toHaveBeenCalledWith(
+        "sc-account-1",
+        ownAddress,
+      )
+      expect(
+        screen.getByText(LL.SendBitcoinDestinationScreen.ownOnchainAddress()),
+      ).toBeTruthy()
+      expect(screen.getByTestId(LL.common.next())).toBeDisabled()
+
+      fireEvent.press(screen.getByLabelText(LL.common.next()))
+      await flushAsync()
+
+      // Unlike the sender's own username, there is nothing to convert: no screen opens.
+      expect(mockNavigate).not.toHaveBeenCalledWith("conversionDetails")
+      expect(mockNavigate).not.toHaveBeenCalledWith(
+        "sendBitcoinDetails",
+        expect.anything(),
       )
     })
   })
