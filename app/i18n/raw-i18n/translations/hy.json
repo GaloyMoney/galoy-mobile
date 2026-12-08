@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin հաշիվ՝ մաքսիմալիստների համար"
   },
   "NoteInput": {
-    "addNote": "Ավելացնել նշում"
+    "addNote": "Ավելացնել նշում",
+    "clearNote": "Ջնջել նշումը"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Նույնականացնել՝ շարունակելու համար",
@@ -2761,18 +2762,33 @@
     "update": "Ձեր հավելվածը ունի թարմացման կարիք: Հավելվածն օգտագործելուց առաջ անհրաժեշտ է թարմացում:\n\nԴա կարելի է անել PlayStore-ից՝ Android-ի և Testflight-ից՝ iOS-ի համար"
   },
   "TransactionDetailScreen": {
-    "paid": "Վճարվեց ստացողին/ուղարկողից",
     "received": "Դուք ստացաք",
     "sent": "Դուք ուղարկեցիք",
     "sending": "Ուղարկվում է",
-    "receivingAccount": "Ստացողի հաշիվ",
-    "sendingAccount": "Ողւարկողի հաշիվ",
     "txNotBroadcast": "Ձեր գործառնությունն այս պահին ընթացքի մեջ է և հաջորդիվ կհհաղորդվի Բիթքոյնի ցանցին:",
     "momentarily": "անհապաղ",
     "findingAccount": "Որոնվում է այս վճարման հաշիվը...",
     "txNotFoundInAccounts": "Այս վճարումը չի գտնվել այս սարքի ոչ մի հաշվում։ Այն կարող է պատկանել դուրս գրված հաշվի։",
     "txLoadFailed": "Չհաջողվեց բեռնել այս վճարումը։ Ստուգեք ձեր կապը և կրկին փորձեք։",
-    "switchedForPayment": "Անցում կատարվեց {identifier: string} հաշվին՝ այս վճարումը ցուցադրելու համար"
+    "switchedForPayment": "Անցում կատարվեց {identifier: string} հաշվին՝ այս վճարումը ցուցադրելու համար",
+    "depositFee": "Ավանդի վճար",
+    "sendFee": "Ուղարկման վճար",
+    "time": "Ժամանակ",
+    "transactionId": "Գործառնության ID",
+    "hash": "Հեշ",
+    "blinkInternalId": "Blink-ի ներքին ID",
+    "receivedTo": "Ստացվել է",
+    "sentFrom": "Ուղարկվել է",
+    "addNoteToSelf": "Ավելացնել անձնական նշում",
+    "labelNoticeTitle": "Ձեր նշումը մնում է այս հեռախոսում",
+    "labelNoticeBody": "Եթե վերատեղադրեք հավելվածը, դրանք բոլորը կկորչեն։",
+    "openInExplorer": "Բացել explorer-ում",
+    "openInDecoder": "Բացել ապակոդավորիչում",
+    "sparkTransferId": "Spark փոխանցման ID",
+    "sender": "Ուղարկող",
+    "recipient": "Ստացող",
+    "message": "Հաղորդագրություն",
+    "address": "Հասցե"
   },
   "FeeRatesScreen": {
     "title": "Վճարների սակագներ",
@@ -4278,12 +4294,12 @@
     "title": "Սա ոչ պահպանող հաշիվ է",
     "body": "Ավելին իմանալու համար կարդացեք մեր բլոգի գրառումը",
     "cta": "Կարդալ"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Թարմացրեք ամպային պահուստը",
     "body": "Ձեր արտակարգ փաթեթը {provider}-ում հնացած է։ Կրկին պահուստավորեք ձեր դրամապանակը՝ այն թարմացնելու համար։",
     "cta": "Կրկին պահուստավորել"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Արտակարգ փաթեթ դեռ չկա։ Այն ստեղծվում է ձեր առաջին գործարքից հետո։",
     "exportFailed": "Չհաջողվեց ներբեռնել արտակարգ փաթեթը։"

@@ -1,6 +1,7 @@
 import React from "react"
+import { StyleSheet } from "react-native"
 
-import { render } from "@testing-library/react-native"
+import { fireEvent, render } from "@testing-library/react-native"
 
 import { WalletCurrency } from "@app/graphql/generated"
 import { TransactionDetailScreen } from "@app/screens/transaction-detail-screen/transaction-detail-screen"
@@ -40,11 +41,18 @@ jest.mock("@app/graphql/generated", () => {
 jest.mock("@app/hooks", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockAppHooks(),
 )
+jest.mock("@app/hooks/use-transaction-label", () =>
+  jest.requireActual("../helpers/transaction-detail-mocks").mockTransactionLabel(),
+)
 jest.mock("@app/hooks/use-display-currency", () =>
   jest.requireActual("../helpers/transaction-detail-mocks").mockDisplayCurrency(),
 )
+const mockGoBack = jest.fn()
+const mockPopToTop = jest.fn()
 jest.mock("@react-navigation/native", () =>
-  jest.requireActual("../helpers/transaction-detail-mocks").mockNavigation(),
+  jest
+    .requireActual("../helpers/transaction-detail-mocks")
+    .mockNavigation({ getGoBack: () => mockGoBack, getPopToTop: () => mockPopToTop }),
 )
 
 /** The screen reads the wallet history to tell whether the transaction being shown is the
@@ -61,7 +69,9 @@ jest.mock("@app/self-custodial/providers/wallet", () => ({
 }))
 
 jest.mock("@app/components/icon-transactions", () => ({ IconTransaction: () => null }))
-jest.mock("@app/components/wallet-summary", () => ({ WalletSummary: () => null }))
+jest.mock("@app/components/wallet-summary", () => ({
+  WalletSummary: () => null,
+}))
 jest.mock("@app/components/transaction-date", () => ({ TransactionDate: () => null }))
 jest.mock("@app/components/atomic/galoy-info", () => ({ GaloyInfo: () => null }))
 jest.mock("@app/components/transaction-item", () => ({
@@ -160,7 +170,7 @@ const renderHeading = (tx: unknown) => {
   const tree = render(<TransactionDetailScreen route={route} />)
   const heading = tree
     .UNSAFE_getAllByType("Text" as never)
-    .find((node) => node.props.type === "h2")
+    .find((node) => node.props.testID === "transaction-heading")
 
   return { heading, tree }
 }
@@ -220,6 +230,35 @@ describe("TransactionDetailScreen heading", () => {
   })
 })
 
+// The display currency mock formats every amount unsigned, as the screen asks it to.
+describe("TransactionDetailScreen hero amounts", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockIsSelfCustodial = false
+  })
+
+  it("signs both lines of a send with a minus", () => {
+    const { tree } = renderHeading(lightningSend)
+
+    expect(tree.getByText("-$1.00")).toBeTruthy()
+    expect(tree.getByText("-1,000 sats")).toBeTruthy()
+    tree.unmount()
+  })
+
+  it("leaves a receive unsigned", () => {
+    const { tree } = renderHeading({
+      ...lightningSend,
+      direction: "RECEIVE",
+      settlementAmount: 23,
+    })
+
+    expect(tree.getByText("$1.00")).toBeTruthy()
+    expect(tree.getByText("1,000 sats")).toBeTruthy()
+    expect(tree.queryByText("-$1.00")).toBeNull()
+    tree.unmount()
+  })
+})
+
 // Self-custodial transactions reach the screen through the same Apollo fragment, written
 // there by `toTransactionFragment`, so these cases render what that mapper produces.
 describe("TransactionDetailScreen heading for a self-custodial wallet", () => {
@@ -254,5 +293,34 @@ describe("TransactionDetailScreen heading for a self-custodial wallet", () => {
       expect(heading?.props.children).toBe(copy)
       tree.unmount()
     })
+  })
+
+  it("offers a back arrow next to close that leaves the screen", () => {
+    const { tree } = renderHeading(toTransactionFragment(selfCustodialSend({})))
+
+    const back = tree.getByTestId("transaction-detail-back")
+    expect(back.props.accessibilityLabel).toBe("Back")
+    fireEvent.press(back)
+
+    expect(mockGoBack).toHaveBeenCalledTimes(1)
+    expect(mockPopToTop).not.toHaveBeenCalled()
+    tree.unmount()
+  })
+
+  it("closes to Home, not one screen back", () => {
+    const { tree } = renderHeading(toTransactionFragment(selfCustodialSend({})))
+
+    fireEvent.press(tree.getByTestId("close"))
+
+    expect(mockPopToTop).toHaveBeenCalledTimes(1)
+    expect(mockGoBack).not.toHaveBeenCalled()
+    tree.unmount()
+  })
+
+  it("gives the heading the full width, so its box never depends on the text", () => {
+    const { heading, tree } = renderHeading(lightningSend)
+
+    expect(StyleSheet.flatten(heading?.props.style).alignSelf).toBe("stretch")
+    tree.unmount()
   })
 })

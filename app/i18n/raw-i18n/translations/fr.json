@@ -72,7 +72,8 @@
         "bitcoinTag": "Solde Bitcoin pour accumuler des sats"
     },
     "NoteInput": {
-        "addNote": "Ajouter une note"
+        "addNote": "Ajouter une note",
+        "clearNote": "Effacer la note"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Authentifiez-vous pour continuer",
@@ -2761,18 +2762,33 @@
         "update": "Votre application n’est plus à jour. Une mise à jour est nécessaire avant que l’application puisse être utilisée.\n\nCela peut être fait depuis le PlayStore pour Android et Testflight pour iOS"
     },
     "TransactionDetailScreen": {
-        "paid": "Payé à/de",
         "received": "Vous avez reçu",
         "sent": "Vous avez envoyé",
         "sending": "Envoi en cours",
-        "receivingAccount": "Solde destinataire",
-        "sendingAccount": "Solde expéditeur",
         "txNotBroadcast": "Votre transaction est en attente. Elle devrait apparaître dans le mempool {countdown: string}.",
         "momentarily": "dans un instant",
         "findingAccount": "Recherche du compte associé à ce paiement...",
         "txNotFoundInAccounts": "Ce paiement est introuvable dans les comptes de cet appareil. Il appartient peut-être à un compte déconnecté.",
         "txLoadFailed": "Impossible de charger ce paiement. Vérifiez votre connexion et réessayez.",
-        "switchedForPayment": "Passage à {identifier: string} pour afficher ce paiement"
+        "switchedForPayment": "Passage à {identifier: string} pour afficher ce paiement",
+        "depositFee": "Frais de dépôt",
+        "sendFee": "Frais d'envoi",
+        "time": "Heure",
+        "transactionId": "ID de transaction",
+        "hash": "Hash",
+        "blinkInternalId": "ID interne Blink",
+        "receivedTo": "Reçu sur",
+        "sentFrom": "Envoyé depuis",
+        "addNoteToSelf": "Ajouter une note personnelle",
+        "labelNoticeTitle": "Votre note reste sur ce téléphone",
+        "labelNoticeBody": "Si vous réinstallez l'application, elles seront toutes perdues.",
+        "openInExplorer": "Ouvrir dans l'explorateur",
+        "openInDecoder": "Ouvrir dans le décodeur",
+        "sparkTransferId": "ID du transfert Spark",
+        "sender": "Expéditeur",
+        "recipient": "Destinataire",
+        "message": "Message",
+        "address": "Adresse"
     },
     "FeeRatesScreen": {
         "title": "Taux de frais",

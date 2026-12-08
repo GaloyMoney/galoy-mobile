@@ -72,7 +72,8 @@
         "bitcoinTag": "Saldo Bitcoin para acumular sats"
     },
     "NoteInput": {
-        "addNote": "Adicione uma nota"
+        "addNote": "Adicione uma nota",
+        "clearNote": "Limpar nota"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Autenticar para continuar",
@@ -2761,18 +2762,33 @@
         "update": "Seu aplicativo está desatualizado. Uma atualização é necessária antes que o aplicativo possa ser usado.\n\nIsso pode ser feito na PlayStore para Android e Testflight para iOS"
     },
     "TransactionDetailScreen": {
-        "paid": "Pago de/para",
         "received": "Você recebeu",
         "sent": "Você enviou",
         "sending": "Enviando",
-        "receivingAccount": "Saldo de Recebimento",
-        "sendingAccount": "Saldo de Envio",
         "txNotBroadcast": "Sua transação está na fila. Deve aparecer na mempool {countdown: string}.",
         "momentarily": "momentaneamente",
         "findingAccount": "Procurando a conta deste pagamento...",
         "txNotFoundInAccounts": "Este pagamento não foi encontrado em nenhuma conta neste dispositivo. Ele pode pertencer a uma conta desconectada.",
         "txLoadFailed": "Não foi possível carregar este pagamento. Verifique sua conexão e tente novamente.",
-        "switchedForPayment": "Mudou para {identifier: string} para mostrar este pagamento"
+        "switchedForPayment": "Mudou para {identifier: string} para mostrar este pagamento",
+        "depositFee": "Taxa de depósito",
+        "sendFee": "Taxa de envio",
+        "time": "Hora",
+        "transactionId": "ID da transação",
+        "hash": "Hash",
+        "blinkInternalId": "ID interno da Blink",
+        "receivedTo": "Recebido em",
+        "sentFrom": "Enviado de",
+        "addNoteToSelf": "Adicionar nota pessoal",
+        "labelNoticeTitle": "Sua nota fica neste telefone",
+        "labelNoticeBody": "Se você reinstalar o app, todas serão perdidas.",
+        "openInExplorer": "Abrir no explorador",
+        "openInDecoder": "Abrir no decodificador",
+        "sparkTransferId": "ID da transferência Spark",
+        "sender": "Remetente",
+        "recipient": "Destinatário",
+        "message": "Mensagem",
+        "address": "Endereço"
     },
     "FeeRatesScreen": {
         "title": "Taxas",

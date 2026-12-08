@@ -72,7 +72,8 @@
         "bitcoinTag": "Bitcoin-Guthaben zum Sats-Stapeln"
     },
     "NoteInput": {
-        "addNote": "Notiz hinzufügen"
+        "addNote": "Notiz hinzufügen",
+        "clearNote": "Notiz löschen"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "Authentifizieren zum Fortfahren",
@@ -2761,18 +2762,33 @@
         "update": "Deine App ist veraltet. Ein Update wird benötigt, bevor Du die App nutzen kannst.\n\nLade bitte ein Update aus dem Android PlayStore oder Testflight für iOS"
     },
     "TransactionDetailScreen": {
-        "paid": "Gezahlt an/von",
         "received": "Du erhieltst",
         "sent": "Du sendetest",
         "sending": "Sendend",
-        "receivingAccount": "Empfangendes Guthaben",
-        "sendingAccount": "Sendendes Guthaben",
         "txNotBroadcast": "Ihre Transaktion befindet sich in der Warteschlange. Sie sollte im Mempool erscheinen: {countdown: string} ",
         "momentarily": "momentan",
         "findingAccount": "Konto für diese Zahlung wird gesucht...",
         "txNotFoundInAccounts": "Diese Zahlung wurde in keinem Konto auf diesem Gerät gefunden. Möglicherweise gehört sie zu einem abgemeldeten Konto.",
         "txLoadFailed": "Diese Zahlung konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-        "switchedForPayment": "Zu {identifier: string} gewechselt, um diese Zahlung anzuzeigen"
+        "switchedForPayment": "Zu {identifier: string} gewechselt, um diese Zahlung anzuzeigen",
+        "depositFee": "Einzahlungsgebühr",
+        "sendFee": "Sendegebühr",
+        "time": "Uhrzeit",
+        "transactionId": "Transaktions-ID",
+        "hash": "Hash",
+        "blinkInternalId": "Blink-interne ID",
+        "receivedTo": "Empfangen auf",
+        "sentFrom": "Gesendet von",
+        "addNoteToSelf": "Private Notiz hinzufügen",
+        "labelNoticeTitle": "Ihre Notiz bleibt auf diesem Telefon",
+        "labelNoticeBody": "Wenn Sie die App neu installieren, gehen sie alle verloren.",
+        "openInExplorer": "Im Explorer öffnen",
+        "openInDecoder": "Im Decoder öffnen",
+        "sparkTransferId": "Spark-Transfer-ID",
+        "sender": "Absender",
+        "recipient": "Empfänger",
+        "message": "Nachricht",
+        "address": "Adresse"
     },
     "FeeRatesScreen": {
         "title": "Gebührensätze",

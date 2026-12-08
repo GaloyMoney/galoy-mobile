@@ -183,6 +183,7 @@ const EXCEPTIONS: Record<string, number> = {
   "app/components/wallet-filter-dropdown/wallet-filter-dropdown.tsx": 1,
   "app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx": 1,
   "app/screens/totp-screen/authenticator-apps-screen.tsx": 1,
+  "app/screens/transaction-detail-screen/transaction-detail-screen.tsx": 1,
 }
 
 // The corners #2106 moved to the token, and how many in each file. A corner put back to a
@@ -296,7 +297,7 @@ const TOKEN_CORNERS: Record<string, number> = {
   "app/screens/totp-screen/authenticator-apps-screen.tsx": 1,
   "app/screens/totp-screen/authenticator-intro-screen.tsx": 1,
   "app/screens/totp-screen/setup-key-backup-screen.tsx": 1,
-  "app/screens/transaction-detail-screen/transaction-detail-screen.tsx": 1,
+  "app/screens/transaction-detail-screen/transaction-detail-screen.tsx": 2,
   "app/screens/unclaimed-deposits/unclaimed-deposits-screen.tsx": 3,
 }
 

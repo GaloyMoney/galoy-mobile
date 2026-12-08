@@ -44,7 +44,9 @@ jest.mock("@app/components/screen", () => ({
 }))
 
 jest.mock("@app/components/icon-transactions", () => ({ IconTransaction: () => null }))
-jest.mock("@app/components/wallet-summary", () => ({ WalletSummary: () => null }))
+jest.mock("@app/components/wallet-summary", () => ({
+  WalletSummary: () => null,
+}))
 jest.mock("@app/components/transaction-date", () => ({ TransactionDate: () => null }))
 jest.mock("@app/components/atomic/galoy-info", () => ({ GaloyInfo: () => null }))
 jest.mock("@app/components/atomic/galoy-icon-button", () => ({
@@ -98,6 +100,9 @@ jest.mock("@app/hooks", () => ({
     .useTransactionSeenState,
 }))
 
+jest.mock("@app/hooks/use-transaction-label", () =>
+  jest.requireActual("../helpers/transaction-detail-mocks").mockTransactionLabel(),
+)
 jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => ({
     formatMoneyAmount: () => "1,000 sats",

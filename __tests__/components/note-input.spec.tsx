@@ -97,6 +97,38 @@ describe("NoteInput focus", () => {
   })
 })
 
+describe("NoteInput with its own placeholder", () => {
+  /** A field that is not a note (the transaction's custom label) must not read as one. */
+  it("shows and reads the placeholder instead of Add note", () => {
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" placeholder="Custom label" maxLength={140} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+    const input = screen.getByTestId("add-note")
+
+    expect(input.props.placeholder).toBe("Custom label")
+    expect(input.props.accessibilityLabel).toBe("Custom label")
+    expect(input.props.maxLength).toBe(140)
+  })
+
+  it("keeps Add note and the 500 cap when the caller sets neither", () => {
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+    const input = screen.getByTestId("add-note")
+
+    expect(input.props.placeholder).toBe("Add note")
+    expect(input.props.maxLength).toBe(500)
+  })
+})
+
 /** iOS lays a single-line input out from its baseline, so a fixed line height pushes the
  *  text below the field's centre; there the font's own metrics set the line. */
 describe("NoteInput text line", () => {
@@ -128,5 +160,95 @@ describe("NoteInput text line", () => {
 
     expect(inputStyle().lineHeight).toBeUndefined()
     expect(inputStyle().paddingVertical).toBe(0)
+  })
+})
+
+describe("NoteInput clear button", () => {
+  const renderNote = (props: { value: string; clearable?: boolean }) => {
+    const onChangeText = jest.fn()
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable onChangeText={onChangeText} {...props} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+    return onChangeText
+  }
+
+  it("empties the field from the close icon while it holds text", () => {
+    const onChangeText = renderNote({ value: "Exchange withdrawal", clearable: true })
+
+    const clear = screen.getByTestId("clear-note")
+    expect(clear.props.accessibilityLabel).toBe("Clear note")
+    fireEvent.press(clear)
+
+    expect(onChangeText).toHaveBeenCalledWith("")
+  })
+
+  it("keeps the pencil while the field is empty", () => {
+    renderNote({ value: "", clearable: true })
+
+    expect(screen.queryByTestId("clear-note")).toBeNull()
+  })
+
+  it("never shows it unless asked to", () => {
+    renderNote({ value: "Exchange withdrawal" })
+
+    expect(screen.queryByTestId("clear-note")).toBeNull()
+  })
+})
+
+describe("NoteInput limit border", () => {
+  const { error } = theme.lightColors ?? {}
+
+  const renderNote = (props: { value: string; limitBorder?: boolean }) =>
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable maxLength={5} onChangeText={jest.fn()} {...props} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+
+  const field = () =>
+    StyleSheet.flatten(screen.UNSAFE_getByProps({ accessible: false }).props.style)
+
+  it("turns the border red at the limit, with no message", () => {
+    renderNote({ value: "12345", limitBorder: true })
+
+    expect(field().borderColor).toBe(error)
+    expect(field().borderWidth).toBe(1)
+    expect(screen.queryByText(/characters limit/)).toBeNull()
+  })
+
+  it("keeps the same border width, transparent, under the limit", () => {
+    renderNote({ value: "1234", limitBorder: true })
+
+    expect(field().borderColor).toBe("transparent")
+    expect(field().borderWidth).toBe(1)
+  })
+
+  it("draws no border unless asked to", () => {
+    renderNote({ value: "12345" })
+
+    expect(field().borderWidth).toBeUndefined()
+  })
+})
+
+describe("NoteInput focus callback", () => {
+  it("tells the caller when the field is focused", () => {
+    const onFocus = jest.fn()
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" onChangeText={jest.fn()} onFocus={onFocus} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+
+    fireEvent(screen.getByTestId("add-note"), "focus")
+
+    expect(onFocus).toHaveBeenCalledTimes(1)
   })
 })

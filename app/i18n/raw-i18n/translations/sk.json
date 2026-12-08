@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoinový zostatok na hromadenie satov"
   },
   "NoteInput": {
-    "addNote": "Pridať poznámku"
+    "addNote": "Pridať poznámku",
+    "clearNote": "Vymazať poznámku"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Overte sa, aby ste mohli pokračovať",
@@ -2761,18 +2762,33 @@
     "update": "Vaša aplikácia je zastaraná. Pred použitím aplikácie je potrebná aktualizácia.\n\nMôžete to urobiť v obchode PlayStore pre Android a Testflight pre iOS"
   },
   "TransactionDetailScreen": {
-    "paid": "Zaplatili ste do/z",
     "received": "Prijali ste",
     "sent": "Odoslali ste",
     "sending": "Odosielanie",
-    "receivingAccount": "Prijímajúci zostatok",
-    "sendingAccount": "Odosielajúci zostatok",
     "txNotBroadcast": "Vaša transakcia je zaradená do frontu. Mala by sa objaviť v mempoole {countdown: string}.",
     "momentarily": "momentálne",
     "findingAccount": "Hľadá sa účet pre túto platbu...",
     "txNotFoundInAccounts": "Táto platba sa nenašla v žiadnom účte v tomto zariadení. Môže patriť k odhlásenému účtu.",
     "txLoadFailed": "Túto platbu sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
-    "switchedForPayment": "Prepnuté na {identifier: string} na zobrazenie tejto platby"
+    "switchedForPayment": "Prepnuté na {identifier: string} na zobrazenie tejto platby",
+    "depositFee": "Poplatok za vklad",
+    "sendFee": "Poplatok za odoslanie",
+    "time": "Čas",
+    "transactionId": "ID transakcie",
+    "hash": "Hash",
+    "blinkInternalId": "Interné ID Blink",
+    "receivedTo": "Prijaté na",
+    "sentFrom": "Odoslané z",
+    "addNoteToSelf": "Pridať vlastnú poznámku",
+    "labelNoticeTitle": "Vaša poznámka zostáva v tomto telefóne",
+    "labelNoticeBody": "Ak aplikáciu preinštalujete, všetky sa stratia.",
+    "openInExplorer": "Otvoriť v prieskumníkovi",
+    "openInDecoder": "Otvoriť v dekodéri",
+    "sparkTransferId": "ID prevodu Spark",
+    "sender": "Odosielateľ",
+    "recipient": "Príjemca",
+    "message": "Správa",
+    "address": "Adresa"
   },
   "FeeRatesScreen": {
     "title": "Sadzby poplatkov",
@@ -4278,12 +4294,12 @@
     "title": "Toto je non-custodial účet",
     "body": "Ak sa chcete dozvedieť viac, prečítajte si náš blogový príspevok",
     "cta": "Čítať"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Aktualizuj zálohu v cloude",
     "body": "Tvoj núdzový balík v {provider} je zastaraný. Znova zálohuj peňaženku, aby si ho aktualizoval.",
     "cta": "Znova zálohovať"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Zatiaľ nemáš núdzový balík. Vytvorí sa po tvojej prvej transakcii.",
     "exportFailed": "Núdzový balík sa nepodarilo stiahnuť."

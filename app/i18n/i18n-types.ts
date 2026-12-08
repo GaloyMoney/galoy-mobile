@@ -169,6 +169,10 @@ type RootTranslation = {
 		 * A​d​d​ ​n​o​t​e
 		 */
 		addNote: string
+		/**
+		 * C​l​e​a​r​ ​n​o​t​e
+		 */
+		clearNote: string
 	}
 	AuthenticationScreen: {
 		/**
@@ -9164,10 +9168,6 @@ type RootTranslation = {
 	}
 	TransactionDetailScreen: {
 		/**
-		 * P​a​i​d​ ​t​o​/​f​r​o​m
-		 */
-		paid: string
-		/**
 		 * Y​o​u​ ​r​e​c​e​i​v​e​d
 		 */
 		received: string
@@ -9179,14 +9179,6 @@ type RootTranslation = {
 		 * S​e​n​d​i​n​g
 		 */
 		sending: string
-		/**
-		 * R​e​c​e​i​v​i​n​g​ ​B​a​l​a​n​c​e
-		 */
-		receivingAccount: string
-		/**
-		 * S​e​n​d​i​n​g​ ​B​a​l​a​n​c​e
-		 */
-		sendingAccount: string
 		/**
 		 * Y​o​u​r​ ​t​r​a​n​s​a​c​t​i​o​n​ ​i​s​ ​q​u​e​u​e​d​.​ ​I​t​ ​s​h​o​u​l​d​ ​a​p​p​e​a​r​ ​i​n​ ​t​h​e​ ​m​e​m​p​o​o​l​ ​{​c​o​u​n​t​d​o​w​n​}​.
 		 * @param {string} countdown
@@ -9213,6 +9205,78 @@ type RootTranslation = {
 		 * @param {string} identifier
 		 */
 		switchedForPayment: RequiredParams<'identifier'>
+		/**
+		 * D​e​p​o​s​i​t​ ​f​e​e
+		 */
+		depositFee: string
+		/**
+		 * S​e​n​d​ ​f​e​e
+		 */
+		sendFee: string
+		/**
+		 * T​i​m​e
+		 */
+		time: string
+		/**
+		 * T​r​a​n​s​a​c​t​i​o​n​ ​I​D
+		 */
+		transactionId: string
+		/**
+		 * H​a​s​h
+		 */
+		hash: string
+		/**
+		 * B​l​i​n​k​ ​i​n​t​e​r​n​a​l​ ​I​D
+		 */
+		blinkInternalId: string
+		/**
+		 * R​e​c​e​i​v​e​d​ ​t​o
+		 */
+		receivedTo: string
+		/**
+		 * S​e​n​t​ ​f​r​o​m
+		 */
+		sentFrom: string
+		/**
+		 * A​d​d​ ​n​o​t​e​ ​t​o​ ​s​e​l​f
+		 */
+		addNoteToSelf: string
+		/**
+		 * Y​o​u​r​ ​n​o​t​e​ ​s​t​a​y​s​ ​o​n​ ​t​h​i​s​ ​p​h​o​n​e
+		 */
+		labelNoticeTitle: string
+		/**
+		 * I​f​ ​y​o​u​ ​r​e​i​n​s​t​a​l​l​ ​t​h​e​ ​a​p​p​,​ ​t​h​e​y​ ​w​i​l​l​ ​a​l​l​ ​b​e​ ​l​o​s​t​.
+		 */
+		labelNoticeBody: string
+		/**
+		 * O​p​e​n​ ​i​n​ ​e​x​p​l​o​r​e​r
+		 */
+		openInExplorer: string
+		/**
+		 * O​p​e​n​ ​i​n​ ​d​e​c​o​d​e​r
+		 */
+		openInDecoder: string
+		/**
+		 * S​p​a​r​k​ ​t​r​a​n​s​f​e​r​ ​I​D
+		 */
+		sparkTransferId: string
+		/**
+		 * S​e​n​d​e​r
+		 */
+		sender: string
+		/**
+		 * R​e​c​i​p​i​e​n​t
+		 */
+		recipient: string
+		/**
+		 * M​e​s​s​a​g​e
+		 */
+		message: string
+		/**
+		 * A​d​d​r​e​s​s
+		 */
+		address: string
 	}
 	FeeRatesScreen: {
 		/**
@@ -14922,6 +14986,10 @@ export type TranslationFunctions = {
 		 * Add note
 		 */
 		addNote: () => LocalizedString
+		/**
+		 * Clear note
+		 */
+		clearNote: () => LocalizedString
 	}
 	AuthenticationScreen: {
 		/**
@@ -23825,10 +23893,6 @@ export type TranslationFunctions = {
 	}
 	TransactionDetailScreen: {
 		/**
-		 * Paid to/from
-		 */
-		paid: () => LocalizedString
-		/**
 		 * You received
 		 */
 		received: () => LocalizedString
@@ -23840,14 +23904,6 @@ export type TranslationFunctions = {
 		 * Sending
 		 */
 		sending: () => LocalizedString
-		/**
-		 * Receiving Balance
-		 */
-		receivingAccount: () => LocalizedString
-		/**
-		 * Sending Balance
-		 */
-		sendingAccount: () => LocalizedString
 		/**
 		 * Your transaction is queued. It should appear in the mempool {countdown}.
 		 */
@@ -23872,6 +23928,78 @@ export type TranslationFunctions = {
 		 * Switched to {identifier} to show this payment
 		 */
 		switchedForPayment: (arg: { identifier: string }) => LocalizedString
+		/**
+		 * Deposit fee
+		 */
+		depositFee: () => LocalizedString
+		/**
+		 * Send fee
+		 */
+		sendFee: () => LocalizedString
+		/**
+		 * Time
+		 */
+		time: () => LocalizedString
+		/**
+		 * Transaction ID
+		 */
+		transactionId: () => LocalizedString
+		/**
+		 * Hash
+		 */
+		hash: () => LocalizedString
+		/**
+		 * Blink internal ID
+		 */
+		blinkInternalId: () => LocalizedString
+		/**
+		 * Received to
+		 */
+		receivedTo: () => LocalizedString
+		/**
+		 * Sent from
+		 */
+		sentFrom: () => LocalizedString
+		/**
+		 * Add note to self
+		 */
+		addNoteToSelf: () => LocalizedString
+		/**
+		 * Your note stays on this phone
+		 */
+		labelNoticeTitle: () => LocalizedString
+		/**
+		 * If you reinstall the app, they will all be lost.
+		 */
+		labelNoticeBody: () => LocalizedString
+		/**
+		 * Open in explorer
+		 */
+		openInExplorer: () => LocalizedString
+		/**
+		 * Open in decoder
+		 */
+		openInDecoder: () => LocalizedString
+		/**
+		 * Spark transfer ID
+		 */
+		sparkTransferId: () => LocalizedString
+		/**
+		 * Sender
+		 */
+		sender: () => LocalizedString
+		/**
+		 * Recipient
+		 */
+		recipient: () => LocalizedString
+		/**
+		 * Message
+		 */
+		message: () => LocalizedString
+		/**
+		 * Address
+		 */
+		address: () => LocalizedString
 	}
 	FeeRatesScreen: {
 		/**

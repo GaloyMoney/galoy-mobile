@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin-konto for maksimalister"
   },
   "NoteInput": {
-    "addNote": "Tilføj note"
+    "addNote": "Tilføj note",
+    "clearNote": "Ryd note"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Autentificer for at fortsætte",
@@ -2761,18 +2762,33 @@
     "update": "Din app er forældet. En opdatering er nødvendig, før appen kan bruges.\n\nDette kan gøres fra PlayStore for Android og Testflight for iOS"
   },
   "TransactionDetailScreen": {
-    "paid": "Betalt til/fra",
     "received": "Du modtog",
     "sent": "Du sendte",
     "sending": "Sending",
-    "receivingAccount": "Modtagelseskonto",
-    "sendingAccount": "Afsendelseskonto",
     "txNotBroadcast": "Din transaktion er i kø. Den bør vises i mempoolen om {countdown: string}.",
     "momentarily": "Et øjeblik",
     "findingAccount": "Finder kontoen for denne betaling...",
     "txNotFoundInAccounts": "Denne betaling blev ikke fundet på nogen konto på denne enhed. Den tilhører muligvis en konto, der er logget ud.",
     "txLoadFailed": "Kunne ikke indlæse denne betaling. Tjek din forbindelse, og prøv igen.",
-    "switchedForPayment": "Skiftede til {identifier: string} for at vise denne betaling"
+    "switchedForPayment": "Skiftede til {identifier: string} for at vise denne betaling",
+    "depositFee": "Indbetalingsgebyr",
+    "sendFee": "Afsendelsesgebyr",
+    "time": "Tidspunkt",
+    "transactionId": "Transaktions-ID",
+    "hash": "Hash",
+    "blinkInternalId": "Blink internt ID",
+    "receivedTo": "Modtaget på",
+    "sentFrom": "Sendt fra",
+    "addNoteToSelf": "Tilføj personlig note",
+    "labelNoticeTitle": "Din note bliver på denne telefon",
+    "labelNoticeBody": "Hvis du geninstallerer appen, går de alle tabt.",
+    "openInExplorer": "Åbn i explorer",
+    "openInDecoder": "Åbn i dekoder",
+    "sparkTransferId": "Spark-overførsels-ID",
+    "sender": "Afsender",
+    "recipient": "Modtager",
+    "message": "Besked",
+    "address": "Adresse"
   },
   "FeeRatesScreen": {
     "title": "Gebyrsatser",
@@ -4278,12 +4294,12 @@
     "title": "Dette er en ikke-depotkonto",
     "body": "Læs vores blogindlæg for at lære mere",
     "cta": "Læs"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Opdater din sikkerhedskopi i skyen",
     "body": "Dit nødbundt i {provider} er forældet. Sikkerhedskopiér din tegnebog igen for at opdatere det.",
     "cta": "Sikkerhedskopiér igen"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Intet nødbundt endnu. Det oprettes efter din første transaktion.",
     "exportFailed": "Kunne ikke downloade nødbundtet."

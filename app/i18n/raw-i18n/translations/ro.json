@@ -72,7 +72,8 @@
     "bitcoinTag": "Cont Bitcoin pentru maximaliști"
   },
   "NoteInput": {
-    "addNote": "Adaugă notă"
+    "addNote": "Adaugă notă",
+    "clearNote": "Șterge nota"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Autentificați-vă pentru a continua",
@@ -2761,18 +2762,33 @@
     "update": "Aplicația este învechită. Este necesară o actualizare înainte ca aplicația să poată fi utilizată.\n\nAcest lucru se poate face din PlayStore pentru Android și Testflight pentru iOS"
   },
   "TransactionDetailScreen": {
-    "paid": "Plătit către/de la",
     "received": "Ați primit",
     "sent": "Ați trimis",
     "sending": "Trimitere",
-    "receivingAccount": "Cont de primire",
-    "sendingAccount": "Cont de trimitere",
     "txNotBroadcast": "Tranzacția dvs. este în așteptare. Ar trebui să apară în mempool {countdown: string}.",
     "momentarily": "momentan",
     "findingAccount": "Se caută contul pentru această plată...",
     "txNotFoundInAccounts": "Această plată nu a fost găsită în niciun cont de pe acest dispozitiv. Poate aparține unui cont deconectat.",
     "txLoadFailed": "Nu s-a putut încărca această plată. Verificați conexiunea și încercați din nou.",
-    "switchedForPayment": "S-a comutat la {identifier: string} pentru a afișa această plată"
+    "switchedForPayment": "S-a comutat la {identifier: string} pentru a afișa această plată",
+    "depositFee": "Taxă de depunere",
+    "sendFee": "Taxă de trimitere",
+    "time": "Ora",
+    "transactionId": "ID tranzacție",
+    "hash": "Hash",
+    "blinkInternalId": "ID intern Blink",
+    "receivedTo": "Primit în",
+    "sentFrom": "Trimis din",
+    "addNoteToSelf": "Adăugați o notă personală",
+    "labelNoticeTitle": "Nota dvs. rămâne pe acest telefon",
+    "labelNoticeBody": "Dacă reinstalați aplicația, se vor pierde toate.",
+    "openInExplorer": "Deschide în explorer",
+    "openInDecoder": "Deschide în decodor",
+    "sparkTransferId": "ID transfer Spark",
+    "sender": "Expeditor",
+    "recipient": "Destinatar",
+    "message": "Mesaj",
+    "address": "Adresă"
   },
   "FeeRatesScreen": {
     "title": "Ratele taxelor",
@@ -4278,12 +4294,12 @@
     "title": "Acesta este un cont non-custodial",
     "body": "Pentru a afla mai multe, citește articolul nostru de blog",
     "cta": "Citește"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Actualizează copia de siguranță din cloud",
     "body": "Pachetul tău de urgență din {provider} nu este actualizat. Fă din nou o copie de siguranță a portofelului pentru a-l actualiza.",
     "cta": "Fă din nou copia"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Încă nu există un pachet de urgență. Este creat după prima ta tranzacție.",
     "exportFailed": "Pachetul de urgență nu a putut fi descărcat."

@@ -72,7 +72,8 @@
     "bitcoinTag": "Bitcoin-rekening vir maksimaliste"
   },
   "NoteInput": {
-    "addNote": "Voeg nota by"
+    "addNote": "Voeg nota by",
+    "clearNote": "Vee nota uit"
   },
   "AuthenticationScreen": {
     "authenticationDescription": "Bevestig om voort te gaan",
@@ -2761,18 +2762,33 @@
     "update": "Jou toepassing is lanklaas opgedateer. Dateer asseblief die toepassing op voordat jy dit kan gebruik.\n\nDit kan gedoen word by die Android of google Playstore of Apple App store vir IOS."
   },
   "TransactionDetailScreen": {
-    "paid": "Betaal aan/van",
     "received": "Jy het ontvang",
     "sent": "Jy het gestuur",
     "sending": "Besig om te stuur",
-    "receivingAccount": "Rekening waarin onvang word",
-    "sendingAccount": "Rekening waaruit gestuur word",
     "txNotBroadcast": "Jou transaksie is hangend en sal na die BItcoin-netwerk uitgesaai word binne oomblikke.",
     "momentarily": "oombliklik",
     "findingAccount": "Soek tans die rekening vir hierdie betaling...",
     "txNotFoundInAccounts": "Hierdie betaling kon in geen rekening op hierdie toestel gevind word nie. Dit behoort dalk aan 'n rekening wat uitgeteken is.",
     "txLoadFailed": "Kon nie hierdie betaling laai nie. Kontroleer jou verbinding en probeer weer.",
-    "switchedForPayment": "Oorgeskakel na {identifier: string} om hierdie betaling te wys"
+    "switchedForPayment": "Oorgeskakel na {identifier: string} om hierdie betaling te wys",
+    "depositFee": "Depositofooi",
+    "sendFee": "Stuurfooi",
+    "time": "Tyd",
+    "transactionId": "Transaksie-ID",
+    "hash": "Hash",
+    "blinkInternalId": "Blink interne ID",
+    "receivedTo": "Ontvang in",
+    "sentFrom": "Gestuur vanaf",
+    "addNoteToSelf": "Voeg persoonlike nota by",
+    "labelNoticeTitle": "Jou nota bly op hierdie foon",
+    "labelNoticeBody": "As jy die app herinstalleer, gaan hulle almal verlore.",
+    "openInExplorer": "Maak oop in verkenner",
+    "openInDecoder": "Maak oop in dekodeerder",
+    "sparkTransferId": "Spark-oordrag-ID",
+    "sender": "Sender",
+    "recipient": "Ontvanger",
+    "message": "Boodskap",
+    "address": "Adres"
   },
   "FeeRatesScreen": {
     "title": "Fooitariewe",
@@ -4278,12 +4294,12 @@
     "title": "Hierdie is 'n nie-bewaarrekening",
     "body": "Lees ons blogpos om meer te wete te kom",
     "cta": "Lees"
-    },
+  },
   "StaleCloudBundleBulletin": {
     "title": "Werk jou wolk-rugsteun by",
     "body": "Jou noodbundel in {provider} is verouderd. Rugsteun jou beursie weer om dit by te werk.",
     "cta": "Rugsteun weer"
-    },
+  },
   "RecoveryBundleScreen": {
     "noBundleToExport": "Nog geen noodbundel nie. Dit word ná jou eerste transaksie geskep.",
     "exportFailed": "Kon nie die noodbundel aflaai nie."

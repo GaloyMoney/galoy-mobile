@@ -72,7 +72,8 @@
         "bitcoinTag": "マキシマリスト向けBitcoinアカウント"
     },
     "NoteInput": {
-        "addNote": "メモを追加"
+        "addNote": "メモを追加",
+        "clearNote": "メモを消去"
     },
     "AuthenticationScreen": {
         "authenticationDescription": "認証して続ける",
@@ -2761,18 +2762,33 @@
         "update": "旧バージョンのアプリです。 アプリを使用するには更新してください。\n\nAndroidの場合はPlayStoreから、iOSの場合はTestflightから実行できます。"
     },
     "TransactionDetailScreen": {
-        "paid": "送金先/送金元",
         "received": "受金完了",
         "sent": "送金完了",
         "sending": "送信中",
-        "receivingAccount": "受金ウォレット",
-        "sendingAccount": "送金ウォレット",
         "txNotBroadcast": "あなたのトランザクションは現在保留中ですが、すぐにビットコインネットワークに反映されます。",
         "momentarily": "まもなく",
         "findingAccount": "この支払いのアカウントを探しています...",
         "txNotFoundInAccounts": "この支払いはこのデバイスのどのアカウントにも見つかりませんでした。ログアウトしたアカウントのものである可能性があります。",
         "txLoadFailed": "この支払いを読み込めませんでした。接続を確認して、もう一度お試しください。",
-        "switchedForPayment": "この支払いを表示するため {identifier: string} に切り替えました"
+        "switchedForPayment": "この支払いを表示するため {identifier: string} に切り替えました",
+        "depositFee": "入金手数料",
+        "sendFee": "送金手数料",
+        "time": "時間",
+        "transactionId": "取引ID",
+        "hash": "ハッシュ",
+        "blinkInternalId": "Blink内部ID",
+        "receivedTo": "受取先",
+        "sentFrom": "送金元",
+        "addNoteToSelf": "自分用メモを追加",
+        "labelNoticeTitle": "メモはこのスマートフォンにのみ保存されます",
+        "labelNoticeBody": "アプリを再インストールすると、すべて失われます。",
+        "openInExplorer": "エクスプローラーで開く",
+        "openInDecoder": "デコーダーで開く",
+        "sparkTransferId": "SparkトランスファーID",
+        "sender": "送信者",
+        "recipient": "受取人",
+        "message": "メッセージ",
+        "address": "アドレス"
     },
     "FeeRatesScreen": {
         "title": "手数料率",

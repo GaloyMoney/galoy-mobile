@@ -17,10 +17,11 @@ import { testProps } from "@app/utils/testProps"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 import { fonts } from "@app/rne-theme/fonts"
 
-import { GaloyIcon } from "../atomic/galoy-icon"
+import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
 
 export type NoteInputProps = {
   onBlur?: (() => void) | undefined
+  onFocus?: () => void
   onChangeText?: ((text: string) => void) | undefined
   value?: string | undefined
   editable?: boolean | undefined
@@ -28,6 +29,16 @@ export type NoteInputProps = {
   big?: boolean
   iconSize?: number
   fontSize?: number
+  /** Replaces "Add note" as both the placeholder and the field's accessibility label. */
+  placeholder?: string
+  /** Defaults to textOnBackground. */
+  placeholderTextColor?: string
+  maxLength?: number
+  icon?: IconNamesType
+  /** While the field holds text, a close icon replaces the icon and empties the field. */
+  clearable?: boolean
+  /** Draws an error border, with no message, once the text reaches maxLength. */
+  limitBorder?: boolean
 }
 
 export const NoteInput: React.FC<NoteInputProps> = ({
@@ -35,13 +46,22 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   value,
   editable,
   onBlur,
+  onFocus,
   style,
   big = true,
   iconSize = 18,
   fontSize = 16,
+  placeholder,
+  placeholderTextColor,
+  maxLength = 500,
+  icon = "pencil",
+  clearable = false,
+  limitBorder = false,
 }) => {
   const { LL } = useI18nContext()
+  const label = placeholder ?? LL.NoteInput.addNote()
   const [isFocused, setIsFocused] = useState(false)
+  const atLimit = limitBorder && (value?.length ?? 0) >= maxLength
   const styles = useStyles({ editable: Boolean(editable), big, isFocused })
   const {
     theme: { colors },
@@ -66,7 +86,12 @@ export const NoteInput: React.FC<NoteInputProps> = ({
     // The whole field focuses the input, since the input itself is only one line tall. Not
     // an element of its own for a screen reader, which reaches the input directly.
     <Pressable
-      style={[styles.fieldBackground, style]}
+      style={[
+        styles.fieldBackground,
+        limitBorder && styles.limitBorder,
+        atLimit && styles.limitBorderError,
+        style,
+      ]}
       onPress={focusTextInput}
       accessible={false}
     >
@@ -74,12 +99,15 @@ export const NoteInput: React.FC<NoteInputProps> = ({
         <TextInput
           maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           {...testProps("add-note")}
-          accessibilityLabel={LL.NoteInput.addNote()}
+          accessibilityLabel={label}
           style={[styles.noteInput, { fontSize }]}
-          placeholder={LL.NoteInput.addNote()}
-          placeholderTextColor={colors.textOnBackground}
+          placeholder={label}
+          placeholderTextColor={placeholderTextColor ?? colors.textOnBackground}
           onChangeText={onChangeText}
-          onFocus={() => setIsFocused(true)}
+          onFocus={() => {
+            setIsFocused(true)
+            onFocus?.()
+          }}
           onBlur={() => {
             setIsFocused(false)
             onBlur?.()
@@ -87,18 +115,30 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           value={value}
           editable={editable}
           selectTextOnFocus
-          maxLength={500}
+          maxLength={maxLength}
           ref={textInputRef}
         />
-        {/* The same target as the field, so a screen reader skips it. */}
-        <TouchableOpacity
-          style={styles.noteIconContainer}
-          onPress={focusTextInput}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <GaloyIcon name={"pencil"} size={iconSize} color={colors.accent} />
-        </TouchableOpacity>
+        {clearable && value ? (
+          <TouchableOpacity
+            {...testProps("clear-note")}
+            style={styles.noteIconContainer}
+            onPress={() => onChangeText?.("")}
+            accessibilityRole="button"
+            accessibilityLabel={LL.NoteInput.clearNote()}
+          >
+            <GaloyIcon name="close" size={iconSize} color={colors.accent} weight="bold" />
+          </TouchableOpacity>
+        ) : (
+          /* The same target as the field, so a screen reader skips it. */
+          <TouchableOpacity
+            style={styles.noteIconContainer}
+            onPress={focusTextInput}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <GaloyIcon name={icon} size={iconSize} color={colors.accent} />
+          </TouchableOpacity>
+        )}
       </View>
     </Pressable>
   )
@@ -120,6 +160,14 @@ const useStyles = makeStyles(
       alignItems: "center",
       minHeight: big ? 60 : 50,
       opacity: editable ? 1 : 0.5,
+    },
+    /** Always 1 wide, so turning red never moves the text. */
+    limitBorder: {
+      borderWidth: 1,
+      borderColor: "transparent",
+    },
+    limitBorderError: {
+      borderColor: colors.error,
     },
     fieldContainer: {
       marginBottom: 12,
