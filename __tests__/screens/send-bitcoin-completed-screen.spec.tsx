@@ -257,15 +257,49 @@ describe("SendBitcoinCompletedScreen actions", () => {
     expect(screen.queryByText(LL.common.close())).toBeNull()
   })
 
-  it("bolds the row values and leaves the labels regular", () => {
+  it("bolds the amount and the row values and leaves the labels and SAT line regular", () => {
     renderReceipt()
 
     const fontOf = (text: string) =>
       StyleSheet.flatten(screen.getByText(text).props.style).fontFamily
 
     expect(fontOf("$0.03")).toBe(fonts.bold)
-    expect(fontOf("(25 SAT)")).toBe(fonts.bold)
-    expect(fontOf(LL.SendBitcoinScreen.amount())).toBe(fonts.regular)
+    expect(fontOf("25 SAT")).toBe(fonts.regular)
+    expect(fontOf("$0.00 (0 SAT)")).toBe(fonts.bold)
+    expect(fontOf(LL.SendBitcoinScreen.feeLabel())).toBe(fonts.regular)
+  })
+
+  it("leads the card with the amount instead of an Amount row", () => {
+    renderReceipt()
+
+    const header = within(screen.getByTestId("Receipt Amount"))
+    expect(header.getByText("$0.03")).toBeTruthy()
+    expect(header.getByText("25 SAT")).toBeTruthy()
+    expect(screen.queryByText(LL.SendBitcoinScreen.amount())).toBeNull()
+  })
+
+  it("shows the fee and its sats on one line", () => {
+    renderReceipt()
+
+    expect(screen.getByText("$0.00 (0 SAT)")).toBeTruthy()
+    expect(screen.queryByText("(0 SAT)")).toBeNull()
+  })
+
+  it("lists Sender, Recipient, Fee, Time and Type in that order", () => {
+    renderReceipt()
+
+    const labels = [
+      LL.SendBitcoinScreen.sender(),
+      LL.SendBitcoinScreen.recipient(),
+      LL.SendBitcoinScreen.feeLabel(),
+      LL.SendBitcoinScreen.time(),
+      LL.SendBitcoinScreen.type(),
+    ]
+    const shown = screen
+      .getAllByText(new RegExp(`^(${labels.join("|")})$`))
+      .map((node) => node.props.children)
+
+    expect(shown).toEqual(labels)
   })
 })
 
@@ -409,7 +443,11 @@ describe("SendBitcoinCompletedScreen", () => {
 
     expect(screen.getByText(lud09MessageRoute.params.successAction.message)).toBeTruthy()
     expect(screen.getByText(lud09MessageRoute.params.currencyAmount)).toBeTruthy()
-    expect(screen.getByText(lud09MessageRoute.params.currencyFeeAmount)).toBeTruthy()
+    expect(
+      screen.getByText(
+        `${lud09MessageRoute.params.currencyFeeAmount} (${lud09MessageRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy()
     expect(screen.getByText(lud09MessageRoute.params.paymentType)).toBeTruthy()
     expect(screen.getByText(lud09MessageRoute.params.destination)).toBeTruthy()
     expect(screen.getByText(LL.common.share())).toBeTruthy()
@@ -459,7 +497,11 @@ describe("SendBitcoinCompletedScreen", () => {
 
     expect(screen.getByText(lud09URLRoute.params.successAction.url)).toBeTruthy()
     expect(screen.getByText(lud09URLRoute.params.currencyAmount)).toBeTruthy()
-    expect(screen.getByText(lud09URLRoute.params.currencyFeeAmount)).toBeTruthy()
+    expect(
+      screen.getByText(
+        `${lud09URLRoute.params.currencyFeeAmount} (${lud09URLRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy()
     expect(screen.getByText(lud09URLRoute.params.paymentType)).toBeTruthy()
     expect(screen.getByText(lud09URLRoute.params.destination)).toBeTruthy()
     expect(screen.getByText(LL.common.share())).toBeTruthy()
@@ -514,7 +556,11 @@ describe("SendBitcoinCompletedScreen", () => {
     ).toBeTruthy()
     expect(screen.getByText(lud09URLWithDescRoute.params.successAction.url)).toBeTruthy()
     expect(screen.getByText(lud09URLWithDescRoute.params.currencyAmount)).toBeTruthy()
-    expect(screen.getByText(lud09URLWithDescRoute.params.currencyFeeAmount)).toBeTruthy()
+    expect(
+      screen.getByText(
+        `${lud09URLWithDescRoute.params.currencyFeeAmount} (${lud09URLWithDescRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy()
     expect(screen.getByText(lud09URLWithDescRoute.params.paymentType)).toBeTruthy()
     expect(screen.getByText(lud09URLWithDescRoute.params.destination)).toBeTruthy()
     expect(screen.getByText(LL.common.share())).toBeTruthy()
@@ -562,7 +608,11 @@ describe("SendBitcoinCompletedScreen", () => {
       ),
     ).toBeTruthy()
     expect(screen.getByText(lud10AESRoute.params.currencyAmount)).toBeTruthy()
-    expect(screen.getByText(lud10AESRoute.params.currencyFeeAmount)).toBeTruthy()
+    expect(
+      screen.getByText(
+        `${lud10AESRoute.params.currencyFeeAmount} (${lud10AESRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy()
     expect(screen.getByText(lud10AESRoute.params.paymentType)).toBeTruthy()
     expect(screen.getByText(lud10AESRoute.params.destination)).toBeTruthy()
     expect(screen.getByText(LL.common.share())).toBeTruthy()
