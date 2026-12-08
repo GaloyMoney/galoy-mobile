@@ -9,6 +9,7 @@ import { Screen } from "@app/components/screen"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
 import { fonts } from "@app/rne-theme/fonts"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import { useSelfCustodialWallet } from "../providers/wallet"
 
@@ -43,21 +44,24 @@ export const PaymentOfflineNotice: React.FC = () => {
   return (
     <Screen>
       <View style={styles.container} {...testProps("payment-offline-notice")}>
-        <View style={styles.iconWrapper}>
-          <GaloyIcon name="warning" size={48} color={colors.warning} />
+        <View style={styles.content}>
+          <View style={styles.iconWrapper}>
+            <GaloyIcon name="warning" size={48} color={colors.warning} />
+          </View>
+          <Text type="h2" style={styles.title}>
+            {LL.SelfCustodialOffline.title()}
+          </Text>
+          <Text type="p1" style={styles.description}>
+            {LL.SelfCustodialOffline.description()}
+          </Text>
         </View>
-        <Text type="h2" style={styles.title}>
-          {LL.SelfCustodialOffline.title()}
-        </Text>
-        <Text type="p1" style={styles.description}>
-          {LL.SelfCustodialOffline.description()}
-        </Text>
-        <GaloyPrimaryButton
-          title={LL.SelfCustodialOffline.retry()}
-          onPress={handleRetry}
-          containerStyle={styles.retryButton}
-          {...testProps("payment-offline-retry")}
-        />
+        <View style={styles.buttonsContainer}>
+          <GaloyPrimaryButton
+            title={LL.SelfCustodialOffline.retry()}
+            onPress={handleRetry}
+            {...testProps("payment-offline-retry")}
+          />
+        </View>
       </View>
     </Screen>
   )
@@ -65,6 +69,9 @@ export const PaymentOfflineNotice: React.FC = () => {
 
 const useStyles = makeStyles(() => ({
   container: {
+    flex: 1,
+  },
+  content: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -81,8 +88,9 @@ const useStyles = makeStyles(() => ({
   description: {
     textAlign: "center",
   },
-  retryButton: {
-    marginTop: 16,
-    width: "100%",
+  buttonsContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: ctaBottomGap,
   },
 }))

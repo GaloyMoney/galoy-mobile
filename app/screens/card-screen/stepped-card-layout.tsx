@@ -7,6 +7,7 @@ import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { StepsProgressBar } from "@app/components/steps-progress-bar"
 import { fonts } from "@app/rne-theme/fonts"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 type SteppedCardLayoutProps = {
   steps: string[]
@@ -121,7 +122,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonContainer: {
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
     paddingTop: 10,
   },
 }))

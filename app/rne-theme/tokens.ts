@@ -21,3 +21,7 @@ export const radius = {
 // Space between a title and the card, field, group or button it labels. The title
 // itself is `colors.textSecondary` (blink-wip#2107).
 export const groupTitleGap = spacing.sm
+
+// Space between the last button of a screen's or sheet's bottom actions and the bottom
+// safe area. The actions are pinned to the bottom, never left floating under the content.
+export const ctaBottomGap = spacing.xxl

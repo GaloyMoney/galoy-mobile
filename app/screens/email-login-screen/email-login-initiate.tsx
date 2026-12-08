@@ -10,6 +10,7 @@ import { useAppConfig } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { testProps } from "@app/utils/testProps"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Input, Text, makeStyles } from "@rn-vui/themed"
@@ -18,13 +19,14 @@ import { Screen } from "../../components/screen"
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: ctaBottomGap,
     flexGrow: 1,
   },
   buttonsContainer: {
     flex: 1,
     justifyContent: "flex-end",
-    marginBottom: 10,
   },
   inputContainer: {
     marginBottom: 20,

@@ -29,6 +29,7 @@ import {
   clearPendingRestore,
   readPendingRestore,
 } from "@app/screens/self-custodial/onboarding/restore/pending-restore"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import { Screen } from "../../components/screen"
 import { PhoneLoginInitiateType } from "../phone-auth-screen"
@@ -207,13 +208,14 @@ export const AcceptTermsAndConditionsScreen: React.FC = () => {
 
 const useStyles = makeStyles(() => ({
   screenStyle: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: ctaBottomGap,
     flexGrow: 1,
   },
   buttonsContainer: {
     flex: 1,
     justifyContent: "flex-end",
-    marginBottom: 14,
   },
   textContainer: {
     marginBottom: 20,

@@ -5,6 +5,7 @@ import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { recordAppError } from "@app/utils/error-reporting"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, useTheme } from "@rn-vui/themed"
@@ -202,11 +203,11 @@ const useStyles = makeStyles(() => ({
     alignItems: "center",
     flex: 1,
     justifyContent: "flex-end",
-    marginBottom: 36,
+    marginBottom: ctaBottomGap,
     width: "100%",
   },
   buttonContainer: {
-    marginVertical: 12,
+    marginTop: 12,
   },
   logoWrapper: {
     flex: 1,

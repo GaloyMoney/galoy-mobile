@@ -26,7 +26,7 @@ import { BottomSheet } from "@app/components/bottom-sheet"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { fonts } from "@app/rne-theme/fonts"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { ctaBottomGap, groupTitleGap } from "@app/rne-theme/tokens"
 
 // Phosphor draws its X at about 70% of the box, so 24 is what puts the glyph at
 // the 17.5 the design draws in its 20 frame.
@@ -502,7 +502,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     // The app's standing gap between a call to action and the foot of what it
     // sits on, plus the home indicator. The panel covers the tab bar while it
     // is open, so there is nothing below it left to clear this.
-    paddingBottom: 20 + bottomInset,
+    paddingBottom: ctaBottomGap + bottomInset,
     rowGap: 10,
   },
   // Above the button rather than by the fields: what failed is the send, and

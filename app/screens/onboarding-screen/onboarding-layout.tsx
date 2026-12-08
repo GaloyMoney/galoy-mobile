@@ -7,6 +7,7 @@ import { Screen } from "@app/components/screen"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
 import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 export type OnboardingLayoutProps = {
   title?: string
@@ -112,11 +113,12 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   content: {
     flex: 1,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: ctaBottomGap,
   },
   secondaryButtonContainer: {
     marginTop: 15,
-    marginBottom: -15,
   },
   title: {
     paddingHorizontal: 5,
@@ -148,7 +150,6 @@ const useStyles = makeStyles(({ colors }) => ({
   bottom: {
     flex: 1,
     justifyContent: "flex-end",
-    paddingBottom: 10,
   },
   iconWrapper: {
     position: "absolute",

@@ -6,6 +6,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text } from "@rn-vui/themed"
 
 import { radius } from "@app/rne-theme/radius"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 import { AmountInput } from "@app/components/amount-input"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { Screen } from "@app/components/screen"
@@ -178,7 +179,8 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
             </Text>
           )}
         </View>
-
+      </View>
+      <View style={styles.buttonsContainer}>
         <GaloyPrimaryButton
           title={LL.RedeemBitcoinScreen.redeemBitcoin()}
           disabled={!validAmount}
@@ -238,8 +240,15 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.default,
     marginTop: 40,
   },
+  buttonsContainer: {
+    flex: 1,
+    justifyContent: "flex-end",
+    paddingTop: 10,
+  },
   contentContainer: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: ctaBottomGap,
     flexGrow: 1,
   },
 }))

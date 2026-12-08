@@ -35,6 +35,7 @@ import { openExternalUrl } from "@app/utils/external"
 import { toastShow } from "@app/utils/toast"
 import { fonts } from "@app/rne-theme/fonts"
 import { Skeleton, Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 const REFRESH_INTERVAL_MS = 60_000
 
@@ -511,7 +512,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: bottomInset + 24,
+    paddingBottom: bottomInset + ctaBottomGap,
     rowGap: 16,
     // So a place with little to say still puts Close at the foot of the sheet
     // rather than leaving it stranded halfway up under a short list.

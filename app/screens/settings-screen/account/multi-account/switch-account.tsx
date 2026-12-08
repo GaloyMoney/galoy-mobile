@@ -17,6 +17,7 @@ import { ProfileScreen } from "./profile"
 import { fetchProfiles } from "./utils"
 import { ScrollView, View } from "react-native"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 export const SwitchAccount: React.FC = () => {
   const styles = useStyles()
@@ -104,7 +105,7 @@ export const useStyles = makeStyles(() => ({
   },
   buttonsContainer: {
     justifyContent: "flex-end",
-    marginBottom: 14,
+    marginBottom: ctaBottomGap,
     marginHorizontal: 20,
   },
 }))
