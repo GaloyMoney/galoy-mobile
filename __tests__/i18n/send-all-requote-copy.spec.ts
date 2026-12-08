@@ -84,6 +84,10 @@ const REQUOTE_COPY: Record<Locales, RequoteCopy> = {
     balanceUpdated: "手数料の再計算により金額が変わりました。",
     feeUpdated: "手数料が変動したため、金額を更新しました。",
   },
+  ko: {
+    balanceUpdated: "수수료가 다시 계산되어 금액이 변경되었습니다.",
+    feeUpdated: "수수료가 변경되어 금액이 업데이트되었습니다.",
+  },
   lg: {
     balanceUpdated: "Omuwendo gukyuse oluvannyuma lw'ebisale okubalibwa obuggya.",
     feeUpdated: "Ebisale bikyuse, n'olwekyo omuwendo gukyusiddwa.",

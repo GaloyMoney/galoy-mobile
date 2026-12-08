@@ -156,6 +156,13 @@ const COPY: readonly UnknownRegionCopy[] = [
       "ドル残高がご利用いただけるかどうかを確認できませんでした。ホーム画面を下に引いて、もう一度お試しください。",
   },
   {
+    locale: "ko",
+    walletLabel: "사용 가능 여부를 확인하지 못했습니다. 아래로 당겨 다시 시도하세요",
+    modalTitle: "달러 잔액 사용 가능 여부를 확인하지 못했습니다",
+    modalBody:
+      "달러 잔액을 사용할 수 있는지 확인하지 못했습니다. 홈 화면에서 아래로 당겨 다시 시도하세요.",
+  },
+  {
     locale: "lg",
     walletLabel: "tetusobodde kukebera oba kiriwo, sika wansi okuddamu okugezaako",
     modalTitle: "Tetusobodde kukebera oba bbalansi ya doola eriwo",

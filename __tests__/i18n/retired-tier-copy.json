@@ -64,6 +64,10 @@
       "translatedFrom": ["Priority", "Standard", "Economy"],
       "retired": ["高速", "中速", "低速"]
     },
+    "ko": {
+      "translatedFrom": ["Priority", "Standard", "Economy"],
+      "retired": ["빠름", "보통", "느림"]
+    },
     "lg": {
       "translatedFrom": ["Priority", "Standard", "Economy"],
       "retired": ["Mangu", "Wakati", "Mpola"]
