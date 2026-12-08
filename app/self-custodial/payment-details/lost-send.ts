@@ -715,11 +715,13 @@ export const findLostConversion = ({
 
 /**
  * The failures the SDK raises before it sends anything: the amount, the request or the
- * funds were refused on the way in. Shown at once, since the looks that follow a throw
- * are for a payment that may have been dispatched, and none was.
+ * funds were refused on the way in, or the operator refused a repeat of the invoice.
+ * Shown at once, since the looks that follow a throw are for a payment that may have
+ * been dispatched, and none was.
  */
 export const CODES_RAISED_BEFORE_DISPATCH: ReadonlySet<SelfCustodialErrorCode> = new Set([
   SelfCustodialErrorCode.InsufficientFunds,
   SelfCustodialErrorCode.BelowMinimum,
   SelfCustodialErrorCode.InvalidInput,
+  SelfCustodialErrorCode.AlreadyAttempted,
 ])

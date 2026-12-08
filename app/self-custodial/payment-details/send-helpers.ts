@@ -1243,6 +1243,17 @@ const sendAfterEarlierAttempts = async <
     reportFailed(attempt, telemetry, err)
   }
 
+  /** Refused as a repeat of its invoice, this attempt moved nothing: it is taken back,
+   *  and the attempts before it stay. Remembered, it would share its payment hash with
+   *  the earlier send, which the next attempt's look would report as its own success.
+   *  What the sender is told comes from the earlier send. */
+  const isRepeatRefused =
+    classifySdkError(err) === SelfCustodialErrorCode.AlreadyAttempted
+  if (isRepeatRefused) {
+    writtenAhead.end()
+    return repeatedSendOutcome(sdk, identity?.paymentHash, failure(err))
+  }
+
   if (!identity) {
     if (isRaisedBeforeDispatch) return failure(err)
     attempts.update((current) => ({ ...current, unresolvedSend: unresolvedAttempt }))
@@ -1286,11 +1297,5 @@ const sendAfterEarlierAttempts = async <
     }
   }
   attempts.update(withThisAttempt)
-  const failed = failure(err)
-  /** Refused as a repeat of its invoice, this attempt is remembered as any other that
-   *  threw is; only what the sender is told comes from the earlier send. */
-  const isRepeatRefused =
-    classifySdkError(err) === SelfCustodialErrorCode.AlreadyAttempted
-  if (!isRepeatRefused) return failed
-  return repeatedSendOutcome(sdk, identity.paymentHash, failed)
+  return failure(err)
 }

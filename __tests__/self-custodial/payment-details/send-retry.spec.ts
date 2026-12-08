@@ -2516,12 +2516,49 @@ describe("a send the operator refuses as a repeat of its invoice", () => {
     expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.AlreadyAttempted)
   })
 
-  it("sends it once, and remembers the attempt as any send that threw", async () => {
+  it("sends it once, and remembers nothing of an attempt refused on the way in", async () => {
     mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(COMPLETED))
 
     await refusedSend()
 
     expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    expect(lostAttemptsTo("lnbc1...").lostSend).toBeUndefined()
+  })
+
+  it("never reports the earlier send as the next attempt's success", async () => {
+    mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(COMPLETED))
+    mockFindLostSend.mockResolvedValue(earlierSend(COMPLETED))
+    await refusedSend()
+
+    /** The invoice sent again from scratch: the same destination under a new key ref. */
+    const again = {}
+    const result = await attempt(
+      createSendMutation(btcLightning, {
+        telemetry: TELEMETRY,
+        idempotencyKeyRef: again,
+      }),
+      again,
+      NEXT_KEY,
+    )
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.AlreadyPaid)
+    expect(mockFindLostSend).not.toHaveBeenCalled()
+  })
+
+  it("keeps an earlier attempt that threw to be looked for", async () => {
+    mockPrepareSendPayment.mockResolvedValue(bolt11("hash-1"))
+    mockSendPayment.mockRejectedValueOnce(lostResponse())
+    mockFindLostSend.mockResolvedValue({ status: "not-found", failed: [] })
+    const lost = {}
+    await attempt(
+      createSendMutation(btcLightning, { telemetry: TELEMETRY, idempotencyKeyRef: lost }),
+      lost,
+    )
+    mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(PENDING))
+
+    await refusedSend()
+
     expect(lostAttemptsTo("lnbc1...").lostSend?.paymentHashes).toEqual(["hash-1"])
   })
 
