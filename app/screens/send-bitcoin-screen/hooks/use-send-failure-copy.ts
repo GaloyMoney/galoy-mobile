@@ -27,6 +27,9 @@ const CAUSE_CODES: ReadonlySet<string> = new Set([
 const OUTCOME_CODES: ReadonlySet<string> = new Set([
   SelfCustodialErrorCode.OutcomeUnknown,
   SelfCustodialErrorCode.EarlierPaymentFound,
+  SelfCustodialErrorCode.AlreadyAttempted,
+  SelfCustodialErrorCode.AlreadyPaid,
+  SelfCustodialErrorCode.EarlierPaymentPending,
 ])
 
 /**

@@ -29,6 +29,16 @@ export const SelfCustodialErrorCode = {
   /** As `ConvertedNotSent`, with stable balance on: the SDK turns the sats back into
    *  dollars, less the conversion's cost. */
   ConvertedNotSentConvertingBack: "sc_converted_not_sent_converting_back",
+  /** The Spark operator refused the send as a repeat of an invoice already paid, or still
+   *  being paid, through the SSP, by this wallet or any other (blink-wip#2126). Read from
+   *  its text; the send narrows it to one of the two below when this wallet's history
+   *  shows which. */
+  AlreadyAttempted: "sc_already_attempted",
+  /** Not from the SDK: refused as a repeat, and the history holds the completed send. */
+  AlreadyPaid: "sc_already_paid",
+  /** Not from the SDK: refused as a repeat, and the history holds the send still in
+   *  flight. */
+  EarlierPaymentPending: "sc_earlier_payment_pending",
 } as const
 
 /** Thrown before a send-all goes out when its fresh quote moved since review. */
@@ -102,7 +112,13 @@ const INNER_REFINEMENT_TAGS: ReadonlySet<SdkErrorTags> = new Set([
   SdkErrorTags.InsufficientFunds,
 ])
 
+/** The operator's refusal of a second preimage request for a payment hash whose earlier
+ *  payment completed or is in flight (`lightning_handler.go`). One that failed and was
+ *  returned does not block a retry. */
+const DUPLICATE_SEND_HINT = "preimage request already exists"
+
 const INNER_HINTS: Array<[string, SelfCustodialErrorCode]> = [
+  [DUPLICATE_SEND_HINT, SelfCustodialErrorCode.AlreadyAttempted],
   ["minimum", SelfCustodialErrorCode.BelowMinimum],
   ["insufficient", SelfCustodialErrorCode.InsufficientFunds],
   ["timeout", SelfCustodialErrorCode.NetworkError],

@@ -101,6 +101,28 @@ describe("useSendFailureCopy", () => {
     )
   })
 
+  /** blink-wip#2126: the copy custodial ALREADY_PAID uses, by what the history showed. */
+  it.each([
+    [
+      "the invoice is already paid",
+      SelfCustodialErrorCode.AlreadyPaid,
+      () => LL.SendBitcoinConfirmationScreen.invoiceAlreadyPaid(),
+    ],
+    [
+      "the earlier payment may still land",
+      SelfCustodialErrorCode.EarlierPaymentPending,
+      () => LL.SendBitcoinConfirmationScreen.paymentMayStillLand(),
+    ],
+    [
+      "the payment was already attempted",
+      SelfCustodialErrorCode.AlreadyAttempted,
+      () => LL.SendBitcoinConfirmationScreen.paymentAlreadyAttempted(),
+    ],
+  ])("says %s, for a send refused as a repeat of its invoice", (_, raw, copy) => {
+    expect(copyFor(raw)).toBe(copy())
+    expect(copyFor(raw, { mayHaveSent: true })).toBe(copy())
+  })
+
   it("says the money may still land for a send that threw, whatever its text", () => {
     expect(copyFor("socket hang up", { mayHaveSent: true })).toBe(
       LL.SendBitcoinConfirmationScreen.paymentMayStillLand(),

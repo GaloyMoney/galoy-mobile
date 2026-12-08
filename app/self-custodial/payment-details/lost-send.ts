@@ -265,6 +265,25 @@ export const findLostSend = ({
   return lookForPayment({ sdk, since, matches, kind: SENT_PAYMENTS })
 }
 
+/**
+ * A send of the invoice with this payment hash, anywhere in the wallet's history: what an
+ * earlier payment of it became, once the operator refused this one as a repeat. Looked for
+ * as `findLostSend` looks, with no window, since the invoice may have been paid long ago.
+ */
+export const findSendOfPaymentHash = ({
+  sdk,
+  paymentHash,
+}: {
+  sdk: BreezSdkInterface
+  paymentHash: string
+}): Promise<LostSendLookup> =>
+  lookForPayment({
+    sdk,
+    since: BigInt(0),
+    matches: (payment) => htlcDetailsOf(payment)?.paymentHash === paymentHash,
+    kind: SENT_PAYMENTS,
+  })
+
 type LookForPaymentParams = Pick<
   ScanHistoryParams,
   "sdk" | "since" | "matches" | "kind" | "isPastLook"
@@ -696,11 +715,13 @@ export const findLostConversion = ({
 
 /**
  * The failures the SDK raises before it sends anything: the amount, the request or the
- * funds were refused on the way in. Shown at once, since the looks that follow a throw
- * are for a payment that may have been dispatched, and none was.
+ * funds were refused on the way in, or the operator refused a repeat of the invoice.
+ * Shown at once, since the looks that follow a throw are for a payment that may have
+ * been dispatched, and none was.
  */
 export const CODES_RAISED_BEFORE_DISPATCH: ReadonlySet<SelfCustodialErrorCode> = new Set([
   SelfCustodialErrorCode.InsufficientFunds,
   SelfCustodialErrorCode.BelowMinimum,
   SelfCustodialErrorCode.InvalidInput,
+  SelfCustodialErrorCode.AlreadyAttempted,
 ])

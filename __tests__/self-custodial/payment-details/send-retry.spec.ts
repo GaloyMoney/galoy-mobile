@@ -27,6 +27,7 @@ const mockPrepareSendPayment = jest.fn()
 const mockSendPayment = jest.fn()
 const mockFindLostSend = jest.fn()
 const mockFindPaymentUnderKey = jest.fn()
+const mockFindSendOfPaymentHash = jest.fn()
 
 /** Whether a dollar send converted without paying is read from the wallet's history too,
  *  with its own spec; here it found nothing, so the history reads stay this file's own. */
@@ -38,6 +39,7 @@ jest.mock("@app/self-custodial/payment-details/lost-send", () => ({
   ...jest.requireActual("@app/self-custodial/payment-details/lost-send"),
   findLostSend: (...args: unknown[]) => mockFindLostSend(...args),
   findPaymentUnderKey: (...args: unknown[]) => mockFindPaymentUnderKey(...args),
+  findSendOfPaymentHash: (...args: unknown[]) => mockFindSendOfPaymentHash(...args),
 }))
 
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
@@ -2454,5 +2456,123 @@ describe("a fee-included send found after it threw", () => {
 
     expect(result.status).toBe(PaymentSendResult.Success)
     expect(result.extraInfo?.settled).toEqual({ amountSats: 99_000, feeSats: 1_000 })
+  })
+})
+
+/** blink-wip#2126: the Spark operator refuses a second preimage request for a payment hash
+ *  whose earlier payment completed or is in flight. */
+describe("a send the operator refuses as a repeat of its invoice", () => {
+  const PENDING = 1
+  const repeatRefused = () => ({
+    tag: "SparkError",
+    inner: [
+      'Service error: service connection error: Connection error: status: AlreadyExists, message: "preimage request already exists for paymentHash hash-1", details: [], metadata: MetadataMap { headers: {} }',
+    ],
+  })
+  const earlierSend = (status: number) => ({
+    status: "found",
+    payment: { id: "earlier", status },
+    failed: [],
+  })
+  const refusedSend = async () => {
+    mockPrepareSendPayment.mockResolvedValue(bolt11("hash-1"))
+    mockSendPayment.mockRejectedValue(repeatRefused())
+    const ref = {}
+    return attempt(
+      createSendMutation(btcLightning, { telemetry: TELEMETRY, idempotencyKeyRef: ref }),
+      ref,
+    )
+  }
+
+  it("says the invoice is already paid when the history holds the completed send", async () => {
+    mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(COMPLETED))
+
+    const result = await refusedSend()
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.AlreadyPaid)
+    expect(mockFindSendOfPaymentHash).toHaveBeenCalledWith({
+      sdk: mockSdk,
+      paymentHash: "hash-1",
+    })
+  })
+
+  it("says it may still land when the earlier send is in flight", async () => {
+    mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(PENDING))
+
+    const result = await refusedSend()
+
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.EarlierPaymentPending)
+  })
+
+  it.each([
+    ["shows no send of the invoice", { status: "not-found", failed: [] }],
+    ["cannot be read", { status: "unreadable", error: new Error("offline") }],
+  ])("says it was already attempted when the history %s", async (_, lookup) => {
+    mockFindSendOfPaymentHash.mockResolvedValue(lookup)
+
+    const result = await refusedSend()
+
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.AlreadyAttempted)
+  })
+
+  it("sends it once, and remembers nothing of an attempt refused on the way in", async () => {
+    mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(COMPLETED))
+
+    await refusedSend()
+
+    expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    expect(lostAttemptsTo("lnbc1...").lostSend).toBeUndefined()
+  })
+
+  it("never reports the earlier send as the next attempt's success", async () => {
+    mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(COMPLETED))
+    mockFindLostSend.mockResolvedValue(earlierSend(COMPLETED))
+    await refusedSend()
+
+    /** The invoice sent again from scratch: the same destination under a new key ref. */
+    const again = {}
+    const result = await attempt(
+      createSendMutation(btcLightning, {
+        telemetry: TELEMETRY,
+        idempotencyKeyRef: again,
+      }),
+      again,
+      NEXT_KEY,
+    )
+
+    expect(result.status).toBe(PaymentSendResult.Failure)
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.AlreadyPaid)
+    expect(mockFindLostSend).not.toHaveBeenCalled()
+  })
+
+  it("keeps an earlier attempt that threw to be looked for", async () => {
+    mockPrepareSendPayment.mockResolvedValue(bolt11("hash-1"))
+    mockSendPayment.mockRejectedValueOnce(lostResponse())
+    mockFindLostSend.mockResolvedValue({ status: "not-found", failed: [] })
+    const lost = {}
+    await attempt(
+      createSendMutation(btcLightning, { telemetry: TELEMETRY, idempotencyKeyRef: lost }),
+      lost,
+    )
+    mockFindSendOfPaymentHash.mockResolvedValue(earlierSend(PENDING))
+
+    await refusedSend()
+
+    expect(lostAttemptsTo("lnbc1...").lostSend?.paymentHashes).toEqual(["hash-1"])
+  })
+
+  it("leaves any other failure as it was, without a look", async () => {
+    mockPrepareSendPayment.mockResolvedValue(bolt11("hash-1"))
+    mockSendPayment.mockRejectedValue(sdkError("SparkError"))
+    const ref = {}
+
+    const result = await attempt(
+      createSendMutation(btcLightning, { telemetry: TELEMETRY, idempotencyKeyRef: ref }),
+      ref,
+    )
+
+    expect(result.errors?.[0].message).toBe(SelfCustodialErrorCode.Generic)
+    expect(mockFindSendOfPaymentHash).not.toHaveBeenCalled()
   })
 })
