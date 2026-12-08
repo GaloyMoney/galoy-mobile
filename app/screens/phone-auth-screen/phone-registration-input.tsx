@@ -269,7 +269,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: 20,
   },
   whatsAppButton: {
-    marginBottom: 20,
+    marginBottom: 10,
   },
   contactSupportButton: {
     marginTop: 10,

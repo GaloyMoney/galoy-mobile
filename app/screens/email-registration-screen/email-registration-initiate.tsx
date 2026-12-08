@@ -35,7 +35,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: "flex-end",
   },
   secondaryButtonContainer: {
-    marginTop: 15,
+    marginTop: 10,
   },
   inputContainer: {
     marginBottom: 20,

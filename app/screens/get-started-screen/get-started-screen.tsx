@@ -182,13 +182,13 @@ const useStyles = makeStyles(() => ({
   },
   bottom: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: ctaBottomGap,
     justifyContent: "flex-end",
   },
 
   secondaryButtonContainer: {
-    marginTop: 15,
+    marginTop: 10,
   },
   logoWrapper: {
     flex: 1,

@@ -39,6 +39,7 @@ import { fonts } from "@app/rne-theme/fonts"
 import { radius } from "@app/rne-theme/radius"
 import { toBtcMoneyAmount } from "@app/types/amounts"
 import { haptics } from "@app/utils/haptics"
+import { ctaBottomGap } from "@app/rne-theme/tokens"
 
 import type { ShownSplash } from "./incoming-transaction-splash-provider"
 import { PendingHourglass } from "./pending-hourglass"
@@ -696,7 +697,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: "center",
     gap: 10,
     paddingTop: 10,
-    paddingBottom: 20,
+    paddingBottom: ctaBottomGap,
     paddingHorizontal: 20,
   },
   fullWidth: {

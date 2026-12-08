@@ -244,10 +244,10 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     justifyContent: "flex-end",
     marginBottom: ctaBottomGap,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   secondaryButtonContainer: {
-    marginTop: 15,
+    marginTop: 10,
   },
   textInputContainerStyle: {
     flexDirection: "row",

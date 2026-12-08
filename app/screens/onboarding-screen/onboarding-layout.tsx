@@ -118,7 +118,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: ctaBottomGap,
   },
   secondaryButtonContainer: {
-    marginTop: 15,
+    marginTop: 10,
   },
   title: {
     paddingHorizontal: 5,

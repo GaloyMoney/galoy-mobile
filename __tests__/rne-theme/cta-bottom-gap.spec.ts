@@ -8,8 +8,10 @@ import { ctaBottomGap, spacing } from "@app/rne-theme/tokens"
  * the bottom safe area, and the actions are pinned to the bottom rather than left under
  * the content. The gap replaced 14, 15, 24, 30, 34, 35, 36 and 48, and the "Not now"
  * links' `marginBottom: -15`, which pulled them to 15.
- * The card PIN screens are an allowed exception: their button sits above the keypad,
- * so the keypad is what reaches the bottom.
+ * The stack is 20 from the sides (was 24 on some screens, content width on the unlock
+ * screen) and its buttons are 10 apart (was 12, 15 and 20).
+ * The card PIN screens are an allowed exception to the order: their button sits above
+ * the keypad, so the keypad is what reaches the bottom. Their sides still follow the rule.
  * The artifact under test is the style source, so source-coupling here is intentional.
  */
 
@@ -44,6 +46,7 @@ const CTA_GAP_FILES = [
   "app/screens/lightning-address-screen/set-lightning-address-screen.tsx",
   "app/screens/onboarding-screen/onboarding-layout.tsx",
   "app/screens/price/price-history-screen.tsx",
+  "app/screens/receive-bitcoin-screen/incoming-transaction-splash/incoming-transaction-splash-overlay.tsx",
   "app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen.tsx",
   "app/screens/self-custodial/onboarding/layouts/onboarding-screen-layout.tsx",
   "app/screens/settings-screen/account/multi-account/switch-account.tsx",
@@ -90,11 +93,11 @@ const ACTION_STYLES: [string, string][] = [
   ["app/screens/full-onboarding-flow/full-onboarding-flow.tsx", "buttonContainer"],
   ["app/screens/onboarding-screen/onboarding-layout.tsx", "bottom"],
   ["app/screens/authentication-screen/login-method-screen.tsx", "bottom"],
+  ["app/screens/authentication-screen/authentication-screen.tsx", "bottom"],
 ]
 
 // The last button's own style, which must not add space below it.
 const LAST_BUTTON_STYLES: [string, string][] = [
-  ["app/screens/authentication-screen/authentication-screen.tsx", "buttonContainer"],
   ["app/screens/authentication-screen/login-method-screen.tsx", "buttonContainer"],
   [
     "app/screens/email-registration-screen/email-registration-initiate.tsx",
@@ -117,6 +120,46 @@ const PINNED_STYLES: [string, string][] = [
     "buttonsContainer",
   ],
   ["app/screens/settings-screen/transaction-limits-screen.tsx", "buttonsContainer"],
+]
+
+// The stack's side padding, which was 24 or missing.
+const SIDE_STYLES: [string, string][] = [
+  ["app/components/card-screen/card-status-layout.tsx", "bottomSection"],
+  ["app/screens/authentication-screen/authentication-screen.tsx", "bottom"],
+  ["app/screens/card-screen/pin-screens/card-pin-layout.tsx", "buttonWrapper"],
+  ["app/screens/get-started-screen/get-started-screen.tsx", "bottom"],
+  ["app/screens/lightning-address-screen/set-lightning-address-screen.tsx", "bottom"],
+]
+
+// The space between stacked buttons, set on the stack or on the second button.
+const BUTTON_GAPS: [string, string, string][] = [
+  ["app/screens/authentication-screen/authentication-screen.tsx", "bottom", "gap"],
+  [
+    "app/screens/email-registration-screen/email-registration-initiate.tsx",
+    "secondaryButtonContainer",
+    "marginTop",
+  ],
+  ["app/screens/error-screen/error-screen.tsx", "buttonsContainer", "gap"],
+  [
+    "app/screens/get-started-screen/get-started-screen.tsx",
+    "secondaryButtonContainer",
+    "marginTop",
+  ],
+  [
+    "app/screens/lightning-address-screen/set-lightning-address-screen.tsx",
+    "secondaryButtonContainer",
+    "marginTop",
+  ],
+  [
+    "app/screens/onboarding-screen/onboarding-layout.tsx",
+    "secondaryButtonContainer",
+    "marginTop",
+  ],
+  [
+    "app/screens/phone-auth-screen/phone-registration-input.tsx",
+    "whatsAppButton",
+    "marginBottom",
+  ],
 ]
 
 const BOTTOM_SPACING =
@@ -170,6 +213,20 @@ describe("CTA bottom gap", () => {
       const block = styleBlock(file, key)
       expect(block).toMatch(/^\s*flex: 1,$/m)
       expect(block).toMatch(/^\s*justifyContent: "flex-end",$/m)
+    })
+  })
+
+  SIDE_STYLES.forEach(([file, key]) => {
+    it(`${file} ${key} keeps the buttons 20 from the sides`, () => {
+      const block = styleBlock(file, key)
+      expect(block).toMatch(/^\s*paddingHorizontal: 20,$/m)
+      expect(block).not.toMatch(/alignItems: "center"/)
+    })
+  })
+
+  BUTTON_GAPS.forEach(([file, key, prop]) => {
+    it(`${file} ${key} puts 10 between the buttons`, () => {
+      expect(styleBlock(file, key)).toMatch(new RegExp(`^\\s*${prop}: 10,$`, "m"))
     })
   })
 

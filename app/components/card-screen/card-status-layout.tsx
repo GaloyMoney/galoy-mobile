@@ -150,7 +150,7 @@ const useStyles = makeStyles(({ colors }) => ({
     maxWidth: 264,
   },
   bottomSection: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: ctaBottomGap,
     gap: 10,
   },
