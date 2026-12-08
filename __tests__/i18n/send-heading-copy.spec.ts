@@ -38,6 +38,7 @@ const SENT_HEADING: Record<Locales, string> = {
   hy: "Դուք ուղարկեցիք",
   it: "Hai inviato",
   ja: "送金完了",
+  ko: "보낸 금액",
   lg: "Osindise",
   ms: "Anda dah hantar",
   nl: "Jij verzond",
