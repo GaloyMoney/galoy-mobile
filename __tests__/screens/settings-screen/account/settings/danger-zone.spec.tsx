@@ -1,6 +1,6 @@
 import React from "react"
 import { StyleSheet } from "react-native"
-import { render } from "@testing-library/react-native"
+import { fireEvent, render } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
 import { fonts } from "@app/rne-theme/fonts"
@@ -34,10 +34,16 @@ jest.mock("@app/screens/settings-screen/self-custodial/delete-account", () => ({
   DeleteAccount: () => null,
 }))
 jest.mock("@app/screens/settings-screen/account/settings/delete", () => ({
-  Delete: () => null,
+  Delete: () => {
+    const { View } = jest.requireActual("react-native")
+    return <View testID="close-account" />
+  },
 }))
 jest.mock("@app/screens/settings-screen/account/settings/logout", () => ({
-  LogOut: () => null,
+  LogOut: () => {
+    const { View } = jest.requireActual("react-native")
+    return <View testID="log-out" />
+  },
 }))
 
 describe("DangerZoneSettings", () => {
@@ -51,5 +57,18 @@ describe("DangerZoneSettings", () => {
     expect(StyleSheet.flatten(getByText("Danger zone").props.style)).toMatchObject({
       fontFamily: fonts.regular,
     })
+  })
+
+  it("holds only Close account for a custodial account, with Log out moved out of it", () => {
+    const { getByText, getByTestId, queryByTestId } = render(
+      <ThemeProvider theme={theme}>
+        <DangerZoneSettings />
+      </ThemeProvider>,
+    )
+
+    fireEvent.press(getByText("Danger zone"))
+
+    expect(getByTestId("close-account")).toBeTruthy()
+    expect(queryByTestId("log-out")).toBeNull()
   })
 })

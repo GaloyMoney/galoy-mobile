@@ -10662,12 +10662,25 @@ type RootTranslation = {
 		 */
 		bye: string
 		/**
-		 * A​t​t​e​n​t​i​o​n​:​ ​C​l​o​s​i​n​g​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​i​s​ ​p​e​r​m​a​n​e​n​t​!​
-	​M​a​k​e​ ​s​u​r​e​ ​w​a​l​l​e​t​s​ ​h​a​v​e​ ​n​o​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​c​l​o​s​i​n​g​.​
-	​A​ ​c​l​o​s​e​d​ ​a​c​c​o​u​n​t​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​i​n​s​t​a​t​e​d​.​
-	​W​e​ ​m​a​y​ ​r​e​t​a​i​n​ ​c​e​r​t​a​i​n​ ​r​e​c​o​r​d​s​ ​a​s​ ​r​e​q​u​i​r​e​d​ ​b​y​ ​l​a​w​.
+		 * I​m​p​o​r​t​a​n​t
 		 */
-		deleteAccountWarning: string
+		closeAccountImportantTitle: string
+		/**
+		 * A​ ​c​l​o​s​e​d​ ​a​c​c​o​u​n​t​ ​c​a​n​n​o​t​ ​b​e​ ​r​e​i​n​s​t​a​t​e​d
+		 */
+		closeAccountBulletReinstated: string
+		/**
+		 * C​l​o​s​i​n​g​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​i​s​ ​p​e​r​m​a​n​e​n​t
+		 */
+		closeAccountBulletPermanent: string
+		/**
+		 * M​a​k​e​ ​s​u​r​e​ ​w​a​l​l​e​t​s​ ​h​a​v​e​ ​n​o​ ​f​u​n​d​s​ ​b​e​f​o​r​e​ ​c​l​o​s​i​n​g
+		 */
+		closeAccountBulletEmpty: string
+		/**
+		 * W​e​ ​m​a​y​ ​r​e​t​a​i​n​ ​c​e​r​t​a​i​n​ ​r​e​c​o​r​d​s​ ​a​s​ ​r​e​q​u​i​r​e​d​ ​b​y​ ​l​a​w
+		 */
+		closeAccountBulletRecords: string
 		/**
 		 * D​o​w​n​l​o​a​d​ ​l​o​g​s
 		 */
@@ -25282,12 +25295,25 @@ export type TranslationFunctions = {
 		 */
 		bye: () => LocalizedString
 		/**
-		 * Attention: Closing your account is permanent!
-	Make sure wallets have no funds before closing.
-	A closed account cannot be reinstated.
-	We may retain certain records as required by law.
+		 * Important
 		 */
-		deleteAccountWarning: () => LocalizedString
+		closeAccountImportantTitle: () => LocalizedString
+		/**
+		 * A closed account cannot be reinstated
+		 */
+		closeAccountBulletReinstated: () => LocalizedString
+		/**
+		 * Closing your account is permanent
+		 */
+		closeAccountBulletPermanent: () => LocalizedString
+		/**
+		 * Make sure wallets have no funds before closing
+		 */
+		closeAccountBulletEmpty: () => LocalizedString
+		/**
+		 * We may retain certain records as required by law
+		 */
+		closeAccountBulletRecords: () => LocalizedString
 		/**
 		 * Download logs
 		 */
