@@ -7,6 +7,7 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { toUsdMoneyAmount } from "@app/types/amounts"
 
+import { SparkToken } from "../config"
 import { BalanceMovedError, QuoteMovedError } from "../sdk-error"
 
 /**
@@ -144,6 +145,30 @@ export const assertDollarQuoteHolds = (
   const isWithinSlippage = moved * 10_000 <= reviewed.deliveredSats * SDK_SLIPPAGE_BPS
   const isWithinMargin = isWithinCent || isWithinSlippage
   if (!isWithinMargin) throw new QuoteMovedError()
+}
+
+/** A cent of USDB, in its base units. */
+const CENT_BASE_UNITS = BigInt(10) ** BigInt(SparkToken.DefaultDecimals - 2)
+
+/**
+ * Ruled 2026-12-08 (blink-wip#2503): a dollar send with the fee on top delivers the sats
+ * it asks for, so what a price that moved changes is the USDB it spends. One whose fresh
+ * quote spends more than a cent or 0.1% away from review's, whichever is more, is
+ * stopped as a send-all's is, and review quotes it again. One sent with no quote on
+ * record has nothing to compare: review quotes first.
+ */
+export const assertDollarSpendHolds = (
+  ref: DollarQuoteRef | undefined,
+  fresh: DollarQuote,
+) => {
+  const reviewed = ref?.reviewed
+  if (!reviewed) return
+  const diff = fresh.usdbIn - reviewed.usdbIn
+  const moved = diff < BigInt(0) ? -diff : diff
+  const isWithinCent = moved <= CENT_BASE_UNITS
+  const isWithinSlippage =
+    moved * BigInt(10_000) <= reviewed.usdbIn * BigInt(SDK_SLIPPAGE_BPS)
+  if (!isWithinCent && !isWithinSlippage) throw new QuoteMovedError()
 }
 
 /** What went out, for a dollar send that takes its fee out: what the payment delivered,

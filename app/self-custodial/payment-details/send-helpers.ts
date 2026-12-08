@@ -75,6 +75,7 @@ import {
 import { hasConversionLeftUnpaid, type DispatchedAttempt } from "./unpaid-conversion"
 import {
   assertDollarQuoteHolds,
+  assertDollarSpendHolds,
   dollarQuote,
   dollarSettledOf,
   fixedAmountDollarQuote,
@@ -120,9 +121,11 @@ type PrepareParams = {
  * - `transfer`: a USDB transfer, which converts nothing; its fee is the transfer's own
  * - `feeIncluded`: a conversion that takes its fee out of the amount, `spentSats` in sats
  *   (R4)
- * - `fixedAmount`: a conversion for an amount the destination fixes in sats, what it
- *   spends read in sats; the sats it buys on top stay in the wallet (SA5-IA)
- * `quoteRef` is review's quote, which the send checks at the slide (R5).
+ * - `fixedAmount`: a conversion for an amount in sats, what it spends read in sats; the
+ *   sats it buys on top stay in the wallet (SA5-IA), and the fee comes on top
+ * `quoteRef` is review's quote, which the send checks at the slide (R5): by what arrives
+ * for one that takes its fee out, by the USDB it spends for one with the fee on top
+ * (blink-wip#2503).
  */
 export type DollarQuotePolicy =
   | { kind: "transfer"; quoteRef?: DollarQuoteRef }
@@ -130,7 +133,7 @@ export type DollarQuotePolicy =
   | {
       kind: "fixedAmount"
       usdbToSats: (baseUnits: bigint) => number
-      quoteRef?: undefined
+      quoteRef?: DollarQuoteRef
     }
 
 /** The fee review quoted a send-all on, in sats. */
@@ -522,7 +525,11 @@ const runSendMutation = async (
       assertFeePolicyApplied(params.feePolicy, prepared)
       if (params.dollar) {
         const fresh = quoteOfDollarSend(params.dollar, amount, prepared)
-        assertDollarQuoteHolds(params.dollar.quoteRef, fresh)
+        if (params.dollar.kind === "fixedAmount") {
+          assertDollarSpendHolds(params.dollar.quoteRef, fresh)
+        } else {
+          assertDollarQuoteHolds(params.dollar.quoteRef, fresh)
+        }
       }
       if (params.quoteRef) assertSendAllQuoteHolds(params.quoteRef, feeOf(prepared))
       if (params.quoteClockRef) assertQuoteOutlastsSend(params.quoteClockRef, prepared)

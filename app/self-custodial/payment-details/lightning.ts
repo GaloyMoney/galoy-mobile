@@ -123,14 +123,19 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
    * A send-all's fee comes out of the USDB amount and the quote is held to a cent at the
    * slide. Any other send asks for sats and lets the conversion take what it needs, and
    * review's fee is what the conversion takes and the routing fee: sats it buys on top
-   * stay in the Bitcoin wallet (SA5-IA).
+   * stay in the Bitcoin wallet (SA5-IA). Its quote is held at the slide by the USDB it
+   * spends (blink-wip#2503).
    */
   const dollarSendAllPolicy: DollarQuotePolicy = {
     kind: "feeIncluded",
     spentSats: btcAmount.amount,
     quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
   }
-  const dollarSatsPolicy: DollarQuotePolicy = { kind: "fixedAmount", usdbToSats }
+  const dollarSatsPolicy: DollarQuotePolicy = {
+    kind: "fixedAmount",
+    usdbToSats,
+    quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
+  }
   const dollarPolicy = isDollarSendAll ? dollarSendAllPolicy : dollarSatsPolicy
 
   const prepareParams = {

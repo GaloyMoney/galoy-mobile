@@ -2480,9 +2480,22 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
     expect(fee.amount?.amount).toBe(120 * SATS_PER_CENT - 2_012 + ROUTING_SATS)
   })
 
-  /** What arrives is the amount asked for: only the fee can move, as an invoice's that
-   *  fixes its sats (SA5-IA). */
-  it("sends a typed amount whose conversion moved since review", async () => {
+  /** blink-wip#2503, ruled 2026-12-08: what arrives is the amount asked for, so a price
+   *  that moved shows in the USDB the send spends. Within a cent it goes out. */
+  it("sends a typed amount whose USDB moved by a cent since review", async () => {
+    mockPrepareLnurl.mockResolvedValue(typedQuote())
+    const typed = dollarDetail()
+    if (!typed.canGetFee || !typed.canSendPayment) throw new Error("expected a send")
+    await typed.getFee({} as never)
+    mockPrepareLnurl.mockResolvedValue(typedQuote({ usdbIn: 1_210_000 }))
+
+    const result = await typed.sendPaymentMutation({} as never)
+
+    expect(result.status).toBe(PaymentSendResult.Success)
+    expect(mockExecuteLnurl).toHaveBeenCalledTimes(1)
+  })
+
+  it("says the price moved when a typed amount would spend over a cent more", async () => {
     mockPrepareLnurl.mockResolvedValue(typedQuote())
     const typed = dollarDetail()
     if (!typed.canGetFee || !typed.canSendPayment) throw new Error("expected a send")
@@ -2493,8 +2506,8 @@ describe("createSelfCustodialLnurlPaymentDetails dollar send", () => {
 
     const result = await typed.sendPaymentMutation({} as never)
 
-    expect(result.status).toBe(PaymentSendResult.Success)
-    expect(mockExecuteLnurl).toHaveBeenCalledTimes(1)
+    expect(result.errors?.[0]?.message).toBe("sc_quote_moved")
+    expect(mockExecuteLnurl).not.toHaveBeenCalled()
   })
 
   /** A typed amount that would leave dollar dust converts the whole balance: review

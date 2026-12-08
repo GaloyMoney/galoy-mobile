@@ -53,6 +53,7 @@ import { classifySdkError } from "../sdk-error"
 import { htlcDetailsOf } from "./lost-send"
 import {
   assertDollarQuoteHolds,
+  assertDollarSpendHolds,
   centMovedSats,
   dollarQuote,
   dollarSatsAmount,
@@ -245,9 +246,9 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
    *  screen is rounded to the cent, and would leave dust or ask for more than is there. */
   const isDollarSendAll = isUsdSend && isSendingMax
   const sendAllQuoteRef: SendAllQuoteRef | undefined = isBitcoinSendAll ? {} : undefined
-  const dollarQuoteRef: DollarQuoteRef | undefined = isDollarSendAll
-    ? { movedSats: centMovedSats(convertMoneyAmount) }
-    : undefined
+  /** Review's dollar quote, held at the slide: a send-all's by what arrives, any
+   *  other's by the USDB it spends (blink-wip#2503). */
+  const dollarQuoteRef: DollarQuoteRef = { movedSats: centMovedSats(convertMoneyAmount) }
   /** In sats at the display price: a dollar send-all's fee is all of it that does not
    *  arrive, and any other dollar send asks for this many sats. */
   const dollarSpentSats = convertMoneyAmount(settlementAmount, WalletCurrency.Btc).amount
@@ -440,10 +441,9 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
               const prepared = await prepareLnurl(sdk, options)
               assertFeePolicyApplied(sendAllPolicy, prepared)
               if (isUsdSend) {
-                assertDollarQuoteHolds(
-                  dollarQuoteRef,
-                  quoteOfDollarSend(options, prepared),
-                )
+                const fresh = quoteOfDollarSend(options, prepared)
+                if (isDollarSendAll) assertDollarQuoteHolds(dollarQuoteRef, fresh)
+                else assertDollarSpendHolds(dollarQuoteRef, fresh)
               } else {
                 assertSendAllQuoteHolds(sendAllQuoteRef, extractLnurlFee(prepared))
               }

@@ -274,7 +274,8 @@ describe("createSelfCustodialLightningPaymentDetails", () => {
 
     const feeParams = mockCreateGetFee.mock.calls[0][0]
     expect(feeParams.dollar.spentSats).toBeUndefined()
-    expect(feeParams.dollar.quoteRef).toBeUndefined()
+    /** blink-wip#2503: held at the slide by the USDB it spends. */
+    expect(feeParams.dollar.quoteRef).toEqual({ movedSats: 18 })
     expect(feeParams.dollar.usdbToSats(BigInt(1_180_000))).toBe(118 * 17)
   })
 
