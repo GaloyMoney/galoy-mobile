@@ -91,7 +91,6 @@
     "@react-navigation/native-stack": "~7.16.0",
     "@rn-vui/base": "^5.1.10",
     "@rn-vui/themed": "^5.1.10",
-    "@ronradtke/react-native-markdown-display": "^8.0.0",
     "@scure/base": "^1.1.9",
     "@shopify/react-native-skia": "^2.6.4",
     "apollo3-cache-persist": "^0.15.0",
