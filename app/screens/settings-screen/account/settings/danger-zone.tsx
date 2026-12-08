@@ -12,7 +12,6 @@ import { AccountType } from "@app/types/wallet"
 import { DeleteAccount } from "../../self-custodial/delete-account"
 
 import { Delete } from "./delete"
-import { LogOut } from "./logout"
 
 export const DangerZoneSettings: React.FC = () => {
   const { LL } = useI18nContext()
@@ -20,7 +19,7 @@ export const DangerZoneSettings: React.FC = () => {
 
   const [expanded, setExpanded] = useState(false)
 
-  const { currentLevel, isAtLeastLevelOne, isAtLeastLevelZero } = useLevel()
+  const { currentLevel, isAtLeastLevelZero } = useLevel()
   const { activeAccount } = useAccountRegistry()
   const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
 
@@ -34,12 +33,7 @@ export const DangerZoneSettings: React.FC = () => {
       </TouchableOpacity>
       {isSelfCustodial
         ? expanded && <DeleteAccount />
-        : expanded && (
-            <>
-              {isAtLeastLevelOne && <LogOut />}
-              {currentLevel !== AccountLevel.NonAuth && <Delete />}
-            </>
-          )}
+        : expanded && currentLevel !== AccountLevel.NonAuth && <Delete />}
     </View>
   )
 }

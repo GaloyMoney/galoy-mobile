@@ -115,12 +115,13 @@ jest.mock("@app/hooks", () => ({
   }),
 }))
 
+const mockIsAtLeastLevelOne = jest.fn(() => false)
 jest.mock("@app/graphql/level-context", () => ({
   AccountLevel: { NonAuth: "NON_AUTH", Zero: "ZERO", One: "ONE", Two: "TWO" },
   useLevel: () => ({
     currentLevel: "NON_AUTH",
     isAtLeastLevelZero: false,
-    isAtLeastLevelOne: false,
+    isAtLeastLevelOne: mockIsAtLeastLevelOne(),
   }),
 }))
 
@@ -164,6 +165,10 @@ jest.mock("@app/screens/settings-screen/account/account-delete-context", () => (
 
 jest.mock("@app/screens/settings-screen/account/settings/danger-zone", () => ({
   DangerZoneSettings: () => React.createElement("View", { testID: "danger-zone" }),
+}))
+
+jest.mock("@app/screens/settings-screen/account/settings/logout", () => ({
+  LogOut: () => React.createElement("View", { testID: "log-out" }),
 }))
 
 jest.mock("@app/screens/settings-screen/account/settings/upgrade-trial-account", () => ({
@@ -319,6 +324,26 @@ describe("AccountScreen", () => {
       const { getByTestId } = render(<AccountScreen />)
 
       expect(getByTestId("danger-zone")).toBeTruthy()
+    })
+
+    it("puts Log out above the Danger zone from level One", () => {
+      mockIsAtLeastLevelOne.mockReturnValue(true)
+
+      const { getByTestId, UNSAFE_root: root } = render(<AccountScreen />)
+
+      const ids = root
+        .findAll((node) => typeof node.props.testID === "string")
+        .map((node) => node.props.testID)
+      expect(getByTestId("log-out")).toBeTruthy()
+      expect(ids.indexOf("log-out")).toBeLessThan(ids.indexOf("danger-zone"))
+    })
+
+    it("has no Log out below level One", () => {
+      mockIsAtLeastLevelOne.mockReturnValue(false)
+
+      const { queryByTestId } = render(<AccountScreen />)
+
+      expect(queryByTestId("log-out")).toBeNull()
     })
   })
 })

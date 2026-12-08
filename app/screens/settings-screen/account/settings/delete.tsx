@@ -5,6 +5,7 @@ import Modal from "react-native-modal"
 
 import { gql } from "@apollo/client"
 import { radius } from "@app/rne-theme/radius"
+import { InfoCard } from "@app/components/card-screen"
 import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
 import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
@@ -246,22 +247,28 @@ export const Delete = () => {
   )
 
   return (
-    <>
+    <View style={styles.container}>
+      <InfoCard
+        title={LL.support.closeAccountAttentionTitle()}
+        description={LL.support.closeAccountWarning()}
+      />
       <SettingsButton
         loading={loading}
         title={LL.support.deleteAccount()}
         variant="critical"
         onPress={deleteAccountAction}
       />
-      <Text type="p2" bold style={styles.warningText}>
-        {LL.support.deleteAccountWarning()}
-      </Text>
       {AccountDeletionModal}
-    </>
+    </View>
   )
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  container: {
+    flexDirection: "column",
+    rowGap: 20,
+    marginTop: 10,
+  },
   view: {
     marginHorizontal: 20,
     backgroundColor: colors.surfaceInteractive,
@@ -288,8 +295,5 @@ const useStyles = makeStyles(({ colors }) => ({
   modalButtons: {
     flexDirection: "column",
     rowGap: 12,
-  },
-  warningText: {
-    color: colors.accent,
   },
 }))
