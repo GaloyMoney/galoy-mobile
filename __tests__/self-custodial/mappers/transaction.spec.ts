@@ -347,3 +347,64 @@ describe("edge cases", () => {
     expect(result.paymentType).toBe(PaymentType.Onchain)
   })
 })
+
+describe("mapSelfCustodialTransaction technical IDs", () => {
+  it("carries a Lightning payment's hash, preimage and invoice", () => {
+    const result = mapSelfCustodialTransaction(
+      createPayment({
+        details: {
+          tag: "Lightning",
+          inner: {
+            invoice: "lnbcrt10u1invoice",
+            htlcDetails: { paymentHash: "lnhash", preimage: "lnpreimage" },
+          },
+        },
+      }),
+    )
+
+    expect(result.paymentHash).toBe("lnhash")
+    expect(result.preimage).toBe("lnpreimage")
+    expect(result.invoice).toBe("lnbcrt10u1invoice")
+    expect(result.onchainTxId).toBeUndefined()
+  })
+
+  it("leaves the preimage out until the receiver releases it", () => {
+    const result = mapSelfCustodialTransaction(
+      createPayment({
+        status: 1,
+        details: {
+          tag: "Lightning",
+          inner: {
+            invoice: "lnbcrt10u1invoice",
+            htlcDetails: { paymentHash: "lnhash", preimage: undefined },
+          },
+        },
+      }),
+    )
+
+    expect(result.paymentHash).toBe("lnhash")
+    expect(result.preimage).toBeUndefined()
+  })
+
+  it("carries the Bitcoin txid of a deposit and of a withdrawal", () => {
+    const deposit = mapSelfCustodialTransaction(
+      createPayment({ method: 3, details: { tag: "Deposit", inner: { txId: "deptx" } } }),
+    )
+    const withdrawal = mapSelfCustodialTransaction(
+      createPayment({ method: 4, details: { tag: "Withdraw", inner: { txId: "wdtx" } } }),
+    )
+
+    expect(deposit.onchainTxId).toBe("deptx")
+    expect(withdrawal.onchainTxId).toBe("wdtx")
+    expect(withdrawal.paymentHash).toBeUndefined()
+  })
+
+  it("carries no IDs when the SDK has no details", () => {
+    const result = mapSelfCustodialTransaction(createPayment({ details: undefined }))
+
+    expect(result.paymentHash).toBeUndefined()
+    expect(result.preimage).toBeUndefined()
+    expect(result.invoice).toBeUndefined()
+    expect(result.onchainTxId).toBeUndefined()
+  })
+})
