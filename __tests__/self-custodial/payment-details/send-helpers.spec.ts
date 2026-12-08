@@ -598,6 +598,52 @@ describe("createGetFeeOnchain", () => {
     )
   })
 
+  /** blink-wip#1602: from dollars, $1.20 is 2,000 sats at 600 USDB base units to the sat;
+   *  the conversion buys 1,980 of them for a 1,980-sat send: 20 to the conversion, and
+   *  the Medium tier's 400. */
+  it("quotes a dollar send by what the conversion takes and the tier's fee", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      ...onchainPrepared,
+      amount: BigInt(1_980),
+      conversionEstimate: { amountIn: BigInt(1_200_000), amountOut: BigInt(1_980) },
+    })
+
+    const getFee = createGetFeeOnchain(
+      {
+        sdk: mockSdk,
+        paymentRequest: "bc1q...",
+        amount: BigInt(1_980),
+        conversionOptions: {},
+        dollar: {
+          kind: "fixedAmount",
+          usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600,
+        },
+      },
+      "medium",
+    )
+    const result = await getFee()
+
+    expect(result.amount?.amount).toBe(420)
+  })
+
+  it("quotes nothing for a dollar send the SDK quoted without a conversion", async () => {
+    mockPrepareSendPayment.mockResolvedValue(onchainPrepared)
+
+    const getFee = createGetFeeOnchain(
+      {
+        sdk: mockSdk,
+        paymentRequest: "bc1q...",
+        amount: BigInt(1_980),
+        conversionOptions: {},
+        dollar: { kind: "fixedAmount", usdbToSats: () => 2_000 },
+      },
+      "medium",
+    )
+    const result = await getFee()
+
+    expect(result.amount).toBeUndefined()
+  })
+
   it("leaves errors unset on a successful quote", async () => {
     mockPrepareSendPayment.mockResolvedValue(onchainPrepared)
 

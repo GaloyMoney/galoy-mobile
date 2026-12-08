@@ -12,9 +12,17 @@ import {
   BaseCreatePaymentDetailsParams,
   IdempotencyKeyRef,
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+import {
+  MoneyAmount,
+  toUsdMoneyAmount,
+  WalletOrDisplayCurrency,
+} from "@app/types/amounts"
 import { FeeTierOption } from "@app/types/fee-tiers"
+import { ConvertDirection } from "@app/types/payment"
+import { tokenBaseUnitsToCentsExact } from "@app/utils/amounts"
 
+import { buildConversionType } from "../bridge"
+import { SparkToken } from "../config"
 import { ScRail } from "../measurement"
 
 import {
@@ -22,6 +30,7 @@ import {
   createSendMutationOnchain,
   requestedAsOf,
   sendAllFeePolicy,
+  type DollarQuotePolicy,
 } from "./send-helpers"
 
 type CreateOnchainParams<T extends WalletCurrency> = {
@@ -67,13 +76,39 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
     sendingWalletDescriptor.currency,
   )
 
+  /**
+   * A Bitcoin address is paid in sats, so the SDK is always asked for sats. From dollars,
+   * the settlement amount is in cents: the send converts USDB to the sats it needs on the
+   * way out, as a Lightning invoice does (blink-wip#1602).
+   */
+  const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
+  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
+  const usdbToSats = (baseUnits: bigint) =>
+    convertMoneyAmount(
+      toUsdMoneyAmount(
+        tokenBaseUnitsToCentsExact(Number(baseUnits), SparkToken.DefaultDecimals),
+      ),
+      WalletCurrency.Btc,
+    ).amount
+  /** The address fixes nothing, but the amount is in sats as an invoice's is: review's
+   *  fee is what the conversion takes and the tier's fee (SA5-IA). */
+  const dollarPolicy: DollarQuotePolicy = { kind: "fixedAmount", usdbToSats }
+
   const feePolicy = sendAllFeePolicy(sendMax, sendingWalletDescriptor.currency)
   const isSendingMax = feePolicy !== undefined
 
   const prepareParams = {
     sdk,
     paymentRequest: address,
-    amount: BigInt(settlementAmount.amount),
+    amount: BigInt(btcAmount.amount),
+    dollar: isUsdSend ? dollarPolicy : undefined,
+    conversionOptions: isUsdSend
+      ? {
+          conversionType: buildConversionType(ConvertDirection.UsdToBtc),
+          maxSlippageBps: undefined,
+          completionTimeoutSecs: undefined,
+        }
+      : undefined,
     feePolicy,
     quoteRef: isSendingMax ? {} : undefined,
     quoteClockRef: {},

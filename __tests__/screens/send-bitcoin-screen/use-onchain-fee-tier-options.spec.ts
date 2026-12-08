@@ -155,6 +155,7 @@ const buildOnchainDetailRaw = (): Record<string, unknown> => ({
     currency: WalletCurrency.Btc,
     currencyCode: "BTC",
   },
+  convertMoneyAmount: (amount: unknown) => amount,
 })
 
 const buildOnchainDetail = () => buildOnchainDetailRaw() as never
@@ -1076,5 +1077,48 @@ describe("useOnchainFeeTierOptions on Next", () => {
     expect(result.current.feeTierErrorMessage).toBe("Unable to calculate fee")
     expect(result.current.isSelfPayment).toBe(false)
     expect(result.current.isFeeTierAmountTooLow).toBe(false)
+  })
+})
+
+describe("useOnchainFeeTierOptions from the Dollar wallet", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockActiveSdk = mockSdk
+    mockDisplayPriceReady = true
+  })
+
+  /** blink-wip#1602: $50 from the Dollar wallet was quoted as 5,000 sats, the cents. */
+  it("quotes a Dollar wallet send in sats, with the conversion it makes", () => {
+    const dollarDetail = {
+      ...buildOnchainDetailRaw(),
+      settlementAmount: {
+        amount: 5000,
+        currency: WalletCurrency.Usd,
+        currencyCode: "USD",
+      },
+      sendingWalletDescriptor: { currency: WalletCurrency.Usd, id: "usd-w" },
+      unitOfAccountAmount: {
+        amount: 5000,
+        currency: WalletCurrency.Usd,
+        currencyCode: "USD",
+      },
+      convertMoneyAmount: (_amount: unknown, currency: WalletCurrency) => ({
+        amount: currency === WalletCurrency.Btc ? 50_000 : 5000,
+        currency,
+        currencyCode: currency,
+      }),
+    }
+    renderHook(() =>
+      useOnchainFeeTierOptions({
+        paymentDetail: dollarDetail as never,
+        isSelfCustodial: true,
+        paymentDestination: undefined,
+        convertMoneyAmount: undefined,
+      }),
+    )
+
+    expect(mockUseOnchainFeeTiers).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amountSats: 50_000, isDollarSend: true }),
+    )
   })
 })
