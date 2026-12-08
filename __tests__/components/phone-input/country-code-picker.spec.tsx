@@ -1,5 +1,5 @@
 import React from "react"
-import { TouchableOpacity } from "react-native"
+import { Platform, TouchableOpacity } from "react-native"
 import { fireEvent, render } from "@testing-library/react-native"
 
 import { CountryCodePicker } from "@app/components/phone-input/country-code-picker"
@@ -147,7 +147,50 @@ describe("CountryCodePicker", () => {
     expect(pickerProps.withFilter).toBe(true)
     expect(pickerProps.withCallingCode).toBe(true)
     expect(pickerProps.withCallingCodeButton).toBe(true)
-    expect(pickerProps.filterProps).toEqual({ autoFocus: true })
+  })
+
+  describe("opening the keyboard with the picker", () => {
+    const originalOS = Platform.OS
+    const setOS = (os: typeof Platform.OS) =>
+      Object.defineProperty(Platform, "OS", { value: os, configurable: true })
+
+    afterEach(() => setOS(originalOS))
+
+    it("autofocuses the search field on iOS, where that opens the keyboard", () => {
+      setOS("ios")
+      renderPicker()
+
+      const [pickerProps] = mockPicker.mock.calls[0]
+      expect(pickerProps.filterProps.autoFocus).toBe(true)
+    })
+
+    it("focuses the search field on Android only once the modal has shown", () => {
+      setOS("android")
+      renderPicker()
+
+      const [pickerProps] = mockPicker.mock.calls[0]
+      /** Autofocus lands while Android's modal window still refuses focus, which takes
+       *  the focus but never opens the keyboard. */
+      expect(pickerProps.filterProps.autoFocus).toBe(false)
+
+      const focus = jest.fn()
+      pickerProps.filterProps.ref.current = { focus }
+      pickerProps.modalProps.onShow()
+
+      expect(focus).toHaveBeenCalledTimes(1)
+    })
+
+    it("leaves iOS focus to autofocus rather than focusing twice", () => {
+      setOS("ios")
+      renderPicker()
+
+      const [pickerProps] = mockPicker.mock.calls[0]
+      const focus = jest.fn()
+      pickerProps.filterProps.ref.current = { focus }
+      pickerProps.modalProps.onShow()
+
+      expect(focus).not.toHaveBeenCalled()
+    })
   })
 
   it("rebuilds the picker when the supported countries finally arrive", () => {

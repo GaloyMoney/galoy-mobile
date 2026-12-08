@@ -1,5 +1,12 @@
-import React from "react"
-import { StyleProp, TouchableOpacity, ViewStyle } from "react-native"
+import React, { useRef } from "react"
+import {
+  Platform,
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  TouchableOpacity,
+  ViewStyle,
+} from "react-native"
 import {
   CountryCode as PhoneNumberCountryCode,
   getCountryCallingCode,
@@ -67,6 +74,24 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
    */
   const countryListKey = countryCodes.join()
 
+  /**
+   * Android's Modal shows its window before it lets that window take focus, and
+   * `autoFocus` fires during the show, so the search field gets focus while the keyboard
+   * is refused and never opens. On Android the field is focused from `onShow` instead,
+   * once the window can take focus. iOS opens the keyboard on `autoFocus` as it is.
+   * The ref reaches the field because the library spreads these props onto its input.
+   */
+  const filterRef = useRef<TextInput>(null)
+  const filterProps: TextInputProps & { ref: React.Ref<TextInput> } = {
+    ref: filterRef,
+    autoFocus: Platform.OS !== "android",
+  }
+  const modalProps = {
+    onShow: () => {
+      if (Platform.OS === "android") filterRef.current?.focus()
+    },
+  }
+
   return (
     <CountryPicker
       key={countryListKey}
@@ -92,7 +117,8 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
       }
       withCallingCodeButton={true}
       withFilter={true}
-      filterProps={{ autoFocus: true }}
+      filterProps={filterProps}
+      modalProps={modalProps}
       withCallingCode={true}
     />
   )
