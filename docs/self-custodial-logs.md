@@ -110,6 +110,13 @@ Incognito wallet or one with no mode yet, because the file carries every wallet'
 The disclosure adds a line saying the file includes the ID whenever it does (Telemetry
 PRD 2, R27, KB-26).
 
+The device's wallets are read from the account index itself
+(`resolveExportAnalyticsId`), not from the account registry: the registry starts with
+only the active wallet and keeps that list if an index read fails. If the read fails,
+the ID is left out. The file carries the ID only if the disclosure the user confirmed
+said so, and the check runs again when the file is built, so a wallet that left Enhanced
+in between takes the ID out.
+
 It is the random per-install ID that Enhanced telemetry reports under
 (`telemetry-instance-id.ts`), never derived from a key or a device ID. **In the GA4
 BigQuery export it is the `user_id` column of Enhanced rows, not `user_pseudo_id`.**
@@ -157,6 +164,6 @@ only warn and error lines reach Crashlytics, scrubbed (`scrubSdkLogLine`);
 | Log directory, rotation, deletion | `app/self-custodial/diagnostics/sdk-log-files.ts` |
 | Logger start-up (once per process, retried without a file) | `app/self-custodial/bridge/lifecycle.ts` |
 | Export file and header | `app/self-custodial/diagnostics/export-sdk-logs.ts`, `log-export-header.ts`, `build-sdk-log-export.ts` |
-| Whether the header carries the analytics ID | `app/self-custodial/diagnostics/analytics-id-in-export.ts`, `useIncludesAnalyticsId` in `app/self-custodial/hooks/use-export-sdk-logs.ts` |
+| Whether the header carries the analytics ID | `app/self-custodial/diagnostics/analytics-id-in-export.ts`, `useExportAnalyticsId` and `exportLogs` in `app/self-custodial/hooks/use-export-sdk-logs.ts` |
 | Share | `app/utils/share-file.ts`, `app/self-custodial/hooks/use-export-sdk-logs.ts` |
 | Settings row and disclosure | `app/screens/settings-screen/settings/advanced-export-logs.tsx` |

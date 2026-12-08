@@ -134,6 +134,20 @@ describe("ExportLogsSetting", () => {
       ).toBeTruthy()
     })
 
+    it("lets the file carry the id only when the confirmed disclosure said so", async () => {
+      mockIncludesAnalyticsId = true
+      const { rerender } = render(<ExportLogsSetting />)
+      await call(mockSettingsRow, "action")
+      await call(mockCustomModal, "primaryButtonOnPress")
+
+      /** A change after the tap does not reach the export: the user confirmed what they saw. */
+      mockIncludesAnalyticsId = false
+      rerender(<ExportLogsSetting />)
+      await call(mockCustomModal, "onModalHide")
+
+      expect(mockExportLogs).toHaveBeenCalledWith({ withAnalyticsId: true })
+    })
+
     it("is not on the disclosure when the file will not carry it", () => {
       render(<ExportLogsSetting />)
 
@@ -178,6 +192,7 @@ describe("ExportLogsSetting", () => {
 
     await call(mockCustomModal, "onModalHide")
     expect(mockExportLogs).toHaveBeenCalledTimes(1)
+    expect(mockExportLogs).toHaveBeenCalledWith({ withAnalyticsId: false })
 
     await call(mockCustomModal, "onModalHide")
     expect(mockExportLogs).toHaveBeenCalledTimes(1)

@@ -32,9 +32,13 @@ const ExportLogsRow: React.FC = () => {
   /** Set by the confirm button and read once the disclosure is off the screen: iOS will
    *  not present the share sheet over a modal that is still animating out. */
   const shouldExportOnHide = useRef(false)
+  /** What the confirmed disclosure said about the analytics id, held from the tap: the
+   *  file carries the id only if the user was told it would. */
+  const confirmedWithAnalyticsId = useRef(false)
 
   const confirm = () => {
     shouldExportOnHide.current = true
+    confirmedWithAnalyticsId.current = includesAnalyticsId
     setIsDisclosureVisible(false)
   }
 
@@ -44,7 +48,9 @@ const ExportLogsRow: React.FC = () => {
     if (!shouldExportOnHide.current) return
     shouldExportOnHide.current = false
     try {
-      const outcome = await exportLogs()
+      const outcome = await exportLogs({
+        withAnalyticsId: confirmedWithAnalyticsId.current,
+      })
       if (outcome === ExportLogsOutcome.NoLogs) {
         toastShow({ message: (tr) => tr.support.noLogsYet(), LL, type: "warning" })
       }
