@@ -5,6 +5,7 @@ import {
   assertDollarQuoteHolds,
   centMovedSats,
   dollarQuote,
+  dollarSatsAmount,
   dollarSettledOf,
   DollarQuoteUnavailableError,
   fixedAmountDollarQuote,
@@ -229,6 +230,19 @@ describe("assertDollarQuoteHolds", () => {
     const ref = { ...reviewedRef(), movedSats: Number.NaN }
 
     expect(() => assertDollarQuoteHolds(ref, fresh())).toThrow(
+      DollarQuoteUnavailableError,
+    )
+  })
+})
+
+describe("dollarSatsAmount", () => {
+  it("asks for the sats at the display price", async () => {
+    await expect(dollarSatsAmount(2_006)).resolves.toBe(BigInt(2_006))
+  })
+
+  /** Sats-only mode: there is no display price to read the amount at. */
+  it("can't ask for an amount with no display price", async () => {
+    await expect(dollarSatsAmount(Number.NaN)).rejects.toThrow(
       DollarQuoteUnavailableError,
     )
   })

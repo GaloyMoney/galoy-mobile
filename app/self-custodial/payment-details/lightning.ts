@@ -32,7 +32,7 @@ import {
 import { SparkToken } from "../config"
 import { ScRail } from "../measurement"
 
-import { centMovedSats } from "./dollar-quote"
+import { centMovedSats, dollarSatsAmount } from "./dollar-quote"
 import {
   createGetFee,
   createSendMutation,
@@ -87,23 +87,31 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
   const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
   const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
   /**
-   * An invoice with no amount, paid from dollars, is sent as the USDB amount with the fee
-   * taken out, as a Lightning address is: the Dollar wallet spends exactly that, so it
-   * can send all of it (blink-wip#2426 SA5-I).
+   * A dollar send-all to an invoice with no amount is sent as the USDB the wallet holds,
+   * with the fee taken out, as a Lightning address's is (blink-wip#2426 SA5-I). Any other
+   * dollar send asks for its amount in sats, and the conversion buys what the payment
+   * needs: the recipient gets the whole amount and the fee comes on top (blink-wip#2503).
    */
-  const isDollarAmountless = isUsdSend && !hasAmount
-  const isFeeIncluded = isSendingMax || isDollarAmountless
+  const isDollarSendAll = isUsdSend && isSendingMax
+  const isFeeIncluded = isSendingMax
   const isBitcoinSendAll = isSendingMax && !isUsdSend
   const sendAllPolicy = hasAmount
     ? undefined
     : sendAllFeePolicy(params.sendMax, sendingWalletDescriptor.currency)
-  const feePolicy = isDollarAmountless ? FeePolicy.FeesIncluded : sendAllPolicy
+  const feePolicy = isDollarSendAll ? FeePolicy.FeesIncluded : sendAllPolicy
   /** Only an invoice with no amount takes one: read then, never for one that fixes it. */
   const sdkAmount = (): bigint =>
-    isDollarAmountless
+    isDollarSendAll
       ? toSdkSendAmount(settlementAmount.amount, WalletCurrency.Usd)
       : BigInt(btcAmount.amount)
-  const isDollarSendAll = isDollarAmountless && isSendingMax
+  /** Any other dollar send to an invoice with no amount asks for its sats at the
+   *  display price, read at the send as a send-all's balance is. */
+  const isDollarSats = isUsdSend && !hasAmount && !isDollarSendAll
+  const readDollarAmount = (): (() => Promise<bigint>) | undefined => {
+    if (isDollarSendAll) return () => fetchUsdbBalance(sdk)
+    if (isDollarSats) return () => dollarSatsAmount(btcAmount.amount)
+    return undefined
+  }
   const usdbToSats = (baseUnits: bigint) =>
     convertMoneyAmount(
       toUsdMoneyAmount(
@@ -112,29 +120,27 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
       WalletCurrency.Btc,
     ).amount
   /**
-   * With no amount, the fee comes out of the USDB amount and the quote is held to a cent
-   * at the slide. An invoice that fixes the amount in sats lets the conversion take what
-   * it needs, and review's fee is what the conversion takes and the routing fee: sats it
-   * buys on top stay in the Bitcoin wallet (SA5-IA).
+   * A send-all's fee comes out of the USDB amount and the quote is held to a cent at the
+   * slide. Any other send asks for sats and lets the conversion take what it needs, and
+   * review's fee is what the conversion takes and the routing fee: sats it buys on top
+   * stay in the Bitcoin wallet (SA5-IA).
    */
-  const dollarAmountlessPolicy: DollarQuotePolicy = {
+  const dollarSendAllPolicy: DollarQuotePolicy = {
     kind: "feeIncluded",
     spentSats: btcAmount.amount,
     quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
   }
-  const dollarFixedAmountPolicy: DollarQuotePolicy = { kind: "fixedAmount", usdbToSats }
-  const dollarPolicy = isDollarAmountless
-    ? dollarAmountlessPolicy
-    : dollarFixedAmountPolicy
+  const dollarSatsPolicy: DollarQuotePolicy = { kind: "fixedAmount", usdbToSats }
+  const dollarPolicy = isDollarSendAll ? dollarSendAllPolicy : dollarSatsPolicy
 
   const prepareParams = {
     sdk,
     paymentRequest,
-    amount: hasAmount ? undefined : sdkAmount(),
-    tokenIdentifier: isDollarAmountless
+    amount: hasAmount || isDollarSats ? undefined : sdkAmount(),
+    tokenIdentifier: isDollarSendAll
       ? resolveSendTokenIdentifier(WalletCurrency.Usd)
       : undefined,
-    readAmount: isDollarSendAll ? () => fetchUsdbBalance(sdk) : undefined,
+    readAmount: readDollarAmount(),
     dollar: isUsdSend ? dollarPolicy : undefined,
     conversionOptions: isUsdSend
       ? {

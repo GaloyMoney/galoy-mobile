@@ -46,6 +46,11 @@ const finite = (value: number | undefined): number => {
   return value
 }
 
+/** A dollar send that asks for sats asks for its amount at the display price. With none
+ *  (sats-only mode) it can't be quoted, and nothing is prepared (blink-wip#2503). */
+export const dollarSatsAmount = async (sats: number): Promise<bigint> =>
+  BigInt(finite(sats))
+
 /**
  * The quote of a prepared dollar send that converts: `spentSats` is its amount in sats at
  * the display price. The fee is never below 0, as when the pool pays a little better than

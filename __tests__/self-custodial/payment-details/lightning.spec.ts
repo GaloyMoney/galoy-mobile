@@ -285,8 +285,8 @@ describe("createSelfCustodialLightningPaymentDetails", () => {
     expect(feeParams.dollar).toBeUndefined()
   })
 
-  /** blink-wip#2426 SA5-I: sent like a Lightning address, the fee taken out of the amount. */
-  it("sends an invoice with no amount from dollars as the USDB amount, the fee taken out", () => {
+  /** blink-wip#2503: a typed dollar amount asks for sats, and the fee comes on top. */
+  it("asks for an invoice with no amount, paid from dollars, in sats with the fee on top", async () => {
     const convertMoneyAmount = jest.fn((_amount, target) => ({
       amount: target === WalletCurrency.Btc ? 3065 : 238,
       currency: target,
@@ -303,15 +303,47 @@ describe("createSelfCustodialLightningPaymentDetails", () => {
 
     expect(mockCreateSendMutation).toHaveBeenCalledWith(
       expect.objectContaining({
-        amount: BigInt(2_380_000),
-        tokenIdentifier: "usdb-token-id",
-        feePolicy: 1,
-        readAmount: undefined,
-        dollar: expect.objectContaining({ spentSats: 3065 }),
+        amount: undefined,
+        tokenIdentifier: undefined,
+        feePolicy: undefined,
+        dollar: expect.objectContaining({ kind: "fixedAmount" }),
       }),
       expect.objectContaining({
         telemetry: { rail: "bolt11", sendingWallet: WalletCurrency.Usd },
       }),
+    )
+    const [sendParams] = mockCreateSendMutation.mock.calls[0]
+    expect(await sendParams.readAmount()).toBe(BigInt(3065))
+    expect(detail.isFeeIncluded).toBe(false)
+  })
+
+  /** blink-wip#2426 SA5-I: a send-all is sent like a Lightning address's, the fee taken
+   *  out of the USDB the wallet holds. */
+  it("sends all of an invoice with no amount from dollars as USDB, the fee taken out", () => {
+    const convertMoneyAmount = jest.fn((_amount, target) => ({
+      amount: target === WalletCurrency.Btc ? 3065 : 238,
+      currency: target,
+      currencyCode: target,
+    }))
+
+    const detail = createSelfCustodialLightningPaymentDetails(
+      createParams({
+        hasAmount: false,
+        sendMax: true,
+        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+        convertMoneyAmount,
+      }),
+    )
+
+    expect(mockCreateSendMutation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: BigInt(2_380_000),
+        tokenIdentifier: "usdb-token-id",
+        feePolicy: 1,
+        readAmount: expect.any(Function),
+        dollar: expect.objectContaining({ kind: "feeIncluded", spentSats: 3065 }),
+      }),
+      expect.anything(),
     )
     expect(detail.isFeeIncluded).toBe(true)
   })
