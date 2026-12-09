@@ -2370,6 +2370,7 @@ describe("what is done with the SDK's answer, once the send went out", () => {
       },
       prepare: async () => bolt11("hash-5"),
       identify: identifyPreparedSend,
+      amountBucketOf: () => null,
       execute: async () => ({}),
       sentOutcome: (result) => ({
         status: PaymentSendResult.Success,

@@ -759,9 +759,9 @@ const reportFailed = (
  *  whose quote failed has nothing prepared to band, and goes out without one. */
 const withBand = (
   telemetry: SelfCustodialSendTelemetry,
-  bucket: ScAmountBucket | null | undefined,
+  bucket: ScAmountBucket | null,
 ): SelfCustodialSendTelemetry =>
-  bucket === null || bucket === undefined
+  bucket === null
     ? telemetry
     : // eslint-disable-next-line camelcase
       { ...telemetry, params: { ...telemetry.params, amount_bucket: bucket } }
@@ -776,6 +776,15 @@ export const amountBucketOfPreparedSend = (prepared: {
   prepared.tokenIdentifier || typeof prepared.amount !== "bigint" || prepared.amount < 0n
     ? null
     : amountBucketForSats(prepared.amount)
+
+/** The band of a prepared LNURL-pay or Lightning-address send: its `amountSats` is in
+ *  sats whatever the sending balance, a dollar send included (the conversion buys it). */
+export const amountBucketOfPreparedLnurl = (prepared: {
+  amountSats: bigint
+}): ScAmountBucket | null =>
+  typeof prepared.amountSats !== "bigint" || prepared.amountSats < 0n
+    ? null
+    : amountBucketForSats(prepared.amountSats)
 
 /**
  * The telemetry of each attempt still owed an outcome, by what its payment can be found by
@@ -859,8 +868,9 @@ type RunSelfCustodialSendParams<
   foundOutcome: (payment: Payment) => SendOutcome
   failure: (err: unknown) => SendOutcome
   /** The band of what the prepared send tries to pay, for a send refused before it goes
-   *  out (D24). Left out, such a failure is reported without a band. */
-  amountBucketOf?: (prepared: P) => ScAmountBucket | null
+   *  out (D24); null when it cannot be told. Required, so no send path can leave its
+   *  refusals out of the failures by size. */
+  amountBucketOf: (prepared: P) => ScAmountBucket | null
 }
 
 /**
@@ -1237,7 +1247,7 @@ const sendAfterEarlierAttempts = async <
    *  waits for the payment to turn up, or to be seen failed. */
   if (isRaisedBeforeDispatch) {
     forgetAttemptTelemetry(attempt)
-    reportFailed(attempt, withBand(telemetry, amountBucketOf?.(prepared)), err)
+    reportFailed(attempt, withBand(telemetry, amountBucketOf(prepared)), err)
   }
 
   if (!identity) {

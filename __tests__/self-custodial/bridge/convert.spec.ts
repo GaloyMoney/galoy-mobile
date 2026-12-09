@@ -624,6 +624,72 @@ describe("swap telemetry", () => {
     },
   )
 
+  describe("a failed swap keeps its quote's band on every path it can fail by", () => {
+    const bandedSdk = () => {
+      const sdk = createSdk()
+      sdk.prepareSendPayment.mockResolvedValue({
+        paymentMethod: {},
+        conversionEstimate: {
+          fee: BigInt(0),
+          amountAdjustment: undefined,
+          amountIn: BigInt(25_000),
+          amountOut: BigInt(9),
+        },
+      })
+      return sdk
+    }
+    const failedParams = () =>
+      mockLogEvent.mock.calls.find(([name]) => name === "sc_swap_failed")?.[1]
+
+    it("when the SDK answers failed", async () => {
+      const sdk = bandedSdk()
+      sdk.sendPayment.mockResolvedValue({ payment: { id: "cv-1", status: FAILED } })
+
+      const quote = await createGetConversionQuote(sdk as never)({
+        ...params,
+        direction: ConvertDirection.BtcToUsd,
+      })
+      await quote!.execute()
+
+      // eslint-disable-next-line camelcase
+      expect(failedParams()).toMatchObject({ amount_bucket: "10k_100k" })
+    })
+
+    it("when a pending swap later fails", async () => {
+      const sdk = bandedSdk()
+      sdk.sendPayment.mockResolvedValue({ payment: { id: "cv-1", status: PENDING } })
+
+      const quote = await createGetConversionQuote(sdk as never)({
+        ...params,
+        direction: ConvertDirection.BtcToUsd,
+      })
+      await quote!.execute()
+      measureObservedPayment({
+        id: "cv-1",
+        status: FAILED,
+        paymentType: SEND,
+        method: 0,
+      } as never)
+
+      // eslint-disable-next-line camelcase
+      expect(failedParams()).toMatchObject({ amount_bucket: "10k_100k" })
+    })
+
+    it("when the send throws", async () => {
+      const sdk = bandedSdk()
+      sdk.sendPayment.mockRejectedValue(new Error("send failed"))
+
+      const quote = await createGetConversionQuote(sdk as never)({
+        ...params,
+        direction: ConvertDirection.BtcToUsd,
+      })
+      await quote!.execute()
+
+      // eslint-disable-next-line camelcase
+      expect(failedParams()).toMatchObject({ amount_bucket: "10k_100k" })
+    })
+  })
+
   it("holds a pending conversion until the SDK says how it ended", async () => {
     const sdk = createSdk()
     sdk.sendPayment.mockResolvedValue({ payment: { id: "cv-1", status: PENDING } })

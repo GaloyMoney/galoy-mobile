@@ -2067,6 +2067,24 @@ describe("createSelfCustodialLnurlPaymentDetails send telemetry", () => {
       },
     )
 
+    it("bands the refusal on the sats the prepared payment tried to pay (D24)", async () => {
+      mockPrepareLnurl.mockResolvedValue({ ...quote(), amountSats: BigInt(25_000) })
+      mockExecuteLnurl.mockRejectedValue({ tag: "InsufficientFunds" })
+      mockFindLostSend.mockResolvedValue({ status: "not-found", failed: [] })
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams())
+      if (!detail.canSendPayment) throw new Error("expected canSendPayment")
+
+      await detail.sendPaymentMutation({} as never)
+
+      expect(mockLogEvent).toHaveBeenLastCalledWith(
+        "sc_payment_send_failed",
+        expect.objectContaining({
+          amount_bucket: "10k_100k",
+          error_code: "sc_insufficient_funds",
+        }),
+      )
+    })
+
     it("does not report it again as settled if its invoice later turns up paid", async () => {
       mockPrepareLnurl.mockResolvedValue(quote())
       mockExecuteLnurl.mockRejectedValue({ tag: "InsufficientFunds" })
