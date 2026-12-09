@@ -2828,7 +2828,13 @@
     "noTransaction": "Tidak ada transaksi untuk ditampilkan",
     "title": "Semua transaksi",
     "recentTransactions": "Transaksi terbaru",
-    "transactionHistoryTitle": "Riwayat Transaksi"
+    "transactionHistoryTitle": "Riwayat transaksi",
+    "filters": "Filter",
+    "sent": "Terkirim",
+    "received": "Diterima",
+    "searchPlaceholder": "Cari...",
+    "expandingSearch": "Memperluas pencarian",
+    "nothingCameBack": "Tidak ada hasil"
   },
   "TransferScreen": {
     "title": "Transfer",
@@ -3121,7 +3127,7 @@
       "other": "Hari"
     },
     "dollar": "Dolar",
-    "all": "SEMUA",
+    "all": "Semua",
     "allAccounts": "Semua akun",
     "some": "Sebagian",
     "support": "Dukungan",

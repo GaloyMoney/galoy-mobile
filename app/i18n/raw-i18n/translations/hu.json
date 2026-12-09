@@ -2828,7 +2828,13 @@
     "noTransaction": "Nincs megjeleníthető tranzakció",
     "title": "Összes tranzakció",
     "recentTransactions": "Legutóbbi tranzakciók",
-    "transactionHistoryTitle": "Tranzakciótörténet"
+    "transactionHistoryTitle": "Tranzakciótörténet",
+    "filters": "Szűrők",
+    "sent": "Küldött",
+    "received": "Fogadott",
+    "searchPlaceholder": "Keresés...",
+    "expandingSearch": "Keresés bővítése",
+    "nothingCameBack": "Nincs találat"
   },
   "TransferScreen": {
     "title": "Átutalás",
@@ -3121,7 +3127,7 @@
       "other": "Nap"
     },
     "dollar": "Dollár",
-    "all": "MIND",
+    "all": "Mind",
     "allAccounts": "Összes fiók",
     "some": "Néhány",
     "support": "Támogatás",

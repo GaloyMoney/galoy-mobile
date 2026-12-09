@@ -2828,7 +2828,13 @@
     "noTransaction": "Gösterilecek işlem bulunamadı",
     "title": "Tüm işlemler",
     "recentTransactions": "Güncel işlemler",
-    "transactionHistoryTitle": "İşlem Geçmişi"
+    "transactionHistoryTitle": "İşlem geçmişi",
+    "filters": "Filtreler",
+    "sent": "Gönderilen",
+    "received": "Alınan",
+    "searchPlaceholder": "Ara...",
+    "expandingSearch": "Arama genişletiliyor",
+    "nothingCameBack": "Sonuç bulunamadı"
   },
   "TransferScreen": {
     "title": "Transfer",
@@ -3121,7 +3127,7 @@
       "other": "Gün"
     },
     "dollar": "Dolar",
-    "all": "TÜMÜ",
+    "all": "Tümü",
     "allAccounts": "Tüm hesaplar",
     "some": "Bazı",
     "support": "Destek",

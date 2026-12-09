@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ActivityIndicator, SectionList, StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, SectionList, Text, View } from "react-native"
 import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
 
 import { gql } from "@apollo/client"
@@ -15,7 +15,6 @@ import { useContactTransactions } from "@app/hooks/use-contact-transactions"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { groupTitleGap } from "@app/rne-theme/tokens"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
-import { radius } from "@app/rne-theme/radius"
 import { AccountType } from "@app/types/wallet"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 import { fonts } from "@app/rne-theme/fonts"
@@ -47,22 +46,6 @@ type Props = {
 
 const keyExtractor = (item: { id: string }) => item.id
 
-const GROUP_RADIUS = radius.default
-
-/** The date group reads as one card, so only its outer rows carry the corners. */
-const groupStyles = StyleSheet.create({
-  firstRow: {
-    borderTopLeftRadius: GROUP_RADIUS,
-    borderTopRightRadius: GROUP_RADIUS,
-    overflow: "hidden",
-  },
-  lastRow: {
-    borderBottomLeftRadius: GROUP_RADIUS,
-    borderBottomRightRadius: GROUP_RADIUS,
-    overflow: "hidden",
-  },
-})
-
 // Rows here are deliberately not pressable: this list only shows the history
 // with one contact, it does not navigate into a transaction.
 const renderItem = ({
@@ -73,21 +56,16 @@ const renderItem = ({
   item: { id: string }
   index: number
   section: { data: readonly { id: string }[] }
-}) => {
-  const isFirst = index === 0
-  const isLast = index === section.data.length - 1
-
-  return (
-    <View style={[isFirst && groupStyles.firstRow, isLast && groupStyles.lastRow]}>
-      <MemoizedTransactionItem
-        txid={item.id}
-        subtitle
-        isFirst={isFirst}
-        isLast={isLast}
-      />
-    </View>
-  )
-}
+}) => (
+  // The card row draws the date group's corners and dividers itself, as in the history.
+  <MemoizedTransactionItem
+    variant="card"
+    txid={item.id}
+    subtitle
+    isFirst={index === 0}
+    isLast={index === section.data.length - 1}
+  />
+)
 
 export const ContactTransactions = ({ contact }: Props) => {
   const styles = useStyles()

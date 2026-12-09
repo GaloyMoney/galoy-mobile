@@ -2828,7 +2828,13 @@
     "noTransaction": "Ingen transaktion at vise",
     "title": "Alle transaktioner",
     "recentTransactions": "Seneste transaktioner",
-    "transactionHistoryTitle": "Transaktionshistorik"
+    "transactionHistoryTitle": "Transaktionshistorik",
+    "filters": "Filtre",
+    "sent": "Sendte",
+    "received": "Modtagne",
+    "searchPlaceholder": "Søg...",
+    "expandingSearch": "Udvider søgningen",
+    "nothingCameBack": "Ingen resultater"
   },
   "TransferScreen": {
     "title": "Overfør",
@@ -3121,7 +3127,7 @@
       "other": "Dage"
     },
     "dollar": "dollar",
-    "all": "ALLE",
+    "all": "Alle",
     "allAccounts": "Alle konti",
     "some": "Nogle",
     "support": "Support",

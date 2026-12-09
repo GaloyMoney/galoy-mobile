@@ -2828,7 +2828,13 @@
     "noTransaction": "Geen transactie om weer te geven",
     "title": "Transacties",
     "recentTransactions": "Recente transacties",
-    "transactionHistoryTitle": "Transactie Geschiedenis"
+    "transactionHistoryTitle": "Transactiegeschiedenis",
+    "filters": "Filters",
+    "sent": "Verzonden",
+    "received": "Ontvangen",
+    "searchPlaceholder": "Zoek...",
+    "expandingSearch": "Zoekopdracht wordt uitgebreid",
+    "nothingCameBack": "Niets gevonden"
   },
   "TransferScreen": {
     "title": "Overmaking",
@@ -3121,7 +3127,7 @@
       "other": "Dagen"
     },
     "dollar": "dollar",
-    "all": "ALLES",
+    "all": "Alles",
     "allAccounts": "Alle accounts",
     "some": "Sommige",
     "support": "Ondersteuning",

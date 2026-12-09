@@ -2828,7 +2828,13 @@
     "noTransaction": "Không có giao dịch để hiển thị",
     "title": "Các giao dịch",
     "recentTransactions": "Recent transactions",
-    "transactionHistoryTitle": "Lịch sử giao dịch"
+    "transactionHistoryTitle": "Lịch sử giao dịch",
+    "filters": "Bộ lọc",
+    "sent": "Đã gửi",
+    "received": "Đã nhận",
+    "searchPlaceholder": "Tìm kiếm...",
+    "expandingSearch": "Đang mở rộng tìm kiếm",
+    "nothingCameBack": "Không tìm thấy kết quả"
   },
   "TransferScreen": {
     "title": "Chuyển khoản",
@@ -3121,7 +3127,7 @@
       "other": "Ngày"
     },
     "dollar": "Đô la",
-    "all": "TẤT CẢ",
+    "all": "Tất cả",
     "allAccounts": "Tất cả tài khoản",
     "some": "Một số",
     "support": "Hỗ trợ",
