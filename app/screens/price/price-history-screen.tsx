@@ -20,6 +20,10 @@ const useStyles = makeStyles((_theme) => ({
   button: { margin: 20 },
 }))
 
+// Buy and sell is temporarily unavailable (blinkbitcoin/blink-wip#2511).
+// Set back to true to show the button again.
+const isBuyAndSellAvailable = false
+
 gql`
   query priceHistoryScreen {
     me {
@@ -56,7 +60,7 @@ export const PriceHistoryScreen: React.FC = () => {
   return (
     <Screen preset="scroll" style={styles.screen}>
       <PriceHistory />
-      {(isAtLeastLevelTwo || !isIos) && (
+      {isBuyAndSellAvailable && (isAtLeastLevelTwo || !isIos) && (
         <GaloyPrimaryButton
           title={LL.PriceHistoryScreen.buyAndSell()}
           onPress={() =>
