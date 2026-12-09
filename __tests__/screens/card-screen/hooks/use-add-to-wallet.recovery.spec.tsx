@@ -321,4 +321,52 @@ describe("useAddToWallet with Google Wallet behind it", () => {
     expect(screen.result.current.isWalletSettling).toBe(false)
     expect(screen.result.current.canAddToWallet).toBe(false)
   })
+
+  /** The wallet cannot be asked right after the member closes Google's sheet, nor on
+   *  the next look, then the token lands: the card is watched throughout, Skip waits,
+   *  and it is recorded once without a second push. */
+  it("watches the card through failed checks after a closed sheet, and records it once it lands", async () => {
+    let lookups = 0
+    let tokens: { tokenState: string }[] = []
+    const sdk = fakeGoogleSdk(() => tokens)
+    sdk.googlePay.checkWalletForCardSuffix.mockImplementation(async () => {
+      lookups += 1
+      const isWalletUnreachable = lookups === 2 || lookups === 3
+      if (isWalletUnreachable) throw new Error("wallet unreachable")
+      return tokens
+    })
+    sdk.googlePay.push.mockRejectedValue(
+      Object.assign(new Error("closed"), { code: "OPERATION_CANCELLED_BY_USER" }),
+    )
+    mockGetMeaWalletSdk.mockResolvedValue(sdk)
+    const screen = await mountScreen("card-google-unreachable")
+
+    let answer: WalletAddResult | undefined
+    await act(async () => {
+      answer = await screen.result.current.addToWallet()
+    })
+    expect(answer).toBe(WalletAddResult.Pending)
+    expect(screen.result.current.isWalletSettling).toBe(true)
+    expect(screen.result.current.canAddToWallet).toBe(false)
+    await act(async () => {
+      await screen.result.current.addToWallet()
+    })
+
+    await act(async () => {
+      jest.advanceTimersByTime(3000)
+    })
+    expect(screen.result.current.isWalletSettling).toBe(true)
+    expect(mockConfirmMutation).not.toHaveBeenCalled()
+
+    tokens = [{ tokenState: "TOKEN_STATE_ACTIVE" }]
+    await act(async () => {
+      jest.advanceTimersByTime(3000)
+    })
+
+    expect(lookups).toBe(4)
+    expect(mockConfirmMutation).toHaveBeenCalledTimes(1)
+    expect(sdk.googlePay.push).toHaveBeenCalledTimes(1)
+    expect(screen.result.current.isWalletSettling).toBe(false)
+    expect(screen.result.current.canAddToWallet).toBe(false)
+  })
 })

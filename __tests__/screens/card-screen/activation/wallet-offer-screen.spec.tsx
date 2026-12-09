@@ -161,6 +161,7 @@ describe("CardWalletOfferScreen", () => {
 
   it.each([
     WalletAddResult.Cancelled,
+    WalletAddResult.Pending,
     WalletAddResult.Busy,
     WalletAddResult.Unconfirmed,
     WalletAddResult.Stale,

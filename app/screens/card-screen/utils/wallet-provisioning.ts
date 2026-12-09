@@ -3,6 +3,7 @@ import { recordAppError, toError } from "@app/utils/error-reporting"
 import {
   WalletAddResult,
   WalletEligibility,
+  type DeviceWallet,
   type FetchCardProvisioningData,
   type IsAskerInFront,
   type WalletCard,
@@ -86,6 +87,32 @@ const recordCardInWallet = async (
   }
 }
 
+/** After a sheet that closed or failed, a token Google is still provisioning, or a wallet
+ *  that cannot say, may hold a token the sheet left. */
+const ANSWERS_LEAVING_A_TOKEN: readonly WalletEligibility[] = [
+  WalletEligibility.Pending,
+  WalletEligibility.Error,
+]
+
+/** A sheet that closes or fails without the card can leave a token behind, one Google
+ *  is still provisioning, so the wallet is asked once more, inside the add every screen
+ *  shares, and they all get the one answer. A card that landed anyway
+ *  is recorded, a token that may still come is watched, and with nothing left behind
+ *  there is no answer. */
+const settleClosedSheet = async (
+  card: WalletCard,
+  wallet: DeviceWallet,
+  confirm: ConfirmWalletAdd,
+): Promise<WalletAddResult | undefined> => {
+  const answer = await wallet.eligibility(card).catch(() => WalletEligibility.Error)
+  if (answer === WalletEligibility.AlreadyHeld) {
+    return recordCardInWallet(card.cardId, confirm)
+  }
+  const isTokenLeftBehind = ANSWERS_LEAVING_A_TOKEN.includes(answer)
+  if (isTokenLeftBehind) return WalletAddResult.Pending
+  return undefined
+}
+
 const provisionCard = async (
   card: WalletCard,
   { fetchData, confirm, isAskerInFront }: WalletAddCallbacks,
@@ -93,10 +120,28 @@ const provisionCard = async (
   const sdk = await getMeaWalletSdk()
   if (!sdk) throw new Error("This build carries no device wallet SDK")
   const data = await fetchData(card.cardId)
-  /** A stale add opened no sheet, so it records nothing either. */
-  const result = await deviceWalletFor(sdk).add(card, data, isAskerInFront)
-  if (result !== WalletAddResult.Added) return result
-  return recordCardInWallet(card.cardId, confirm)
+  const wallet = deviceWalletFor(sdk)
+  /** The wallet's sheet for the card, and what it ends in: the card recorded, or what a
+   *  sheet the member closed left behind. A stale add opened no sheet, so it records
+   *  nothing either. */
+  const addThroughSheet = async (): Promise<WalletAddResult> => {
+    const result = await wallet.add(card, data, isAskerInFront)
+    if (result === WalletAddResult.Added) return recordCardInWallet(card.cardId, confirm)
+    if (result !== WalletAddResult.Cancelled) return result
+    const leftBehind = await settleClosedSheet(card, wallet, confirm)
+    return leftBehind ?? WalletAddResult.Cancelled
+  }
+  /** Only the wallet's own step fails here, since a record and a second look never throw.
+   *  Its failure goes on to the screens only when it left nothing behind; otherwise it is
+   *  reported here and the card is recorded or watched. */
+  try {
+    return await addThroughSheet()
+  } catch (err) {
+    const leftBehind = await settleClosedSheet(card, wallet, confirm)
+    if (!leftBehind) throw err
+    recordAppError(toError(err))
+    return leftBehind
+  }
 }
 
 /** Pushes the card to the wallet, then records it with blink-card. The wallet sheet only

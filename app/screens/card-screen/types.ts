@@ -40,6 +40,9 @@ export const WalletAddResult = {
   /** The wallet holds the card, but blink-card has not recorded it yet. */
   Unconfirmed: "unconfirmed",
   Cancelled: "cancelled",
+  /** The sheet closed without the card, and the wallet may still be provisioning a token
+   *  for it, or could not say: the card is watched until the wallet answers. */
+  Pending: "pending",
   Busy: "busy",
   /** The answer came once the screen or the card that asked for it had moved on. */
   Stale: "stale",

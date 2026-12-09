@@ -1,3 +1,5 @@
+import { Platform } from "react-native"
+
 import {
   WalletAddResult,
   WalletEligibility,
@@ -266,6 +268,192 @@ describe("addCardToWallet", () => {
       await expect(addCardToWallet(otherCard, askedInFront)).resolves.toBe(
         WalletAddResult.Added,
       )
+    })
+  })
+})
+
+/** A sheet that closes or fails without the card can leave a token behind, so the
+ *  wallet is asked once more inside the add, and every screen that joined it gets the
+ *  one answer. */
+describe("addCardToWallet once the wallet's sheet closes without the card", () => {
+  const appleDismissal = () =>
+    Object.assign(new Error("dismissed"), {
+      code: "1",
+      domain: "PKAddPaymentPassErrorDomain",
+    })
+  const walletFailure = () => new Error("the wallet failed")
+
+  let sdk: ReturnType<typeof fakeSdk>
+  beforeEach(() => {
+    jest.clearAllMocks()
+    sdk = fakeSdk()
+    mockGetMeaWalletSdk.mockResolvedValue(sdk)
+    mockFetchProvisioningData.mockResolvedValue(provisioning)
+    mockConfirm.mockResolvedValue(undefined)
+  })
+
+  describe("closed by the member", () => {
+    beforeEach(() => {
+      sdk.applePay.showAddPaymentPassView.mockRejectedValue(appleDismissal())
+    })
+
+    it("asks the wallet again and is cancelled when nothing was left behind", async () => {
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Cancelled,
+      )
+      expect(
+        sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix,
+      ).toHaveBeenCalledWith("4242")
+      expect(mockConfirm).not.toHaveBeenCalled()
+    })
+
+    it("is pending, and records nothing, when the wallet cannot say", async () => {
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockRejectedValue(
+        new Error("wallet unreachable"),
+      )
+
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Pending,
+      )
+      expect(mockConfirm).not.toHaveBeenCalled()
+    })
+
+    it("records a card that landed anyway", async () => {
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockResolvedValue(
+        false,
+      )
+
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Added,
+      )
+      expect(mockConfirm).toHaveBeenCalledTimes(1)
+      expect(mockConfirm).toHaveBeenCalledWith("card-1")
+    })
+
+    it("leaves a card that landed anyway unconfirmed when blink-card does not record it", async () => {
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockResolvedValue(
+        false,
+      )
+      mockConfirm.mockRejectedValue(new Error("blink-card unreachable"))
+
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Unconfirmed,
+      )
+    })
+
+    it("is cancelled when the wallet now takes no cards", async () => {
+      sdk.applePay.canAddPaymentPass.mockResolvedValue(false)
+
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Cancelled,
+      )
+    })
+
+    it("asks the wallet once for every screen that joined, which all get its answer", async () => {
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockRejectedValue(
+        new Error("wallet unreachable"),
+      )
+      const pending = deferredProvisioning()
+      mockFetchProvisioningData.mockReturnValueOnce(pending.promise)
+
+      const first = addCardToWallet(card, askedInFront)
+      const second = addCardToWallet(card, askedInFront)
+      pending.resolve(provisioning)
+
+      await expect(Promise.all([first, second])).resolves.toEqual([
+        WalletAddResult.Pending,
+        WalletAddResult.Pending,
+      ])
+      expect(
+        sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix,
+      ).toHaveBeenCalledTimes(1)
+      expect(sdk.applePay.showAddPaymentPassView).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe("failed by the wallet", () => {
+    beforeEach(() => {
+      sdk.applePay.showAddPaymentPassView.mockRejectedValue(walletFailure())
+    })
+
+    it("fails and reports once when nothing was left behind", async () => {
+      await expect(addCardToWallet(card, askedInFront)).rejects.toThrow(
+        "the wallet failed",
+      )
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
+      expect(mockConfirm).not.toHaveBeenCalled()
+    })
+
+    it("is pending, and reports the failure once, when the wallet cannot say", async () => {
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockRejectedValue(
+        new Error("wallet unreachable"),
+      )
+
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Pending,
+      )
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
+      expect(mockRecordAppError).toHaveBeenCalledWith(new Error("the wallet failed"))
+    })
+
+    it("records a card that landed anyway", async () => {
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockResolvedValue(
+        false,
+      )
+
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Added,
+      )
+      expect(mockConfirm).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it("does not ask the wallet again after an add that opened no sheet", async () => {
+    await expect(
+      addCardToWallet(
+        card,
+        askedBy(() => false),
+      ),
+    ).resolves.toBe(WalletAddResult.Stale)
+    expect(
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix,
+    ).not.toHaveBeenCalled()
+  })
+
+  it("does not ask the wallet again when blink-card sends no wallet data", async () => {
+    mockFetchProvisioningData.mockRejectedValue(new Error("provisioning unavailable"))
+
+    await expect(addCardToWallet(card, askedInFront)).rejects.toThrow(
+      "provisioning unavailable",
+    )
+    expect(
+      sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix,
+    ).not.toHaveBeenCalled()
+  })
+
+  describe("on Google Wallet", () => {
+    const originalOs = Platform.OS
+    beforeEach(() => {
+      Object.defineProperty(Platform, "OS", { get: () => "android", configurable: true })
+      sdk.googlePay.isWalletAvailable.mockResolvedValue(true)
+    })
+    afterEach(() => {
+      Object.defineProperty(Platform, "OS", { get: () => originalOs, configurable: true })
+    })
+
+    it("is pending when the member leaves Google's check with a token still provisioning", async () => {
+      sdk.googlePay.push.mockRejectedValue(
+        Object.assign(new Error("closed"), { code: "OPERATION_CANCELLED_BY_USER" }),
+      )
+      sdk.googlePay.checkWalletForCardSuffix.mockResolvedValue([
+        { tokenState: "TOKEN_STATE_PENDING" },
+      ])
+
+      await expect(addCardToWallet(card, askedInFront)).resolves.toBe(
+        WalletAddResult.Pending,
+      )
+      expect(sdk.googlePay.push).toHaveBeenCalledTimes(1)
+      expect(mockConfirm).not.toHaveBeenCalled()
     })
   })
 })

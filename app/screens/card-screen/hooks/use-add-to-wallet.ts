@@ -301,14 +301,11 @@ export const useAddToWallet = (
           settle(walletCard, WalletState.Added)
         }
         if (isCardUnconfirmed) settle(walletCard, WalletState.Unconfirmed)
-        /** A sheet closed without the card can leave a token behind, as when the member
-         *  leaves Google's identity check, so the wallet is asked again before another
-         *  add: a token still being provisioned is watched, never pushed twice. */
-        const isSheetClosed = result === WalletAddResult.Cancelled
-        if (isSheetClosed) {
-          const answer = await checkEligibility(walletCard)
-          settle(walletCard, STATE_OF_ANSWER[answer])
-        }
+        /** A sheet that closed and may have left a token behind, one Google is still
+         *  provisioning or one the wallet could not say about, has the card watched until
+         *  the wallet answers: never pushed twice, and Skip waits for it. */
+        const isTokenLeftBehind = result === WalletAddResult.Pending
+        if (isTokenLeftBehind) settle(walletCard, WalletState.Provisioning)
         const isAnswerStale = (isCardAdded || isCardUnconfirmed) && !isStillInFront()
         if (isAnswerStale) return WalletAddResult.Stale
         if (isCardUnconfirmed) toastShow({ message: LL.errors.unexpectedError(), LL })
@@ -322,17 +319,7 @@ export const useAddToWallet = (
         if (isMounted()) setIsAdding(false)
       }
     })
-  }, [
-    walletCard,
-    isOffered,
-    run,
-    isCardInFront,
-    runWalletAdd,
-    settle,
-    checkEligibility,
-    isMounted,
-    LL,
-  ])
+  }, [walletCard, isOffered, run, isCardInFront, runWalletAdd, settle, isMounted, LL])
 
   const canAddToWallet = isOffered
   /** Only a wallet that cannot take a card at all: a failed check, a card already held,
