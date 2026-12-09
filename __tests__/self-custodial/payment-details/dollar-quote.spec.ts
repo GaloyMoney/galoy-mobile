@@ -3,8 +3,10 @@ import { it } from "@jest/globals"
 import { WalletCurrency } from "@app/graphql/generated"
 import {
   assertDollarQuoteHolds,
+  assertDollarSpendHolds,
   centMovedSats,
   dollarQuote,
+  dollarSatsAmount,
   dollarSettledOf,
   DollarQuoteUnavailableError,
   fixedAmountDollarQuote,
@@ -229,6 +231,63 @@ describe("assertDollarQuoteHolds", () => {
     const ref = { ...reviewedRef(), movedSats: Number.NaN }
 
     expect(() => assertDollarQuoteHolds(ref, fresh())).toThrow(
+      DollarQuoteUnavailableError,
+    )
+  })
+})
+
+/** blink-wip#2503, ruled 2026-12-08: a send with the fee on top is held by the USDB it
+ *  spends, to a cent (10,000 base units) or the SDK's 0.1%, whichever is more. */
+describe("assertDollarSpendHolds", () => {
+  const reviewedAt = (usdbIn: bigint): DollarQuoteRef => ({
+    movedSats: 18,
+    reviewed: { usdbIn, deliveredSats: 2_006, feeSats: 30 },
+  })
+  const spending = (usdbIn: bigint) => ({ usdbIn, deliveredSats: 2_006, feeSats: 40 })
+
+  it.each([
+    ["holds", "a cent more", BigInt(1_190_000)],
+    ["holds", "a cent less", BigInt(1_170_000)],
+    ["stops", "a cent and a unit more", BigInt(1_190_001)],
+    ["stops", "a cent and a unit less", BigInt(1_169_999)],
+  ])("%s a $11.80 send that spends %s", (outcome, _, freshUsdbIn) => {
+    const check = () => assertDollarSpendHolds(reviewedAt(USDB_IN), spending(freshUsdbIn))
+    if (outcome === "holds") expect(check).not.toThrow()
+    else expect(check).toThrow(QuoteMovedError)
+  })
+
+  it("holds a $200 send within the SDK's 0.1%, past a cent", () => {
+    const reviewed = BigInt(200_000_000)
+    expect(() =>
+      assertDollarSpendHolds(reviewedAt(reviewed), spending(BigInt(200_200_000))),
+    ).not.toThrow()
+    expect(() =>
+      assertDollarSpendHolds(reviewedAt(reviewed), spending(BigInt(200_200_001))),
+    ).toThrow(QuoteMovedError)
+  })
+
+  it("never says the balance moved: a send with the fee on top spends no balance", () => {
+    expect(() =>
+      assertDollarSpendHolds(reviewedAt(USDB_IN), spending(BigInt(2_000_000))),
+    ).not.toThrow(BalanceMovedError)
+  })
+
+  it("has nothing to compare before review quotes", () => {
+    expect(() =>
+      assertDollarSpendHolds({ movedSats: 18 }, spending(BigInt(9_000_000))),
+    ).not.toThrow()
+    expect(() => assertDollarSpendHolds(undefined, spending(USDB_IN))).not.toThrow()
+  })
+})
+
+describe("dollarSatsAmount", () => {
+  it("asks for the sats at the display price", async () => {
+    await expect(dollarSatsAmount(2_006)).resolves.toBe(BigInt(2_006))
+  })
+
+  /** Sats-only mode: there is no display price to read the amount at. */
+  it("can't ask for an amount with no display price", async () => {
+    await expect(dollarSatsAmount(Number.NaN)).rejects.toThrow(
       DollarQuoteUnavailableError,
     )
   })

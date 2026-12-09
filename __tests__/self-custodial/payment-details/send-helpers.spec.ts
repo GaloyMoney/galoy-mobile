@@ -2281,6 +2281,54 @@ describe("a dollar send", () => {
     expect(result.amount).toBeUndefined()
   })
 
+  /** blink-wip#2503, ruled 2026-12-08: an invoice paid from dollars with the fee on top
+   *  delivers the sats it asks for, so a price that moved shows in the USDB it spends,
+   *  held to review's within a cent or 0.1%. One that fixes its amount leaves the amount
+   *  to the invoice; one with no amount asks for the typed amount in sats. */
+  describe.each([
+    ["an invoice that fixes its amount", {}],
+    ["an invoice with no amount", { readAmount: () => Promise.resolve(BigInt(1_980)) }],
+  ])("for %s, the fee on top", (_, invoice) => {
+    const FEES_EXCLUDED = 0
+    const feeOnTopQuote = (amountIn: number) => ({
+      ...dollarQuote(1_980, amountIn, { amountOut: 1_983 }),
+      feePolicy: FEES_EXCLUDED,
+    })
+
+    /** Review quotes 1,200,000 USDB; the slide's fresh quote spends `slideUsdbIn`. */
+    const sendAfterReviewSpending = async (slideUsdbIn: number) => {
+      const params = dollarSend({
+        amount: undefined,
+        tokenIdentifier: undefined,
+        feePolicy: undefined,
+        ...invoice,
+        dollar: {
+          kind: "fixedAmount",
+          usdbToSats: (baseUnits: bigint) => Number(baseUnits) / 600,
+          quoteRef: { movedSats: 18 },
+        },
+      })
+      mockPrepareSendPayment.mockResolvedValueOnce(feeOnTopQuote(1_200_000))
+      await createGetFee(params as never)()
+      mockPrepareSendPayment.mockResolvedValueOnce(feeOnTopQuote(slideUsdbIn))
+      return createSendMutation(params as never, { telemetry })()
+    }
+
+    it("sends when the USDB it spends moved by a cent since review", async () => {
+      const result = await sendAfterReviewSpending(1_210_000)
+
+      expect(result.status).toBe(PaymentSendResult.Success)
+      expect(mockSendPayment).toHaveBeenCalledTimes(1)
+    })
+
+    it("says the price moved and sends nothing when it would spend over a cent more", async () => {
+      const result = await sendAfterReviewSpending(1_220_000)
+
+      expect(result.errors?.[0]?.message).toBe(SelfCustodialErrorCode.QuoteMoved)
+      expect(mockSendPayment).not.toHaveBeenCalled()
+    })
+  })
+
   /** blink-wip#2426: a USDB transfer converts nothing; its fee is the transfer's own. */
   it("quotes a USDB transfer by the transfer's own fee", async () => {
     mockPrepareSendPayment.mockResolvedValue({
