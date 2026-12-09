@@ -11,6 +11,7 @@ import { WalletCurrency } from "@app/graphql/generated"
 import { tokenBaseUnitsToCents } from "@app/utils/amounts"
 import { toNumber } from "@app/utils/helper"
 
+import { bitcoinTxIdOf, paymentHashOf, tokenTxHashOf } from "./payment-ids"
 import { extractMemo, hasConversion, mapCurrency } from "./transaction"
 
 /**
@@ -104,29 +105,10 @@ const csvType = (
   }
 }
 
-const extractPaymentHash = (details: Payment["details"]): string | undefined => {
-  if (!details) return undefined
-  if (PaymentDetails.Lightning.instanceOf(details)) {
-    return details.inner.htlcDetails?.paymentHash
-  }
-  if (PaymentDetails.Spark.instanceOf(details)) {
-    return details.inner.htlcDetails?.paymentHash
-  }
-  return undefined
-}
-
 const extractPubkey = (details: Payment["details"]): string | undefined =>
   details && PaymentDetails.Lightning.instanceOf(details)
     ? details.inner.destinationPubkey
     : undefined
-
-const extractTxHash = (details: Payment["details"]): string | undefined => {
-  if (!details) return undefined
-  if (PaymentDetails.Deposit.instanceOf(details)) return details.inner.txId
-  if (PaymentDetails.Withdraw.instanceOf(details)) return details.inner.txId
-  if (PaymentDetails.Token.instanceOf(details)) return details.inner.txHash
-  return undefined
-}
 
 type RowAmounts = {
   credit: string
@@ -199,11 +181,11 @@ const toCsvRow = (
     "", // recipientWalletId — always blank in custodial exports too
     "", // username — custodial account identity
     "", // memoFromPayer — the single SDK memo goes to lnMemo
-    extractPaymentHash(payment.details) ?? "",
+    paymentHashOf(payment.details) ?? "",
     extractPubkey(payment.details) ?? "",
     "", // feeKnownInAdvance — ledger fee-reserve bookkeeping
     "", // address — the SDK exposes only the txid for on-chain payments
-    extractTxHash(payment.details) ?? "",
+    bitcoinTxIdOf(payment.details) ?? tokenTxHashOf(payment.details) ?? "",
     "", // displayAmount ┐ no historical display-rate data; usd/feeUsd already
     "", // displayFee    │ carry the exact fiat value for USDB rows
     "", // displayCurrency ┘

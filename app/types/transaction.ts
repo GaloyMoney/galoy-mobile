@@ -41,6 +41,11 @@ export type NormalizedTransaction = {
   isConversion?: boolean
   fee?: MoneyAmount<WalletCurrency>
   sourceAccountType?: AccountType
+  /** Technical IDs of a self-custodial payment, each present only when the wallet has it */
+  paymentHash?: string
+  preimage?: string
+  invoice?: string
+  onchainTxId?: string
 }
 
 /**

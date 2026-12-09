@@ -170,6 +170,51 @@ const conversionUsdLeg: Payment = {
 const rows = (csv: string): string[] => csv.split("\n")
 
 describe("buildTransactionsCsv", () => {
+  it("keeps the whole export byte for byte, conversions included", () => {
+    const everyRail = [
+      lightningReceive,
+      lightningSend,
+      onchainDeposit,
+      onchainWithdraw,
+      sparkTransferReceive,
+      tokenSend,
+      conversionBtcLeg,
+      conversionUsdLeg,
+    ]
+    const exportOf = (rowLines: string[]) =>
+      [EXPECTED_HEADER, ...rowLines].join("\n") + "\n"
+
+    expect(buildTransactionsCsv(everyRail, { identityPubkey: IDENTITY_PUBKEY })).toBe(
+      exportOf([
+        `ln-recv-1,pubkey123-btc,invoice,100000,0,0,BTC,${EXPECTED_TIMESTAMP},false,,coffee,,,,,,lnhash01,02destpub,,,,,,`,
+        `ln-send-1,pubkey123-btc,payment,0,50010,10,BTC,${EXPECTED_TIMESTAMP},false,,rent,,,,,,lnhash01,02destpub,,,,,,`,
+        `dep-1,pubkey123-btc,onchain_receipt,200000,0,0,BTC,${EXPECTED_TIMESTAMP},false,,,,,,,,,,,,deposittx01,,,`,
+        `wd-1,pubkey123-btc,onchain_payment,0,300250,250,BTC,${EXPECTED_TIMESTAMP},false,,,,,,,,,,,,withdrawtx01,,,`,
+        `spark-1,pubkey123-btc,spark_transfer,42000,0,0,BTC,${EXPECTED_TIMESTAMP},false,,spark note,,,,,,sparkhash01,,,,,,,`,
+        `usdb-send-1,pubkey123-usd,spark_transfer,0,153,0,USD,${EXPECTED_TIMESTAMP},false,,usdb note,1.51,0.02,,,,,,,,tokentx01,,,`,
+        `conv-btc-1,pubkey123-btc,conversion,0,10021,21,BTC,${EXPECTED_TIMESTAMP},false,,,,,,,,,,,,,,,`,
+        `conv-usd-1,pubkey123-usd,conversion,99,0,0,USD,${EXPECTED_TIMESTAMP},false,,,0.99,0,,,,,,,,convtokentx01,,,`,
+      ]),
+    )
+    expect(
+      buildTransactionsCsv(everyRail, {
+        identityPubkey: IDENTITY_PUBKEY,
+        vocabulary: CsvTypeVocabulary.CustodialCompat,
+      }),
+    ).toBe(
+      exportOf([
+        `ln-recv-1,pubkey123-btc,invoice,100000,0,0,BTC,${EXPECTED_TIMESTAMP},false,,coffee,,,,,,lnhash01,02destpub,,,,,,`,
+        `ln-send-1,pubkey123-btc,payment,0,50010,10,BTC,${EXPECTED_TIMESTAMP},false,,rent,,,,,,lnhash01,02destpub,,,,,,`,
+        `dep-1,pubkey123-btc,onchain_receipt,200000,0,0,BTC,${EXPECTED_TIMESTAMP},false,,,,,,,,,,,,deposittx01,,,`,
+        `wd-1,pubkey123-btc,onchain_payment,0,300250,250,BTC,${EXPECTED_TIMESTAMP},false,,,,,,,,,,,,withdrawtx01,,,`,
+        `spark-1,pubkey123-btc,on_us,42000,0,0,BTC,${EXPECTED_TIMESTAMP},false,,spark note,,,,,,sparkhash01,,,,,,,`,
+        `usdb-send-1,pubkey123-usd,on_us,0,153,0,USD,${EXPECTED_TIMESTAMP},false,,usdb note,1.51,0.02,,,,,,,,tokentx01,,,`,
+        `conv-btc-1,pubkey123-btc,self_trade,0,10021,21,BTC,${EXPECTED_TIMESTAMP},false,,,,,,,,,,,,,,,`,
+        `conv-usd-1,pubkey123-usd,self_trade,99,0,0,USD,${EXPECTED_TIMESTAMP},false,,,0.99,0,,,,,,,,convtokentx01,,,`,
+      ]),
+    )
+  })
+
   it("returns an empty string for an empty payment list", () => {
     expect(buildTransactionsCsv([], { identityPubkey: IDENTITY_PUBKEY })).toBe("")
   })

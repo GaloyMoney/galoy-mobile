@@ -1,3 +1,5 @@
+import { it } from "@jest/globals"
+
 import { TxDirection, TxStatus, WalletCurrency } from "@app/graphql/generated"
 import { DisplayCurrency } from "@app/types/amounts"
 import {
@@ -323,5 +325,127 @@ describe("toTransactionFragments", () => {
 
     expect(result.settlementFee).toBe(7)
     expect(result.settlementCurrency).toBe(WalletCurrency.Usd)
+  })
+})
+
+describe("toTransactionFragment technical IDs", () => {
+  it("carries a Lightning payment's hash, invoice and preimage", () => {
+    const result = toTransactionFragment(
+      createTx({ paymentHash: "lnhash", invoice: "lnbcrt1invoice", preimage: "lnpre" }),
+    )
+
+    expect(result.initiationVia).toEqual({
+      __typename: "InitiationViaLn",
+      paymentHash: "lnhash",
+      paymentRequest: "lnbcrt1invoice",
+    })
+    expect(result.settlementVia).toEqual({
+      __typename: "SettlementViaLn",
+      preImage: "lnpre",
+    })
+  })
+
+  it("leaves the preimage null while it hasn't been released", () => {
+    const result = toTransactionFragment(
+      createTx({
+        status: TransactionStatus.Pending,
+        paymentHash: "lnhash",
+        invoice: "lnbcrt1invoice",
+      }),
+    )
+
+    expect(result.settlementVia).toEqual({
+      __typename: "SettlementViaLn",
+      preImage: null,
+    })
+  })
+
+  it("never passes the Spark transfer id off as a payment hash", () => {
+    const result = toTransactionFragment(createTx({ paymentType: PaymentType.Spark }))
+
+    expect(result.initiationVia).toEqual({
+      __typename: "InitiationViaLn",
+      paymentHash: "",
+      paymentRequest: "",
+    })
+  })
+
+  it("carries a Spark transfer's HTLC when it paid an invoice", () => {
+    const result = toTransactionFragment(
+      createTx({
+        paymentType: PaymentType.Spark,
+        paymentHash: "sparkhash",
+        preimage: "pre",
+      }),
+    )
+
+    expect(result.initiationVia).toMatchObject({ paymentHash: "sparkhash" })
+    expect(result.settlementVia).toEqual({
+      __typename: "SettlementViaLn",
+      preImage: "pre",
+    })
+  })
+
+  it("keeps a conversion's IDs exactly as before", () => {
+    const result = toTransactionFragment(
+      createTx({ paymentType: PaymentType.Conversion, paymentHash: "h", preimage: "p" }),
+    )
+
+    expect(result.initiationVia).toEqual({
+      __typename: "InitiationViaLn",
+      paymentHash: "tx-1",
+      paymentRequest: "",
+    })
+    expect(result.settlementVia).toEqual({
+      __typename: "SettlementViaLn",
+      preImage: null,
+    })
+  })
+
+  it.each([PaymentType.Lightning, PaymentType.Spark])(
+    "keeps a %s conversion leg's IDs exactly as before",
+    (paymentType) => {
+      const result = toTransactionFragment(
+        createTx({
+          paymentType,
+          isConversion: true,
+          paymentHash: "h",
+          invoice: "lnbcrt1invoice",
+          preimage: "p",
+        }),
+      )
+
+      expect(result.initiationVia).toEqual({
+        __typename: "InitiationViaLn",
+        paymentHash: "tx-1",
+        paymentRequest: "",
+      })
+      expect(result.settlementVia).toEqual({
+        __typename: "SettlementViaLn",
+        preImage: null,
+      })
+    },
+  )
+
+  it("carries the Bitcoin txid of an on-chain payment", () => {
+    const result = toTransactionFragment(
+      createTx({ paymentType: PaymentType.Onchain, onchainTxId: "bitcointx" }),
+    )
+
+    expect(result.settlementVia).toEqual({
+      __typename: "SettlementViaOnChain",
+      transactionHash: "bitcointx",
+      arrivalInMempoolEstimatedAt: null,
+    })
+  })
+
+  it("falls back to the Spark transfer id, never null, without a txid", () => {
+    const result = toTransactionFragment(createTx({ paymentType: PaymentType.Onchain }))
+
+    expect(result.settlementVia).toEqual({
+      __typename: "SettlementViaOnChain",
+      transactionHash: "tx-1",
+      arrivalInMempoolEstimatedAt: null,
+    })
   })
 })
