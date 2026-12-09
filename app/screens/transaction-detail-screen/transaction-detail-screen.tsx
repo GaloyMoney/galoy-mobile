@@ -503,12 +503,15 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   // The shared receipt is the send receipt, filled from this transaction
   const ellipsize = (value: string) =>
     ellipsizeMiddle(value, { maxLength: 50, maxResultLeft: 13, maxResultRight: 8 })
-  const otherParty =
-    initiationVia?.__typename === "InitiationViaOnChain" && initiationVia.address
-      ? ellipsize(initiationVia.address)
-      : initiationVia?.__typename === "InitiationViaLn" && initiationVia.paymentRequest
-        ? ellipsize(initiationVia.paymentRequest)
-        : counterParty
+  // A receive's address or invoice is the user's own, so only a send's names the other side
+  const sentTo = isReceive
+    ? ""
+    : initiationVia?.__typename === "InitiationViaOnChain"
+      ? initiationVia.address
+      : initiationVia?.__typename === "InitiationViaLn"
+        ? initiationVia.paymentRequest
+        : ""
+  const otherParty = sentTo ? ellipsize(sentTo) : counterParty
   const receiptPaymentType =
     selfCustodialPaymentType === PaymentType.Spark
       ? PaymentType.Spark
