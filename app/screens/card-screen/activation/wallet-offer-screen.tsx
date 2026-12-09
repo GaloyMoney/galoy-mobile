@@ -15,7 +15,7 @@ export const CardWalletOfferScreen: React.FC = () => {
   const { LL } = useI18nContext()
   /** The newest card blink-card has not given up on: a failed order or a canceled card
    *  is never the one offered to the wallet. */
-  const { pinCard: card } = useCardData()
+  const { pinCard: card, hasLoaded, loading } = useCardData()
   const { isPending, moveOn } = useCardActivation({
     step: CardActivationStep.OfferOtherWay,
   })
@@ -50,6 +50,11 @@ export const CardWalletOfferScreen: React.FC = () => {
   }
 
   const isFrozen = card ? isCardFrozen(card.status) : false
+  /** Until the cards are first read, the card whose wallet must settle is not known yet,
+   *  so Skip waits for it too. A read that fails, or finds no card, lets the member go
+   *  on; a later read keeps the cards already known. */
+  const isFirstCardReadPending = loading && !hasLoaded
+  const isSkipHeld = isWalletSettling || isFirstCardReadPending
 
   return (
     <CardStatusLayout
@@ -63,7 +68,7 @@ export const CardWalletOfferScreen: React.FC = () => {
       isFrozen={isFrozen}
       showAddToWallet={canAddToWallet}
       onAddToWallet={handleAddToWallet}
-      isAddingToWallet={isWalletSettling}
+      isAddingToWallet={isSkipHeld}
     />
   )
 }

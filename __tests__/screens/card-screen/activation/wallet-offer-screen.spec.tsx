@@ -26,8 +26,10 @@ const physicalCard: CardRow = {
   status: CardStatus.Active,
 }
 /** The cards blink-card lists, newest first, read through the app's own card hook;
- *  undefined until the query answers. */
+ *  undefined until the query answers, or when it fails. */
 let mockCards: CardRow[] | undefined = [physicalCard]
+/** A first read of the cards that failed, with nothing read before it. */
+let mockCardReadError: Error | undefined
 const cardQueryData = (cards: CardRow[] | undefined) =>
   cards && {
     me: {
@@ -37,7 +39,11 @@ const cardQueryData = (cards: CardRow[] | undefined) =>
   }
 jest.mock("@app/graphql/generated", () => ({
   ...jest.requireActual("@app/graphql/generated"),
-  useCardQuery: () => ({ data: cardQueryData(mockCards), loading: false }),
+  useCardQuery: () => ({
+    data: cardQueryData(mockCards),
+    loading: mockCards === undefined && mockCardReadError === undefined,
+    error: mockCardReadError,
+  }),
 }))
 
 const mockMoveOn = jest.fn()
@@ -91,6 +97,7 @@ describe("CardWalletOfferScreen", () => {
     loadLocale("en")
     jest.clearAllMocks()
     mockCards = [physicalCard]
+    mockCardReadError = undefined
     mockIsPending = true
     mockWallet = walletReady
   })
@@ -271,5 +278,61 @@ describe("CardWalletOfferScreen", () => {
 
     expect(mockUseAddToWallet).toHaveBeenCalledWith(undefined, undefined)
     expect(getByText("Skip for now")).toBeTruthy()
+  })
+
+  /** Until the cards are first read, the card whose wallet must settle is not known, so
+   *  the member waits rather than skipping past a card that may land in the wallet. */
+  describe("before the cards are first read", () => {
+    beforeEach(() => {
+      mockCards = undefined
+      mockWallet = { ...walletReady, canAddToWallet: false }
+    })
+
+    const pressSkip = async () => {
+      const screen = await renderScreen()
+      await act(async () => {
+        fireEvent.press(screen.getByText("Skip for now"))
+      })
+      return screen
+    }
+
+    it("holds Skip", async () => {
+      await pressSkip()
+
+      expect(mockMoveOn).not.toHaveBeenCalled()
+    })
+
+    it("gives Skip back once the read finds the card and its wallet settles", async () => {
+      const screen = await pressSkip()
+
+      mockCards = [physicalCard]
+      screen.rerender(
+        <ContextForScreen>
+          <CardWalletOfferScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {
+        fireEvent.press(screen.getByText("Skip for now"))
+      })
+
+      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay)
+    })
+
+    it("lets the member go on when the read fails", async () => {
+      mockCardReadError = new Error("blink-card unreachable")
+
+      await pressSkip()
+
+      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay)
+    })
+
+    it("lets the member go on when the read finds no card", async () => {
+      mockCards = []
+
+      await pressSkip()
+
+      expect(mockUseAddToWallet).toHaveBeenCalledWith(undefined, undefined)
+      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay)
+    })
   })
 })
