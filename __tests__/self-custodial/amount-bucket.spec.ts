@@ -28,8 +28,12 @@ describe("amountBucketForSats", () => {
     [9_999n, ScAmountBucket.From1kTo10k],
     [10_000n, ScAmountBucket.From10kTo100k],
     [99_999n, ScAmountBucket.From10kTo100k],
-    [100_000n, ScAmountBucket.Over100k],
-    [2n ** 64n, ScAmountBucket.Over100k],
+    [100_000n, ScAmountBucket.From100kTo1m],
+    [999_999n, ScAmountBucket.From100kTo1m],
+    [1_000_000n, ScAmountBucket.From1mTo10m],
+    [9_999_999n, ScAmountBucket.From1mTo10m],
+    [10_000_000n, ScAmountBucket.Over10m],
+    [2n ** 64n, ScAmountBucket.Over10m],
   ])("bands %p sats as %s", (sats, bucket) => {
     expect(amountBucketForSats(sats)).toBe(bucket)
   })
@@ -62,7 +66,9 @@ describe("amountBucketForPayment", () => {
     [0.99, ScAmountBucket.Under1k],
     [9.99, ScAmountBucket.From1kTo10k],
     [10, ScAmountBucket.From10kTo100k],
-    [100, ScAmountBucket.Over100k],
+    [100, ScAmountBucket.From100kTo1m],
+    [1_000, ScAmountBucket.From1mTo10m],
+    [10_000, ScAmountBucket.Over10m],
   ])("bands a $%p USDB payment in sats at the held price", (usd, bucket) => {
     expect(amountBucketForPayment(usdbPayment(usd), PRICE)).toBe(bucket)
   })

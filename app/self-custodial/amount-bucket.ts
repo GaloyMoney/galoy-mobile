@@ -6,19 +6,22 @@ import {
 } from "@breeztech/breez-sdk-spark-react-native"
 
 /**
- * The size of a payment as Enhanced telemetry reports it: one of four bands of its value
- * in sats (Telemetry PRD 2, R26, KB-25). The band is computed here and the amount never
+ * The size of a payment as Enhanced telemetry reports it: one of six bands of its value
+ * in sats (Telemetry PRD 2, R26, KB-25; six bands since D23 and D25). The band is computed here and the amount never
  * leaves this module: no event carries an amount, and a band is not an amount with its
  * digits rounded off, it is a category from a closed list.
  *
- * Each band includes its lower edge: 1,000 sats is `1k_10k`, 100,000 is `over_100k`.
+ * Each band includes its lower edge: 1,000 sats is `1k_10k`, 100,000 is `100k_1m`,
+ * 10,000,000 is `over_10m`.
  * The value banded is the payment's own amount, fees excluded.
  */
 export const ScAmountBucket = {
   Under1k: "under_1k",
   From1kTo10k: "1k_10k",
   From10kTo100k: "10k_100k",
-  Over100k: "over_100k",
+  From100kTo1m: "100k_1m",
+  From1mTo10m: "1m_10m",
+  Over10m: "over_10m",
 } as const
 
 export type ScAmountBucket = (typeof ScAmountBucket)[keyof typeof ScAmountBucket]
@@ -29,7 +32,9 @@ export const amountBucketForSats = (sats: bigint): ScAmountBucket => {
   if (sats < 1_000n) return ScAmountBucket.Under1k
   if (sats < 10_000n) return ScAmountBucket.From1kTo10k
   if (sats < 100_000n) return ScAmountBucket.From10kTo100k
-  return ScAmountBucket.Over100k
+  if (sats < 1_000_000n) return ScAmountBucket.From100kTo1m
+  if (sats < 10_000_000n) return ScAmountBucket.From1mTo10m
+  return ScAmountBucket.Over10m
 }
 
 const SATS_PER_BTC = 100_000_000
@@ -61,7 +66,7 @@ const tokenAmountInSats = (
 /**
  * The band of a settled payment, or null when it cannot be told: no amount, a token other
  * than the dollar token, or a dollar payment with no usable price. Null means the event
- * goes out without a band. It never means a fifth band, since KB-25 lists four.
+ * goes out without a band. It never means a seventh band, since KB-25 lists six.
  *
  * Bitcoin methods carry their amount in sats. A dollar send that converted to bitcoin
  * first is a Lightning (or Spark) payment in sats too; only a token payment is in token

@@ -584,6 +584,46 @@ describe("swap telemetry", () => {
     })
   })
 
+  it.each([
+    /** To dollars, the bitcoin side is what goes in; to bitcoin, what comes out. */
+    {
+      direction: ConvertDirection.BtcToUsd,
+      amountIn: BigInt(25_000),
+      amountOut: BigInt(9),
+      band: "10k_100k",
+    },
+    {
+      direction: ConvertDirection.UsdToBtc,
+      amountIn: BigInt(9_000_000),
+      amountOut: BigInt(2_500_000),
+      band: "1m_10m",
+    },
+  ])(
+    "bands a $direction swap by its quote's bitcoin side in sats (D26)",
+    async ({ direction, amountIn, amountOut, band }) => {
+      const sdk = createSdk()
+      sdk.prepareSendPayment.mockResolvedValue({
+        paymentMethod: {},
+        conversionEstimate: {
+          fee: BigInt(0),
+          amountAdjustment: undefined,
+          amountIn,
+          amountOut,
+        },
+      })
+      sdk.sendPayment.mockResolvedValue({ payment: { id: "cv-1", status: COMPLETED } })
+
+      const quote = await createGetConversionQuote(sdk as never)({ ...params, direction })
+      await quote!.execute()
+
+      expect(mockLogEvent).toHaveBeenCalledWith(
+        "sc_swap_completed",
+        // eslint-disable-next-line camelcase
+        expect.objectContaining({ direction, amount_bucket: band }),
+      )
+    },
+  )
+
   it("holds a pending conversion until the SDK says how it ended", async () => {
     const sdk = createSdk()
     sdk.sendPayment.mockResolvedValue({ payment: { id: "cv-1", status: PENDING } })

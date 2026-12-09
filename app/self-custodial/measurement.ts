@@ -89,7 +89,8 @@ export type ScEvent = (typeof ScEvent)[keyof typeof ScEvent]
 
 /** Closed enums and booleans only: never amounts, balances, pubkeys, invoices,
  *  destinations, or free text. A payment's size travels only as `amount_bucket`, one of
- *  the four values in `amount-bucket.ts`, on a settled send and a received payment. */
+ *  the six values in `amount-bucket.ts`, on a settled or failed send, a received payment
+ *  and a completed or failed swap. */
 export type ScEventParams = Record<string, string | number | boolean>
 
 type MeasurementContext = {
@@ -381,13 +382,20 @@ const remember = <V>(map: Map<string, V>, key: string, value: V) => {
   map.set(key, value)
 }
 
-/** Only a send's settle carries the band (KB-25): not its failure, not a swap, and not
- *  the referral event that rides on the same settle. */
+/** A send's settle and its failure carry the band of the payment (KB-25; failures since
+ *  D24, banded on what the send tried to pay). Not the referral event that rides on the
+ *  same settle, and not a swap: a swap carries the band of its quote's bitcoin side in
+ *  its own params (D26), which the payment's own amount must not replace. */
+const BANDED_BY_PAYMENT: ReadonlySet<ScEvent> = new Set([
+  ScEvent.PaymentSendSettled,
+  ScEvent.PaymentSendFailed,
+])
+
 const withAmountBucket = (
   { event, params }: MeasuredEvent,
   bucket: ScAmountBucket | null,
 ): ScEventParams | undefined =>
-  event === ScEvent.PaymentSendSettled && bucket !== null
+  BANDED_BY_PAYMENT.has(event) && bucket !== null
     ? { ...params, amount_bucket: bucket }
     : params
 
@@ -406,9 +414,9 @@ const emitOutcome = (
     )
     return
   }
-  const { event, params } = telemetry.failed
+  const { event } = telemetry.failed
   measureOnce(`${paymentId}:${event}`, event, {
-    ...params,
+    ...withAmountBucket(telemetry.failed, bucket),
     error_code: SETTLEMENT_FAILED_CODE,
   })
 }
