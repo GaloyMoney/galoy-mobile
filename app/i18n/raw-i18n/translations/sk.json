@@ -3174,7 +3174,6 @@
     "downloadLogs": "Stiahnuť logy",
     "exportLogsTitle": "Zdieľať logy peňaženky",
     "exportLogsBody": "Tento súbor pomáha nášmu tímu podpory preskúmať problémy s tvojimi peňaženkami. Obsahuje históriu platieb (sumy, faktúry a adresy) a identifikátory každej non-custodial peňaženky v tomto zariadení, nielen tejto, ale nikdy tvoje zálohovacie frázy ani kľúče. Zdieľaj ho len s naším tímom podpory.",
-    "exportLogsAnalyticsIdNote": "Tento súbor obsahuje analytické ID tejto inštalácie, aby podpora videla jej udalosti v aplikácii.",
     "exportLogsConfirm": "Zdieľať logy",
     "noLogsYet": "Zatiaľ nie sú žiadne logy na zdieľanie. Otvor peňaženku a skús to znova.",
     "exportLogsError": "Logy sa nepodarilo exportovať. Skús to znova."
