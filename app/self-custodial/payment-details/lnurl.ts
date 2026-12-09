@@ -549,7 +549,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
     successAction,
     setSuccessAction,
     isMerchant,
-    // A send-all takes the fee out of the amount (FeesIncluded), as every dollar send does.
+    // Only a send-all takes the fee out of the amount (FeesIncluded); any other send puts it on top.
     isFeeIncluded,
     ...(destinationSpecifiedAmount
       ? { canSetAmount: false as const, destinationSpecifiedAmount }
