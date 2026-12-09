@@ -57,6 +57,7 @@ import {
   type ScRail,
   type SettlementTelemetry,
 } from "../measurement"
+import { amountBucketForSats, type ScAmountBucket } from "../amount-bucket"
 import { classifySdkError, QuoteMovedError, SelfCustodialErrorCode } from "../sdk-error"
 
 import {
@@ -529,6 +530,7 @@ const runSendMutation = async (
       return prepared
     },
     identify: identifyPreparedSend,
+    amountBucketOf: amountBucketOfPreparedSend,
     execute: (prepared, idempotencyKey) => {
       attempt = { paymentRequest: params.paymentRequest, dispatchedAtMs: Date.now() }
       return executeSend(params.sdk, prepared, { confirmationSpeed, idempotencyKey })
@@ -753,6 +755,28 @@ const reportFailed = (
     error_code: classifySdkError(err),
   })
 
+/** A failed send is banded on what it tried to pay (D24) when that is known; a send
+ *  whose quote failed has nothing prepared to band, and goes out without one. */
+const withBand = (
+  telemetry: SelfCustodialSendTelemetry,
+  bucket: ScAmountBucket | null | undefined,
+): SelfCustodialSendTelemetry =>
+  bucket === null || bucket === undefined
+    ? telemetry
+    : // eslint-disable-next-line camelcase
+      { ...telemetry, params: { ...telemetry.params, amount_bucket: bucket } }
+
+/** The band of a prepared bitcoin send, in sats: what a send refused before dispatch
+ *  tried to pay. A token send's amount is in token base units, which the prepared send
+ *  carries without the decimals and price needed to band it, so it stays unbanded. */
+export const amountBucketOfPreparedSend = (prepared: {
+  amount: bigint
+  tokenIdentifier?: string | undefined
+}): ScAmountBucket | null =>
+  prepared.tokenIdentifier || typeof prepared.amount !== "bigint" || prepared.amount < 0n
+    ? null
+    : amountBucketForSats(prepared.amount)
+
 /**
  * The telemetry of each attempt still owed an outcome, by what its payment can be found by
  * (the invoice's payment hash, the Spark invoice, or the key it went out under, which the
@@ -834,6 +858,9 @@ type RunSelfCustodialSendParams<
    *  send itself would have reported it. */
   foundOutcome: (payment: Payment) => SendOutcome
   failure: (err: unknown) => SendOutcome
+  /** The band of what the prepared send tries to pay, for a send refused before it goes
+   *  out (D24). Left out, such a failure is reported without a band. */
+  amountBucketOf?: (prepared: P) => ScAmountBucket | null
 }
 
 /**
@@ -893,6 +920,7 @@ const sendAfterEarlierAttempts = async <
     sentOutcome,
     foundOutcome: reportedAsSent,
     failure,
+    amountBucketOf,
   }: RunSelfCustodialSendParams<P, R>,
   invocationKey: string | undefined,
 ): Promise<SendOutcome> => {
@@ -1209,7 +1237,7 @@ const sendAfterEarlierAttempts = async <
    *  waits for the payment to turn up, or to be seen failed. */
   if (isRaisedBeforeDispatch) {
     forgetAttemptTelemetry(attempt)
-    reportFailed(attempt, telemetry, err)
+    reportFailed(attempt, withBand(telemetry, amountBucketOf?.(prepared)), err)
   }
 
   if (!identity) {
