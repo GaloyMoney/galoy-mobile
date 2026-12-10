@@ -189,6 +189,18 @@ describe("useCardDepositRequest", () => {
     expect(result.current?.pr?.info).toBe(result.current?.info)
   })
 
+  it.each([PaymentRequestState.Expired, PaymentRequestState.Error])(
+    "stops handing out the invoice once it is %s",
+    (state) => {
+      setDeposit(CardCollateralDepositMethod.Lightning, { destination: "lnbc100", state })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.info).toBeUndefined()
+      expect(result.current?.pr?.info).toBeUndefined()
+    },
+  )
+
   it("shows the minted address as a bitcoin URI for the amount", () => {
     setDeposit(CardCollateralDepositMethod.Onchain, {
       destination: "tb1qcard",
@@ -212,20 +224,20 @@ describe("useCardDepositRequest", () => {
   })
 
   describe("the address's own deposit", () => {
-    it("is followed apart from the invoice, as blink-card credits each apart", () => {
+    it("is followed apart from the invoice while no payment reached either", () => {
       setDeposit(CardCollateralDepositMethod.Lightning, {
         destination: "lnbc100",
         state: PaymentRequestState.Created,
       })
       setDeposit(CardCollateralDepositMethod.Onchain, {
         destination: "tb1qcard",
-        state: PaymentRequestState.Converting,
+        state: PaymentRequestState.Error,
       })
 
       const { result } = renderRequest()
 
       expect(result.current?.state).toBe(PaymentRequestState.Created)
-      expect(result.current?.onchainState).toBe(PaymentRequestState.Converting)
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
     })
 
     it("is failed once blink-card could not credit it, even with an address minted", () => {
@@ -249,6 +261,74 @@ describe("useCardDepositRequest", () => {
       const { result } = renderRequest()
 
       expect(result.current?.onchainState).toBe(PaymentRequestState.Paid)
+    })
+  })
+
+  describe("once a payment reached one of the deposits", () => {
+    const bothMinted = () => {
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        destination: "lnbc100",
+        state: PaymentRequestState.Created,
+      })
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        destination: "tb1qcard",
+        state: PaymentRequestState.Created,
+      })
+    }
+
+    it.each([
+      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Converting],
+      [CardCollateralDepositMethod.Lightning, PaymentRequestState.Paid],
+      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Converting],
+      [CardCollateralDepositMethod.Onchain, PaymentRequestState.Paid],
+    ])("a %s payment that is %s reads the same on both pages", (method, state) => {
+      bothMinted()
+      setDeposit(method, { state })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.state).toBe(state)
+      expect(result.current?.onchainState).toBe(state)
+    })
+
+    it.each([CardCollateralDepositMethod.Lightning, CardCollateralDepositMethod.Onchain])(
+      "hands out neither the invoice nor the address when it came by %s",
+      (method) => {
+        bothMinted()
+        setDeposit(method, { state: PaymentRequestState.Converting })
+
+        const { result } = renderRequest()
+
+        expect(result.current?.info).toBeUndefined()
+        expect(result.current?.pr?.info).toBeUndefined()
+        expect(result.current?.onchainAddress).toBeUndefined()
+        expect(result.current?.getOnchainFullUriFn).toBeUndefined()
+      },
+    )
+
+    it("reads as paid when the other deposit is still being credited", () => {
+      bothMinted()
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        state: PaymentRequestState.Converting,
+      })
+      setDeposit(CardCollateralDepositMethod.Onchain, { state: PaymentRequestState.Paid })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.state).toBe(PaymentRequestState.Paid)
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Paid)
+    })
+
+    it("mints no new invoice, even if one is asked for", () => {
+      bothMinted()
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        state: PaymentRequestState.Converting,
+      })
+
+      const { result } = renderRequest()
+      result.current?.regenerateInvoice()
+
+      expect(mockRegenerateLightning).not.toHaveBeenCalled()
     })
   })
 

@@ -36,7 +36,7 @@ const noop = (): void => undefined
 type UriParams = { uppercase?: boolean; prefix?: boolean }
 
 /** A deposit a payment has reached: blink-card is crediting it, or has. */
-const hasPaymentArrived = ({ state }: { state: PaymentRequestStateType }): boolean =>
+const hasPaymentArrivedAt = ({ state }: { state: PaymentRequestStateType }): boolean =>
   state === PaymentRequestState.Converting || state === PaymentRequestState.Paid
 
 /** Why a deposit failed, when blink-card says more than that it failed. */
@@ -88,15 +88,18 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     isRequested: isOnchainRequested,
   })
 
-  const paidDeposit = [lightning, onchain].find(
+  const deposits = [lightning, onchain]
+  const paidDeposit = deposits.find(
     (deposit) => deposit.state === PaymentRequestState.Paid,
   )
   const isPaid = paidDeposit !== undefined
   const creditedSats = paidDeposit?.creditedSats ?? amountSats
 
-  /** A new amount mints new deposits and stops following the old ones, so it waits while
-   *  a payment is being credited or has been. */
-  const canSetAmount = ![lightning, onchain].some(hasPaymentArrived)
+  /** One payment fills the request, whichever deposit it reached. From then on neither
+   *  the invoice nor the address is handed out, so nothing asks for a second payment, and
+   *  a new amount, which mints new deposits and stops following these, waits too. */
+  const hasPaymentArrived = deposits.some(hasPaymentArrivedAt)
+  const canSetAmount = !hasPaymentArrived
   const setAmount = useCallback(
     (amount: MoneyAmount<WalletOrDisplayCurrency>) => {
       if (!convertMoneyAmount) return
@@ -117,7 +120,11 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     toastShow({ type: "success", message: LL.CardFlow.Deposit.credited({ amount }), LL })
   }, [isPaid, creditedSats, formatMoneyAmount, LL])
 
-  const invoice = lightning.destination
+  /** The invoice is handed out only while it waits for a payment: one that ran out or
+   *  failed is no longer one to pay. */
+  const isInvoiceWaiting = lightning.state === PaymentRequestState.Created
+  const isInvoicePayable = isInvoiceWaiting && !hasPaymentArrived
+  const invoice = isInvoicePayable ? lightning.destination : undefined
   const info = useMemo<{ data: ReceiveInvoiceInfo } | undefined>(() => {
     if (!invoice) return undefined
     return {
@@ -136,7 +143,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     }
   }, [invoice])
 
-  const address = onchain.destination
+  const address = hasPaymentArrived ? undefined : onchain.destination
   const getOnchainFullUriFn = useMemo(() => {
     if (!address) return undefined
     return ({ uppercase, prefix }: UriParams) =>
@@ -153,8 +160,11 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
 
   if (!convertMoneyAmount) return null
 
-  const state = isPaid ? PaymentRequestState.Paid : lightning.state
-  const onchainState = isPaid ? PaymentRequestState.Paid : onchain.state
+  /** Both pages say where the payment stands, whichever deposit it reached. */
+  const arrivedState = isPaid ? PaymentRequestState.Paid : PaymentRequestState.Converting
+  const state = hasPaymentArrived ? arrivedState : lightning.state
+  const onchainState = hasPaymentArrived ? arrivedState : onchain.state
+  const regenerateInvoice = hasPaymentArrived ? noop : lightning.regenerate
   const hasAmount = amountSats > 0
   const amountPrompt = hasAmount ? undefined : LL.CardFlow.Deposit.setAmount()
   const isOnchainFailed = onchain.state === PaymentRequestState.Error
@@ -167,7 +177,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     setAmount,
     switchReceivingWallet: noop,
     setExpirationTime: noop,
-    regenerateInvoice: lightning.regenerate,
+    regenerateInvoice,
     expiresInSeconds: lightning.expiresInSeconds,
     canSetExpirationTime: false,
     memoChangeText: LL.CardFlow.Deposit.note(),

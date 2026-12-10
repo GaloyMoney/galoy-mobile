@@ -230,9 +230,13 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     carousel.isOnChainPage,
     onchain.address,
   )
-  /** A card deposit has no invoice until an amount is set, so nothing to copy yet. */
+  /** A card deposit offers its invoice only while it waits for a payment: not before an
+   *  amount is set, nor once it ran out, failed or a payment reached either deposit. */
   const isLightningEmpty = isCardDeposit && !requestState.info?.data
   const hasNothingToShare = carousel.isOnChainPage ? !onchain.address : isLightningEmpty
+  /** The text names only what Copy hands out: an invoice the request no longer offers
+   *  isn't left on screen to be paid. */
+  const shownPaymentRequest = hasNothingToShare ? "" : displayPaymentRequest
 
   const {
     displayReceiveNfc,
@@ -380,7 +384,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             {...testProps("readable-payment-request")}
             style={styles.paymentIdentifierText}
           >
-            {displayPaymentRequest}
+            {shownPaymentRequest}
           </Text>
         ) : (
           <Text
@@ -389,7 +393,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             numberOfLines={1}
             ellipsizeMode="middle"
           >
-            {displayPaymentRequest}
+            {shownPaymentRequest}
           </Text>
         )}
       </Pressable>

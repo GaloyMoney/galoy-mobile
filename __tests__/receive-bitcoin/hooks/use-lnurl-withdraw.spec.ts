@@ -78,6 +78,26 @@ describe("useLnurlWithdraw", () => {
     expect(mockFetch).not.toHaveBeenCalled()
   })
 
+  it("sends nothing when the screen stopped offering the invoice after the modal opened", async () => {
+    const alertSpy = jest.spyOn(Alert, "alert")
+    const { result, rerender } = renderHook(
+      ({ pr }: { pr: MockPaymentRequest | null }) =>
+        useLnurlWithdraw(pr as Parameters<typeof useLnurlWithdraw>[0]),
+      { initialProps: { pr: validPr as MockPaymentRequest | null } },
+    )
+    const openedWith = result.current
+
+    rerender({ pr: { info: null } })
+    await act(async () => {
+      await openedWith(
+        validDestination as Parameters<ReturnType<typeof useLnurlWithdraw>>[0],
+      )
+    })
+
+    expect(alertSpy).toHaveBeenCalledWith("Error creating invoice")
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
   it("shows error when pr is null", async () => {
     const alertSpy = jest.spyOn(Alert, "alert")
 

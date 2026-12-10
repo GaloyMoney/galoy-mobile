@@ -1,6 +1,7 @@
 import React from "react"
 import { act, render } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
+import Clipboard from "@react-native-clipboard/clipboard"
 
 import theme from "@app/rne-theme/theme"
 import {
@@ -10,12 +11,15 @@ import {
 import { Invoice } from "@app/screens/receive-bitcoin-screen/payment/index.types"
 import { DisplayCurrency, MoneyAmount } from "@app/types/amounts"
 
-/** The Receive screen with the Card Balance's own deposit hooks behind it: only
- *  blink-card's mint and its deposit status are stood in for. */
+/** The Receive screen with the Card Balance's own deposit hooks behind it, and the
+ *  screen's own copy, share and NFC hooks: only blink-card's mint and its deposit
+ *  status are stood in for. */
 
 const mockQRViewProps = jest.fn()
 const mockAmountRowProps = jest.fn()
 const mockActionButtonProps = jest.fn()
+const mockNfcButtonProps = jest.fn()
+let mockIsOnChainPage = true
 
 jest.mock("react-native-bootsplash", () => ({
   __esModule: true,
@@ -27,7 +31,7 @@ jest.mock("react-native-nfc-manager", () => ({
   default: {
     start: jest.fn(),
     stop: jest.fn(),
-    isSupported: () => Promise.resolve(false),
+    isSupported: () => Promise.resolve(true),
   },
   Ndef: {},
   NdefRecord: {},
@@ -70,17 +74,12 @@ jest.mock("@app/hooks/use-active-wallet", () => ({
 
 jest.mock("@app/screens/receive-bitcoin-screen/hooks", () => ({
   ...jest.requireActual("@app/screens/receive-bitcoin-screen/hooks"),
-  useDisplayPaymentRequest: () => ({ displayPaymentRequest: "", showActions: true }),
-  useNfcReceive: () => ({}),
   usePaymentRequest: () => ({ state: "ready" }),
   useReceiveCarousel: () => ({
-    isOnChainPage: true,
+    isOnChainPage: mockIsOnChainPage,
     onchainWalletCurrency: "BTC",
     syncOnchainWallet: jest.fn(),
     handleSnap: jest.fn(),
-  }),
-  useReceiveFlow: (requestState: { setAmount: unknown }) => ({
-    handleSetAmount: requestState.setAmount,
   }),
 }))
 
@@ -170,7 +169,10 @@ jest.mock("@app/screens/receive-bitcoin-screen/qr-view", () => ({
 }))
 
 jest.mock("@app/screens/receive-bitcoin-screen/nfc-header-button", () => ({
-  NfcHeaderButton: () => null,
+  NfcHeaderButton: (props: Record<string, unknown>) => {
+    mockNfcButtonProps(props)
+    return null
+  },
 }))
 
 jest.mock("@app/utils/toast", () => ({ toastShow: jest.fn() }))
@@ -208,6 +210,10 @@ const lastPropsFor = (mockProps: jest.Mock, key: string, value: string) =>
     .filter((props) => props[key] === value)
     .pop()
 
+const actionFor = (icon: string) => lastPropsFor(mockActionButtonProps, "icon", icon)
+const shownRequest = (view: ReturnType<typeof render>) =>
+  view.getByTestId("readable-payment-request").props.children
+
 /** The member sets ten cents on the on-chain page, and blink-card mints both. */
 const renderWithDeposits = async () => {
   const view = render(screen())
@@ -218,22 +224,110 @@ const renderWithDeposits = async () => {
   return view
 }
 
-describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
+const mintBoth = () =>
+  mockCreate.mockImplementation(
+    async (amountSats: number, method: CardCollateralDepositMethod) => ({
+      intent: {
+        intentId: intentIdFor(method),
+        method,
+        amountSats,
+        destination: method === CardCollateralDepositMethod.Onchain ? ADDRESS : "lnbc",
+        expiresAt: IN_AN_HOUR,
+      },
+    }),
+  )
+
+describe("ReceiveScreen — the Card Balance's deposits once a payment reaches one", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockSatsPerCent = 10
     mockStatusByIntent = {}
-    mockCreate.mockImplementation(
-      async (amountSats: number, method: CardCollateralDepositMethod) => ({
-        intent: {
-          intentId: intentIdFor(method),
-          method,
-          amountSats,
-          destination: method === CardCollateralDepositMethod.Onchain ? ADDRESS : "lnbc",
-          expiresAt: IN_AN_HOUR,
-        },
-      }),
-    )
+    mintBoth()
+  })
+
+  it("offers the invoice to copy and by NFC while no payment has reached either", async () => {
+    mockIsOnChainPage = false
+    const view = await renderWithDeposits()
+
+    expect(shownRequest(view)).toBe("lnbc")
+    expect(actionFor("copy-paste")?.disabled).toBe(false)
+    expect(mockNfcButtonProps.mock.calls.at(-1)?.[0].visible).toBe(true)
+  })
+
+  it("stops offering the invoice once a payment to the address is being credited", async () => {
+    // The address is minted on its page; the member then swipes back to the invoice.
+    mockIsOnChainPage = true
+    const view = await renderWithDeposits()
+
+    mockIsOnChainPage = false
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+      CardCollateralDepositIntentStatus.Processing
+    view.rerender(screen())
+    actionFor("copy-paste")?.onPress()
+    lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.copyToClipboard()
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)).toMatchObject({
+      converting: true,
+      convertingMessage: "CardFlow.Deposit.crediting",
+    })
+    expect(shownRequest(view)).toBe("")
+    expect(actionFor("copy-paste")?.disabled).toBe(true)
+    expect(actionFor("share")?.disabled).toBe(true)
+    expect(mockNfcButtonProps.mock.calls.at(-1)?.[0].visible).toBe(false)
+    expect(Clipboard.setString).not.toHaveBeenCalled()
+  })
+
+  it("stops offering an invoice that ran out, and mints a new one when asked", async () => {
+    mockIsOnChainPage = false
+    const view = await renderWithDeposits()
+    expect(shownRequest(view)).toBe("lnbc")
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
+      CardCollateralDepositIntentStatus.Expired
+    view.rerender(screen())
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.expired).toBe(true)
+    expect(shownRequest(view)).toBe("")
+    expect(actionFor("copy-paste")?.disabled).toBe(true)
+    expect(actionFor("share")?.disabled).toBe(true)
+
+    mockStatusByIntent = {}
+    await act(async () => {
+      lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.regenerateInvoiceFn()
+    })
+
+    expect(mockCreate).toHaveBeenCalledTimes(2)
+    expect(shownRequest(view)).toBe("lnbc")
+  })
+
+  it("stops offering the address once a payment to the invoice is being credited", async () => {
+    mockIsOnChainPage = true
+    const view = await renderWithDeposits()
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
+      CardCollateralDepositIntentStatus.Processing
+    view.rerender(screen())
+    actionFor("copy-paste")?.onPress()
+    lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.copyToClipboard()
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)).toMatchObject({
+      converting: true,
+      convertingMessage: "CardFlow.Deposit.crediting",
+    })
+    expect(shownRequest(view)).toBe("")
+    expect(actionFor("copy-paste")?.disabled).toBe(true)
+    expect(actionFor("share")?.disabled).toBe(true)
+    expect(Clipboard.setString).not.toHaveBeenCalled()
+  })
+})
+
+describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockIsOnChainPage = true
+    mockSatsPerCent = 10
+    mockStatusByIntent = {}
+    mintBoth()
   })
 
   it("shows the address while blink-card waits for a payment to it", async () => {
@@ -260,7 +354,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
       convertingMessage: "CardFlow.Deposit.crediting",
     })
     expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.converting).toBe(
-      false,
+      true,
     )
   })
 
