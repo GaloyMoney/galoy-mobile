@@ -143,6 +143,30 @@ describe("useReplaceCardFlow", () => {
     })
   })
 
+  /** Lost and stolen lock the card before the request; the flow keeps whether it did,
+   *  so it undoes only its own lock. */
+  describe("setLockedByFlow", () => {
+    it("starts with no lock of its own", () => {
+      const { result } = renderPhysicalFlow()
+
+      expect(result.current.state.isLockedByFlow).toBe(false)
+    })
+
+    it("keeps that it locked the card, then that it unlocked it", () => {
+      const { result } = renderPhysicalFlow()
+
+      act(() => {
+        result.current.setLockedByFlow(true)
+      })
+      expect(result.current.state.isLockedByFlow).toBe(true)
+
+      act(() => {
+        result.current.setLockedByFlow(false)
+      })
+      expect(result.current.state.isLockedByFlow).toBe(false)
+    })
+  })
+
   describe("setSelectedDelivery", () => {
     it("sets the chosen delivery", () => {
       const { result } = renderPhysicalFlow()

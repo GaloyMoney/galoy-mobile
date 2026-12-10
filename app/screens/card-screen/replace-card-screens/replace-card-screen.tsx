@@ -5,7 +5,7 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 import { Screen } from "@app/components/screen"
-import { CardType } from "@app/graphql/generated"
+import { CardStatus, CardType } from "@app/graphql/generated"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toastShow } from "@app/utils/toast"
@@ -53,11 +53,12 @@ export const ReplaceCardScreen: React.FC = () => {
     loading: addressLoading,
   } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
-  const { lockCard, loading: lockLoading } = useLockCard()
+  const { lockCard, unlockCard, loading: lockLoading } = useLockCard()
 
   /** The card being replaced, which need not be the account's first one. */
   const replacedCard = cards?.find(({ id }) => id === cardId) ?? card
   const isVirtualCard = replacedCard?.cardType === CardType.Virtual
+  const isReplacedCardFrozen = replacedCard?.status === CardStatus.Locked
 
   const {
     currentStep,
@@ -69,6 +70,7 @@ export const ReplaceCardScreen: React.FC = () => {
     toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
+    setLockedByFlow,
     completeFlow,
   } = useReplaceCardFlow({ isVirtualCard, initialAddress })
 
@@ -93,19 +95,46 @@ export const ReplaceCardScreen: React.FC = () => {
   const isTypedAddressSent = !isVirtualCard && chosenKycAddress === null
   const isRequestReady = !isTypedAddressSent || isCustomAddressValid
 
+  /** Lost and stolen lock the card first, once. Going back and picking damaged unlocks
+   *  it again, so the card keeps working until the new one arrives. A card the member
+   *  froze before the flow is theirs: the flow neither locks it again nor unlocks it.
+   *  The options stay tappable while the card is locked or unlocked, so once that lands
+   *  the reason goes back to the one it was done for. */
   const handleReportIssueContinue = useCallback(async () => {
-    if (!state.selectedIssue) return
+    const issue = state.selectedIssue
+    if (!issue) return
 
-    if (state.selectedIssue === Issue.Damaged) {
-      goToNextStep()
-      return
+    const isDamaged = issue === Issue.Damaged
+    const isFrozenByMember = !state.isLockedByFlow && isReplacedCardFrozen
+
+    const isUnlockNeeded = isDamaged && state.isLockedByFlow
+    if (isUnlockNeeded) {
+      const unlocked = await unlockCard(cardId)
+      if (!unlocked) return
+      setLockedByFlow(false)
+      setSelectedIssue(issue)
     }
 
-    const locked = await lockCard(cardId)
-    if (!locked) return
+    const isLockNeeded = !isDamaged && !state.isLockedByFlow && !isFrozenByMember
+    if (isLockNeeded) {
+      const locked = await lockCard(cardId)
+      if (!locked) return
+      setLockedByFlow(true)
+      setSelectedIssue(issue)
+    }
 
     goToNextStep()
-  }, [state.selectedIssue, lockCard, cardId, goToNextStep])
+  }, [
+    state.selectedIssue,
+    state.isLockedByFlow,
+    isReplacedCardFrozen,
+    lockCard,
+    unlockCard,
+    cardId,
+    setLockedByFlow,
+    setSelectedIssue,
+    goToNextStep,
+  ])
 
   const handleSubmit = useCallback(async () => {
     if (!state.selectedIssue) return
@@ -125,7 +154,7 @@ export const ReplaceCardScreen: React.FC = () => {
     if (outcome === ReplaceCardOutcome.AlreadyRequested) return
 
     if (outcome === ReplaceCardOutcome.Failed) {
-      if (state.selectedIssue !== Issue.Damaged) {
+      if (state.isLockedByFlow) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
           LL,
@@ -150,6 +179,7 @@ export const ReplaceCardScreen: React.FC = () => {
     replaceCard,
     cardId,
     state.selectedIssue,
+    state.isLockedByFlow,
     isRequestReady,
     isVirtualCard,
     shippingAddress,
@@ -166,6 +196,11 @@ export const ReplaceCardScreen: React.FC = () => {
     () => runSubmitOnce(handleSubmit),
     [runSubmitOnce, handleSubmit],
   )
+  const { run: runReportIssueOnce } = useInFlightGuard()
+  const continueReportIssueOnce = useCallback(
+    () => runReportIssueOnce(handleReportIssueContinue),
+    [runReportIssueOnce, handleReportIssueContinue],
+  )
 
   const loading = replaceLoading || lockLoading
 
@@ -178,7 +213,7 @@ export const ReplaceCardScreen: React.FC = () => {
           title: LL.CardFlow.ReplaceCard.ReportIssue.title(),
           subtitle: LL.CardFlow.ReplaceCard.ReportIssue.subtitle(),
           buttonLabel: LL.common.continue(),
-          onButtonPress: handleReportIssueContinue,
+          onButtonPress: continueReportIssueOnce,
           isButtonDisabled: !state.selectedIssue,
         }
       case Step.Delivery:
@@ -207,7 +242,7 @@ export const ReplaceCardScreen: React.FC = () => {
     currentStep,
     colors,
     LL,
-    handleReportIssueContinue,
+    continueReportIssueOnce,
     state.selectedIssue,
     isRequestReady,
     goToNextStep,

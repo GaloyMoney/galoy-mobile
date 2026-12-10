@@ -79,6 +79,7 @@ jest.mock("@app/hooks/use-device-location", () => ({
 
 const mockCardReplace = jest.fn()
 const mockLockCard = jest.fn()
+const mockUnlockCard = jest.fn()
 
 const PHYSICAL_CARD = { id: "card-123", cardType: "PHYSICAL" }
 const VIRTUAL_CARD = { id: "card-123", cardType: "VIRTUAL" }
@@ -111,7 +112,11 @@ const mockUseReplaceCardFlow = jest.fn()
 jest.mock("@app/screens/card-screen/replace-card-screens/hooks", () => ({
   ...jest.requireActual("@app/screens/card-screen/replace-card-screens/hooks"),
   useReplaceCard: () => ({ replaceCard: mockCardReplace, loading: false }),
-  useLockCard: () => ({ lockCard: mockLockCard, loading: false }),
+  useLockCard: () => ({
+    lockCard: mockLockCard,
+    unlockCard: mockUnlockCard,
+    loading: false,
+  }),
   useReplaceCardFlow: (...args: unknown[]) => mockUseReplaceCardFlow(...args),
 }))
 
@@ -166,6 +171,7 @@ const resetMocks = () => {
   mockAddListener.mockReturnValue(jest.fn())
   mockCardReplace.mockResolvedValue("requested")
   mockLockCard.mockResolvedValue(true)
+  mockUnlockCard.mockResolvedValue(true)
   mockUseReplaceCardFlow.mockImplementation(actualUseReplaceCardFlow)
   mockUseCardData.mockReturnValue({
     card: PHYSICAL_CARD,
@@ -663,6 +669,31 @@ const forcePressLayout = () =>
       </Pressable>
     ))
 
+/** The back gesture or button, which the flow turns into the previous step. */
+const goBack = async () => {
+  const listeners = mockAddListener.mock.calls.filter(
+    ([event]) => event === "beforeRemove",
+  )
+  const [, onBeforeRemove] = listeners[listeners.length - 1]
+  await act(async () => {
+    onBeforeRemove({ preventDefault: jest.fn() })
+  })
+}
+
+/** The flow on Confirm with damaged picked while its own lock still holds, and the KYC
+ *  address chosen. */
+const flowOnConfirmForDamagedWhileLocked = (...args: unknown[]) => {
+  const flow = flowOnConfirmForDamaged(...args)
+  return { ...flow, state: { ...flow.state, isLockedByFlow: true, useKycAddress: true } }
+}
+
+/** From the first step to Submit, with the address typed. */
+const submitFromDelivery = async (rendered: Rendered) => {
+  await typeAddress(rendered, { line1: "12 Rue Hélène", postalCode: "10001" })
+  await pressText(rendered, "Continue")
+  await pressText(rendered, "Submit request")
+}
+
 const ROMANIZED_ADDRESS = {
   line1: "12 Rue Helene",
   line2: "",
@@ -840,6 +871,184 @@ describe("ReplaceCardScreen request inputs", () => {
       })
     },
   )
+
+  /** The damaged reason keeps the card working until the new one arrives, so going back
+   *  from lost to damaged unlocks what the flow locked. */
+  it("unlocks the card and asks for a damaged one when the member goes back from lost", async () => {
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await pressText(rendered, "Continue")
+    await goBack()
+    await pressText(rendered, "Damaged card")
+    await pressText(rendered, "Continue")
+    await submitFromDelivery(rendered)
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1)
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1)
+    expect(mockUnlockCard).toHaveBeenCalledWith("card-123")
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: "damaged" }),
+    )
+  })
+
+  it("doesn't say the card stays locked once going back to damaged unlocked it", async () => {
+    mockCardReplace.mockResolvedValueOnce("failed")
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await pressText(rendered, "Continue")
+    await goBack()
+    await pressText(rendered, "Damaged card")
+    await pressText(rendered, "Continue")
+    await submitFromDelivery(rendered)
+
+    expect(mockCardReplace).toHaveBeenCalled()
+    expect(toastShow).not.toHaveBeenCalled()
+  })
+
+  it("stays on the first step, still locked, when the unlock fails", async () => {
+    mockUnlockCard.mockResolvedValueOnce(false)
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await pressText(rendered, "Continue")
+    await goBack()
+    await pressText(rendered, "Damaged card")
+    await pressText(rendered, "Continue")
+
+    expect(rendered.getByText("Report card Issue")).toBeTruthy()
+    expect(rendered.queryByText("Delivery options")).toBeNull()
+  })
+
+  it("locks once when the member goes back from lost to stolen", async () => {
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await pressText(rendered, "Continue")
+    await goBack()
+    await pressText(rendered, "Stolen card")
+    await pressText(rendered, "Continue")
+    await submitFromDelivery(rendered)
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1)
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: "stolen" }),
+    )
+  })
+
+  /** The member's own freeze isn't the flow's to undo. */
+  it("neither locks again nor unlocks a card the member froze before", async () => {
+    const frozenCard = { ...PHYSICAL_CARD, status: "LOCKED" }
+    mockUseCardData.mockReturnValue({
+      card: frozenCard,
+      cards: [frozenCard],
+      loading: false,
+    })
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await pressText(rendered, "Continue")
+    await goBack()
+    await pressText(rendered, "Damaged card")
+    await pressText(rendered, "Continue")
+
+    expect(mockLockCard).not.toHaveBeenCalled()
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    expect(rendered.getByText("Delivery options")).toBeTruthy()
+  })
+
+  it("says the card stays locked when the request fails while the flow's lock holds", async () => {
+    mockUseReplaceCardFlow.mockImplementation(flowOnConfirmForDamagedWhileLocked)
+    mockUseShippingAddressData.mockReturnValue({
+      initialAddress: ADDRESS_ON_FILE,
+      kycAddress: ADDRESS_ON_FILE,
+      phone: PHONE,
+      loading: false,
+    })
+    mockCardReplace.mockResolvedValueOnce("failed")
+    forcePressLayout()
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Force submit")
+
+    expect(mockCardReplace).toHaveBeenCalled()
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          "Your card was locked but the replacement failed. Please contact support for assistance.",
+      }),
+    )
+  })
+
+  /** The options stay tappable while the card is locked or unlocked: what was done
+   *  decides the reason. */
+  it("asks for the lost card it locked when damaged is tapped while the lock is on its way", async () => {
+    let finishLock: (locked: boolean) => void = () => {}
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          finishLock = resolve
+        }),
+    )
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await pressText(rendered, "Continue")
+    await pressText(rendered, "Damaged card")
+    await act(async () => finishLock(true))
+    await submitFromDelivery(rendered)
+
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: "lost" }),
+    )
+  })
+
+  it("asks for the damaged card it unlocked when lost is tapped while the unlock is on its way", async () => {
+    let finishUnlock: (unlocked: boolean) => void = () => {}
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          finishUnlock = resolve
+        }),
+    )
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await pressText(rendered, "Continue")
+    await goBack()
+    await pressText(rendered, "Damaged card")
+    await pressText(rendered, "Continue")
+    await pressText(rendered, "Lost card")
+    await act(async () => finishUnlock(true))
+    await submitFromDelivery(rendered)
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1)
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: "damaged" }),
+    )
+  })
+
+  it("locks once and stops at delivery for a double tap on Continue", async () => {
+    let finishLock: (locked: boolean) => void = () => {}
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          finishLock = resolve
+        }),
+    )
+
+    const rendered = await renderReplaceScreen()
+    await pressText(rendered, "Lost card")
+    await act(async () => {
+      fireEvent.press(rendered.getByText("Continue"))
+      fireEvent.press(rendered.getByText("Continue"))
+    })
+    await act(async () => finishLock(true))
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1)
+    expect(rendered.getByText("Delivery options")).toBeTruthy()
+    expect(rendered.queryByText("Confirm replacement")).toBeNull()
+  })
 
   it("sends one request for a double tap on Submit", async () => {
     let finish: (outcome: string) => void = () => {}

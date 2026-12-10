@@ -5,7 +5,7 @@ import { useLockCard } from "@app/screens/card-screen/replace-card-screens/hooks
 
 const mockMutate = jest.fn()
 jest.mock("@app/graphql/generated", () => ({
-  CardStatus: { Locked: "LOCKED" },
+  CardStatus: { Locked: "LOCKED", Active: "ACTIVE" },
   useCardUpdateMutation: () => [mockMutate, { loading: false }],
 }))
 
@@ -22,6 +22,9 @@ jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({
     LL: {
       CardFlow: {
+        CardDashboard: {
+          cardUpdateError: () => "Could not update card status",
+        },
         ReplaceCard: {
           errors: {
             lockFailed: () => "Failed to lock your card. Please try again.",
@@ -115,5 +118,59 @@ describe("useLockCard", () => {
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Network error" }),
     )
+  })
+
+  /** Going back from lost or stolen to damaged gives the member their card back. */
+  describe("unlockCard", () => {
+    it("makes the card active again", async () => {
+      mockMutate.mockResolvedValue({
+        data: { cardUpdate: { id: "card-123", status: "ACTIVE", __typename: "Card" } },
+        errors: undefined,
+      })
+
+      const { result } = renderHook(() => useLockCard())
+
+      let unlockResult = false
+      await act(async () => {
+        unlockResult = await result.current.unlockCard("card-123")
+      })
+
+      expect(unlockResult).toBe(true)
+      expect(mockMutate).toHaveBeenCalledWith({
+        variables: { input: { cardId: "card-123", status: "ACTIVE" } },
+      })
+    })
+
+    it("says the card couldn't be updated when no card comes back", async () => {
+      mockMutate.mockResolvedValue({ data: { cardUpdate: null }, errors: undefined })
+
+      const { result } = renderHook(() => useLockCard())
+
+      let unlockResult = true
+      await act(async () => {
+        unlockResult = await result.current.unlockCard("card-123")
+      })
+
+      expect(unlockResult).toBe(false)
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Could not update card status" }),
+      )
+    })
+
+    it("shows the server's error and fails on GraphQL errors", async () => {
+      mockMutate.mockResolvedValue({ data: null, errors: [{ message: "Unlock error" }] })
+
+      const { result } = renderHook(() => useLockCard())
+
+      let unlockResult = true
+      await act(async () => {
+        unlockResult = await result.current.unlockCard("card-123")
+      })
+
+      expect(unlockResult).toBe(false)
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Unlock error" }),
+      )
+    })
   })
 })
