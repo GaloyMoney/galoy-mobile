@@ -317,7 +317,7 @@ describe("ShippingAddressForm", () => {
     })
 
     it("caps the postal code at Rain's 9 characters", () => {
-      const address = { ...mockAddress, countryCode: "SV", postalCode: "1234567890" }
+      const address = { ...mockAddress, countryCode: "XYZ", postalCode: "1234567890" }
       const { getByTestId } = render(
         <ShippingAddressForm {...defaultProps} address={address} />,
       )

@@ -60,8 +60,13 @@ describe("buildAddressSchema", () => {
   })
 
   describe("SV", () => {
-    it("has no postal code pattern", () => {
-      expect(buildAddressSchema("SV").fields.postalCode.pattern).toBeUndefined()
+    /** The pattern is the shipped form; the digits alone get "CP " before they're
+     *  checked and sent. */
+    it("takes the postal code pattern of its shipments", () => {
+      const { pattern } = buildAddressSchema("SV").fields.postalCode
+
+      expect(pattern?.test("CP 1101")).toBe(true)
+      expect(pattern?.test("1101")).toBe(false)
     })
   })
 

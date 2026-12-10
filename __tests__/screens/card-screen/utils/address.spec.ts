@@ -488,6 +488,59 @@ describe("toShippingAddressInput", () => {
     )
   })
 
+  /** El Salvador's postal codes ship as "CP 1101", and members know them as "1101". */
+  describe("El Salvador's postal code", () => {
+    const salvadoran: ShippingAddress = {
+      ...validAddress,
+      countryCode: "SV",
+      region: "San Salvador",
+      postalCode: "1101",
+    }
+
+    it("takes the digits alone and sends them with CP before them", () => {
+      expect(validateAddress(salvadoran, messages).isValid).toBe(true)
+      expect(toShippingAddressInput(salvadoran, "").postalCode).toBe("CP 1101")
+    })
+
+    it("sends one typed with CP as it is", () => {
+      const typedWithPrefix = { ...salvadoran, postalCode: "CP 1101" }
+
+      expect(validateAddress(typedWithPrefix, messages).isValid).toBe(true)
+      expect(toShippingAddressInput(typedWithPrefix, "").postalCode).toBe("CP 1101")
+    })
+
+    it.each(["cp 1101", "CP1101", "C.P. 1101", "c.p.1101"])(
+      "reads %s as CP 1101",
+      (typed) => {
+        const typedPrefix = { ...salvadoran, postalCode: typed }
+
+        expect(validateAddress(typedPrefix, messages).isValid).toBe(true)
+        expect(toShippingAddressInput(typedPrefix, "").postalCode).toBe("CP 1101")
+      },
+    )
+
+    /** The prefix makes it longer, but the format is what's wrong. */
+    it("calls too many digits an invalid postal code, not too long", () => {
+      const tooManyDigits = { ...salvadoran, postalCode: "1234567" }
+
+      expect(validateAddress(tooManyDigits, messages).errors.postalCode).toBe(
+        "Invalid postal code",
+      )
+    })
+
+    it("flags digits that aren't a postal code there", () => {
+      const notSalvadoran = { ...salvadoran, postalCode: "9999" }
+
+      expect(validateAddress(notSalvadoran, messages).errors.postalCode).toBe(
+        "Invalid postal code",
+      )
+    })
+
+    it("adds nothing to digits typed for another country", () => {
+      expect(toShippingAddressInput(validAddress, "").postalCode).toBe("10001")
+    })
+  })
+
   it("leaves the name out when the flow does not ask for it", () => {
     const input = toShippingAddressInput(address, "+15555550100", {
       includeFullName: false,
