@@ -217,6 +217,20 @@ describe("useCardDepositRequest", () => {
     expect(result.current?.onchainAddressFailed).toBe(false)
   })
 
+  it("hands out the address as the bitcoin URI for the amount, so a payer gets the amount", () => {
+    const { result, rerender } = renderRequest()
+    act(() => result.current?.setAmount(TEN_CENTS))
+    setDeposit(CardCollateralDepositMethod.Onchain, {
+      destination: "tb1qcard",
+      state: PaymentRequestState.Created,
+    })
+    rerender({})
+
+    expect(result.current?.getOnchainCopyableFn?.()).toBe(
+      "bitcoin:tb1qcard?amount=0.000001",
+    )
+  })
+
   it("has no address URI before an address is minted", () => {
     const { result } = renderRequest()
 
@@ -303,6 +317,7 @@ describe("useCardDepositRequest", () => {
         expect(result.current?.pr?.info).toBeUndefined()
         expect(result.current?.onchainAddress).toBeUndefined()
         expect(result.current?.getOnchainFullUriFn).toBeUndefined()
+        expect(result.current?.getOnchainCopyableFn).toBeUndefined()
       },
     )
 

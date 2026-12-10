@@ -69,6 +69,10 @@ export type ReceivePaymentRequestState = {
   /** Self-custodial and card deposits: no address arrived and none is on the way. */
   onchainAddressFailed?: boolean
   getOnchainFullUriFn?: (params: UriParams) => string
+  /** Card deposits only: what Copy and Share hand out on the on-chain page, the request
+   *  with its amount, since blink-card minted the address for that amount. Without it
+   *  they hand out the bare address. */
+  getOnchainCopyableFn?: () => string
   /** Self-custodial only; the custodial screen asks the API for its new address. */
   generateNewOnchainAddress?: () => Promise<NewOnchainAddressResultType>
   pr: {

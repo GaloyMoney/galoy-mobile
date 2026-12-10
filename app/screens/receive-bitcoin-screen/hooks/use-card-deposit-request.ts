@@ -155,6 +155,10 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
         type: Invoice.OnChain,
       })
   }, [address, amountSats])
+  const getOnchainCopyableFn = useMemo(() => {
+    if (!getOnchainFullUriFn) return undefined
+    return () => getOnchainFullUriFn({})
+  }, [getOnchainFullUriFn])
 
   const requestOnchainAddress = useCallback(() => setIsOnchainRequested(true), [])
 
@@ -196,6 +200,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     onchainAddressFailed: isOnchainFailed,
     onchainState,
     getOnchainFullUriFn,
+    getOnchainCopyableFn,
     pr: { state, info },
     destination: CARD,
     amountPrompt,

@@ -7,11 +7,15 @@ import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
 
 const mockCopyToClipboard = jest.fn()
 const mockShare = jest.fn()
+const mockPaymentActionsInput = jest.fn()
 jest.mock("@app/screens/receive-bitcoin-screen/hooks/use-payment-actions", () => ({
-  usePaymentActions: () => ({
-    copyToClipboard: mockCopyToClipboard,
-    share: mockShare,
-  }),
+  usePaymentActions: (input: unknown) => {
+    mockPaymentActionsInput(input)
+    return {
+      copyToClipboard: mockCopyToClipboard,
+      share: mockShare,
+    }
+  },
 }))
 
 const mockReceiveViaNFC = jest.fn()
@@ -43,6 +47,7 @@ type MockRequest = {
   memoChangeText: string | null
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
   receivingWalletDescriptor: { currency: WalletCurrency }
+  getOnchainCopyableFn?: () => string
 }
 
 const createMockRequest = (overrides: Partial<MockRequest> = {}): MockRequest => ({
@@ -70,6 +75,44 @@ const defaultCarousel = {
 describe("useReceiveFlow", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+  })
+
+  describe("what the on-chain page hands out", () => {
+    const onChainPage = {
+      ...defaultCarousel,
+      isOnChainPage: true,
+      onchainAddress: "tb1q",
+    }
+    const lastCopyable = () =>
+      mockPaymentActionsInput.mock.calls.at(-1)?.[0].copyableContent
+
+    it("hands out a wallet's bare address", () => {
+      renderHook(() => useReceiveFlow(createMockRequest() as never, onChainPage))
+
+      expect(lastCopyable()).toBe("tb1q")
+    })
+
+    it("hands out the request with its amount when the request minted the address for one", () => {
+      const request = createMockRequest({
+        getOnchainCopyableFn: () => "bitcoin:tb1q?amount=0.000001",
+      })
+
+      renderHook(() => useReceiveFlow(request as never, onChainPage))
+
+      expect(lastCopyable()).toBe("bitcoin:tb1q?amount=0.000001")
+    })
+
+    it("hands out nothing while no address is on screen", () => {
+      const request = createMockRequest({
+        getOnchainCopyableFn: () => "bitcoin:tb1q?amount=0.000001",
+      })
+
+      renderHook(() =>
+        useReceiveFlow(request as never, { ...onChainPage, onchainAddress: null }),
+      )
+
+      expect(lastCopyable()).toBeUndefined()
+    })
   })
 
   describe("handleSetAmount", () => {

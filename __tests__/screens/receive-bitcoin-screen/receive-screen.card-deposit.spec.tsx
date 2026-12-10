@@ -1,4 +1,5 @@
 import React from "react"
+import { Share } from "react-native"
 import { act, render } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 import Clipboard from "@react-native-clipboard/clipboard"
@@ -340,6 +341,19 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     expect(lastPropsFor(mockActionButtonProps, "icon", "copy-paste")?.disabled).toBe(
       false,
     )
+  })
+
+  it("copies and shares the address as the request for the amount", async () => {
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" })
+    await renderWithDeposits()
+
+    actionFor("copy-paste")?.onPress()
+    await act(async () => {
+      await actionFor("share")?.onPress()
+    })
+
+    expect(Clipboard.setString).toHaveBeenCalledWith(`bitcoin:${ADDRESS}?amount=0.000001`)
+    expect(share).toHaveBeenCalledWith({ message: `bitcoin:${ADDRESS}?amount=0.000001` })
   })
 
   it("shows the crediting wait once a payment to the address is being credited", async () => {
