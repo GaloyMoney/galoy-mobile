@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Son transferin zaten gerçekleşti. Daha fazla aktarmadan önce bakiyelerini kontrol et.",
       "earlierTransferPending": "Son transferin hâlâ onaylanıyor. Birkaç dakika sonra tekrar dene.",
       "refused": "Bu transfer reddedildi. Tekrar olursa destekle iletişime geç.",
-      "unavailable": "Kartından para aktarmak henüz mümkün değil."
+      "unavailable": "Kartından para aktarmak henüz mümkün değil.",
+      "cardUnknown": "Kartın yüklenemedi. Bağlantını kontrol edip tekrar dene."
     },
     "ShippingAddress": {
       "title": "Teslimat adresi",

@@ -3580,7 +3580,8 @@
             "earlierTransferArrived": "Votre dernier transfert a déjà été effectué. Vérifiez vos soldes avant d’en déplacer davantage.",
             "earlierTransferPending": "Votre dernier transfert est encore en cours de confirmation. Réessayez dans quelques minutes.",
             "refused": "Ce transfert a été refusé. Contactez le support si cela se reproduit.",
-            "unavailable": "Le transfert de fonds depuis votre carte n’est pas encore disponible."
+            "unavailable": "Le transfert de fonds depuis votre carte n’est pas encore disponible.",
+            "cardUnknown": "Impossible de charger votre carte. Vérifiez votre connexion et réessayez."
         },
         "ShippingAddress": {
             "title": "Adresse de livraison",

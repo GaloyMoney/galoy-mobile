@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Vaš posljednji prijenos već je izvršen. Provjerite svoja stanja prije nego što prebacite još.",
       "earlierTransferPending": "Vaš posljednji prijenos još se potvrđuje. Pokušajte ponovno za nekoliko minuta.",
       "refused": "Ovaj prijenos je odbijen. Obratite se podršci ako se to ponovi.",
-      "unavailable": "Prijenos novca s kartice još nije dostupan."
+      "unavailable": "Prijenos novca s kartice još nije dostupan.",
+      "cardUnknown": "Nismo mogli učitati vašu karticu. Provjerite vezu i pokušajte ponovno."
     },
     "ShippingAddress": {
       "title": "Adresa za dostavu",

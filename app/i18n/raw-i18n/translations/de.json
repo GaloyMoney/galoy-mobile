@@ -3580,7 +3580,8 @@
             "earlierTransferArrived": "Ihre letzte Überweisung ist bereits durchgegangen. Prüfen Sie Ihre Guthaben, bevor Sie mehr verschieben.",
             "earlierTransferPending": "Ihre letzte Überweisung wird noch bestätigt. Versuchen Sie es in ein paar Minuten erneut.",
             "refused": "Diese Überweisung wurde abgelehnt. Wenden Sie sich an den Support, wenn das wieder passiert.",
-            "unavailable": "Geld von Ihrer Karte zu verschieben ist noch nicht verfügbar."
+            "unavailable": "Geld von Ihrer Karte zu verschieben ist noch nicht verfügbar.",
+            "cardUnknown": "Ihre Karte konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
         },
         "ShippingAddress": {
             "title": "Lieferadresse",

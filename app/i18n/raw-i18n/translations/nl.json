@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Je laatste overboeking is al gelukt. Controleer je saldo's voordat je meer verplaatst.",
       "earlierTransferPending": "Je laatste overboeking wordt nog bevestigd. Probeer het over een paar minuten opnieuw.",
       "refused": "Deze overboeking is geweigerd. Neem contact op met support als dit blijft gebeuren.",
-      "unavailable": "Geld van je kaart afhalen is nog niet beschikbaar."
+      "unavailable": "Geld van je kaart afhalen is nog niet beschikbaar.",
+      "cardUnknown": "We konden je kaart niet laden. Controleer je verbinding en probeer het opnieuw."
     },
     "ShippingAddress": {
       "title": "Verzendadres",

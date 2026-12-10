@@ -3580,7 +3580,8 @@
             "earlierTransferArrived": "Il tuo ultimo trasferimento è già andato a buon fine. Controlla i tuoi saldi prima di spostarne altri.",
             "earlierTransferPending": "Il tuo ultimo trasferimento è ancora in fase di conferma. Riprova tra qualche minuto.",
             "refused": "Questo trasferimento è stato rifiutato. Contatta l’assistenza se succede di nuovo.",
-            "unavailable": "Spostare fondi dalla carta non è ancora disponibile."
+            "unavailable": "Spostare fondi dalla carta non è ancora disponibile.",
+            "cardUnknown": "Non siamo riusciti a caricare la tua carta. Controlla la connessione e riprova."
         },
         "ShippingAddress": {
             "title": "Indirizzo di spedizione",

@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Qhipa apachiyniykiqa ñam chayamurqanña. Astawan apachinaykipaq saldoykikunata qhawariy.",
       "earlierTransferPending": "Qhipa apachiyniykiqa manaraqmi takyachisqachu. Huk iskay minutomanta yapamanta ruray.",
       "refused": "Kay apachiyqa mana chaskisqachu karqan. Kutipayaptinqa, yanapaqkunawan rimay.",
-      "unavailable": "Tarjetaykimanta qullqi hurquyqa manaraq kanchu."
+      "unavailable": "Tarjetaykimanta qullqi hurquyqa manaraq kanchu.",
+      "cardUnknown": "Manam tarjetaykita apamuyta atirqaykuchu. Conexionniykita qhawariy hinaspa wakmanta kallpachakuy."
     },
     "ShippingAddress": {
       "title": "Apachina tiyay",

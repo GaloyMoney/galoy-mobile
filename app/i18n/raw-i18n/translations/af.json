@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Jou vorige oordrag het reeds deurgegaan. Kyk na jou saldo's voordat jy meer skuif.",
       "earlierTransferPending": "Jou vorige oordrag word nog bevestig. Probeer weer oor 'n paar minute.",
       "refused": "Hierdie oordrag is geweier. Kontak ondersteuning as dit aanhou gebeur.",
-      "unavailable": "Om geld van jou kaart af te skuif is nog nie beskikbaar nie."
+      "unavailable": "Om geld van jou kaart af te skuif is nog nie beskikbaar nie.",
+      "cardUnknown": "Ons kon nie jou kaart laai nie. Kyk na jou verbinding en probeer weer."
     },
     "ShippingAddress": {
       "title": "Afleweringsadres",

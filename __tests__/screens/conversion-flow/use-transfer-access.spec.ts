@@ -140,6 +140,37 @@ describe("useTransferAccess", () => {
     expect(access.isPending).toBe(true)
   })
 
+  describe("when the card lookup failed", () => {
+    const retryLookup = jest.fn()
+
+    beforeEach(() => {
+      mockUseTransferCard.mockReturnValue({
+        card: undefined,
+        isPending: false,
+        hasLookupFailed: true,
+        retryLookup,
+      })
+    })
+
+    it("tells Add funds the card is unknown, with the guards off, rather than opening the usual Transfer", () => {
+      mockTransferGuard.mockImplementation(guardAnswering(closed))
+
+      const access = accessFor({ requestedDestination: CARD })
+
+      expect(access.isCardUnknown).toBe(true)
+      expect(mockTransferGuard).toHaveBeenCalledWith({ enabled: false })
+      expect(access.isRefused).toBe(false)
+      expect(access.retryCardLookup).toBe(retryLookup)
+    })
+
+    it("opens the usual Transfer when the card wasn't asked for", () => {
+      const access = accessFor()
+
+      expect(access.isCardUnknown).toBe(false)
+      expect(mockTransferGuard).toHaveBeenCalledWith({ enabled: true })
+    })
+  })
+
   it("lets a drain conversion through with the Dollar Balance, whatever the region", () => {
     mockDollarGate.mockReturnValue(closed)
 

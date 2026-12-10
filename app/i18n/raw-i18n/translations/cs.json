@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Váš poslední převod už proběhl. Než převedete další, zkontrolujte své zůstatky.",
       "earlierTransferPending": "Váš poslední převod se ještě potvrzuje. Zkuste to znovu za pár minut.",
       "refused": "Tento převod byl zamítnut. Pokud se to bude opakovat, kontaktujte podporu.",
-      "unavailable": "Přesun peněz z karty zatím není k dispozici."
+      "unavailable": "Přesun peněz z karty zatím není k dispozici.",
+      "cardUnknown": "Vaši kartu se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
     },
     "ShippingAddress": {
       "title": "Doručovací adresa",

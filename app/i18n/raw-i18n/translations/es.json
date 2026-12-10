@@ -3580,7 +3580,8 @@
             "earlierTransferArrived": "Tu última transferencia ya se realizó. Revisa tus saldos antes de mover más.",
             "earlierTransferPending": "Tu última transferencia aún se está confirmando. Inténtalo de nuevo en unos minutos.",
             "refused": "Esta transferencia fue rechazada. Contacta a soporte si vuelve a pasar.",
-            "unavailable": "Todavía no se puede sacar dinero de tu tarjeta."
+            "unavailable": "Todavía no se puede sacar dinero de tu tarjeta.",
+            "cardUnknown": "No pudimos cargar tu tarjeta. Revisa tu conexión e inténtalo de nuevo."
         },
         "ShippingAddress": {
             "title": "Dirección de envío",

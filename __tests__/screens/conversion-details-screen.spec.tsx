@@ -117,7 +117,12 @@ jest.mock("@react-navigation/native", () => ({
  *  query, whose 30 s poll the scenarios' runAllTimers would chase forever. */
 const NO_CARD = { card: undefined, isPending: false }
 const mockUseTransferCard = jest.fn(
-  (): { card?: TransferCard; isPending: boolean } => NO_CARD,
+  (): {
+    card?: TransferCard
+    isPending: boolean
+    hasLookupFailed?: boolean
+    retryLookup?: () => Promise<void>
+  } => NO_CARD,
 )
 jest.mock("@app/screens/conversion-flow/hooks/use-transfer-card", () => ({
   useTransferCard: () => mockUseTransferCard(),
@@ -454,12 +459,12 @@ const createEmptyMocks = (): MockedResponse[] => {
 
 type TestWrapperProps = { children: React.ReactNode }
 
-const createTestWrapper = (mocks: MockedResponse[]) => {
+const createTestWrapper = (mocks: MockedResponse[], initialParams?: object) => {
   const TestWrapper: React.FC<TestWrapperProps> = ({ children }) => (
     <ThemeProvider theme={theme}>
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="Test">
+          <Stack.Screen name="Test" initialParams={initialParams}>
             {() => (
               <MockedProvider mocks={mocks} cache={createCache()} addTypename={true}>
                 <TypesafeI18n locale="en">
@@ -3028,6 +3033,80 @@ describe("Last transfer choice", () => {
       },
       { timeout: 3000 },
     )
+  })
+
+  it("tells Add funds the card couldn't be loaded, asks for it once while it's asked again, and opens the Transfer once it's known", async () => {
+    let answer: () => void = () => undefined
+    const retryLookup = jest.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          answer = resolve
+        }),
+    )
+    mockUseTransferCard.mockReturnValue({
+      card: undefined,
+      isPending: false,
+      hasLookupFailed: true,
+      retryLookup,
+    })
+    const Wrapper = createTestWrapper(
+      createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
+      { destination: CARD },
+    )
+    const tree = () => (
+      <Wrapper>
+        <ConversionDetailsScreen />
+      </Wrapper>
+    )
+    const screen = render(tree())
+
+    await waitFor(() => {
+      expect(screen.getByTestId("conversion-details-card-retry")).toBeTruthy()
+    })
+    expect(
+      screen.getByText(
+        "We couldn't load your card. Check your connection and try again.",
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByTestId("wallet-toggle-button")).toBeNull()
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("conversion-details-card-retry"))
+    })
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("conversion-details-card-retry"))
+    })
+    expect(retryLookup).toHaveBeenCalledTimes(1)
+
+    mockUseTransferCard.mockReturnValue({
+      card: { id: "card-1", availableSats: 125000 },
+      isPending: false,
+      hasLookupFailed: false,
+      retryLookup,
+    })
+    await act(async () => {
+      answer()
+    })
+    screen.rerender(tree())
+
+    await waitFor(() => {
+      expect(screen.getByTestId("wallet-toggle-button")).toBeTruthy()
+    })
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, CARD])
+  })
+
+  it("opens the usual Transfer from Home when the card lookup failed", async () => {
+    mockUseTransferCard.mockReturnValue({
+      card: undefined,
+      isPending: false,
+      hasLookupFailed: true,
+      retryLookup: jest.fn(async () => undefined),
+    })
+
+    const screen = await renderScreen(100000, 50000)
+
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, WalletCurrency.Usd])
+    expect(screen.queryByTestId("conversion-details-card-retry")).toBeNull()
   })
 
   it("opens from dollars when that was the last direction", async () => {

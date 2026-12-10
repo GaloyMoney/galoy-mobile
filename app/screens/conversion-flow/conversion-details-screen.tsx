@@ -142,11 +142,20 @@ const FULL_BALANCE_PERCENTAGE = 100
 export const ConversionDetailsScreen = () => {
   const route = useRoute<RouteProp<RootStackParamList, "conversionDetails">>()
   const drainConversion = useConsumeDrainConversionArmed()
-  const { card, destination, isDollarBalanceOffered, isRefused, isPending } =
-    useTransferAccess({
-      requestedDestination: route.params?.destination,
-      isDrainConversion: drainConversion !== null,
-    })
+  const {
+    card,
+    destination,
+    isDollarBalanceOffered,
+    isRefused,
+    isPending,
+    isCardUnknown,
+    retryCardLookup,
+  } = useTransferAccess({
+    requestedDestination: route.params?.destination,
+    isDrainConversion: drainConversion !== null,
+  })
+
+  if (isCardUnknown) return <ConversionDetailsCardUnknown onRetry={retryCardLookup} />
 
   /** A refusal is already navigating the user away, so there is nothing to render. */
   if (isRefused) return null
@@ -179,6 +188,36 @@ const ConversionDetailsRegionPending = () => {
           size="large"
           color={colors.accent}
           {...testProps("conversion-details-region-pending")}
+        />
+      </View>
+    </Screen>
+  )
+}
+
+/** Add funds asked for the card, and blink-card's card lookup failed. */
+const ConversionDetailsCardUnknown = ({ onRetry }: { onRetry: () => Promise<void> }) => {
+  const styles = useStyles(false)
+  const { LL } = useI18nContext()
+  /** The lookup shows no wait of its own while it's asked again. */
+  const [isRetrying, setIsRetrying] = useState(false)
+
+  const retry = async () => {
+    setIsRetrying(true)
+    await onRetry()
+    setIsRetrying(false)
+  }
+
+  return (
+    <Screen preset="fixed">
+      <View style={styles.cardUnknownContainer}>
+        <Text type="p1" style={styles.cardUnknownText}>
+          {LL.CardFlow.CardBalanceTransfer.cardUnknown()}
+        </Text>
+        <GaloyPrimaryButton
+          title={LL.common.tryAgain()}
+          onPress={retry}
+          loading={isRetrying}
+          {...testProps("conversion-details-card-retry")}
         />
       </View>
     </Screen>
@@ -946,6 +985,15 @@ const useStyles = makeStyles(({ colors }, currencyInput: boolean) => ({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+  },
+  cardUnknownContainer: {
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    gap: 24,
+  },
+  cardUnknownText: {
+    textAlign: "center",
   },
   iconSlotContainer: {
     width: 30,

@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Ukuthumela kwakho kokugqibela sele kuphumelele. Jonga iibhalansi zakho phambi kokuba uthumele ngakumbi.",
       "earlierTransferPending": "Ukuthumela kwakho kokugqibela kusaqinisekiswa. Zama kwakhona emva kwemizuzu embalwa.",
       "refused": "Le ntlawulo yaliwe. Qhagamshelana nenkxaso ukuba iyaqhubeka isenzeka.",
-      "unavailable": "Ukususa imali ekhadini lakho akukafumaneki okwangoku."
+      "unavailable": "Ukususa imali ekhadini lakho akukafumaneki okwangoku.",
+      "cardUnknown": "Asikwazanga ukulayisha ikhadi lakho. Jonga uqhagamshelo lwakho uze uzame kwakhona."
     },
     "ShippingAddress": {
       "title": "Idilesi yokuthumela",

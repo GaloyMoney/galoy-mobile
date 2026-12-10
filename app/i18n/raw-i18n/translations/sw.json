@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Uhamisho wako wa mwisho tayari umekamilika. Angalia salio zako kabla ya kuhamisha zaidi.",
       "earlierTransferPending": "Uhamisho wako wa mwisho bado unathibitishwa. Jaribu tena baada ya dakika chache.",
       "refused": "Uhamisho huu umekataliwa. Wasiliana na usaidizi ikiwa hili litaendelea kutokea.",
-      "unavailable": "Kuhamisha pesa kutoka kwenye kadi yako bado hakupatikani."
+      "unavailable": "Kuhamisha pesa kutoka kwenye kadi yako bado hakupatikani.",
+      "cardUnknown": "Hatukuweza kupakia kadi yako. Angalia muunganisho wako kisha ujaribu tena."
     },
     "ShippingAddress": {
       "title": "Anwani ya usafirishaji",

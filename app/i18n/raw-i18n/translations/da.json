@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Din seneste overførsel er allerede gennemført. Tjek dine saldi, før du flytter mere.",
       "earlierTransferPending": "Din seneste overførsel bliver stadig bekræftet. Prøv igen om et par minutter.",
       "refused": "Denne overførsel blev afvist. Kontakt support, hvis det bliver ved med at ske.",
-      "unavailable": "Det er endnu ikke muligt at flytte penge fra dit kort."
+      "unavailable": "Det er endnu ikke muligt at flytte penge fra dit kort.",
+      "cardUnknown": "Vi kunne ikke indlæse dit kort. Tjek din forbindelse, og prøv igen."
     },
     "ShippingAddress": {
       "title": "Leveringsadresse",

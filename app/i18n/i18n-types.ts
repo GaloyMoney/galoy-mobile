@@ -11912,6 +11912,10 @@ type RootTranslation = {
 			 * M​o​v​i​n​g​ ​f​u​n​d​s​ ​o​f​f​ ​y​o​u​r​ ​c​a​r​d​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​y​e​t​.
 			 */
 			unavailable: string
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​l​o​a​d​ ​y​o​u​r​ ​c​a​r​d​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​c​o​n​n​e​c​t​i​o​n​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+			 */
+			cardUnknown: string
 		}
 		ShippingAddress: {
 			/**
@@ -26584,6 +26588,10 @@ export type TranslationFunctions = {
 			 * Moving funds off your card isn't available yet.
 			 */
 			unavailable: () => LocalizedString
+			/**
+			 * We couldn't load your card. Check your connection and try again.
+			 */
+			cardUnknown: () => LocalizedString
 		}
 		ShippingAddress: {
 			/**

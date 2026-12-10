@@ -3736,6 +3736,7 @@ const en: BaseTranslation = {
         "Your last transfer is still being confirmed. Try again in a few minutes.",
       refused: "This transfer was refused. Contact support if it keeps happening.",
       unavailable: "Moving funds off your card isn't available yet.",
+      cardUnknown: "We couldn't load your card. Check your connection and try again.",
     },
     ShippingAddress: {
       title: "Shipping address",

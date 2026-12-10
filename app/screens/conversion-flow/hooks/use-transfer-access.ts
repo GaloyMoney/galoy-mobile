@@ -19,16 +19,27 @@ type UseTransferAccessInput = {
  * wherever they are, since it is how they fund the card (D82); where the Dollar Balance or
  * transfers are restricted, the Dollar Balance is left out of its choices instead, so only
  * the card's moves remain. The card lookup is waited on like the region, since it decides
- * which guard applies.
+ * which guard applies; when the card was asked for and the lookup failed, no guard runs
+ * until it's known.
  */
 export const useTransferAccess = ({
   requestedDestination,
   isDrainConversion,
 }: UseTransferAccessInput) => {
-  const { card, isPending: isCardPending } = useTransferCard()
+  const {
+    card,
+    isPending: isCardPending,
+    hasLookupFailed,
+    retryLookup: retryCardLookup,
+  } = useTransferCard()
   const isCardHolder = card !== undefined
+  /** Asked for the card, as Add funds does, without knowing whether there is one: the
+   *  member is told and can try again, rather than handed a Transfer without the card. */
+  const isCardDestinationRequested = requestedDestination === CARD
+  const isCardUnknown = isCardDestinationRequested && hasLookupFailed
 
-  const isGuardEnabled = !isDrainConversion && !isCardHolder && !isCardPending
+  const isGuardEnabled =
+    !isDrainConversion && !isCardHolder && !isCardPending && !isCardUnknown
   const dollarBalanceGuard = useDollarBalanceRestrictionGuard({ enabled: isGuardEnabled })
   const transferGuard = useTransferBlockedGuard({ enabled: isGuardEnabled })
   const dollarTransferGate = useDollarTransferGate()
@@ -42,8 +53,16 @@ export const useTransferAccess = ({
     isCardPending
   const isDollarBalanceOffered = !dollarTransferGate.isGated || isDrainConversion
   /** A link that asks for the card without one opens the usual Transfer. */
-  const isCardDestination = isCardHolder && requestedDestination === CARD
+  const isCardDestination = isCardHolder && isCardDestinationRequested
   const destination = isCardDestination ? CARD : undefined
 
-  return { card, destination, isDollarBalanceOffered, isRefused, isPending }
+  return {
+    card,
+    destination,
+    isDollarBalanceOffered,
+    isRefused,
+    isPending,
+    isCardUnknown,
+    retryCardLookup,
+  }
 }

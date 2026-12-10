@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Pemindahan terakhir anda sudah berjaya. Semak baki anda sebelum memindahkan lagi.",
       "earlierTransferPending": "Pemindahan terakhir anda masih disahkan. Cuba lagi dalam beberapa minit.",
       "refused": "Pemindahan ini telah ditolak. Hubungi sokongan jika ia terus berlaku.",
-      "unavailable": "Memindahkan dana keluar dari kad anda belum tersedia."
+      "unavailable": "Memindahkan dana keluar dari kad anda belum tersedia.",
+      "cardUnknown": "Kami tidak dapat memuatkan kad anda. Semak sambungan anda dan cuba lagi."
     },
     "ShippingAddress": {
       "title": "Alamat penghantaran",

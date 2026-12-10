@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Az utolsó átutalásod már megtörtént. Nézd meg az egyenlegeidet, mielőtt többet mozgatsz.",
       "earlierTransferPending": "Az utolsó átutalásod megerősítése még folyamatban van. Próbáld újra néhány perc múlva.",
       "refused": "Ezt az átutalást elutasították. Ha újra megtörténik, fordulj az ügyfélszolgálathoz.",
-      "unavailable": "A kártyádról még nem lehet pénzt átvinni."
+      "unavailable": "A kártyádról még nem lehet pénzt átvinni.",
+      "cardUnknown": "Nem sikerült betölteni a kártyádat. Ellenőrizd a kapcsolatot, és próbáld újra."
     },
     "ShippingAddress": {
       "title": "Szállítási cím",

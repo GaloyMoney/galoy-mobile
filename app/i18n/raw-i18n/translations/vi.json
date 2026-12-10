@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Giao dịch chuyển gần nhất của bạn đã hoàn tất. Hãy kiểm tra số dư trước khi chuyển thêm.",
       "earlierTransferPending": "Giao dịch chuyển gần nhất của bạn vẫn đang được xác nhận. Hãy thử lại sau vài phút.",
       "refused": "Giao dịch chuyển này đã bị từ chối. Hãy liên hệ hỗ trợ nếu việc này tiếp tục xảy ra.",
-      "unavailable": "Chưa thể chuyển tiền ra khỏi thẻ của bạn."
+      "unavailable": "Chưa thể chuyển tiền ra khỏi thẻ của bạn.",
+      "cardUnknown": "Không thể tải thẻ của bạn. Hãy kiểm tra kết nối và thử lại."
     },
     "ShippingAddress": {
       "title": "Địa chỉ giao hàng",

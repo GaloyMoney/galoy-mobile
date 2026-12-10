@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Transfer terakhir Anda sudah berhasil. Periksa saldo Anda sebelum memindahkan lagi.",
       "earlierTransferPending": "Transfer terakhir Anda masih dikonfirmasi. Coba lagi dalam beberapa menit.",
       "refused": "Transfer ini ditolak. Hubungi dukungan jika ini terus terjadi.",
-      "unavailable": "Memindahkan dana dari kartu Anda belum tersedia."
+      "unavailable": "Memindahkan dana dari kartu Anda belum tersedia.",
+      "cardUnknown": "Kami tidak dapat memuat kartu Anda. Periksa koneksi Anda dan coba lagi."
     },
     "ShippingAddress": {
       "title": "Alamat pengiriman",

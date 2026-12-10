@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Okuweereza kwo okwasembyeyo kwamaze okutuuka. Kebera bbalansi zo nga tonnaweereza ssente endala.",
       "earlierTransferPending": "Okuweereza kwo okwasembyeyo kukyakakasibwa. Gezaako nate oluvannyuma lw'eddakiika ntono.",
       "refused": "Okuweereza kuno kugaaniddwa. Tuukirira obuyambi bwe kiddamu okubaawo.",
-      "unavailable": "Okuggya ssente ku kaadi yo tekunnabaawo."
+      "unavailable": "Okuggya ssente ku kaadi yo tekunnabaawo.",
+      "cardUnknown": "Tetusobodde kutikka kaadi yo. Kebera omutimbagano gwo oddemu ogezeeko."
     },
     "ShippingAddress": {
       "title": "Endagiriro y'okutumira",

@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "La teva última transferència ja s'ha fet. Revisa els teus saldos abans de moure'n més.",
       "earlierTransferPending": "La teva última transferència encara s'està confirmant. Torna-ho a provar d'aquí a uns minuts.",
       "refused": "Aquesta transferència s'ha rebutjat. Contacta amb el suport si continua passant.",
-      "unavailable": "Encara no es poden treure fons de la teva targeta."
+      "unavailable": "Encara no es poden treure fons de la teva targeta.",
+      "cardUnknown": "No hem pogut carregar la teva targeta. Comprova la connexió i torna-ho a intentar."
     },
     "ShippingAddress": {
       "title": "Adreça d'enviament",

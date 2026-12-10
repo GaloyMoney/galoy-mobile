@@ -3580,7 +3580,8 @@
       "earlierTransferArrived": "Ultimul transfer a fost deja efectuat. Verificați soldurile înainte de a muta mai mult.",
       "earlierTransferPending": "Ultimul transfer este încă în curs de confirmare. Încercați din nou în câteva minute.",
       "refused": "Acest transfer a fost refuzat. Contactați asistența dacă se repetă.",
-      "unavailable": "Mutarea fondurilor de pe card nu este încă disponibilă."
+      "unavailable": "Mutarea fondurilor de pe card nu este încă disponibilă.",
+      "cardUnknown": "Nu am putut încărca cardul. Verificați conexiunea și încercați din nou."
     },
     "ShippingAddress": {
       "title": "Adresa de livrare",
