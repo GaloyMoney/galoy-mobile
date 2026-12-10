@@ -1557,6 +1557,44 @@ describe("send telemetry", () => {
     )
   })
 
+  it("bands a send refused on the way in on the sats it tried to pay (D24)", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+      amount: BigInt(150_000),
+    })
+    mockSendPayment.mockRejectedValue(sdkError("InsufficientFunds"))
+
+    await sendBolt11()
+
+    expect(mockLogEvent).toHaveBeenLastCalledWith(
+      "sc_payment_send_failed",
+      // eslint-disable-next-line camelcase
+      expect.objectContaining({ amount_bucket: "100k_1m" }),
+    )
+  })
+
+  it("leaves a refused token send unbanded: its amount is not in sats", async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: "Bolt11Invoice",
+        inner: { invoiceDetails: { paymentHash: "hash-1" } },
+      },
+      amount: BigInt(150_000),
+      tokenIdentifier: "usdb-token-id",
+    })
+    mockSendPayment.mockRejectedValue(sdkError("InsufficientFunds"))
+
+    await sendBolt11()
+
+    expect(mockLogEvent).toHaveBeenLastCalledWith(
+      "sc_payment_send_failed",
+      expect.not.objectContaining({ amount_bucket: expect.anything() }),
+    )
+  })
+
   /** A throw after dispatch leaves the outcome unknown: the payment may have gone out, and
    *  is looked for. Telemetry waits for the SDK's word rather than count a send that may
    *  yet settle as failed. */
