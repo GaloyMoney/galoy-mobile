@@ -1,5 +1,4 @@
 import {
-  getCountryMetadata,
   getPostalCodeRegex,
   getPostalNameType,
   getRegionsByCountry,
@@ -42,9 +41,13 @@ export type AddressSchema = {
   hasRegions: boolean
 }
 
+/**
+ * Rain ships a card only to an address with a street, a city, a region and a postal
+ * code, and blink-card refuses one without them, whatever the country's own format
+ * leaves out. The country's metadata gives only the formats: the region list, the
+ * postal pattern and the labels.
+ */
 export const buildAddressSchema = (countryCode: string): AddressSchema => {
-  const meta = getCountryMetadata(countryCode)
-  const required = meta.require ?? ""
   const regions = getRegionsByCountry(countryCode)
   const postalRegex = getPostalCodeRegex(countryCode)
 
@@ -63,24 +66,24 @@ export const buildAddressSchema = (countryCode: string): AddressSchema => {
         characters: CharacterSet.Name,
       },
       line1: {
-        required: required.includes("A"),
+        required: true,
         minLength: 1,
         noPOBox: true,
         characters: CharacterSet.Address,
       },
       line2: { required: false, noPOBox: true, characters: CharacterSet.Address },
       city: {
-        required: required.includes("C"),
+        required: true,
         minLength: 1,
         characters: CharacterSet.Address,
       },
       region: {
-        required: required.includes("S"),
+        required: true,
         characters: CharacterSet.Address,
         ...(regions.length > 0 ? { enum: regions.map((r) => r.value) } : {}),
       },
       postalCode: {
-        required: required.includes("Z"),
+        required: true,
         maxLength: POSTAL_CODE_MAX_LENGTH,
         characters: CharacterSet.Address,
         ...(postalRegex ? { pattern: postalRegex } : {}),

@@ -68,10 +68,13 @@ jest.mock("@app/utils/toast", () => ({
   toastShow: jest.fn(),
 }))
 
-/** The device is in the US, so the draft address starts there. */
+/** The device is in the US unless a test says otherwise, so the draft address starts
+ *  there. */
+const mockDeviceCountry = jest.fn(() => "US")
+
 jest.mock("@app/hooks/use-device-location", () => ({
   __esModule: true,
-  default: () => ({ countryCode: "US" }),
+  default: () => ({ countryCode: mockDeviceCountry() }),
 }))
 
 const mockCardReplace = jest.fn()
@@ -159,6 +162,7 @@ const fillAddress = async ({ getByLabelText }: Rendered) => {
 const resetMocks = () => {
   loadLocale("en")
   jest.clearAllMocks()
+  mockDeviceCountry.mockReturnValue("US")
   mockAddListener.mockReturnValue(jest.fn())
   mockCardReplace.mockResolvedValue("requested")
   mockLockCard.mockResolvedValue(true)
@@ -733,6 +737,42 @@ describe("ReplaceCardScreen request inputs", () => {
 
     expect(rendered.queryByText("Confirm replacement")).toBeNull()
   })
+
+  /** blink-card refuses a physical shipment without a street, a city, a region and a
+   *  postal code, even where the country's format leaves one out. */
+  it.each([
+    { countryCode: "SV", missing: "Postal code", value: "1101" },
+    { countryCode: "JP", missing: "City", value: "Shibuya" },
+    { countryCode: "GB", missing: "Region", value: "England" },
+  ])(
+    "holds Continue in $countryCode until the $missing is typed",
+    async ({ countryCode, missing, value }) => {
+      mockDeviceCountry.mockReturnValue(countryCode)
+      const address: Record<string, Record<string, string>> = {
+        SV: { City: "San Salvador", Region: "San Salvador" },
+        JP: { "Region": "Tokyo", "Postal code": "150-0002" },
+        GB: { "City": "London", "Postal code": "SW1A 1AA" },
+      }
+      const rendered = await renderReplaceScreen()
+      await pressText(rendered, "Damaged card")
+      await pressText(rendered, "Continue")
+      const typed = { "Address line 1": "12 Main Street", ...address[countryCode] }
+      for (const [label, text] of Object.entries(typed)) {
+        await act(async () => {
+          fireEvent.changeText(rendered.getByLabelText(label), text)
+        })
+      }
+
+      await pressText(rendered, "Continue")
+      expect(rendered.queryByText("Confirm replacement")).toBeNull()
+
+      await act(async () => {
+        fireEvent.changeText(rendered.getByLabelText(missing), value)
+      })
+      await pressText(rendered, "Continue")
+      expect(rendered.getByText("Confirm replacement")).toBeTruthy()
+    },
+  )
 
   it("sends nothing for an address not yet typed, even when Submit is pressed", async () => {
     mockUseReplaceCardFlow.mockImplementation(flowOnConfirmForDamaged)

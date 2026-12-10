@@ -1,3 +1,4 @@
+import { describe } from "@jest/globals"
 import { buildAddressSchema } from "@app/screens/card-screen/utils/address-schema"
 
 jest.mock(
@@ -39,62 +40,40 @@ describe("buildAddressSchema", () => {
     })
   })
 
-  describe("SV (ACS — no postal)", () => {
-    it("does not require postal code", () => {
-      const schema = buildAddressSchema("SV")
+  /** Rain ships a card only with a street, a city, a region and a postal code, and
+   *  blink-card refuses an address without one, whatever the country's format leaves
+   *  out. */
+  describe.each([
+    ["SV", "no postal code"],
+    ["JP", "no city"],
+    ["GB", "no region"],
+    ["XYZ", "the fallback's format"],
+  ])("%s (%s)", (countryCode) => {
+    it("requires the street, city, region and postal code", () => {
+      const { fields } = buildAddressSchema(countryCode)
 
-      expect(schema.fields.postalCode.required).toBe(false)
-    })
-
-    it("has no postal code pattern", () => {
-      const schema = buildAddressSchema("SV")
-
-      expect(schema.fields.postalCode.pattern).toBeUndefined()
-    })
-
-    it("requires address, city, and state", () => {
-      const schema = buildAddressSchema("SV")
-
-      expect(schema.fields.line1.required).toBe(true)
-      expect(schema.fields.city.required).toBe(true)
-      expect(schema.fields.region.required).toBe(true)
+      expect(fields.line1.required).toBe(true)
+      expect(fields.city.required).toBe(true)
+      expect(fields.region.required).toBe(true)
+      expect(fields.postalCode.required).toBe(true)
     })
   })
 
-  describe("JP (ASZ — no city required)", () => {
-    it("does not require city", () => {
-      expect(buildAddressSchema("JP").fields.city.required).toBe(false)
+  describe("SV", () => {
+    it("has no postal code pattern", () => {
+      expect(buildAddressSchema("SV").fields.postalCode.pattern).toBeUndefined()
     })
+  })
 
-    it("requires state and postal code", () => {
-      const schema = buildAddressSchema("JP")
-
-      expect(schema.fields.region.required).toBe(true)
-      expect(schema.fields.postalCode.required).toBe(true)
-    })
-
+  describe("JP", () => {
     it("returns prefecture as state name type", () => {
       expect(buildAddressSchema("JP").stateNameType).toBe("prefecture")
     })
   })
 
-  describe("GB (ACZ — no state)", () => {
-    it("does not require state", () => {
-      expect(buildAddressSchema("GB").fields.region.required).toBe(false)
-    })
-
+  describe("GB", () => {
     it("has no regions", () => {
       expect(buildAddressSchema("GB").hasRegions).toBe(false)
-    })
-  })
-
-  describe("ZZ fallback (unknown country)", () => {
-    it("falls back to ZZ metadata for unknown country", () => {
-      const schema = buildAddressSchema("XYZ")
-
-      expect(schema.fields.line1.required).toBe(true)
-      expect(schema.fields.city.required).toBe(true)
-      expect(schema.fields.postalCode.required).toBe(false)
     })
   })
 

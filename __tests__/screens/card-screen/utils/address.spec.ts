@@ -1,3 +1,4 @@
+import { it } from "@jest/globals"
 import {
   validateAddress,
   isAddressValid,
@@ -134,13 +135,13 @@ describe("validateAddress", () => {
       expect(errors.postalCode).toBe("Invalid postal code")
     })
 
-    it("does not flag empty postalCode for unsupported country", () => {
+    it("flags an empty postalCode for a country with no postal format too", () => {
       const { errors, isValid } = validateAddress(
         { ...validAddress, countryCode: "XYZ", postalCode: "" },
         messages,
       )
-      expect(errors.postalCode).toBeUndefined()
-      expect(isValid).toBe(true)
+      expect(errors.postalCode).toBe("Required")
+      expect(isValid).toBe(false)
     })
 
     it("does not flag valid postalCode for unsupported country", () => {
@@ -175,19 +176,36 @@ describe("validateAddress", () => {
     })
   })
 
-  describe("isPostalCodeRequired", () => {
-    it("returns true for supported country", () => {
-      const { isPostalCodeRequired } = validateAddress(validAddress, messages)
-      expect(isPostalCodeRequired).toBe(true)
-    })
+  /** blink-card refuses a physical shipment without any of these, whatever the
+   *  country's format leaves out. */
+  describe("a part the country's format leaves out", () => {
+    const partsLeftOut: {
+      countryCode: string
+      field: "postalCode" | "city" | "region"
+      value: string
+    }[] = [
+      { countryCode: "SV", field: "postalCode", value: "1101" },
+      { countryCode: "JP", field: "city", value: "Shibuya" },
+      { countryCode: "GB", field: "region", value: "England" },
+    ]
 
-    it("returns false for unsupported country", () => {
-      const { isPostalCodeRequired } = validateAddress(
-        { ...validAddress, countryCode: "XYZ" },
-        messages,
-      )
-      expect(isPostalCodeRequired).toBe(false)
-    })
+    it.each(partsLeftOut)(
+      "flags an empty $field in $countryCode",
+      ({ countryCode, field }) => {
+        const address = { ...validAddress, countryCode, [field]: "" }
+
+        expect(validateAddress(address, messages).errors[field]).toBe("Required")
+      },
+    )
+
+    it.each(partsLeftOut)(
+      "takes the $field in $countryCode once it is given",
+      ({ countryCode, field, value }) => {
+        const address = { ...validAddress, countryCode, [field]: value }
+
+        expect(validateAddress(address, messages).errors[field]).toBeUndefined()
+      },
+    )
   })
 
   /** Rain ships only to plain Latin letters, numbers and its punctuation, and takes
