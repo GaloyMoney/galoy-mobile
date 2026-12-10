@@ -277,7 +277,9 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     }, [openTrialModal]),
   )
 
-  const { completed, converting } = usePaidDismiss(requestState.state)
+  /** A card deposit waits for blink-card's credit, not for a conversion. */
+  const isConversion = !isCardDeposit
+  const { completed, converting } = usePaidDismiss(requestState.state, { isConversion })
   /** The on-chain page follows its own deposit when the request keeps one apart, as the
    *  Card Balance's does. */
   const { onchainState } = requestState

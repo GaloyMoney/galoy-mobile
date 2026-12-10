@@ -59,14 +59,27 @@ jest.mock("@react-native-firebase/analytics", () => () => ({
   logScreenView: jest.fn(),
 }))
 
+const mockDispatch = jest.fn()
+const mockPopTo = jest.fn()
 jest.mock("@react-navigation/native", () => ({
+  StackActions: jest.requireActual("@react-navigation/native").StackActions,
   useNavigation: () => ({
     navigate: jest.fn(),
     setOptions: jest.fn(),
     goBack: jest.fn(),
+    dispatch: mockDispatch,
+    popTo: mockPopTo,
+    getState: () => ({
+      key: "root-key",
+      routes: [
+        { name: "Primary", key: "home-key" },
+        { name: "cardDashboardScreen", key: "card-key" },
+        { name: "receiveBitcoin", key: "receive-key" },
+      ],
+    }),
   }),
   useFocusEffect: (cb: () => void) => cb(),
-  useRoute: () => ({ params: { destination: "CARD" } }),
+  useRoute: () => ({ key: "receive-key", params: { destination: "CARD" } }),
 }))
 
 jest.mock("@app/hooks/use-active-wallet", () => ({
@@ -425,6 +438,56 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.converting).toBe(
       true,
     )
+  })
+
+  it("shows the success badge once the credit lands, and goes back to the card, not Home", async () => {
+    jest.useFakeTimers()
+    try {
+      const view = await renderWithDeposits()
+
+      mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+        CardCollateralDepositIntentStatus.Processing
+      view.rerender(screen())
+      mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+        CardCollateralDepositIntentStatus.Consumed
+      view.rerender(screen())
+
+      expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)).toMatchObject({
+        completed: true,
+        converting: false,
+      })
+      act(() => {
+        jest.advanceTimersByTime(5000)
+      })
+      expect(mockDispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "POP", payload: { count: 1 } }),
+      )
+      expect(mockPopTo).not.toHaveBeenCalled()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it("shows the success badge when the credit lands straight away, and goes back to the card", async () => {
+    jest.useFakeTimers()
+    try {
+      const view = await renderWithDeposits()
+
+      mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+        CardCollateralDepositIntentStatus.Consumed
+      view.rerender(screen())
+
+      expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.completed).toBe(true)
+      act(() => {
+        jest.advanceTimersByTime(5000)
+      })
+      expect(mockDispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "POP", payload: { count: 1 } }),
+      )
+      expect(mockPopTo).not.toHaveBeenCalled()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   it("stops offering the invoice too once the address's credit failed", async () => {
