@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react"
-import { ApolloError, gql } from "@apollo/client"
+import { ApolloError, DefaultContext, gql } from "@apollo/client"
 import { GraphQLFormattedError } from "graphql"
 
 import {
@@ -85,10 +85,13 @@ export const useCardDepositIntentCreate = () => {
     async (
       amountSats: number,
       method: CardCollateralDepositMethod,
+      /** The caller's request context, such as a deadline's signal. */
+      context?: DefaultContext,
     ): Promise<CardDepositIntentResult> => {
       try {
         const { data } = await createIntent({
           variables: { input: { amountSats, method } },
+          context,
         })
         const created = data?.cardCollateralDepositIntentCreate
         if (!created) return { error: { message: "No deposit intent was created" } }

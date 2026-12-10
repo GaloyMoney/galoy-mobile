@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
+import { DefaultContext } from "@apollo/client"
 
 import {
   CardCollateralDepositIntentStatus,
@@ -14,12 +15,11 @@ import {
   useSendAttemptByPaymentHashLazyQuery,
 } from "@app/graphql/generated"
 import { getErrorMessages } from "@app/graphql/utils"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
 import {
   CardDepositIntentError,
   useCardDepositIntentCreate,
 } from "@app/hooks/use-card-deposit-intent"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
+import { createInFlightGuard, InFlightStatus } from "@app/hooks/use-in-flight-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { recordAppError, toError } from "@app/utils/error-reporting"
@@ -30,11 +30,18 @@ import {
 } from "@blinkbitcoin/blink-client"
 
 import {
+  CardMoveDeadline,
+  CardMoveOutcome,
+  msSinceSent,
+  startCardMoveDeadline,
+} from "./card-move"
+import {
   CardTopUpAttempt,
   forgetCardTopUpAttempt,
   loadCardTopUpAttempt,
   saveCardTopUpAttempt,
 } from "./card-transfer-attempt"
+import { useCardMoveOwner } from "./use-card-move-owner"
 
 type CardTopUpRequest = {
   /** The Bitcoin or Dollar wallet the funds leave. */
@@ -56,18 +63,27 @@ const PAID_STATUSES: ReadonlySet<PaymentSendResult> = new Set([
   PaymentSendResult.AlreadyPaid,
 ])
 
-/** blink-card holds the deposit's payment: crediting it, or credited. */
-const LANDED_STATUSES: ReadonlySet<CardCollateralDepositIntentStatus> = new Set([
-  CardCollateralDepositIntentStatus.Processing,
-  CardCollateralDepositIntentStatus.Consumed,
-])
+/**
+ * How long after the kept invoice last went out its payment can still be missing from the
+ * wallet's record while it lands. The backend holds a payment up to about a minute for
+ * the account's lock, then up to 45 seconds for the payment itself, so the app's custodial
+ * sends rule one out only three minutes on; a top-up waits as long.
+ */
+export const CARD_TOP_UP_RULE_OUT_MS = 3 * 60 * 1000
+
+/** One top-up at a time on this phone, whichever screen it was swiped on: a confirmation
+ *  left and opened again while a deposit is being made could otherwise read nothing kept
+ *  and pay a second one. The move's deadline bounds how long it holds the turn. */
+const topUpGuard = createInFlightGuard()
 
 /** What the move kept from before leaves this one to do: pay its invoice again, start a
  *  new deposit, or stop with what the member is told. */
 type Plan =
-  | { kind: "pay"; attempt: CardTopUpAttempt }
+  | { kind: "pay"; attempt: CardTopUpAttempt; isResent: boolean }
   | { kind: "create" }
   | { kind: "stop"; message: string }
+
+type PayPlan = Extract<Plan, { kind: "pay" }>
 
 type WalletTransaction = { status: TxStatus; direction: TxDirection }
 
@@ -116,11 +132,15 @@ const messageOfRefusal = (
  * once. Any other move first finds out where the kept deposit stands, and starts a new one
  * only once nothing of the kept one left the wallet.
  */
-export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopUp => {
+export const useCardTopUp = ({
+  onSuccess,
+}: {
+  onSuccess: (outcome: CardMoveOutcome) => void
+}): CardTopUp => {
   const { LL } = useI18nContext()
-  const guard = useInFlightGuard()
-  const { activeAccount } = useAccountRegistry()
-  const accountId = activeAccount?.id
+  const readOwner = useCardMoveOwner()
+  /** A top-up swiped on another screen and still out shows here as one in progress. */
+  const isTurnTaken = useSyncExternalStore(topUpGuard.subscribe, topUpGuard.isRunning)
   const { create, loading: isCreating } = useCardDepositIntentCreate()
   const [readDeposit, { loading: isReading }] = useCardCollateralDepositIntentLazyQuery({
     fetchPolicy: "network-only",
@@ -148,8 +168,8 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
   }
 
   /** Where blink-card has the deposit. A look that fails throws: it is no answer. */
-  const statusOf = async (intentId: string) => {
-    const { data, error } = await readDeposit({ variables: { intentId } })
+  const statusOf = async (intentId: string, context: DefaultContext) => {
+    const { data, error } = await readDeposit({ variables: { intentId }, context })
     if (error) throw error
     return data?.cardCollateralDepositIntent?.status
   }
@@ -157,11 +177,17 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
   /** Whether the kept invoice's payment left the wallet, by the wallet's own record of
    *  it: settled, still on its way, or never (none, or only failed ones). A look that
    *  fails, or finds no record to read, throws. */
-  const paymentOf = async ({ destination, walletId }: CardTopUpAttempt) => {
+  const paymentOf = async (
+    { destination, walletId }: CardTopUpAttempt,
+    context: DefaultContext,
+  ) => {
     const paymentHash = network ? paymentHashOf(destination, network) : undefined
     if (!paymentHash) throw new Error("Card deposit invoice without a payment hash")
 
-    const { data, error } = await readPayments({ variables: { walletId, paymentHash } })
+    const { data, error } = await readPayments({
+      variables: { walletId, paymentHash },
+      context,
+    })
     if (error) throw error
     const transactions = data?.me?.defaultAccount?.walletById?.transactionsByPaymentHash
     if (!transactions) throw new Error("Card deposit payment without a wallet record")
@@ -179,38 +205,50 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
   })
 
   /**
-   * Where the kept deposit stands decides this move. Credited or being credited: the
-   * member is told and nothing moves. Still waiting: it may yet be paid, so they're asked
-   * to try again later. Failed: blink-card holds the payment and support credits it.
-   * Expired, or unknown to blink-card: a payment can still arrive and be credited late,
-   * so the wallet's record decides, and a new deposit starts only once nothing of the
-   * kept one left the wallet.
+   * Where the kept deposit stands decides this move. Credited: the member is told and
+   * nothing moves. Being credited: it can yet fail, so it stays kept and they're asked to
+   * try again later. Failed: blink-card holds the payment and support credits it. Still
+   * waiting, expired, or unknown to blink-card: only this phone pays the kept invoice, and
+   * blink-card credits a late payment, so the wallet's record decides. A new deposit
+   * starts only once nothing of the kept one left the wallet, and its last send is too
+   * old to still be landing.
    */
-  const reconcile = async (ownerId: string, kept: CardTopUpAttempt): Promise<Plan> => {
-    const status = await statusOf(kept.intentId)
-    if (status && LANDED_STATUSES.has(status)) {
+  const reconcile = async (
+    ownerId: string,
+    kept: CardTopUpAttempt,
+    context: DefaultContext,
+  ): Promise<Plan> => {
+    const status = await statusOf(kept.intentId, context)
+    if (status === CardCollateralDepositIntentStatus.Consumed) {
       await forgetQuietly(ownerId)
       return arrived()
     }
-    if (status === CardCollateralDepositIntentStatus.Pending) return pending()
+    if (status === CardCollateralDepositIntentStatus.Processing) return pending()
     if (status === CardCollateralDepositIntentStatus.Failed) {
       await forgetQuietly(ownerId)
       return { kind: "stop", message: LL.CardFlow.CardBalanceTransfer.inReview() }
     }
 
-    const payment = await paymentOf(kept)
+    const payment = await paymentOf(kept, context)
     if (payment === TxStatus.Success) {
       await forgetQuietly(ownerId)
       return arrived()
     }
     if (payment === TxStatus.Pending) return pending()
+    const isStillLanding = msSinceSent(kept.sentAtMs) < CARD_TOP_UP_RULE_OUT_MS
+    if (isStillLanding) return pending()
     await forgetCardTopUpAttempt(ownerId)
     return { kind: "create" }
   }
 
   /** The same amount from the same wallet while the kept invoice can still be paid is a
-   *  retry, and pays it again. Any other move reconciles the kept deposit first. */
-  const planFor = async (request: CardTopUpRequest, ownerId: string): Promise<Plan> => {
+   *  retry, and pays it again, kept with the time it goes out. Any other move reconciles
+   *  the kept deposit first. */
+  const planFor = async (
+    request: CardTopUpRequest,
+    ownerId: string,
+    context: DefaultContext,
+  ): Promise<Plan> => {
     const kept = await loadCardTopUpAttempt(ownerId)
     if (!kept) return { kind: "create" }
 
@@ -218,8 +256,11 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
     const isSameMove =
       kept.amountSats === request.amountSats && kept.walletId === request.walletId
     const isRetry = isSameMove && isPayable
-    if (isRetry) return { kind: "pay", attempt: kept }
-    return reconcile(ownerId, kept)
+    if (!isRetry) return reconcile(ownerId, kept, context)
+
+    const resent: CardTopUpAttempt = { ...kept, sentAtMs: Date.now() }
+    await saveCardTopUpAttempt(ownerId, resent)
+    return { kind: "pay", attempt: resent, isResent: true }
   }
 
   /** A new deposit, kept before anything pays it. A write that fails throws, and the
@@ -227,10 +268,12 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
   const startDeposit = async (
     { walletId, amountSats }: CardTopUpRequest,
     ownerId: string,
+    context: DefaultContext,
   ): Promise<Exclude<Plan, { kind: "create" }>> => {
     const { intent, error } = await create(
       amountSats,
       CardCollateralDepositMethod.Lightning,
+      context,
     )
     if (!intent) {
       if (error) recordAppError(new Error(`Card deposit refused: ${error.message}`))
@@ -244,20 +287,31 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
       amountSats,
       expiresAt: intent.expiresAt,
       walletId,
+      sentAtMs: Date.now(),
     }
     await saveCardTopUpAttempt(ownerId, attempt)
-    return { kind: "pay", attempt }
+    return { kind: "pay", attempt, isResent: false }
   }
 
-  /** Pays the kept invoice from its wallet. An answer, paid or not, ends the move and
-   *  forgets it; only a payment without one stays kept for the next try. */
-  const pay = async (ownerId: string, attempt: CardTopUpAttempt) => {
+  /**
+   * Pays the kept invoice from its wallet. Paid ends the move and forgets it: done, or on
+   * its way while the payment is pending. A first send answered without a payment moved
+   * nothing, and is forgotten. A payment without an answer stays kept for the next try,
+   * and so does a send of it again answered without one: the earlier send may still be
+   * landing, and paying the same invoice again stays safe.
+   */
+  const pay = async (
+    ownerId: string,
+    { attempt, isResent }: PayPlan,
+    deadline: CardMoveDeadline,
+  ) => {
     try {
       const { data, errors } = await lnInvoicePaymentSend({
         variables: {
           input: { walletId: attempt.walletId, paymentRequest: attempt.destination },
         },
         refetchQueries: [HomeAuthedDocument],
+        context: deadline.context,
       })
       const payload = data?.lnInvoicePaymentSend
       const status = payload?.status
@@ -265,7 +319,8 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
       if (status && PAID_STATUSES.has(status)) {
         await forgetQuietly(ownerId)
         haptics.success()
-        onSuccess()
+        const isPending = status === PaymentSendResult.Pending
+        onSuccess(isPending ? CardMoveOutcome.OnItsWay : CardMoveOutcome.Done)
         return
       }
 
@@ -273,41 +328,60 @@ export const useCardTopUp = ({ onSuccess }: { onSuccess: () => void }): CardTopU
         ? getErrorMessages(errors)
         : payload?.errors[0]?.message
       const isAnswered = Boolean(payload) || Boolean(errors?.length)
-      if (isAnswered) await forgetQuietly(ownerId)
+      const isUnpaid = isAnswered && !isResent
+      if (isUnpaid) await forgetQuietly(ownerId)
       fail(failure ?? LL.common.error())
     } catch (err) {
       const paymentError = toError(err)
       recordAppError(paymentError)
-      fail(paymentError.message)
+      /** Given up at its deadline, the payment stays kept for the next try. */
+      const message = deadline.hasPassed()
+        ? LL.CardFlow.CardBalanceTransfer.earlierTransferPending()
+        : paymentError.message
+      fail(message)
     }
   }
 
-  const execute = async (request: CardTopUpRequest) => {
-    await guard.run(async () => {
-      setErrorMessage(undefined)
-      if (!accountId) {
+  const topUp = async (request: CardTopUpRequest, deadline: CardMoveDeadline) => {
+    const { context } = deadline
+    let ownerId: string | undefined
+    let plan: Plan
+    try {
+      ownerId = await readOwner(context)
+      if (!ownerId) {
         fail(LL.common.error())
         return
       }
+      plan = await planFor(request, ownerId, context)
+      if (plan.kind === "create") plan = await startDeposit(request, ownerId, context)
+    } catch (err) {
+      recordAppError(toError(err))
+      fail(LL.common.error())
+      return
+    }
 
-      let plan: Plan
-      try {
-        plan = await planFor(request, accountId)
-        if (plan.kind === "create") plan = await startDeposit(request, accountId)
-      } catch (err) {
-        recordAppError(toError(err))
-        fail(LL.common.error())
-        return
-      }
-
-      if (plan.kind === "stop") {
-        fail(plan.message)
-        return
-      }
-      await pay(accountId, plan.attempt)
-    })
+    if (plan.kind === "stop") {
+      fail(plan.message)
+      return
+    }
+    await pay(ownerId, plan, deadline)
   }
 
-  const loading = isCreating || isReading || isReadingPayments || isPaying
+  const execute = async (request: CardTopUpRequest) => {
+    setErrorMessage(undefined)
+    const result = await topUpGuard.attempt(async () => {
+      const deadline = startCardMoveDeadline()
+      try {
+        await topUp(request, deadline)
+      } finally {
+        deadline.clear()
+      }
+    })
+    if (result.status === InFlightStatus.AlreadyRunning) {
+      fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending())
+    }
+  }
+
+  const loading = isCreating || isReading || isReadingPayments || isPaying || isTurnTaken
   return { execute, loading, errorMessage }
 }

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import Crypto from "react-native-quick-crypto"
 import { ApolloError, gql } from "@apollo/client"
 
@@ -7,19 +7,26 @@ import {
   HomeAuthedDocument,
   useCardCollateralWithdrawMutation,
 } from "@app/graphql/generated"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
+import { createInFlightGuard, InFlightStatus } from "@app/hooks/use-in-flight-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { recordAppError, toError } from "@app/utils/error-reporting"
 import { haptics } from "@app/utils/haptics"
 
 import {
+  CardMoveDeadline,
+  CardMoveGivenUpError,
+  CardMoveOutcome,
+  msSinceSent,
+  startCardMoveDeadline,
+} from "./card-move"
+import {
   CardWithdrawalAttempt,
   forgetCardWithdrawalAttempt,
   loadCardWithdrawalAttempt,
   saveCardWithdrawalAttempt,
 } from "./card-transfer-attempt"
+import { useCardMoveOwner } from "./use-card-move-owner"
 
 gql`
   mutation cardCollateralWithdraw($input: CardCollateralWithdrawInput!) {
@@ -43,9 +50,8 @@ export type CardWithdrawal = {
 const Refusal = {
   InsufficientBalance: "INSUFFICIENT_CARD_BALANCE",
   Refused: "CARD_WITHDRAWAL_REFUSED",
-  /** Withdrawals are switched off. blink-card answers this before it looks the key up,
-   *  so it is final only for a key never sent before: one sent earlier may still have
-   *  moved, and stays kept. */
+  /** Withdrawals are switched off. blink-card looks the key up first and returns the
+   *  withdrawal it already made under it, so this answer means it has none. */
   Disabled: "CARD_WITHDRAWALS_DISABLED",
 } as const
 type Refusal = (typeof Refusal)[keyof typeof Refusal]
@@ -61,6 +67,19 @@ const MOVED_STATUSES: ReadonlySet<Answer> = new Set([
   CardCollateralWithdrawalStatus.Completed,
   CardCollateralWithdrawalStatus.Processing,
 ])
+
+/**
+ * How long after a move last went out the same amount again is a retry of it. A retry
+ * follows the error it answers within minutes, from the screen or after a relaunch; past
+ * this, the same amount is a new move made on purpose, as the app's custodial sends hold
+ * a landed payment in front of the next one for as long.
+ */
+export const CARD_WITHDRAWAL_RETRY_MS = 50 * 60 * 1000
+
+/** One withdrawal at a time on this phone, whichever screen it was swiped on: a
+ *  confirmation left and opened again while one is out could otherwise read nothing
+ *  kept and send a second one. The move's deadline bounds how long it holds the turn. */
+const withdrawalGuard = createInFlightGuard()
 
 const refusalOf = (err: unknown): Refusal | undefined => {
   if (!(err instanceof ApolloError)) return undefined
@@ -95,13 +114,16 @@ const messageOfRefusal = (answer: RefusedAnswer, LL: TranslationFunctions): stri
 export const useCardWithdrawal = ({
   onSuccess,
 }: {
-  onSuccess: () => void
+  onSuccess: (outcome: CardMoveOutcome) => void
 }): CardWithdrawal => {
   const { LL } = useI18nContext()
-  const guard = useInFlightGuard()
-  const { activeAccount } = useAccountRegistry()
-  const accountId = activeAccount?.id
-  const [withdraw, { loading }] = useCardCollateralWithdrawMutation()
+  const readOwner = useCardMoveOwner()
+  const [withdraw, { loading: isWithdrawing }] = useCardCollateralWithdrawMutation()
+  /** A withdrawal swiped on another screen and still out shows here as one in progress. */
+  const isTurnTaken = useSyncExternalStore(
+    withdrawalGuard.subscribe,
+    withdrawalGuard.isRunning,
+  )
   const [errorMessage, setErrorMessage] = useState<string | undefined>()
 
   const fail = (message: string) => {
@@ -119,21 +141,34 @@ export const useCardWithdrawal = ({
     }
   }
 
+  /** What the member is told when the move ended without an answer. Given up at its
+   *  deadline after it went out, it stays kept for the next try; given up before, nothing
+   *  went out. */
+  const failureMessage = (err: unknown, deadline: CardMoveDeadline): string => {
+    if (err instanceof CardMoveGivenUpError) {
+      return LL.CardFlow.CardBalanceTransfer.earlierTransferPending()
+    }
+    if (deadline.hasPassed()) return LL.common.error()
+    return toError(err).message
+  }
+
   /** Asks for the kept move exactly as it went out. A refusal reads as its code; any
    *  other request without an answer throws, and the move stays kept. */
-  const ask = async ({
-    idempotencyKey,
-    amountSats,
-  }: CardWithdrawalAttempt): Promise<Answer> => {
+  const ask = async (
+    { idempotencyKey, amountSats }: CardWithdrawalAttempt,
+    deadline: CardMoveDeadline,
+  ): Promise<Answer> => {
     try {
       const { data } = await withdraw({
         variables: { input: { amountSats, idempotencyKey } },
         refetchQueries: [HomeAuthedDocument],
+        context: deadline.context,
       })
       return data?.cardCollateralWithdraw.status
     } catch (err) {
       const refusal = refusalOf(err)
       if (refusal) return refusal
+      if (deadline.hasPassed()) throw new CardMoveGivenUpError()
       throw err
     }
   }
@@ -148,12 +183,14 @@ export const useCardWithdrawal = ({
   }
 
   /** What this move's answer leaves: done, refused or in review, each forgotten, or kept
-   *  for a retry when it came without a withdrawal. */
+   *  for a retry when it came without a withdrawal. Completed is done; processing is
+   *  blink-card's to finish, so it's on its way. */
   const conclude = async (ownerId: string, answer: Answer) => {
     if (MOVED_STATUSES.has(answer)) {
       await forgetQuietly(ownerId)
       haptics.success()
-      onSuccess()
+      const isCompleted = answer === CardCollateralWithdrawalStatus.Completed
+      onSuccess(isCompleted ? CardMoveOutcome.Done : CardMoveOutcome.OnItsWay)
       return
     }
     if (isRefused(answer)) {
@@ -171,22 +208,26 @@ export const useCardWithdrawal = ({
   /**
    * Asks for the kept move again, exactly as it went out: blink-card returns it when it
    * has it, and otherwise carries it out now, as the member asked then. Whether the move
-   * asked for now can go out: only once blink-card refused the kept one. Moved or in
-   * review, the member is told and it's forgotten; switched off before its answer was
-   * read, it stays kept; and nothing more moves.
+   * asked for now can go out: only once blink-card refused the kept one. Completed or in
+   * review, the member is told and it's forgotten; still being finished, it stays kept,
+   * since it can yet end refused or in review; and nothing more moves.
    */
-  const settle = async (ownerId: string, kept: CardWithdrawalAttempt) => {
-    const answer = await ask(kept)
-    if (answer === Refusal.Disabled) {
-      fail(messageOfRefusal(answer, LL))
-      return false
-    }
+  const settle = async (
+    ownerId: string,
+    kept: CardWithdrawalAttempt,
+    deadline: CardMoveDeadline,
+  ) => {
+    const answer = await ask(kept, deadline)
     if (isRefused(answer)) return true
     if (answer === CardCollateralWithdrawalStatus.InReview) {
       await tellInReview(ownerId)
       return false
     }
-    if (MOVED_STATUSES.has(answer)) {
+    if (answer === CardCollateralWithdrawalStatus.Processing) {
+      fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending())
+      return false
+    }
+    if (answer === CardCollateralWithdrawalStatus.Completed) {
       await forgetQuietly(ownerId)
       fail(LL.CardFlow.CardBalanceTransfer.earlierTransferArrived())
       return false
@@ -195,22 +236,25 @@ export const useCardWithdrawal = ({
     return false
   }
 
-  const move = async (ownerId: string, amountSats: number) => {
+  const move = async (
+    ownerId: string,
+    amountSats: number,
+    deadline: CardMoveDeadline,
+  ) => {
     const kept = await loadCardWithdrawalAttempt(ownerId)
 
-    /** A move is kept only until it's answered, so the same amount again is a retry. */
-    const isRetry = kept !== null && kept.amountSats === amountSats
+    /** A move is kept only until it's answered, so the same amount again soon after is
+     *  a retry. Sent again, it's kept with the time it went out. */
+    const isRecent =
+      kept !== null && msSinceSent(kept.sentAtMs) < CARD_WITHDRAWAL_RETRY_MS
+    const isRetry = isRecent && kept.amountSats === amountSats
     if (kept && isRetry) {
-      const answer = await ask(kept)
-      /** Switched off, blink-card doesn't look the key up, so the kept move stays kept. */
-      if (answer === Refusal.Disabled) {
-        fail(messageOfRefusal(answer, LL))
-        return
-      }
-      await conclude(ownerId, answer)
+      const resent: CardWithdrawalAttempt = { ...kept, sentAtMs: Date.now() }
+      await saveCardWithdrawalAttempt(ownerId, resent)
+      await conclude(ownerId, await ask(resent, deadline))
       return
     }
-    if (kept && !(await settle(ownerId, kept))) return
+    if (kept && !(await settle(ownerId, kept, deadline))) return
 
     /** Minted at the swipe, not while rendering: a throw from the native call is caught
      *  and shown, where during render it would unmount the app. Kept before it goes out,
@@ -218,27 +262,35 @@ export const useCardWithdrawal = ({
     const sent: CardWithdrawalAttempt = {
       idempotencyKey: Crypto.randomUUID(),
       amountSats,
+      sentAtMs: Date.now(),
     }
     await saveCardWithdrawalAttempt(ownerId, sent)
-    await conclude(ownerId, await ask(sent))
+    await conclude(ownerId, await ask(sent, deadline))
   }
 
   const execute = async ({ amountSats }: { amountSats: number }) => {
-    await guard.run(async () => {
-      setErrorMessage(undefined)
-      if (!accountId) {
-        fail(LL.common.error())
-        return
-      }
+    setErrorMessage(undefined)
+    const result = await withdrawalGuard.attempt(async () => {
+      const deadline = startCardMoveDeadline()
       try {
-        await move(accountId, amountSats)
+        const ownerId = await readOwner(deadline.context)
+        if (!ownerId) {
+          fail(LL.common.error())
+          return
+        }
+        await move(ownerId, amountSats, deadline)
       } catch (err) {
-        const withdrawalError = toError(err)
-        recordAppError(withdrawalError)
-        fail(withdrawalError.message)
+        recordAppError(toError(err))
+        fail(failureMessage(err, deadline))
+      } finally {
+        deadline.clear()
       }
     })
+    if (result.status === InFlightStatus.AlreadyRunning) {
+      fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending())
+    }
   }
 
+  const loading = isWithdrawing || isTurnTaken
   return { execute, loading, errorMessage }
 }

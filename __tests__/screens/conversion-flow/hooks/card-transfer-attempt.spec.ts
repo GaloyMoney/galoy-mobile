@@ -27,6 +27,12 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
   },
 }))
 
+const mockRecordAppError = jest.fn()
+jest.mock("@app/utils/error-reporting", () => ({
+  ...jest.requireActual("@app/utils/error-reporting"),
+  recordAppError: (...args: unknown[]) => mockRecordAppError(...args),
+}))
+
 const ACCOUNT_ID = "account-1"
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -36,17 +42,24 @@ const topUp: CardTopUpAttempt = {
   amountSats: 21420,
   expiresAt: "2026-11-30T20:00:00Z",
   walletId: "btc-wallet-id",
+  sentAtMs: 1_764_500_000_000,
 }
 
 const withdrawal: CardWithdrawalAttempt = {
   idempotencyKey: "key-1",
   amountSats: 21420,
+  sentAtMs: 1_764_500_000_000,
 }
+
+/** A record without the time it went out, which no move is kept without. */
+const withoutSentAt = <T extends { sentAtMs: number }>({ sentAtMs: _, ...rest }: T) =>
+  rest
 
 describe("card transfer attempts", () => {
   beforeEach(() => {
     mockStorage.clear()
     mockGetItem.mockClear()
+    mockRecordAppError.mockClear()
   })
 
   /** Reads what's kept as it would be read days from now. */
@@ -86,13 +99,50 @@ describe("card transfer attempts", () => {
       expect(await daysLater(() => loadCardTopUpAttempt(ACCOUNT_ID))).toEqual(topUp)
     })
 
-    it("reads what no longer parses as one as nothing", async () => {
+    it("reports one kept without the time it went out, and reads it as nothing", async () => {
+      mockStorage.set(
+        `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
+        JSON.stringify(withoutSentAt(topUp)),
+      )
+
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
+    })
+
+    it("reads back only what a top-up is kept with", async () => {
+      mockStorage.set(
+        `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
+        JSON.stringify({ ...topUp, extra: true }),
+      )
+
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toEqual(topUp)
+    })
+
+    it("reports what no longer reads as one, and reads it as nothing", async () => {
       mockStorage.set(
         `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
         JSON.stringify({ intentId: "intent-1" }),
       )
 
       expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
+      expect(mockRecordAppError).toHaveBeenCalledWith(
+        new Error("Card topUp attempt kept unreadable"),
+      )
+    })
+
+    it("reports a record that isn't one at all, and reads it as nothing", async () => {
+      mockStorage.set(
+        `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
+        JSON.stringify("intent-1"),
+      )
+
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
+    })
+
+    it("reports nothing when nothing is kept", async () => {
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
+      expect(mockRecordAppError).not.toHaveBeenCalled()
     })
 
     it("throws when it can't be read, rather than reading as nothing", async () => {
@@ -124,22 +174,33 @@ describe("card transfer attempts", () => {
       )
     })
 
-    it("still reads one an earlier build kept with its in-review mark", async () => {
+    it("reports one kept without the time it went out, and reads it as nothing", async () => {
       mockStorage.set(
         `cardTransferAttempt:withdrawal:${ACCOUNT_ID}`,
-        JSON.stringify({ ...withdrawal, isReceived: true }),
+        JSON.stringify(withoutSentAt(withdrawal)),
       )
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toMatchObject(withdrawal)
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
     })
 
-    it("reads what no longer parses as one as nothing", async () => {
+    it("reports what no longer reads as one, and reads it as nothing", async () => {
       mockStorage.set(
         `cardTransferAttempt:withdrawal:${ACCOUNT_ID}`,
         JSON.stringify({ idempotencyKey: "key-1", amountSats: "21420" }),
       )
 
       expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
+      expect(mockRecordAppError).toHaveBeenCalledWith(
+        new Error("Card withdrawal attempt kept unreadable"),
+      )
+    })
+
+    it("reports a record that isn't one at all, and reads it as nothing", async () => {
+      mockStorage.set(`cardTransferAttempt:withdrawal:${ACCOUNT_ID}`, "21420")
+
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
     })
   })
 })
