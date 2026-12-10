@@ -91,7 +91,6 @@ import { useTwoFactorEnforcement } from "@app/custodial/providers/two-factor-enf
 import { useTwoFactorSessionPrompt } from "@app/screens/home-screen/hooks/use-two-factor-session-prompt"
 import { getErrorMessages } from "@app/graphql/utils"
 import { AccountBalance, getBtcWallet, getUsdWallet } from "@app/graphql/wallets-utils"
-import { isCardUsable } from "@app/screens/card-screen/utils/card-display"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { UnclaimedDepositBanner } from "@app/components/unclaimed-deposit-banner"
 import { testProps } from "@app/utils/testProps"
@@ -369,13 +368,16 @@ export const HomeScreen: React.FC = () => {
    *  card to its own total. */
   const isCardQueryEnabled = isCardBackendAvailable && !isSelfCustodial
   const {
-    card: homeCard,
+    usableCard: homeCard,
     hasLoaded: hasCardDataLoaded,
     loading: cardDataLoading,
     error: cardDataError,
     refetch: refetchCardData,
   } = useCardData({ skip: !isCardQueryEnabled })
-  const showCardRow = homeCard !== undefined && isCardUsable(homeCard.status)
+  /** The card the member pays with, the one the card screens show too: a physical card
+   *  ordered on top, still waiting for its PIN, keeps the Card line and its way back into
+   *  the activation. */
+  const showCardRow = homeCard !== undefined
   const {
     availableSats: cardBalanceSats,
     error: cardBalanceError,

@@ -12,7 +12,7 @@ jest.mock("@app/graphql/generated", () => ({
 let mockCard: { id: string } | undefined = { id: "card-123" }
 const mockFetchPublicKey = jest.fn()
 jest.mock("@app/hooks/use-card-data", () => ({
-  useCardData: () => ({ card: mockCard }),
+  useCardData: () => ({ pinCard: mockCard }),
 }))
 
 jest.mock("@app/screens/card-screen/hooks", () => ({

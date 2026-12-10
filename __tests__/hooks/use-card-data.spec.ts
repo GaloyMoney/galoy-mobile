@@ -183,6 +183,86 @@ describe("useCardData", () => {
 
     expect(result.current.card?.id).toBe("card-1")
   })
+
+  /** A physical order that failed, or a card canceled since, stays newest first. Home's
+   *  Card line and the dashboard it opens both go by the card it hands out. */
+  for (const status of ["FAILED", "CANCELED"]) {
+    it(`hands Home and the card screens the active card under a newer ${status} row`, () => {
+      const deadPhysical = { ...mockCard, id: "card-dead", cardType: "PHYSICAL", status }
+      mockUseCardQuery.mockReturnValue({
+        data: {
+          me: {
+            ...mockData.me,
+            defaultAccount: {
+              ...mockData.me.defaultAccount,
+              cards: [deadPhysical, mockCard],
+            },
+          },
+        },
+        loading: false,
+        error: undefined,
+        refetch: jest.fn(),
+      })
+
+      const { result } = renderHook(() => useCardData())
+
+      expect(result.current.usableCard?.id).toBe("card-1")
+      expect(result.current.card?.id).toBe("card-1")
+      expect(result.current.hasPhysicalCard).toBe(false)
+      expect(result.current.pinCard?.id).toBe("card-1")
+    })
+  }
+
+  it("counts a physical card still on its way and puts the PIN on it", () => {
+    const orderedPhysical = {
+      ...mockCard,
+      id: "card-ordered",
+      cardType: "PHYSICAL",
+      status: "NOT_ACTIVATED",
+    }
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cards: [orderedPhysical, mockCard],
+          },
+        },
+      },
+      loading: false,
+      error: undefined,
+      refetch: jest.fn(),
+    })
+
+    const { result } = renderHook(() => useCardData())
+
+    expect(result.current.hasPhysicalCard).toBe(true)
+    expect(result.current.pinCard?.id).toBe("card-ordered")
+    expect(result.current.usableCard?.id).toBe("card-1")
+    expect(result.current.card?.id).toBe("card-1")
+  })
+
+  it("hands out the newest card, and no usable one, when none can be used", () => {
+    const canceled = { ...mockCard, id: "card-canceled", status: "CANCELED" }
+    const failed = { ...mockCard, id: "card-failed", status: "FAILED" }
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: { ...mockData.me.defaultAccount, cards: [canceled, failed] },
+        },
+      },
+      loading: false,
+      error: undefined,
+      refetch: jest.fn(),
+    })
+
+    const { result } = renderHook(() => useCardData())
+
+    expect(result.current.usableCard).toBeUndefined()
+    expect(result.current.card?.id).toBe("card-canceled")
+  })
 })
 
 describe("useCardData against the Apollo client", () => {

@@ -41,6 +41,10 @@ gql`
   }
 `
 
+/** A member's card activation as the cache holds it: it has no id of its own, so it is
+ *  stored whole on the account. */
+type CachedActivation = { setupCompletedAt?: string | null } | null | undefined
+
 export const createCache = () =>
   new InMemoryCache({
     possibleTypes: {
@@ -98,6 +102,20 @@ export const createCache = () =>
           },
           declineReason: {
             read: (value) => value ?? null,
+          },
+        },
+      },
+      ConsumerAccount: {
+        fields: {
+          /** A completed card activation stays complete, as blink-card keeps it: a read
+           *  or a step update sent before the completion that answers after it, still
+           *  without its date, must not reopen it. */
+          cardActivation: {
+            merge: (existing: CachedActivation, incoming: CachedActivation) => {
+              const isCompleteInCache = Boolean(existing?.setupCompletedAt)
+              const wouldReopen = isCompleteInCache && !incoming?.setupCompletedAt
+              return wouldReopen ? existing : incoming
+            },
           },
         },
       },

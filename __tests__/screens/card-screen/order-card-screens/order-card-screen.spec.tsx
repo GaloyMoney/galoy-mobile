@@ -118,6 +118,13 @@ jest.mock("@app/hooks/use-card-data", () => ({
   useCardData: () => mockUseCardData(),
 }))
 
+const mockShowOrderPlaced = jest.fn()
+const mockUseCardActivation = jest.fn()
+jest.mock("@app/hooks/use-card-activation", () => ({
+  useCardActivation: (options?: Record<string, unknown>) =>
+    mockUseCardActivation(options),
+}))
+
 const mockUseShippingAddressData = jest.fn()
 jest.mock("@app/screens/card-screen/card-shipping-address-screen/hooks", () => ({
   useShippingAddressData: () => mockUseShippingAddressData(),
@@ -168,6 +175,9 @@ describe("OrderCardScreen", () => {
       loading: false,
       error: undefined,
       refetch: jest.fn(),
+    })
+    mockUseCardActivation.mockReturnValue({
+      showOrderPlaced: mockShowOrderPlaced,
     })
     mockUseShippingAddressData.mockReturnValue({
       initialAddress: mockAddress,
@@ -346,7 +356,7 @@ describe("OrderCardScreen", () => {
       expect(getByText("Place order")).toBeTruthy()
     })
 
-    it("calls createCard and navigates to status screen on submit", async () => {
+    it("calls createCard and hands the confirmation to the card activation on submit", async () => {
       const { getByText } = render(
         <ContextForScreen>
           <OrderCardScreen />
@@ -369,7 +379,7 @@ describe("OrderCardScreen", () => {
         shippingAddress: { ...mockTypedAddress, phoneNumber: "+1234567890" },
       })
 
-      expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", {
+      expect(mockShowOrderPlaced).toHaveBeenCalledWith({
         title: "Your physical card is on the way!",
         subtitle: "Order for delivery of your Blink Card has been submitted.",
         buttonLabel: "Create PIN",
@@ -379,6 +389,81 @@ describe("OrderCardScreen", () => {
         isWalletPrimary: true,
         lastFour: "1234",
         cardId: "new-card",
+      })
+      expect(mockReplace).not.toHaveBeenCalled()
+    })
+
+    it("hands the confirmation over while the activation's first read is out", async () => {
+      mockUseCardActivation.mockReturnValue({
+        isPending: false,
+        isWaiting: true,
+        showOrderPlaced: mockShowOrderPlaced,
+      })
+      const { getByText } = render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await advanceToStep2(getByText)
+
+      await act(async () => {
+        fireEvent.press(getByText("Place order"))
+      })
+
+      expect(mockShowOrderPlaced).toHaveBeenCalledWith({
+        title: "Your physical card is on the way!",
+        subtitle: "Order for delivery of your Blink Card has been submitted.",
+        buttonLabel: "Create PIN",
+        navigateTo: "cardCreatePinScreen",
+        iconName: "delivery",
+        iconColor: expect.any(String),
+        isWalletPrimary: true,
+        lastFour: "1234",
+        cardId: "new-card",
+      })
+      expect(mockReplace).not.toHaveBeenCalled()
+      expect(mockUseCardActivation).toHaveBeenCalledWith(undefined)
+    })
+
+    it("places the order once while the confirmation waits for the activation's first read", async () => {
+      let showConfirmation: () => void = () => undefined
+      mockShowOrderPlaced.mockReturnValue(
+        new Promise<void>((resolve) => {
+          showConfirmation = resolve
+        }),
+      )
+      mockUseCardActivation.mockReturnValue({
+        isPending: false,
+        isWaiting: true,
+        showOrderPlaced: mockShowOrderPlaced,
+      })
+      const { getByText, getByRole } = render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+      await advanceToStep2(getByText)
+      const placeOrder = getByRole("button", { name: "Place order" })
+
+      await act(async () => {
+        fireEvent.press(placeOrder)
+        fireEvent.press(placeOrder)
+      })
+      expect(placeOrder).toBeDisabled()
+      await act(async () => {
+        fireEvent.press(placeOrder)
+      })
+
+      expect(mockCreateCard).toHaveBeenCalledTimes(1)
+      expect(mockShowOrderPlaced).toHaveBeenCalledTimes(1)
+
+      await act(async () => {
+        showConfirmation()
       })
     })
 
@@ -401,6 +486,7 @@ describe("OrderCardScreen", () => {
 
       expect(mockCreateCard).toHaveBeenCalled()
       expect(mockReplace).not.toHaveBeenCalled()
+      expect(mockShowOrderPlaced).not.toHaveBeenCalled()
     })
   })
 
@@ -426,7 +512,7 @@ describe("OrderCardScreen", () => {
         fireEvent.press(getByText("Place order"))
       })
 
-      expect(mockReplace).toHaveBeenCalledTimes(1)
+      expect(mockShowOrderPlaced).toHaveBeenCalledTimes(1)
     })
   })
 

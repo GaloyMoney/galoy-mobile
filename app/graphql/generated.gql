@@ -1,3 +1,12 @@
+fragment CardActivationOnAccount on ConsumerAccount {
+  cardActivation {
+    step
+    setupCompletedAt
+    __typename
+  }
+  __typename
+}
+
 fragment CardSpendingControls on Card {
   id
   spendingLimits {
@@ -346,6 +355,22 @@ mutation captchaRequestAuthCode($input: CaptchaRequestAuthCodeInput!) {
       __typename
     }
     success
+    __typename
+  }
+}
+
+mutation cardActivationComplete {
+  cardActivationComplete {
+    step
+    setupCompletedAt
+    __typename
+  }
+}
+
+mutation cardActivationStepUpdate($input: CardActivationStepUpdateInput!) {
+  cardActivationStepUpdate(input: $input) {
+    step
+    setupCompletedAt
     __typename
   }
 }
@@ -1418,6 +1443,32 @@ query card {
         cardConsumerApplications {
           id
           applicationStatus
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+
+query cardActivation {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cardActivation {
+          step
+          setupCompletedAt
+          __typename
+        }
+        cards {
+          id
+          cardType
+          status
+          pinSetAt
           __typename
         }
         __typename

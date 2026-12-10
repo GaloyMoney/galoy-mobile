@@ -1,9 +1,8 @@
 import React, { useCallback } from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
+import { CardActivationStep } from "@app/graphql/generated"
+import { useCardActivation } from "@app/hooks"
 import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toastShow } from "@app/utils/toast"
 
 import { CardPinLayout } from "./card-pin-layout"
@@ -18,8 +17,10 @@ const Step = {
 
 export const CardCreatePinScreen: React.FC = () => {
   const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { updatePin, loading } = useCardPinUpdate()
+  const { moveOn } = useCardActivation({
+    step: CardActivationStep.Pin,
+  })
   const {
     step,
     storedPin,
@@ -66,14 +67,20 @@ export const CardCreatePinScreen: React.FC = () => {
     if (!success) return
 
     completeFlow()
-    navigation.navigate("cardSettingsScreen")
-
     toastShow({
       message: LL.CardFlow.PinScreens.CreateFlow.pinCreatedToast(),
       type: "success",
       LL,
     })
-  }, [updatePin, storedPin, completeFlow, navigation, LL])
+
+    /** On through the activation while it is underway, back to the card settings
+     *  otherwise. */
+    moveOn(
+      CardActivationStep.Pin,
+      { isPinSet: true },
+      { outsideFlow: "cardSettingsScreen" },
+    )
+  }, [updatePin, storedPin, completeFlow, moveOn, LL])
 
   const titles = [
     LL.CardFlow.PinScreens.CreateFlow.enterYourPin(),
