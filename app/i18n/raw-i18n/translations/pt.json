@@ -120,7 +120,8 @@
         "feeError": "Não foi possível obter a taxa de transferência"
     },
     "ConversionSuccessScreen": {
-        "message": "Conversão bem sucedida"
+        "message": "Conversão bem sucedida",
+        "onItsWay": "Transferência a caminho"
     },
     "EarnScreen": {
         "satoshi": "sat",

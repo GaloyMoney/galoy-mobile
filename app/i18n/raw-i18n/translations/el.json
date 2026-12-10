@@ -120,7 +120,8 @@
     "feeError": "Δεν ήταν δυνατή η ανάκτηση της χρέωσης μεταφοράς"
   },
   "ConversionSuccessScreen": {
-    "message": "Επιτυχής μετατροπή"
+    "message": "Επιτυχής μετατροπή",
+    "onItsWay": "Η μεταφορά είναι καθ' οδόν"
   },
   "EarnScreen": {
     "satoshi": "sat",

@@ -120,7 +120,8 @@
     "feeError": "Kon de overschrijvingskosten niet ophalen"
   },
   "ConversionSuccessScreen": {
-    "message": "Wissel geslaagd"
+    "message": "Wissel geslaagd",
+    "onItsWay": "Overboeking is onderweg"
   },
   "EarnScreen": {
     "satoshi": "sat",

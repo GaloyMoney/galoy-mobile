@@ -95,6 +95,7 @@ const en: BaseTranslation = {
   },
   ConversionSuccessScreen: {
     message: "Transfer successful",
+    onItsWay: "Transfer on its way",
   },
   EarnScreen: {
     satoshi: "sat",

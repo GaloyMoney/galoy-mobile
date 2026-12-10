@@ -120,7 +120,8 @@
     "feeError": "No s'ha pogut obtenir la comissió de transferència"
   },
   "ConversionSuccessScreen": {
-    "message": "Conversió efectuada amb èxit"
+    "message": "Conversió efectuada amb èxit",
+    "onItsWay": "Transferència en camí"
   },
   "EarnScreen": {
     "satoshi": "sat",

@@ -120,7 +120,8 @@
     "feeError": "Tekisoboka kuggya ssente z'okuweereza"
   },
   "ConversionSuccessScreen": {
-    "message": "Okukyusa kutuuse kubuwanguzi"
+    "message": "Okukyusa kutuuse kubuwanguzi",
+    "onItsWay": "Okuweereza kuli mu kkubo"
   },
   "EarnScreen": {
     "satoshi": "sat",

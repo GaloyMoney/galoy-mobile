@@ -120,7 +120,8 @@
     "feeError": "Nu s-a putut obține comisionul de transfer"
   },
   "ConversionSuccessScreen": {
-    "message": "Conversie reușită"
+    "message": "Conversie reușită",
+    "onItsWay": "Transferul este pe drum"
   },
   "EarnScreen": {
     "satoshi": "sat",

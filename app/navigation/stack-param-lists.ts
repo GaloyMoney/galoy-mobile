@@ -174,6 +174,9 @@ export type RootStackParamList = {
         /** Set when the conversion drained a balance for a flow, so the success screen
          *  returns there instead of Home. */
         returnTo?: DrainConversionReturn
+        /** A card move taken but not finished yet: a payment still on its way to the
+         *  card, or a withdrawal blink-card still has to finish. */
+        isOnItsWay?: boolean
       }
     | undefined
   sendBitcoinCompleted: {

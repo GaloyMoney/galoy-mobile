@@ -120,7 +120,8 @@
     "feeError": "Tidak dapat mendapatkan yuran pemindahan"
   },
   "ConversionSuccessScreen": {
-    "message": "Penukaran telah berjaya"
+    "message": "Penukaran telah berjaya",
+    "onItsWay": "Pemindahan sedang dalam perjalanan"
   },
   "EarnScreen": {
     "satoshi": "sat",

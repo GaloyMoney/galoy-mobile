@@ -120,7 +120,8 @@
     "feeError": "ไม่สามารถดึงค่าธรรมเนียมการโอนได้"
   },
   "ConversionSuccessScreen": {
-    "message": "การแลกเปลี่ยนสำเร็จแล้ว"
+    "message": "การแลกเปลี่ยนสำเร็จแล้ว",
+    "onItsWay": "การโอนกำลังดำเนินการ"
   },
   "EarnScreen": {
     "satoshi": "sat",

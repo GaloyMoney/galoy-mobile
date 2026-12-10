@@ -120,7 +120,8 @@
     "feeError": "تعذر جلب رسوم التحويل"
   },
   "ConversionSuccessScreen": {
-    "message": "تم التحويل بنجاح"
+    "message": "تم التحويل بنجاح",
+    "onItsWay": "التحويل في الطريق"
   },
   "EarnScreen": {
     "satoshi": "sat",

@@ -993,6 +993,30 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
     expect(intraLedgerMutationMock).not.toHaveBeenCalled()
   })
 
+  const successRouteAfter = (outcome?: "done" | "onItsWay") => {
+    const [{ onSuccess }] = mockCardTopUp.mock.calls[0] as [
+      { onSuccess: (outcome?: "done" | "onItsWay") => void },
+    ]
+    onSuccess(outcome)
+    const reset = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 })
+    return reset.payload.routes[1]
+  }
+
+  it("shows a card move blink-card still has to finish on its way", () => {
+    renderWith(routeFor("BTC", "CARD"))
+
+    expect(successRouteAfter("onItsWay")).toEqual({
+      name: "conversionSuccess",
+      params: { isOnItsWay: true },
+    })
+  })
+
+  it("shows a card move that's done as the usual success", () => {
+    renderWith(routeFor("BTC", "CARD"))
+
+    expect(successRouteAfter("done")).toEqual({ name: "conversionSuccess" })
+  })
+
   it("tops the card up from the Dollar wallet with the sats the amount buys", async () => {
     renderWith(routeFor("USD", "CARD"))
 

@@ -120,7 +120,8 @@
     "feeError": "Ayikwazanga ukufumana imali yokudlulisela"
   },
   "ConversionSuccessScreen": {
-    "message": "Uguqulo luphumelele"
+    "message": "Uguqulo luphumelele",
+    "onItsWay": "Ukuthumela kusendleleni"
   },
   "EarnScreen": {
     "satoshi": "sat",

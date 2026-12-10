@@ -120,7 +120,8 @@
     "feeError": "Nem sikerült lekérni az átutalási díjat"
   },
   "ConversionSuccessScreen": {
-    "message": "Sikeres átváltás"
+    "message": "Sikeres átváltás",
+    "onItsWay": "Az átutalás úton van"
   },
   "EarnScreen": {
     "satoshi": "sat",

@@ -120,7 +120,8 @@
     "feeError": "Tidak dapat mengambil biaya transfer"
   },
   "ConversionSuccessScreen": {
-    "message": "Konversi Berhasil"
+    "message": "Konversi Berhasil",
+    "onItsWay": "Transfer sedang dalam perjalanan"
   },
   "EarnScreen": {
     "satoshi": "sat",

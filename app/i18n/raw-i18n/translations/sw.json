@@ -120,7 +120,8 @@
     "feeError": "Imeshindikana kupata ada ya uhamishaji"
   },
   "ConversionSuccessScreen": {
-    "message": "Ubadilishaji umekamilika"
+    "message": "Ubadilishaji umekamilika",
+    "onItsWay": "Uhamisho uko njiani"
   },
   "EarnScreen": {
     "satoshi": "sat",

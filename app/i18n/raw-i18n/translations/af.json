@@ -120,7 +120,8 @@
     "feeError": "Kon nie die oordragfooi haal nie"
   },
   "ConversionSuccessScreen": {
-    "message": "Omskakeling suksesvol"
+    "message": "Omskakeling suksesvol",
+    "onItsWay": "Oordrag is op pad"
   },
   "EarnScreen": {
     "satoshi": "sat",

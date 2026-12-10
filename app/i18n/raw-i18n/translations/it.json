@@ -120,7 +120,8 @@
         "feeError": "Impossibile recuperare la commissione di trasferimento"
     },
     "ConversionSuccessScreen": {
-        "message": "Conversione riuscita"
+        "message": "Conversione riuscita",
+        "onItsWay": "Trasferimento in arrivo"
     },
     "EarnScreen": {
         "satoshi": "sat",

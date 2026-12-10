@@ -120,7 +120,8 @@
         "feeError": "振替手数料を取得できませんでした"
     },
     "ConversionSuccessScreen": {
-        "message": "両替が完了しました"
+        "message": "両替が完了しました",
+        "onItsWay": "送金処理中です"
     },
     "EarnScreen": {
         "satoshi": "sat",

@@ -120,7 +120,8 @@
     "feeError": "Kunne ikke hente overførselsgebyret"
   },
   "ConversionSuccessScreen": {
-    "message": "Konvertering vel afsluttet"
+    "message": "Konvertering vel afsluttet",
+    "onItsWay": "Overførslen er på vej"
   },
   "EarnScreen": {
     "satoshi": "sat",

@@ -120,7 +120,8 @@
         "feeError": "No se pudo obtener la comisión de transferencia"
     },
     "ConversionSuccessScreen": {
-        "message": "Transferencia exitosa"
+        "message": "Transferencia exitosa",
+        "onItsWay": "Transferencia en camino"
     },
     "EarnScreen": {
         "satoshi": "sat",

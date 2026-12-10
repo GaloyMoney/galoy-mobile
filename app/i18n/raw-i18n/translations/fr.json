@@ -120,7 +120,8 @@
         "feeError": "Impossible de récupérer les frais de transfert"
     },
     "ConversionSuccessScreen": {
-        "message": "Conversion réussie"
+        "message": "Conversion réussie",
+        "onItsWay": "Transfert en cours"
     },
     "EarnScreen": {
         "satoshi": "sat",

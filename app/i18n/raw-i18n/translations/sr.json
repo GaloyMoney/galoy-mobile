@@ -120,7 +120,8 @@
     "feeError": "Није било могуће преузети накнаду за пренос"
   },
   "ConversionSuccessScreen": {
-    "message": "Конверзија успешна"
+    "message": "Конверзија успешна",
+    "onItsWay": "Пренос је на путу"
   },
   "EarnScreen": {
     "satoshi": "сат",

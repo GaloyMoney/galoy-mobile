@@ -120,7 +120,8 @@
         "feeError": "Übertragungsgebühr konnte nicht abgerufen werden"
     },
     "ConversionSuccessScreen": {
-        "message": "Das hat geklappt!"
+        "message": "Das hat geklappt!",
+        "onItsWay": "Überweisung ist unterwegs"
     },
     "EarnScreen": {
         "satoshi": "Sat",

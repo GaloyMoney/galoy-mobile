@@ -120,7 +120,8 @@
     "feeError": "Không thể lấy phí chuyển khoản"
   },
   "ConversionSuccessScreen": {
-    "message": "Chuyễn đổi đã thành công"
+    "message": "Chuyễn đổi đã thành công",
+    "onItsWay": "Giao dịch chuyển đang được xử lý"
   },
   "EarnScreen": {
     "satoshi": "sat",

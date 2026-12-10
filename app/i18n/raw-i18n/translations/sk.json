@@ -120,7 +120,8 @@
     "feeError": "Nepodarilo sa načítať poplatok za prevod"
   },
   "ConversionSuccessScreen": {
-    "message": "Úspešná konverzia"
+    "message": "Úspešná konverzia",
+    "onItsWay": "Prevod je na ceste"
   },
   "EarnScreen": {
     "satoshi": "sat",

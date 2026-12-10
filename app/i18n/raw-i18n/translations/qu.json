@@ -120,7 +120,8 @@
     "feeError": "Apachiypa pagon mana apaykachay atinchu"
   },
   "ConversionSuccessScreen": {
-    "message": "Unanchayninmi kamarichik"
+    "message": "Unanchayninmi kamarichik",
+    "onItsWay": "Apachiyqa ñanpim kachkan"
   },
   "EarnScreen": {
     "satoshi": "sat",

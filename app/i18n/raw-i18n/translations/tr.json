@@ -120,7 +120,8 @@
     "feeError": "Transfer ücreti alınamadı"
   },
   "ConversionSuccessScreen": {
-    "message": "Çevirme başarılı"
+    "message": "Çevirme başarılı",
+    "onItsWay": "Transfer yolda"
   },
   "EarnScreen": {
     "satoshi": "sat",

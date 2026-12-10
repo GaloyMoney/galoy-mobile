@@ -82,7 +82,8 @@
         "feeError": "Couldn't fetch the transfer fee"
     },
     "ConversionSuccessScreen": {
-        "message": "Transfer successful"
+        "message": "Transfer successful",
+        "onItsWay": "Transfer on its way"
     },
     "EarnScreen": {
         "satoshi": "sat",
