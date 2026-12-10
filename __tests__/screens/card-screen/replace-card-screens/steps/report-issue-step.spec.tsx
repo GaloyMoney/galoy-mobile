@@ -56,22 +56,27 @@ jest.mock("@app/components/card-screen", () => ({
     subtitle,
     isSelected,
     onPress,
+    isDisabled,
   }: {
     title: string
     subtitle: string
     isSelected: boolean
     onPress: () => void
-  }) => (
-    <View
-      testID={`option-${title}`}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected }}
-      onTouchEnd={onPress}
-    >
-      <RNText>{title}</RNText>
-      <RNText>{subtitle}</RNText>
-    </View>
-  ),
+    isDisabled?: boolean
+  }) => {
+    const handleTouchEnd = isDisabled ? undefined : onPress
+    return (
+      <View
+        testID={`option-${title}`}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: isSelected }}
+        onTouchEnd={handleTouchEnd}
+      >
+        <RNText>{title}</RNText>
+        <RNText>{subtitle}</RNText>
+      </View>
+    )
+  },
   InfoCard: ({ title, bulletItems }: { title: string; bulletItems?: string[] }) => (
     <View testID="info-card">
       <RNText>{title}</RNText>
@@ -165,6 +170,19 @@ describe("ReportIssueStep", () => {
       fireEvent(getByTestId("option-Damaged card"), "touchEnd")
 
       expect(defaultProps.onSelectIssue).toHaveBeenCalledWith("damaged")
+    })
+  })
+
+  /** The reasons are off while the card is being locked or unlocked. */
+  describe("while the card is being locked", () => {
+    it("picks no reason when one is pressed", () => {
+      const { getByTestId } = render(<ReportIssueStep {...defaultProps} isDisabled />)
+
+      fireEvent(getByTestId("option-Lost card"), "touchEnd")
+      fireEvent(getByTestId("option-Stolen card"), "touchEnd")
+      fireEvent(getByTestId("option-Damaged card"), "touchEnd")
+
+      expect(defaultProps.onSelectIssue).not.toHaveBeenCalled()
     })
   })
 

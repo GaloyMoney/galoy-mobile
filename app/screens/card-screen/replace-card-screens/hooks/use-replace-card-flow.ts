@@ -16,6 +16,16 @@ export const Step = {
 
 export type StepName = (typeof Step)[keyof typeof Step]
 
+/** The cards this app session locked through the flow and hasn't unlocked or replaced
+ *  yet, so leaving the screen and coming back still knows the lock is the flow's. */
+const cardsLockedByFlow = new Set<string>()
+
+/** A freeze or unfreeze the member makes takes the card over: no lock of the flow's is
+ *  left on it to undo. */
+export const forgetFlowLock = (cardId: string) => {
+  cardsLockedByFlow.delete(cardId)
+}
+
 const PHYSICAL_STEPS: StepName[] = [Step.ReportIssue, Step.Delivery, Step.Confirm]
 const VIRTUAL_STEPS: StepName[] = [Step.ReportIssue, Step.Confirm]
 
@@ -30,6 +40,7 @@ type FlowState = {
 }
 
 type UseReplaceCardFlowParams = {
+  cardId: string
   isVirtualCard: boolean
   initialAddress: ShippingAddress | null
 }
@@ -50,6 +61,7 @@ type UseReplaceCardFlowReturn = {
 }
 
 export const useReplaceCardFlow = ({
+  cardId,
   isVirtualCard,
   initialAddress,
 }: UseReplaceCardFlowParams): UseReplaceCardFlowReturn => {
@@ -62,7 +74,9 @@ export const useReplaceCardFlow = ({
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [selectedIssue, setSelectedIssue] = useState<IssueType | null>(null)
-  const [isLockedByFlow, setLockedByFlow] = useState(false)
+  const [isLockedByFlow, setIsLockedByFlow] = useState(() =>
+    cardsLockedByFlow.has(cardId),
+  )
   /** The courier is the only delivery offered, so it starts chosen. */
   const [selectedDelivery, setSelectedDelivery] = useState<DeliveryType>(Delivery.Courier)
   /** Unticked by default: the KYC address is a choice, never the default (D42, D123). */
@@ -84,13 +98,24 @@ export const useReplaceCardFlow = ({
     return true
   }, [currentStepIndex])
 
+  const setLockedByFlow = useCallback(
+    (isLocked: boolean) => {
+      if (isLocked) cardsLockedByFlow.add(cardId)
+      else cardsLockedByFlow.delete(cardId)
+      setIsLockedByFlow(isLocked)
+    },
+    [cardId],
+  )
+
   const toggleUseKycAddress = useCallback(() => {
     setUseKycAddress((prev) => !prev)
   }, [])
 
+  /** Once the request goes, the lock belongs to the replacement, not to the flow. */
   const completeFlow = useCallback(() => {
     isCompleteRef.current = true
-  }, [])
+    cardsLockedByFlow.delete(cardId)
+  }, [cardId])
 
   useEffect(() => {
     return navigation.addListener("beforeRemove", (e) => {

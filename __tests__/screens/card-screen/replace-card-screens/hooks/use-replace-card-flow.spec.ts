@@ -35,12 +35,20 @@ jest.mock("@app/hooks/use-device-location", () => ({
 
 const renderPhysicalFlow = () =>
   renderHook(() =>
-    useReplaceCardFlow({ isVirtualCard: false, initialAddress: mockAddress }),
+    useReplaceCardFlow({
+      cardId: "card-123",
+      isVirtualCard: false,
+      initialAddress: mockAddress,
+    }),
   )
 
 const renderVirtualFlow = () =>
   renderHook(() =>
-    useReplaceCardFlow({ isVirtualCard: true, initialAddress: mockAddress }),
+    useReplaceCardFlow({
+      cardId: "card-123",
+      isVirtualCard: true,
+      initialAddress: mockAddress,
+    }),
   )
 
 describe("useReplaceCardFlow", () => {
@@ -150,6 +158,58 @@ describe("useReplaceCardFlow", () => {
       const { result } = renderPhysicalFlow()
 
       expect(result.current.state.isLockedByFlow).toBe(false)
+    })
+
+    /** Leaving the screen and coming back still knows the lock is the flow's. */
+    it("remembers its lock when the screen is opened again", () => {
+      const first = renderHook(() =>
+        useReplaceCardFlow({
+          cardId: "card-left",
+          isVirtualCard: false,
+          initialAddress: mockAddress,
+        }),
+      )
+      act(() => {
+        first.result.current.setLockedByFlow(true)
+      })
+      first.unmount()
+
+      const second = renderHook(() =>
+        useReplaceCardFlow({
+          cardId: "card-left",
+          isVirtualCard: false,
+          initialAddress: mockAddress,
+        }),
+      )
+
+      expect(second.result.current.state.isLockedByFlow).toBe(true)
+    })
+
+    it("forgets its lock once the request goes", () => {
+      const first = renderHook(() =>
+        useReplaceCardFlow({
+          cardId: "card-sent",
+          isVirtualCard: false,
+          initialAddress: mockAddress,
+        }),
+      )
+      act(() => {
+        first.result.current.setLockedByFlow(true)
+      })
+      act(() => {
+        first.result.current.completeFlow()
+      })
+      first.unmount()
+
+      const second = renderHook(() =>
+        useReplaceCardFlow({
+          cardId: "card-sent",
+          isVirtualCard: false,
+          initialAddress: mockAddress,
+        }),
+      )
+
+      expect(second.result.current.state.isLockedByFlow).toBe(false)
     })
 
     it("keeps that it locked the card, then that it unlocked it", () => {

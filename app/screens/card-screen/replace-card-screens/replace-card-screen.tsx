@@ -1,4 +1,10 @@
-import React, { useCallback, useMemo } from "react"
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react"
 import { ActivityIndicator, View } from "react-native"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
@@ -17,6 +23,7 @@ import { SteppedCardLayout } from "../stepped-card-layout"
 import { isAddressValid, toShippingAddressInput } from "../utils"
 import { ReportIssueStep, DeliveryStep, ConfirmStep, Issue } from "./steps"
 import {
+  CardStatusChange,
   ReplaceCardOutcome,
   useLockCard,
   useReplaceCard,
@@ -45,7 +52,7 @@ export const ReplaceCardScreen: React.FC = () => {
   const route = useRoute<RouteProp<RootStackParamList, "replaceCardScreen">>()
   const { cardId } = route.params
 
-  const { card, cards, loading: cardLoading } = useCardData()
+  const { card, cards, loading: cardLoading, refetch: refetchCards } = useCardData()
   const {
     initialAddress,
     kycAddress,
@@ -53,12 +60,30 @@ export const ReplaceCardScreen: React.FC = () => {
     loading: addressLoading,
   } = useShippingAddressData()
   const { replaceCard, loading: replaceLoading } = useReplaceCard()
-  const { lockCard, unlockCard, loading: lockLoading } = useLockCard()
-
   /** The card being replaced, which need not be the account's first one. */
   const replacedCard = cards?.find(({ id }) => id === cardId) ?? card
   const isVirtualCard = replacedCard?.cardType === CardType.Virtual
   const isReplacedCardFrozen = replacedCard?.status === CardStatus.Locked
+
+  /** The card's status as blink-card has it now, or none when it can't be read. */
+  const readFreshCardStatus = useCallback(
+    async (id: string): Promise<CardStatus | undefined> => {
+      try {
+        const { data } = await refetchCards()
+        return data?.me?.defaultAccount?.cards?.find((fresh) => fresh.id === id)?.status
+      } catch {
+        return undefined
+      }
+    },
+    [refetchCards],
+  )
+  const { lockCard, unlockCard, loading: lockLoading } = useLockCard(readFreshCardStatus)
+  /** A lock or unlock whose answer was lost and that couldn't be read back: the next try,
+   *  whatever reason it's for, reads the card first to learn whether it landed. */
+  const unconfirmedChangeRef = useRef(false)
+  const setChangeUnconfirmed = useCallback((isUnconfirmed: boolean) => {
+    unconfirmedChangeRef.current = isUnconfirmed
+  }, [])
 
   const {
     currentStep,
@@ -72,7 +97,7 @@ export const ReplaceCardScreen: React.FC = () => {
     goToNextStep,
     setLockedByFlow,
     completeFlow,
-  } = useReplaceCardFlow({ isVirtualCard, initialAddress })
+  } = useReplaceCardFlow({ cardId, isVirtualCard, initialAddress })
 
   const stepLabels = useMemo(() => {
     const labelMap: Record<StepName, string> = {
@@ -95,45 +120,82 @@ export const ReplaceCardScreen: React.FC = () => {
   const isTypedAddressSent = !isVirtualCard && chosenKycAddress === null
   const isRequestReady = !isTypedAddressSent || isCustomAddressValid
 
-  /** Lost and stolen lock the card first, once. Going back and picking damaged unlocks
-   *  it again, so the card keeps working until the new one arrives. A card the member
-   *  froze before the flow is theirs: the flow neither locks it again nor unlocks it.
-   *  The options stay tappable while the card is locked or unlocked, so once that lands
-   *  the reason goes back to the one it was done for. */
+  /** The flow's lock counts only while the card is locked: one unlocked since, here or
+   *  elsewhere, has no lock of the flow's to undo. */
+  const isLockHeldByFlow = state.isLockedByFlow && isReplacedCardFrozen
+  /** Once the card is seen unlocked, the flow's lock is gone for good: a later freeze is
+   *  the member's own. */
+  const isReplacedCardKnown = replacedCard !== undefined
+  const isFlowLockGone =
+    state.isLockedByFlow && isReplacedCardKnown && !isReplacedCardFrozen
+  useEffect(() => {
+    if (isFlowLockGone) setLockedByFlow(false)
+  }, [isFlowLockGone, setLockedByFlow])
+
+  /** Lost and stolen lock the card first, once. A card the member froze, here or on
+   *  another device, or one not activated yet is left as it is; one whose status can't be
+   *  read at all is locked, so a lost card never stays usable. Going back and picking
+   *  damaged unlocks the flow's lock, so the card keeps working until the new one arrives.
+   *  Once the change lands, the reason is the one it was made for. */
   const handleReportIssueContinue = useCallback(async () => {
     const issue = state.selectedIssue
     if (!issue) return
 
     const isDamaged = issue === Issue.Damaged
-    const isFrozenByMember = !state.isLockedByFlow && isReplacedCardFrozen
+    let isHeld = isLockHeldByFlow
+    let freshStatus: CardStatus | undefined
 
-    const isUnlockNeeded = isDamaged && state.isLockedByFlow
+    if (unconfirmedChangeRef.current) {
+      freshStatus = await readFreshCardStatus(cardId)
+      const isStillUnknown = freshStatus === undefined
+      if (isStillUnknown) {
+        toastShow({ message: LL.CardFlow.CardDashboard.cardUpdateError(), LL })
+        return
+      }
+      setChangeUnconfirmed(false)
+      isHeld = freshStatus === CardStatus.Locked
+      setLockedByFlow(isHeld)
+    }
+
+    const isUnlockNeeded = isDamaged && isHeld
     if (isUnlockNeeded) {
-      const unlocked = await unlockCard(cardId)
-      if (!unlocked) return
+      const unlock = await unlockCard(cardId)
+      setChangeUnconfirmed(unlock === CardStatusChange.Unconfirmed)
+      if (unlock !== CardStatusChange.Done) return
       setLockedByFlow(false)
-      setSelectedIssue(issue)
     }
 
-    const isLockNeeded = !isDamaged && !state.isLockedByFlow && !isFrozenByMember
-    if (isLockNeeded) {
-      const locked = await lockCard(cardId)
-      if (!locked) return
-      setLockedByFlow(true)
-      setSelectedIssue(issue)
+    const isLockConsidered = !isDamaged && !isHeld
+    if (isLockConsidered) {
+      freshStatus ??= await readFreshCardStatus(cardId)
+      const status = freshStatus ?? replacedCard?.status
+      const isStatusKnown = status !== undefined
+      const isCardActive = status === CardStatus.Active
+      const isLeftAsItIs = isStatusKnown && !isCardActive
+
+      if (!isLeftAsItIs) {
+        const lock = await lockCard(cardId)
+        setChangeUnconfirmed(lock === CardStatusChange.Unconfirmed)
+        if (lock !== CardStatusChange.Done) return
+        setLockedByFlow(true)
+      }
     }
 
+    setSelectedIssue(issue)
     goToNextStep()
   }, [
     state.selectedIssue,
-    state.isLockedByFlow,
-    isReplacedCardFrozen,
+    isLockHeldByFlow,
+    readFreshCardStatus,
+    replacedCard?.status,
+    cardId,
     lockCard,
     unlockCard,
-    cardId,
     setLockedByFlow,
+    setChangeUnconfirmed,
     setSelectedIssue,
     goToNextStep,
+    LL,
   ])
 
   const handleSubmit = useCallback(async () => {
@@ -154,7 +216,7 @@ export const ReplaceCardScreen: React.FC = () => {
     if (outcome === ReplaceCardOutcome.AlreadyRequested) return
 
     if (outcome === ReplaceCardOutcome.Failed) {
-      if (state.isLockedByFlow) {
+      if (isLockHeldByFlow) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
           LL,
@@ -179,7 +241,7 @@ export const ReplaceCardScreen: React.FC = () => {
     replaceCard,
     cardId,
     state.selectedIssue,
-    state.isLockedByFlow,
+    isLockHeldByFlow,
     isRequestReady,
     isVirtualCard,
     shippingAddress,
@@ -196,13 +258,19 @@ export const ReplaceCardScreen: React.FC = () => {
     () => runSubmitOnce(handleSubmit),
     [runSubmitOnce, handleSubmit],
   )
-  const { run: runReportIssueOnce } = useInFlightGuard()
+  const reportIssueGuard = useInFlightGuard()
+  const { run: runReportIssueOnce } = reportIssueGuard
   const continueReportIssueOnce = useCallback(
     () => runReportIssueOnce(handleReportIssueContinue),
     [runReportIssueOnce, handleReportIssueContinue],
   )
+  /** While the card is read, locked or unlocked, the reasons can't be changed. */
+  const isReportIssueBusy = useSyncExternalStore(
+    reportIssueGuard.subscribe,
+    reportIssueGuard.isRunning,
+  )
 
-  const loading = replaceLoading || lockLoading
+  const loading = replaceLoading || lockLoading || isReportIssueBusy
 
   const stepConfig = useMemo((): StepConfig => {
     switch (currentStep) {
@@ -256,6 +324,7 @@ export const ReplaceCardScreen: React.FC = () => {
           <ReportIssueStep
             selectedIssue={state.selectedIssue}
             onSelectIssue={setSelectedIssue}
+            isDisabled={isReportIssueBusy}
           />
         )
       case Step.Delivery:
@@ -284,6 +353,7 @@ export const ReplaceCardScreen: React.FC = () => {
     currentStep,
     state,
     setSelectedIssue,
+    isReportIssueBusy,
     setSelectedDelivery,
     kycAddress,
     toggleUseKycAddress,
