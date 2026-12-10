@@ -3577,7 +3577,7 @@
       "tooManyPending": "Du har for mange opfyldninger, der venter. Prøv igen senere.",
       "insufficient": "Din kortsaldo dækker ikke dette beløb.",
       "inReview": "Vi tjekker denne overførsel. Kontakt support, hvis den ikke kommer snart.",
-      "earlierTransferArrived": "Din seneste overførsel er allerede gennemført. Tjek dine saldi, før du flytter mere.",
+      "earlierTransferArrived": "Din seneste overførsel er gennemført, så denne blev ikke sendt. Tjek dine saldi, før du flytter mere.",
       "earlierTransferPending": "Din seneste overførsel bliver stadig bekræftet. Prøv igen om et par minutter.",
       "refused": "Denne overførsel blev afvist. Kontakt support, hvis det bliver ved med at ske.",
       "unavailable": "Det er endnu ikke muligt at flytte penge fra dit kort.",

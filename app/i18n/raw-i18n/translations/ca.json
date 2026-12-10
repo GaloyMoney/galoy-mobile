@@ -3577,7 +3577,7 @@
       "tooManyPending": "Tens massa recàrregues pendents. Torna-ho a provar més tard.",
       "insufficient": "El saldo de la teva targeta no cobreix aquest import.",
       "inReview": "Estem revisant aquesta transferència. Contacta amb el suport si no arriba aviat.",
-      "earlierTransferArrived": "La teva última transferència ja s'ha fet. Revisa els teus saldos abans de moure'n més.",
+      "earlierTransferArrived": "La teva última transferència s'ha fet, així que aquesta no s'ha enviat. Revisa els teus saldos abans de moure'n més.",
       "earlierTransferPending": "La teva última transferència encara s'està confirmant. Torna-ho a provar d'aquí a uns minuts.",
       "refused": "Aquesta transferència s'ha rebutjat. Contacta amb el suport si continua passant.",
       "unavailable": "Encara no es poden treure fons de la teva targeta.",

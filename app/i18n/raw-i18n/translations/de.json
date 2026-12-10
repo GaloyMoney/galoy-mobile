@@ -3577,7 +3577,7 @@
             "tooManyPending": "Sie haben zu viele ausstehende Aufladungen. Versuchen Sie es später erneut.",
             "insufficient": "Ihr Kartenguthaben deckt diesen Betrag nicht.",
             "inReview": "Wir prüfen diese Überweisung. Wenden Sie sich an den Support, wenn sie nicht bald ankommt.",
-            "earlierTransferArrived": "Ihre letzte Überweisung ist bereits durchgegangen. Prüfen Sie Ihre Guthaben, bevor Sie mehr verschieben.",
+            "earlierTransferArrived": "Ihre letzte Überweisung ist durchgegangen, daher wurde diese nicht gesendet. Prüfen Sie Ihre Guthaben, bevor Sie mehr verschieben.",
             "earlierTransferPending": "Ihre letzte Überweisung wird noch bestätigt. Versuchen Sie es in ein paar Minuten erneut.",
             "refused": "Diese Überweisung wurde abgelehnt. Wenden Sie sich an den Support, wenn das wieder passiert.",
             "unavailable": "Geld von Ihrer Karte zu verschieben ist noch nicht verfügbar.",

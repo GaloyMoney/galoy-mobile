@@ -3577,7 +3577,7 @@
             "tooManyPending": "Vous avez trop de recharges en attente. Réessayez plus tard.",
             "insufficient": "Le solde de votre carte ne couvre pas ce montant.",
             "inReview": "Nous vérifions ce transfert. Contactez le support s’il n’arrive pas bientôt.",
-            "earlierTransferArrived": "Votre dernier transfert a déjà été effectué. Vérifiez vos soldes avant d’en déplacer davantage.",
+            "earlierTransferArrived": "Votre dernier transfert a été effectué, donc celui-ci n’a pas été envoyé. Vérifiez vos soldes avant d’en déplacer davantage.",
             "earlierTransferPending": "Votre dernier transfert est encore en cours de confirmation. Réessayez dans quelques minutes.",
             "refused": "Ce transfert a été refusé. Contactez le support si cela se reproduit.",
             "unavailable": "Le transfert de fonds depuis votre carte n’est pas encore disponible.",

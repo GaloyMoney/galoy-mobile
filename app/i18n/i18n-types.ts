@@ -11897,7 +11897,7 @@ type RootTranslation = {
 			 */
 			inReview: string
 			/**
-			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​a​l​r​e​a​d​y​ ​w​e​n​t​ ​t​h​r​o​u​g​h​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​b​a​l​a​n​c​e​s​ ​b​e​f​o​r​e​ ​y​o​u​ ​m​o​v​e​ ​m​o​r​e​.
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​s​o​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​b​a​l​a​n​c​e​s​ ​b​e​f​o​r​e​ ​y​o​u​ ​m​o​v​e​ ​m​o​r​e​.
 			 */
 			earlierTransferArrived: string
 			/**
@@ -26573,7 +26573,7 @@ export type TranslationFunctions = {
 			 */
 			inReview: () => LocalizedString
 			/**
-			 * Your last transfer already went through. Check your balances before you move more.
+			 * Your last transfer went through, so this one wasn't sent. Check your balances before you move more.
 			 */
 			earlierTransferArrived: () => LocalizedString
 			/**

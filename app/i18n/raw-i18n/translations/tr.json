@@ -3577,7 +3577,7 @@
       "tooManyPending": "Bekleyen çok fazla yüklemen var. Daha sonra tekrar dene.",
       "insufficient": "Kart bakiyen bu tutarı karşılamıyor.",
       "inReview": "Bu transferi kontrol ediyoruz. Yakında ulaşmazsa destekle iletişime geç.",
-      "earlierTransferArrived": "Son transferin zaten gerçekleşti. Daha fazla aktarmadan önce bakiyelerini kontrol et.",
+      "earlierTransferArrived": "Son transferin gerçekleşti, bu yüzden bu gönderilmedi. Daha fazla aktarmadan önce bakiyelerini kontrol et.",
       "earlierTransferPending": "Son transferin hâlâ onaylanıyor. Birkaç dakika sonra tekrar dene.",
       "refused": "Bu transfer reddedildi. Tekrar olursa destekle iletişime geç.",
       "unavailable": "Kartından para aktarmak henüz mümkün değil.",

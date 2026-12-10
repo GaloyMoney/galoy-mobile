@@ -3731,7 +3731,7 @@ const en: BaseTranslation = {
       insufficient: "Your Card Balance doesn't cover this amount.",
       inReview: "We're checking this transfer. Contact support if it doesn't arrive soon.",
       earlierTransferArrived:
-        "Your last transfer already went through. Check your balances before you move more.",
+        "Your last transfer went through, so this one wasn't sent. Check your balances before you move more.",
       earlierTransferPending:
         "Your last transfer is still being confirmed. Try again in a few minutes.",
       refused: "This transfer was refused. Contact support if it keeps happening.",

@@ -3577,7 +3577,7 @@
       "tooManyPending": "Imate previše nadoplata na čekanju. Pokušajte ponovno kasnije.",
       "insufficient": "Saldo kartice ne pokriva ovaj iznos.",
       "inReview": "Provjeravamo ovaj prijenos. Obratite se podršci ako uskoro ne stigne.",
-      "earlierTransferArrived": "Vaš posljednji prijenos već je izvršen. Provjerite svoja stanja prije nego što prebacite još.",
+      "earlierTransferArrived": "Vaš posljednji prijenos je izvršen, pa ovaj nije poslan. Provjerite svoja stanja prije nego što prebacite još.",
       "earlierTransferPending": "Vaš posljednji prijenos još se potvrđuje. Pokušajte ponovno za nekoliko minuta.",
       "refused": "Ovaj prijenos je odbijen. Obratite se podršci ako se to ponovi.",
       "unavailable": "Prijenos novca s kartice još nije dostupan.",
