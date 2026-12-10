@@ -464,6 +464,14 @@ mutation cardUpdateLimits($input: CardUpdateInput!) {
   }
 }
 
+mutation cardWalletAddConfirm($input: CardWalletAddConfirmInput!) {
+  cardWalletAddConfirm(input: $input) {
+    id
+    walletAddedAt
+    __typename
+  }
+}
+
 mutation contactCreate($input: ContactCreateInput!) {
   contactCreate(input: $input) {
     errors {
@@ -1469,6 +1477,7 @@ query cardActivation {
           cardType
           status
           pinSetAt
+          walletAddedAt
           __typename
         }
         __typename
@@ -1544,6 +1553,26 @@ query cardKycStatus {
         flowType
         __typename
       }
+      __typename
+    }
+    __typename
+  }
+}
+
+query cardProvisioningData($cardId: ID!) {
+  cardProvisioningData(cardId: $cardId) {
+    processorCardId
+    cardSecret
+    displayName
+    cardholderAddress {
+      name
+      line1
+      line2
+      city
+      region
+      postalCode
+      countryCode
+      phoneNumber
       __typename
     }
     __typename

@@ -1,9 +1,11 @@
 import React from "react"
+import { it } from "@jest/globals"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
-import { CardActivationStep } from "@app/graphql/generated"
+import { CardActivationStep, CardStatus, CardType } from "@app/graphql/generated"
 import { CardApprovedScreen } from "@app/screens/card-screen/onboarding/approved-screen"
+import { WalletAddResult } from "@app/screens/card-screen/types"
 import { ContextForScreen } from "../../helper"
 
 jest.mock("@react-native-community/blur", () => ({
@@ -19,12 +21,12 @@ type LayoutProps = {
   subtitle: string
   buttonLabel: string
   onPrimaryButtonPress: () => void
-  secondaryButtonLabel: string
-  onSecondaryButtonPress: () => void
+  secondaryButtonLabel?: string
+  onSecondaryButtonPress?: () => void
   cardId?: string
   cardNumber?: string
   showAddToWallet?: boolean
-  onAddToWallet: () => void
+  onAddToWallet: () => Promise<void> | void
   isAddingToWallet?: boolean
 }
 
@@ -87,24 +89,34 @@ jest.mock("@app/hooks/use-card-activation", () => ({
   },
 }))
 
-let mockHasPhysicalCard = false
-let mockCardLastFour: string | undefined = "1234"
-
-jest.mock("@app/hooks/use-card-data", () => ({
-  useCardData: () => ({
-    card: mockCardLastFour ? { id: "card-123", lastFour: mockCardLastFour } : null,
-    hasPhysicalCard: mockHasPhysicalCard,
-    loading: false,
-  }),
+type CardRow = { id: string; lastFour: string; cardType: CardType; status: CardStatus }
+const virtualCard: CardRow = {
+  id: "card-123",
+  lastFour: "1234",
+  cardType: CardType.Virtual,
+  status: CardStatus.Active,
+}
+/** The cards blink-card lists, newest first, read through the app's own card hook;
+ *  undefined until the query answers. */
+let mockCards: CardRow[] | undefined = [virtualCard]
+const cardQueryData = (cards: CardRow[] | undefined) =>
+  cards && {
+    me: {
+      id: "user-1",
+      defaultAccount: { id: "acct-1", cards, cardConsumerApplications: [] },
+    },
+  }
+jest.mock("@app/graphql/generated", () => ({
+  ...jest.requireActual("@app/graphql/generated"),
+  useCardQuery: () => ({ data: cardQueryData(mockCards), loading: false }),
 }))
 
 describe("CardApprovedScreen", () => {
   beforeEach(() => {
     loadLocale("en")
     jest.clearAllMocks()
-    mockHasPhysicalCard = false
+    mockCards = [virtualCard]
     mockIsActivationComplete = false
-    mockCardLastFour = "1234"
     mockUseAddToWallet.mockReturnValue({
       canAddToWallet: true,
       isAdding: false,
@@ -191,8 +203,8 @@ describe("CardApprovedScreen", () => {
       expect(mockNavigate).toHaveBeenCalledWith("orderCardScreen")
     })
 
-    it("moves the activation on when the member skips for now", async () => {
-      const { getByText } = render(
+    it("offers no way past without the physical card or the wallet", async () => {
+      const { queryByText } = render(
         <ContextForScreen>
           <CardApprovedScreen />
         </ContextForScreen>,
@@ -200,11 +212,8 @@ describe("CardApprovedScreen", () => {
 
       await act(async () => {})
 
-      await act(async () => {
-        fireEvent.press(getByText("Skip for now"))
-      })
-
-      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.Activated)
+      expect(queryByText("Skip for now")).toBeNull()
+      expect(lastLayoutProps().secondaryButtonLabel).toBeUndefined()
     })
 
     it("stays while no way has been taken yet", async () => {
@@ -222,7 +231,13 @@ describe("CardApprovedScreen", () => {
 
   describe("once a way has been taken", () => {
     it("sends a member with a physical card on, rather than offering a second order", async () => {
-      mockHasPhysicalCard = true
+      const physicalCard: CardRow = {
+        id: "card-physical",
+        lastFour: "5678",
+        cardType: CardType.Physical,
+        status: CardStatus.Active,
+      }
+      mockCards = [physicalCard, virtualCard]
 
       render(
         <ContextForScreen>
@@ -274,14 +289,14 @@ describe("CardApprovedScreen", () => {
           cardId: "card-123",
           cardNumber: "1234",
           showAddToWallet: true,
-          onAddToWallet: mockAddToWallet,
+          onAddToWallet: expect.any(Function),
           isAddingToWallet: false,
         }),
       )
     })
 
     it("draws no frozen card while the card is still loading", async () => {
-      mockCardLastFour = undefined
+      mockCards = undefined
 
       await renderScreen()
 
@@ -289,6 +304,66 @@ describe("CardApprovedScreen", () => {
         expect.objectContaining({ cardId: undefined, isFrozen: false }),
       )
     })
+
+    it.each([CardStatus.Failed, CardStatus.Canceled])(
+      "offers and draws the live card beneath a newest one that is %s",
+      async (givenUpStatus) => {
+        const givenUpCard: CardRow = {
+          id: "card-given-up",
+          lastFour: "9999",
+          cardType: CardType.Virtual,
+          status: givenUpStatus,
+        }
+        const frozenCard: CardRow = { ...virtualCard, status: CardStatus.Locked }
+        mockCards = [givenUpCard, frozenCard]
+
+        await renderScreen()
+
+        expect(mockUseAddToWallet).toHaveBeenCalledWith("card-123", "1234")
+        expect(mockUseAddToWallet).not.toHaveBeenCalledWith("card-given-up", "9999")
+        expect(lastLayoutProps()).toEqual(
+          expect.objectContaining({
+            cardId: "card-123",
+            cardNumber: "1234",
+            isFrozen: true,
+          }),
+        )
+      },
+    )
+
+    it("goes on to the PIN once the wallet takes the card", async () => {
+      mockAddToWallet.mockResolvedValue(WalletAddResult.Added)
+      await renderScreen()
+
+      await act(async () => {
+        await lastLayoutProps().onAddToWallet()
+      })
+
+      expect(mockAddToWallet).toHaveBeenCalledTimes(1)
+      expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.Activated, {
+        isWalletAdded: true,
+      })
+    })
+
+    it.each([
+      WalletAddResult.Cancelled,
+      WalletAddResult.Busy,
+      WalletAddResult.Unconfirmed,
+      WalletAddResult.Stale,
+      undefined,
+    ])(
+      "stays unless blink-card recorded the card in the wallet (%s)",
+      async (walletAnswer) => {
+        mockAddToWallet.mockResolvedValue(walletAnswer)
+        await renderScreen()
+
+        await act(async () => {
+          await lastLayoutProps().onAddToWallet()
+        })
+
+        expect(mockMoveOn).not.toHaveBeenCalled()
+      },
+    )
 
     it("hides the add to wallet button when the wallet cannot take the card", async () => {
       mockUseAddToWallet.mockReturnValue({
