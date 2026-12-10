@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react"
 
-import { makeStyles, Text } from "@rn-vui/themed"
+import { Text } from "@rn-vui/themed"
 
 import CustomModal from "@app/components/custom-modal/custom-modal"
 import { useAccountRegistry } from "@app/hooks/use-account-registry"
@@ -26,19 +26,14 @@ export const ExportLogsSetting: React.FC = () => {
 
 const ExportLogsRow: React.FC = () => {
   const { LL } = useI18nContext()
-  const styles = useStyles()
-  const { exportLogs, loading, includesAnalyticsId } = useExportSdkLogs()
+  const { exportLogs, loading } = useExportSdkLogs()
   const [isDisclosureVisible, setIsDisclosureVisible] = useState(false)
   /** Set by the confirm button and read once the disclosure is off the screen: iOS will
    *  not present the share sheet over a modal that is still animating out. */
   const shouldExportOnHide = useRef(false)
-  /** What the confirmed disclosure said about the analytics id, held from the tap: the
-   *  file carries the id only if the user was told it would. */
-  const confirmedWithAnalyticsId = useRef(false)
 
   const confirm = () => {
     shouldExportOnHide.current = true
-    confirmedWithAnalyticsId.current = includesAnalyticsId
     setIsDisclosureVisible(false)
   }
 
@@ -48,9 +43,7 @@ const ExportLogsRow: React.FC = () => {
     if (!shouldExportOnHide.current) return
     shouldExportOnHide.current = false
     try {
-      const outcome = await exportLogs({
-        withAnalyticsId: confirmedWithAnalyticsId.current,
-      })
+      const outcome = await exportLogs()
       if (outcome === ExportLogsOutcome.NoLogs) {
         toastShow({ message: (tr) => tr.support.noLogsYet(), LL, type: "warning" })
       }
@@ -73,16 +66,7 @@ const ExportLogsRow: React.FC = () => {
         isVisible={isDisclosureVisible}
         toggleModal={close}
         title={LL.support.exportLogsTitle()}
-        body={
-          <>
-            <Text type="p2">{LL.support.exportLogsBody()}</Text>
-            {includesAnalyticsId && (
-              <Text type="p2" style={styles.analyticsIdNote}>
-                {LL.support.exportLogsAnalyticsIdNote()}
-              </Text>
-            )}
-          </>
-        }
+        body={<Text type="p2">{LL.support.exportLogsBody()}</Text>}
         primaryButtonTitle={LL.support.exportLogsConfirm()}
         primaryButtonOnPress={confirm}
         secondaryButtonTitle={LL.common.cancel()}
@@ -93,9 +77,3 @@ const ExportLogsRow: React.FC = () => {
     </>
   )
 }
-
-const useStyles = makeStyles(() => ({
-  analyticsIdNote: {
-    marginTop: 12,
-  },
-}))

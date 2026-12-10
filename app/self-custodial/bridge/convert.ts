@@ -32,6 +32,7 @@ import { centsToTokenBaseUnits, tokenBaseUnitsToCents } from "@app/utils/amounts
 import { toNumber } from "@app/utils/helper"
 import { withTimeout } from "@app/utils/with-timeout"
 
+import { amountBucketForSats } from "../amount-bucket"
 import { MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from "../config"
 import {
   measureIn,
@@ -773,9 +774,23 @@ const convertAfterEarlierConversions = async (
       return failed(ALREADY_CONVERTED_MESSAGE, ConvertErrorCode.AlreadyConverted)
     }
   }
+  /** A swap is banded by its bitcoin side, in sats, from the quote it goes out on: what
+   *  goes in on a conversion to dollars, what comes out on one to bitcoin (Telemetry
+   *  PRD 2, R26, D26). Every report of this swap carries the same band, completed or
+   *  failed, whichever way its outcome is learnt. */
+  const bitcoinSide =
+    params.direction === ConvertDirection.BtcToUsd
+      ? estimate.amountIn
+      : estimate.amountOut
+  /** A quote without the amount sends the swap unbanded, never as the smallest band. */
+  const bitcoinSideSats =
+    bitcoinSide === undefined || bitcoinSide === null ? NaN : toNumber(bitcoinSide)
   const swapTelemetry = {
     direction: params.direction,
     source: params.source ?? "manual",
+    ...(Number.isFinite(bitcoinSideSats) && bitcoinSideSats >= 0
+      ? { amount_bucket: amountBucketForSats(BigInt(Math.floor(bitcoinSideSats))) }
+      : {}),
   }
 
   /** Read before the conversion goes out, so what it delivers is told apart from every

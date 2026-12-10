@@ -3174,7 +3174,6 @@
         "downloadLogs": "Télécharger les journaux",
         "exportLogsTitle": "Partager les journaux de votre portefeuille",
         "exportLogsBody": "Ce fichier aide notre équipe de support à examiner les problèmes de vos portefeuilles. Il contient l'historique des paiements (montants, factures et adresses) et les identifiants de chaque portefeuille non-custodial sur cet appareil, pas seulement celui-ci, mais jamais vos phrases de sauvegarde ni vos clés. Ne le partagez qu'avec notre équipe de support.",
-        "exportLogsAnalyticsIdNote": "Ce fichier inclut l'identifiant d'analyse de cette installation, afin que le support puisse voir ses événements dans l'application.",
         "exportLogsConfirm": "Partager les journaux",
         "noLogsYet": "Il n'y a pas encore de journaux à partager. Ouvrez votre portefeuille et réessayez.",
         "exportLogsError": "Impossible d'exporter vos journaux. Veuillez réessayer."

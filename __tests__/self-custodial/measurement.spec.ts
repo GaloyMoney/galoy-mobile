@@ -634,9 +634,24 @@ describe("amount bucket", () => {
     expect(paramsOf(ScEvent.BlinkPaymentSent)).toEqual({ network: "mainnet", ...send })
   })
 
-  it("is not added to a failed send", () => {
+  it("rides on a failed send, banded on what it tried to pay (D24)", () => {
     measureSettlement(
       sentPayment(PaymentStatus.Failed, 25_000n),
+      sendTelemetry,
+      measurementGeneration(),
+    )
+
+    expect(paramsOf(ScEvent.PaymentSendFailed)).toEqual({
+      network: "mainnet",
+      ...send,
+      amount_bucket: "10k_100k",
+      error_code: SETTLEMENT_FAILED_CODE,
+    })
+  })
+
+  it("is left off a failed send whose size cannot be told", () => {
+    measureSettlement(
+      sentPayment(PaymentStatus.Failed),
       sendTelemetry,
       measurementGeneration(),
     )
@@ -648,7 +663,7 @@ describe("amount bucket", () => {
     })
   })
 
-  it("is not added to a swap", () => {
+  it("is not added to a swap from the payment: a swap carries its quote's band", () => {
     measureSettlement(
       sentPayment(PaymentStatus.Completed, 25_000n),
       swapTelemetry,
@@ -683,7 +698,7 @@ describe("amount bucket", () => {
     )
 
     expect(paramsOf(ScEvent.PaymentSendSettled)).toMatchObject({
-      amount_bucket: "over_100k",
+      amount_bucket: "100k_1m",
     })
   })
 
