@@ -280,6 +280,68 @@ describe("ReceiveAmountRow", () => {
     })
   })
 
+  describe("the sats the request asks for", () => {
+    const tenCents = { amount: 10, currency: "DisplayCurrency", currencyCode: "USD" }
+
+    it("shows the sats the request counted when its amount was set", () => {
+      const requestedSats = {
+        amount: 90,
+        currency: WalletCurrency.Btc,
+        currencyCode: "BTC",
+      }
+      render(
+        <ReceiveAmountRow
+          {...defaultProps}
+          unitOfAccountAmount={tenCents as MoneyAmount<WalletOrDisplayCurrency>}
+          requestedSats={requestedSats}
+        />,
+      )
+
+      expect(mockGetSecondary).toHaveBeenCalledWith(
+        expect.objectContaining({ walletAmount: requestedSats }),
+      )
+      expect(mockConvertMoneyAmount).not.toHaveBeenCalledWith(
+        expect.anything(),
+        WalletCurrency.Btc,
+      )
+    })
+
+    it("shows the fixed sats for an amount set in sats, with its fiat at the current price", () => {
+      const tenThousandSats = { amount: 10000, currency: "BTC", currencyCode: "BTC" }
+      const requestedSats = {
+        amount: 10000,
+        currency: WalletCurrency.Btc,
+        currencyCode: "BTC",
+      }
+      render(
+        <ReceiveAmountRow
+          {...defaultProps}
+          unitOfAccountAmount={tenThousandSats as MoneyAmount<WalletOrDisplayCurrency>}
+          requestedSats={requestedSats}
+        />,
+      )
+
+      expect(mockConvertMoneyAmount).toHaveBeenCalledWith(
+        tenThousandSats,
+        "DisplayCurrency",
+      )
+      expect(mockGetSecondary).toHaveBeenCalledWith(
+        expect.objectContaining({ walletAmount: requestedSats }),
+      )
+    })
+
+    it("counts the sats at the current price when the request fixed none", () => {
+      render(
+        <ReceiveAmountRow
+          {...defaultProps}
+          unitOfAccountAmount={tenCents as MoneyAmount<WalletOrDisplayCurrency>}
+        />,
+      )
+
+      expect(mockConvertMoneyAmount).toHaveBeenCalledWith(tenCents, WalletCurrency.Btc)
+    })
+  })
+
   describe("fixed destination", () => {
     it("names the Card Balance in the pill when the payment lands there", () => {
       const { getByTestId, queryByTestId } = render(

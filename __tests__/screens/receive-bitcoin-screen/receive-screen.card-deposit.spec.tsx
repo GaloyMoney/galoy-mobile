@@ -372,7 +372,7 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     expect(lastPropsFor(mockActionButtonProps, "icon", "copy-paste")?.disabled).toBe(true)
   })
 
-  it("keeps both deposits when the price moves under the same amount", async () => {
+  it("keeps both deposits, and the sats shown, when the price moves under the same amount", async () => {
     const view = await renderWithDeposits()
     expect(mockCreate).toHaveBeenCalledTimes(2)
 
@@ -384,6 +384,18 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     expect(mockCreate).toHaveBeenCalledTimes(2)
     expect(mockCreate).toHaveBeenCalledWith(100, CardCollateralDepositMethod.Lightning)
     expect(mockCreate).toHaveBeenCalledWith(100, CardCollateralDepositMethod.Onchain)
+    expect(mockAmountRowProps.mock.calls.at(-1)?.[0].requestedSats).toMatchObject({
+      amount: 100,
+      currency: "BTC",
+    })
+    const onchainUri = lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.getFullUri
+    const invoiceUri = lastPropsFor(
+      mockQRViewProps,
+      "type",
+      Invoice.Lightning,
+    )?.getFullUri
+    expect(onchainUri({})).toBe(`bitcoin:${ADDRESS}?amount=0.000001`)
+    expect(invoiceUri({})).toBe("lnbc")
   })
 
   it("holds the amount while a payment is being credited", async () => {
