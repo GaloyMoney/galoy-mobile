@@ -41,7 +41,6 @@ const topUp: CardTopUpAttempt = {
 const withdrawal: CardWithdrawalAttempt = {
   idempotencyKey: "key-1",
   amountSats: 21420,
-  isReceived: false,
 }
 
 describe("card transfer attempts", () => {
@@ -125,13 +124,13 @@ describe("card transfer attempts", () => {
       )
     })
 
-    it("stays kept however old once blink-card left it in review", async () => {
-      const received = { ...withdrawal, isReceived: true }
-      await saveCardWithdrawalAttempt(ACCOUNT_ID, received)
-
-      expect(await daysLater(() => loadCardWithdrawalAttempt(ACCOUNT_ID))).toEqual(
-        received,
+    it("still reads one an earlier build kept with its in-review mark", async () => {
+      mockStorage.set(
+        `cardTransferAttempt:withdrawal:${ACCOUNT_ID}`,
+        JSON.stringify({ ...withdrawal, isReceived: true }),
       )
+
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toMatchObject(withdrawal)
     })
 
     it("reads what no longer parses as one as nothing", async () => {

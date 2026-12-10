@@ -104,7 +104,6 @@ const keptAttempt = (
 ): CardWithdrawalAttempt => ({
   idempotencyKey: "key-0",
   amountSats: 21420,
-  isReceived: false,
   ...overrides,
 })
 
@@ -248,8 +247,10 @@ describe("useCardWithdrawal", () => {
     expect(keys).toEqual(["key-1", "key-1"])
   })
 
-  it("says support is checking a withdrawal left in review, and keeps it as received", async () => {
-    mockWithdraw.mockResolvedValue(withdrawalAt(CardCollateralWithdrawalStatus.InReview))
+  it("says support is checking a withdrawal left in review, and forgets it so the next move goes out", async () => {
+    mockWithdraw.mockResolvedValueOnce(
+      withdrawalAt(CardCollateralWithdrawalStatus.InReview),
+    )
     const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
 
     await run(result)
@@ -257,20 +258,21 @@ describe("useCardWithdrawal", () => {
     expect(result.current.errorMessage).toBe("We're checking this transfer")
     expect(mockRecordAppError).toHaveBeenCalled()
     expect(onSuccess).not.toHaveBeenCalled()
-    expect(await kept()).toMatchObject({
-      idempotencyKey: "key-1",
-      amountSats: 21420,
-      isReceived: true,
-    })
+    expect(await kept()).toBeNull()
+
+    await run(result)
+
+    expect(sentRequests()).toEqual([
+      { amountSats: 21420, idempotencyKey: "key-1" },
+      { amountSats: 21420, idempotencyKey: "key-2" },
+    ])
+    expect(onSuccess).toHaveBeenCalledTimes(1)
   })
 
-  it("still says a withdrawal is in review when it can't be kept as received", async () => {
+  it("still says a withdrawal is in review when it can't be forgotten", async () => {
     mockWithdraw.mockResolvedValue(withdrawalAt(CardCollateralWithdrawalStatus.InReview))
+    mockRemoveItem.mockRejectedValueOnce(new Error("disk"))
     const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
-    mockSetItem.mockImplementation(async (key: string, value: string) => {
-      if (value.includes('"isReceived":true')) throw new Error("disk full")
-      mockStorage.set(key, value)
-    })
 
     await run(result)
 
@@ -327,7 +329,7 @@ describe("useCardWithdrawal", () => {
     await act(async () => {
       pending = result.current.execute({ amountSats: 21420 })
     })
-    expect(await kept()).toMatchObject({ idempotencyKey: "key-1", isReceived: false })
+    expect(await kept()).toEqual({ idempotencyKey: "key-1", amountSats: 21420 })
 
     await act(async () => {
       answer(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
@@ -404,8 +406,8 @@ describe("useCardWithdrawal", () => {
       expect(mockUuid).not.toHaveBeenCalled()
     })
 
-    it("starts no new withdrawal after one was left in review", async () => {
-      mockWithdraw.mockResolvedValue(
+    it("moves again under a new key after the screen was left on a withdrawal in review", async () => {
+      mockWithdraw.mockResolvedValueOnce(
         withdrawalAt(CardCollateralWithdrawalStatus.InReview),
       )
       const first = renderHook(() => useCardWithdrawal({ onSuccess }))
@@ -417,57 +419,24 @@ describe("useCardWithdrawal", () => {
 
       expect(sentRequests()).toEqual([
         { amountSats: 21420, idempotencyKey: "key-1" },
-        { amountSats: 21420, idempotencyKey: "key-1" },
+        { amountSats: 21420, idempotencyKey: "key-2" },
       ])
-      expect(second.result.current.errorMessage).toBe("We're checking this transfer")
+      expect(onSuccess).toHaveBeenCalledTimes(1)
     })
 
-    it("reads a withdrawal in review under its own amount when another is asked for", async () => {
-      keep(keptAttempt({ isReceived: true }))
-      mockWithdraw.mockResolvedValue(
+    it("tells a retry whose lost answer was in review once, under its own key, and forgets it", async () => {
+      keep(keptAttempt())
+      mockWithdraw.mockResolvedValueOnce(
         withdrawalAt(CardCollateralWithdrawalStatus.InReview),
       )
       const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
 
-      await act(async () => {
-        await result.current.execute({ amountSats: 5000 })
-      })
+      await run(result)
 
       expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
+      expect(mockUuid).not.toHaveBeenCalled()
       expect(result.current.errorMessage).toBe("We're checking this transfer")
-      expect(await kept()).toMatchObject({ idempotencyKey: "key-0", isReceived: true })
-    })
-
-    it("tells a withdrawal that left review went through, and moves nothing more", async () => {
-      keep(keptAttempt({ isReceived: true }))
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
-
-      await act(async () => {
-        await result.current.execute({ amountSats: 5000 })
-      })
-
-      expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
-      expect(result.current.errorMessage).toBe("Your last transfer already went through")
-      expect(onSuccess).not.toHaveBeenCalled()
       expect(await kept()).toBeNull()
-    })
-
-    it("moves the new amount under a new key once the one in review was refused", async () => {
-      keep(keptAttempt({ isReceived: true }))
-      mockWithdraw
-        .mockRejectedValueOnce(refusal("INSUFFICIENT_CARD_BALANCE"))
-        .mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
-
-      await act(async () => {
-        await result.current.execute({ amountSats: 5000 })
-      })
-
-      expect(sentRequests()).toEqual([
-        { amountSats: 21420, idempotencyKey: "key-0" },
-        { amountSats: 5000, idempotencyKey: "key-1" },
-      ])
-      expect(onSuccess).toHaveBeenCalledTimes(1)
     })
 
     it("asks for an unanswered move exactly as it went out before another amount", async () => {
@@ -535,20 +504,6 @@ describe("useCardWithdrawal", () => {
       expect(onSuccess).not.toHaveBeenCalled()
     })
 
-    it("keeps a move in review and sends nothing new while withdrawals are switched off", async () => {
-      keep(keptAttempt({ isReceived: true }))
-      mockWithdraw.mockRejectedValueOnce(refusal("CARD_WITHDRAWALS_DISABLED"))
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
-
-      await act(async () => {
-        await result.current.execute({ amountSats: 21420 })
-      })
-
-      expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
-      expect(result.current.errorMessage).toBe("Not available yet")
-      expect(await kept()).toEqual(keptAttempt({ isReceived: true }))
-    })
-
     it("keeps the key on a retry of the same amount while withdrawals are switched off", async () => {
       keep(keptAttempt())
       mockWithdraw.mockRejectedValueOnce(refusal("CARD_WITHDRAWALS_DISABLED"))
@@ -573,27 +528,9 @@ describe("useCardWithdrawal", () => {
       expect(await kept()).toBeNull()
     })
 
-    it("moves the new amount under a new key once the one in review was refused for good", async () => {
-      keep(keptAttempt({ isReceived: true }))
-      mockWithdraw
-        .mockRejectedValueOnce(refusal("CARD_WITHDRAWAL_REFUSED"))
-        .mockResolvedValueOnce(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
-      const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
-
-      await act(async () => {
-        await result.current.execute({ amountSats: 5000 })
-      })
-
-      expect(sentRequests()).toEqual([
-        { amountSats: 21420, idempotencyKey: "key-0" },
-        { amountSats: 5000, idempotencyKey: "key-1" },
-      ])
-      expect(onSuccess).toHaveBeenCalledTimes(1)
-    })
-
-    it("keeps an unanswered move that blink-card left in review as received", async () => {
+    it("tells an unanswered move blink-card left in review before another amount, forgets it, and moves the next one", async () => {
       keep(keptAttempt())
-      mockWithdraw.mockResolvedValue(
+      mockWithdraw.mockResolvedValueOnce(
         withdrawalAt(CardCollateralWithdrawalStatus.InReview),
       )
       const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
@@ -604,11 +541,18 @@ describe("useCardWithdrawal", () => {
 
       expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-0" }])
       expect(result.current.errorMessage).toBe("We're checking this transfer")
-      expect(await kept()).toMatchObject({
-        idempotencyKey: "key-0",
-        amountSats: 21420,
-        isReceived: true,
+      expect(onSuccess).not.toHaveBeenCalled()
+      expect(await kept()).toBeNull()
+
+      await act(async () => {
+        await result.current.execute({ amountSats: 5000 })
       })
+
+      expect(sentRequests()).toEqual([
+        { amountSats: 21420, idempotencyKey: "key-0" },
+        { amountSats: 5000, idempotencyKey: "key-1" },
+      ])
+      expect(onSuccess).toHaveBeenCalledTimes(1)
     })
 
     it("keeps an unanswered move while asking for it again gets no answer", async () => {
@@ -637,11 +581,7 @@ describe("useCardWithdrawal", () => {
       await act(async () => {
         await result.current.execute({ amountSats: 5000 })
       })
-      expect(await kept()).toEqual({
-        idempotencyKey: "key-1",
-        amountSats: 5000,
-        isReceived: false,
-      })
+      expect(await kept()).toEqual({ idempotencyKey: "key-1", amountSats: 5000 })
 
       await act(async () => {
         await result.current.execute({ amountSats: 7000 })
@@ -674,15 +614,15 @@ describe("useCardWithdrawal", () => {
       expect(mockUuid).not.toHaveBeenCalled()
     })
 
-    it("keeps a withdrawal in review when reading it comes back empty", async () => {
-      keep(keptAttempt({ isReceived: true }))
+    it("keeps an unanswered move when asking for it again comes back empty", async () => {
+      keep(keptAttempt())
       mockWithdraw.mockResolvedValue({ data: null })
       const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
 
       await run(result)
 
       expect(result.current.errorMessage).toBe("Something went wrong")
-      expect(await kept()).toMatchObject({ idempotencyKey: "key-0", isReceived: true })
+      expect(await kept()).toEqual(keptAttempt())
     })
   })
 })

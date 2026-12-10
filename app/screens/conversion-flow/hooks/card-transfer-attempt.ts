@@ -23,9 +23,6 @@ export type CardTopUpAttempt = {
 export type CardWithdrawalAttempt = {
   idempotencyKey: string
   amountSats: number
-  /** blink-card answered with the withdrawal and left it in review: it exists under this
-   *  key and amount, so asking again only reads where it stands. */
-  isReceived: boolean
 }
 
 type AttemptKind = "topUp" | "withdrawal"
@@ -47,8 +44,7 @@ const isTopUpAttempt = (value: unknown): value is CardTopUpAttempt =>
 const isWithdrawalAttempt = (value: unknown): value is CardWithdrawalAttempt =>
   isRecord(value) &&
   typeof value.idempotencyKey === "string" &&
-  typeof value.amountSats === "number" &&
-  typeof value.isReceived === "boolean"
+  typeof value.amountSats === "number"
 
 /**
  * The member's move into the Card Balance still without an answer, or null. Time never

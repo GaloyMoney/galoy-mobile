@@ -138,25 +138,18 @@ export const useCardWithdrawal = ({
     }
   }
 
-  /** blink-card has the withdrawal either way, so the member is told even when it
-   *  couldn't be kept as received. */
-  const keepInReview = async (ownerId: string, attempt: CardWithdrawalAttempt) => {
-    try {
-      await saveCardWithdrawalAttempt(ownerId, { ...attempt, isReceived: true })
-    } catch (err) {
-      recordAppError(toError(err))
-    }
+  /** A withdrawal in review stays there for good: support settles it outside blink-card,
+   *  and its key keeps answering in review. That answer is the outcome: the member is told
+   *  once and the move is forgotten, so the next one goes out under its own key. */
+  const tellInReview = async (ownerId: string) => {
+    await forgetQuietly(ownerId)
     recordAppError(new Error("Card withdrawal in review"))
     fail(LL.CardFlow.CardBalanceTransfer.inReview())
   }
 
-  /** What this move's answer leaves: done, refused and forgotten, kept in review, or
-   *  kept for a retry when it came without a withdrawal. */
-  const conclude = async (
-    ownerId: string,
-    sent: CardWithdrawalAttempt,
-    answer: Answer,
-  ) => {
+  /** What this move's answer leaves: done, refused or in review, each forgotten, or kept
+   *  for a retry when it came without a withdrawal. */
+  const conclude = async (ownerId: string, answer: Answer) => {
     if (MOVED_STATUSES.has(answer)) {
       await forgetQuietly(ownerId)
       haptics.success()
@@ -169,7 +162,7 @@ export const useCardWithdrawal = ({
       return
     }
     if (answer === CardCollateralWithdrawalStatus.InReview) {
-      await keepInReview(ownerId, sent)
+      await tellInReview(ownerId)
       return
     }
     fail(LL.common.error())
@@ -178,9 +171,9 @@ export const useCardWithdrawal = ({
   /**
    * Asks for the kept move again, exactly as it went out: blink-card returns it when it
    * has it, and otherwise carries it out now, as the member asked then. Whether the move
-   * asked for now can go out: only once blink-card refused the kept one. Moved, the member
-   * is told; in review, or switched off before its answer was read, it stays kept; and
-   * nothing more moves.
+   * asked for now can go out: only once blink-card refused the kept one. Moved or in
+   * review, the member is told and it's forgotten; switched off before its answer was
+   * read, it stays kept; and nothing more moves.
    */
   const settle = async (ownerId: string, kept: CardWithdrawalAttempt) => {
     const answer = await ask(kept)
@@ -190,7 +183,7 @@ export const useCardWithdrawal = ({
     }
     if (isRefused(answer)) return true
     if (answer === CardCollateralWithdrawalStatus.InReview) {
-      await keepInReview(ownerId, kept)
+      await tellInReview(ownerId)
       return false
     }
     if (MOVED_STATUSES.has(answer)) {
@@ -205,9 +198,8 @@ export const useCardWithdrawal = ({
   const move = async (ownerId: string, amountSats: number) => {
     const kept = await loadCardWithdrawalAttempt(ownerId)
 
-    /** The same amount after a lost answer is a retry. One left in review was answered,
-     *  so the same amount again is read as a new move. */
-    const isRetry = kept !== null && !kept.isReceived && kept.amountSats === amountSats
+    /** A move is kept only until it's answered, so the same amount again is a retry. */
+    const isRetry = kept !== null && kept.amountSats === amountSats
     if (kept && isRetry) {
       const answer = await ask(kept)
       /** Switched off, blink-card doesn't look the key up, so the kept move stays kept. */
@@ -215,7 +207,7 @@ export const useCardWithdrawal = ({
         fail(messageOfRefusal(answer, LL))
         return
       }
-      await conclude(ownerId, kept, answer)
+      await conclude(ownerId, answer)
       return
     }
     if (kept && !(await settle(ownerId, kept))) return
@@ -226,10 +218,9 @@ export const useCardWithdrawal = ({
     const sent: CardWithdrawalAttempt = {
       idempotencyKey: Crypto.randomUUID(),
       amountSats,
-      isReceived: false,
     }
     await saveCardWithdrawalAttempt(ownerId, sent)
-    await conclude(ownerId, sent, await ask(sent))
+    await conclude(ownerId, await ask(sent))
   }
 
   const execute = async ({ amountSats }: { amountSats: number }) => {
