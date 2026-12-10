@@ -471,6 +471,23 @@ describe("toShippingAddressInput", () => {
     })
   })
 
+  /** The checks run on the trimmed value, so the trimmed value is what goes: a 9-character
+   *  postal code pasted with a trailing space passes and is sent at Rain's limit. */
+  it("sends what the checks passed, trimmed, at Rain's postal code limit", () => {
+    const pasted: ShippingAddress = {
+      ...validAddress,
+      countryCode: "BR",
+      region: "SP",
+      line1: " 12 Rua Sé ",
+      postalCode: "12345-678 ",
+    }
+
+    expect(validateAddress(pasted, messages).isValid).toBe(true)
+    expect(toShippingAddressInput(pasted, "")).toEqual(
+      expect.objectContaining({ line1: "12 Rua Se", postalCode: "12345-678" }),
+    )
+  })
+
   it("leaves the name out when the flow does not ask for it", () => {
     const input = toShippingAddressInput(address, "+15555550100", {
       includeFullName: false,

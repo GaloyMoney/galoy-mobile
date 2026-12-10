@@ -56,14 +56,16 @@ export const romanize = (text: string): string =>
     .replace(COMBINING_MARKS, "")
     .replace(PLAIN_EQUIVALENT_PATTERN, (char) => PLAIN_EQUIVALENTS[char])
 
+/** The address as it is checked, shown on Confirm and sent: trimmed, then romanized, so
+ *  a value the checks passed is the value blink-card gets. */
 export const romanizeAddress = (address: ShippingAddress): ShippingAddress => ({
-  firstName: romanize(address.firstName),
-  lastName: romanize(address.lastName),
-  line1: romanize(address.line1),
-  line2: romanize(address.line2),
-  city: romanize(address.city),
-  region: romanize(address.region),
-  postalCode: romanize(address.postalCode),
+  firstName: romanize(address.firstName.trim()),
+  lastName: romanize(address.lastName.trim()),
+  line1: romanize(address.line1.trim()),
+  line2: romanize(address.line2.trim()),
+  city: romanize(address.city.trim()),
+  region: romanize(address.region.trim()),
+  postalCode: romanize(address.postalCode.trim()),
   countryCode: address.countryCode,
 })
 
