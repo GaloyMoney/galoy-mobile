@@ -3035,6 +3035,32 @@ describe("Last transfer choice", () => {
     )
   })
 
+  it("keeps Review off while the Card Balance it moves from is unknown", async () => {
+    mockUseTransferCard.mockReturnValue({
+      card: { id: "card-1", availableSats: undefined },
+      isPending: false,
+    })
+    const screen = await renderScreen(100000, 50000)
+    const pressSourcePill = () =>
+      act(() => {
+        screen.UNSAFE_getAllByType(WalletAmountRow)[0].props.onPillPress()
+      })
+    pressSourcePill()
+    pressSourcePill()
+    expect(rowCurrencies(screen)).toEqual([CARD, WalletCurrency.Btc])
+
+    await act(async () => {
+      pressKeys(screen.getByTestId, ["1", "0", "0", "0"])
+    })
+    act(() => {
+      jest.advanceTimersByTime(1500)
+    })
+
+    expect(screen.getByTestId("next-button").props.accessibilityState?.disabled).toBe(
+      true,
+    )
+  })
+
   it("tells Add funds the card couldn't be loaded, asks for it once while it's asked again, and opens the Transfer once it's known", async () => {
     let answer: () => void = () => undefined
     const retryLookup = jest.fn(
