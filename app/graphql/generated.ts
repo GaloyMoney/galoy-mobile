@@ -891,10 +891,18 @@ export type CardProvisioningData = {
 
 export type CardReplaceInput = {
   readonly cardId: Scalars['ID']['input'];
-  readonly deliveryOption: CardDeliveryOption;
+  /**
+   * How the new card is shipped. Required for a physical card; a virtual
+   * card's replacement ignores it.
+   */
+  readonly deliveryOption?: InputMaybe<CardDeliveryOption>;
   readonly reason: CardReplacementReason;
-  /** Where the new card is shipped: the KYC address or another one. */
-  readonly shippingAddress: ShippingAddressInput;
+  /**
+   * Where the new card is shipped: the KYC address or another one.
+   * Required for a physical card. A virtual card's replacement ships
+   * nothing, so it ignores it.
+   */
+  readonly shippingAddress?: InputMaybe<ShippingAddressInput>;
 };
 
 /** A member's request to replace a card. */
@@ -3090,7 +3098,11 @@ export type ShippingAddressInput = {
   readonly lastName?: InputMaybe<Scalars['String']['input']>;
   readonly line1: Scalars['String']['input'];
   readonly line2?: InputMaybe<Scalars['String']['input']>;
-  readonly phoneNumber: Scalars['String']['input'];
+  /**
+   * The recipient's phone, which Rain ships with. When it's left out, the
+   * phone Rain has for the cardholder is used.
+   */
+  readonly phoneNumber?: InputMaybe<Scalars['String']['input']>;
   readonly postalCode: Scalars['String']['input'];
   readonly region: Scalars['String']['input'];
 };
