@@ -3638,7 +3638,7 @@
             "crediting": "カード残高に追加しています…",
             "credited": "{amount: string}をカード残高に追加しました",
             "failed": "このチャージをカード残高に追加できませんでした。サポートにお問い合わせください。",
-            "addressFailed": "アドレスを読み込めませんでした。後でもう一度お試しください。"
+            "addressFailed": "アドレスを読み込めませんでした。"
         },
         "PinScreens": {
             "common": {

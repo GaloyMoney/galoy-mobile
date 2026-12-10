@@ -3638,7 +3638,7 @@
       "crediting": "Připisujeme na zůstatek karty…",
       "credited": "{amount: string} připsáno na zůstatek karty",
       "failed": "Toto dobití se nepodařilo připsat na zůstatek karty. Kontaktujte prosím podporu.",
-      "addressFailed": "Adresu se nepodařilo načíst. Zkuste to později."
+      "addressFailed": "Adresu se nepodařilo načíst."
     },
     "PinScreens": {
       "common": {

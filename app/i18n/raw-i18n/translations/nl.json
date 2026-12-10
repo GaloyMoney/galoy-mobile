@@ -3638,7 +3638,7 @@
       "crediting": "Wordt aan je kaarttegoed toegevoegd…",
       "credited": "{amount: string} toegevoegd aan je kaarttegoed",
       "failed": "We konden deze opwaardering niet aan je kaarttegoed toevoegen. Neem contact op met support.",
-      "addressFailed": "Het adres kon niet worden geladen. Probeer het later opnieuw."
+      "addressFailed": "Het adres kon niet worden geladen."
     },
     "PinScreens": {
       "common": {

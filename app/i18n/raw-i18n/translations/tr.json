@@ -3638,7 +3638,7 @@
       "crediting": "Kart bakiyene ekleniyor…",
       "credited": "{amount: string} kart bakiyene eklendi",
       "failed": "Bu yüklemeyi kart bakiyene ekleyemedik. Lütfen destekle iletişime geç.",
-      "addressFailed": "Adres yüklenemedi. Daha sonra tekrar dene."
+      "addressFailed": "Adres yüklenemedi."
     },
     "PinScreens": {
       "common": {

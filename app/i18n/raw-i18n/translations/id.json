@@ -3638,7 +3638,7 @@
       "crediting": "Sedang ditambahkan ke saldo kartu Anda…",
       "credited": "{amount: string} ditambahkan ke saldo kartu Anda",
       "failed": "Kami tidak dapat menambahkan isi ulang ini ke saldo kartu Anda. Silakan hubungi dukungan.",
-      "addressFailed": "Alamat tidak dapat dimuat. Coba lagi nanti."
+      "addressFailed": "Alamat tidak dapat dimuat."
     },
     "PinScreens": {
       "common": {

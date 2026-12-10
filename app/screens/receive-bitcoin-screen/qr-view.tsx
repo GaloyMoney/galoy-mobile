@@ -55,6 +55,9 @@ type Props = {
   /** Shown in place of the QR while the request still needs something, such as an amount. */
   prompt?: string
   err: string
+  /** Shown under the error to try the request again, for one that failed with nothing
+   *  to pay yet, such as a card deposit blink-card refused to mint. */
+  retry?: () => void
   style?: StyleProp<ViewStyle>
   expired: boolean
   regenerateInvoiceFn?: () => void
@@ -73,6 +76,7 @@ const QRViewBase: React.FC<Props> = ({
   convertingMessage,
   prompt,
   err,
+  retry,
   style,
   expired,
   regenerateInvoiceFn,
@@ -193,9 +197,14 @@ const QRViewBase: React.FC<Props> = ({
         <View style={[styles.container, style]}>
           <View style={styles.errorContainer}>
             {err ? (
-              <Text style={styles.error} selectable>
-                {err}
-              </Text>
+              <>
+                <Text style={styles.error} selectable>
+                  {err}
+                </Text>
+                {retry && (
+                  <GaloyTertiaryButton title={LL.common.tryAgain()} onPress={retry} />
+                )}
+              </>
             ) : (
               <ActivityIndicator size="large" color={colors.accent} />
             )}

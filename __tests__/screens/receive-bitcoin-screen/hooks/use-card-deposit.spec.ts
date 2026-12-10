@@ -152,6 +152,27 @@ describe("useCardDeposit", () => {
     expect(result.current.destination).toBe("lnbc-second")
   })
 
+  it("mints the same amount again after a refused mint, when asked", async () => {
+    mockCreate
+      .mockResolvedValueOnce({ error: { code: "UNEXPECTED", message: "Refused" } })
+      .mockResolvedValueOnce(intentFor("lnbc-again"))
+
+    const { result } = renderDeposit()
+    await flushEffects()
+    expect(result.current.state).toBe(PaymentRequestState.Error)
+
+    act(() => result.current.regenerate())
+    await flushEffects()
+
+    expect(mockCreate).toHaveBeenNthCalledWith(
+      2,
+      LIGHTNING_PROPS.amountSats,
+      CardCollateralDepositMethod.Lightning,
+    )
+    expect(result.current.state).toBe(PaymentRequestState.Created)
+    expect(result.current.destination).toBe("lnbc-again")
+  })
+
   describe("when blink-card asks to wait before minting again", () => {
     beforeEach(() => {
       jest.useFakeTimers({ doNotFake: ["setImmediate"] })

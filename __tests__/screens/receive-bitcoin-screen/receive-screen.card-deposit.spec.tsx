@@ -356,6 +356,44 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     expect(share).toHaveBeenCalledWith({ message: `bitcoin:${ADDRESS}?amount=0.000001` })
   })
 
+  const retryCases: Array<[CardCollateralDepositMethod, string, boolean]> = [
+    [CardCollateralDepositMethod.Onchain, Invoice.OnChain, true],
+    [CardCollateralDepositMethod.Lightning, Invoice.Lightning, false],
+  ]
+  retryCases.forEach(([method, type, isOnChainPage]) => {
+    it(`mints a refused ${method} deposit again when asked, leaving the other one`, async () => {
+      mockIsOnChainPage = isOnChainPage
+      const refusedOnce = new Set([method])
+      mockCreate.mockImplementation(
+        async (amountSats: number, minted: CardCollateralDepositMethod) => {
+          if (refusedOnce.delete(minted)) {
+            return { error: { code: "UNEXPECTED", message: "Refused" } }
+          }
+          return {
+            intent: {
+              intentId: intentIdFor(minted),
+              method: minted,
+              amountSats,
+              destination:
+                minted === CardCollateralDepositMethod.Onchain ? ADDRESS : "lnbc",
+              expiresAt: IN_AN_HOUR,
+            },
+          }
+        },
+      )
+      await renderWithDeposits()
+      const callsBefore = mockCreate.mock.calls.length
+
+      await act(async () => {
+        lastPropsFor(mockQRViewProps, "type", type)?.retry()
+      })
+
+      const retried = mockCreate.mock.calls.slice(callsBefore)
+      expect(retried).toEqual([[100, method]])
+      expect(lastPropsFor(mockQRViewProps, "type", type)).toMatchObject({ err: "" })
+    })
+  })
+
   it("shows the crediting wait once a payment to the address is being credited", async () => {
     const view = await renderWithDeposits()
 

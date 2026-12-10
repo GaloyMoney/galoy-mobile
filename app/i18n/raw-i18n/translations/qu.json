@@ -3638,7 +3638,7 @@
       "crediting": "Tarjetaykiq saldonman yapakuchkan…",
       "credited": "{amount: string} tarjetaykiq saldonman yapakurqan",
       "failed": "Manam kay recargata tarjetaykiq saldonman yapayta atirqanchikchu. Yanapaqkunawan rimay.",
-      "addressFailed": "Manam direccionta cargayta atikurqanchu. Qhipaman yapamanta kallpachakuy."
+      "addressFailed": "Manam direccionta cargayta atikurqanchu."
     },
     "PinScreens": {
       "common": {

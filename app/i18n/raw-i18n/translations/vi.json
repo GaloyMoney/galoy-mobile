@@ -3638,7 +3638,7 @@
       "crediting": "Đang thêm vào số dư thẻ của bạn…",
       "credited": "Đã thêm {amount: string} vào số dư thẻ của bạn",
       "failed": "Chúng tôi không thể thêm lần nạp này vào số dư thẻ của bạn. Vui lòng liên hệ hỗ trợ.",
-      "addressFailed": "Không thể tải địa chỉ. Vui lòng thử lại sau."
+      "addressFailed": "Không thể tải địa chỉ."
     },
     "PinScreens": {
       "common": {

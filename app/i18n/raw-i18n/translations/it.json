@@ -3638,7 +3638,7 @@
             "crediting": "Aggiunta al saldo della carta in corso…",
             "credited": "{amount: string} aggiunti al saldo della carta",
             "failed": "Non è stato possibile aggiungere questa ricarica al saldo della carta. Contatta l'assistenza.",
-            "addressFailed": "Impossibile caricare l'indirizzo. Riprova più tardi."
+            "addressFailed": "Impossibile caricare l'indirizzo."
         },
         "PinScreens": {
             "common": {

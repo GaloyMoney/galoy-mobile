@@ -3638,7 +3638,7 @@
       "crediting": "Word by jou kaartsaldo gevoeg…",
       "credited": "{amount: string} by jou kaartsaldo gevoeg",
       "failed": "Ons kon nie hierdie oplaai by jou kaartsaldo voeg nie. Kontak asseblief ondersteuning.",
-      "addressFailed": "Kon nie die adres laai nie. Probeer later weer."
+      "addressFailed": "Kon nie die adres laai nie."
     },
     "PinScreens": {
       "common": {

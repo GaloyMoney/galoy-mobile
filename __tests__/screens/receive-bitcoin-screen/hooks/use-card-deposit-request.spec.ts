@@ -409,6 +409,69 @@ describe("useCardDepositRequest", () => {
     expect(result.current?.onchainAddressFailed).toBe(true)
   })
 
+  describe("a mint blink-card refused", () => {
+    const refused = { code: "UNEXPECTED", message: "Refused" }
+
+    it.each([
+      [CardCollateralDepositMethod.Lightning, "retryInvoice", "retryOnchainAddress"],
+      [CardCollateralDepositMethod.Onchain, "retryOnchainAddress", "retryInvoice"],
+    ] as const)(
+      "can be tried again for the %s deposit alone",
+      (method, retry, otherRetry) => {
+        const regenerate = jest.fn()
+        setDeposit(method, {
+          state: PaymentRequestState.Error,
+          error: refused,
+          regenerate,
+        })
+
+        const { result } = renderRequest()
+        result.current?.[retry]?.()
+
+        expect(regenerate).toHaveBeenCalledTimes(1)
+        expect(result.current?.[otherRetry]).toBeUndefined()
+      },
+    )
+
+    it("isn't offered while too many top-ups wait, since another try is refused the same", () => {
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        state: PaymentRequestState.Error,
+        error: { code: "TOO_MANY_PENDING_DEPOSIT_INTENTS", message: "Too many" },
+      })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.retryOnchainAddress).toBeUndefined()
+    })
+
+    it("isn't offered again when blink-card couldn't credit a payment", () => {
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        destination: "lnbc100",
+        state: PaymentRequestState.Error,
+        status: CardCollateralDepositIntentStatus.Failed,
+      })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.retryInvoice).toBeUndefined()
+    })
+
+    it("isn't offered once a payment reached the other deposit", () => {
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        state: PaymentRequestState.Error,
+        error: refused,
+      })
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        destination: "tb1qcard",
+        state: PaymentRequestState.Converting,
+      })
+
+      const { result } = renderRequest()
+
+      expect(result.current?.retryInvoice).toBeUndefined()
+    })
+  })
+
   it("mints a new invoice when the expired one is regenerated", () => {
     const { result } = renderRequest()
 

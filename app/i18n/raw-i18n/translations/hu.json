@@ -3638,7 +3638,7 @@
       "crediting": "Jóváírás a kártyaegyenlegen…",
       "credited": "{amount: string} jóváírva a kártyaegyenlegen",
       "failed": "Ezt a feltöltést nem tudtuk jóváírni a kártyaegyenlegen. Kérjük, forduljon az ügyfélszolgálathoz.",
-      "addressFailed": "A címet nem sikerült betölteni. Próbálja újra később."
+      "addressFailed": "A címet nem sikerült betölteni."
     },
     "PinScreens": {
       "common": {

@@ -3638,7 +3638,7 @@
       "crediting": "Inaongezwa kwenye salio la kadi yako…",
       "credited": "{amount: string} imeongezwa kwenye salio la kadi yako",
       "failed": "Hatukuweza kuongeza malipo haya kwenye salio la kadi yako. Tafadhali wasiliana na msaada.",
-      "addressFailed": "Imeshindwa kupakia anwani. Jaribu tena baadaye."
+      "addressFailed": "Imeshindwa kupakia anwani."
     },
     "PinScreens": {
       "common": {

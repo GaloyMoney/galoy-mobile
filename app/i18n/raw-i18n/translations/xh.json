@@ -3638,7 +3638,7 @@
       "crediting": "Iyongezwa kwibhalansi yekhadi lakho…",
       "credited": "{amount: string} yongeziwe kwibhalansi yekhadi lakho",
       "failed": "Asikwazanga ukongeza le mali kwibhalansi yekhadi lakho. Nceda uqhagamshelane nenkxaso.",
-      "addressFailed": "Asikwazanga ukulayisha idilesi. Zama kwakhona kamva."
+      "addressFailed": "Asikwazanga ukulayisha idilesi."
     },
     "PinScreens": {
       "common": {

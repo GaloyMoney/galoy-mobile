@@ -3638,7 +3638,7 @@
       "crediting": "S'està afegint al saldo de la teva targeta…",
       "credited": "{amount: string} afegits al saldo de la teva targeta",
       "failed": "No hem pogut afegir aquesta recàrrega al saldo de la teva targeta. Contacta amb el suport.",
-      "addressFailed": "No s'ha pogut carregar l'adreça. Torna-ho a provar més tard."
+      "addressFailed": "No s'ha pogut carregar l'adreça."
     },
     "PinScreens": {
       "common": {

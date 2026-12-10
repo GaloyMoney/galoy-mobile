@@ -3638,7 +3638,7 @@
       "crediting": "Kyongerwa ku bbalansi ya kaadi yo…",
       "credited": "{amount: string} byongeddwa ku bbalansi ya kaadi yo",
       "failed": "Tetusobodde kwongera kino ku bbalansi ya kaadi yo. Tuukirira abayambi.",
-      "addressFailed": "Endagiriro teyasobose kulabika. Gezaako oluvannyuma."
+      "addressFailed": "Endagiriro teyasobose kulabika."
     },
     "PinScreens": {
       "common": {

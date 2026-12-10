@@ -3638,7 +3638,7 @@
             "crediting": "Ajout au solde de votre carte…",
             "credited": "{amount: string} ajoutés au solde de votre carte",
             "failed": "Nous n'avons pas pu ajouter cette recharge au solde de votre carte. Veuillez contacter le support.",
-            "addressFailed": "Impossible de charger l'adresse. Réessayez plus tard."
+            "addressFailed": "Impossible de charger l'adresse."
         },
         "PinScreens": {
             "common": {

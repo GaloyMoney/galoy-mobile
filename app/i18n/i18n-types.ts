@@ -12115,7 +12115,7 @@ type RootTranslation = {
 			 */
 			failed: string
 			/**
-			 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​a​d​d​r​e​s​s​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+			 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​a​d​d​r​e​s​s​.
 			 */
 			addressFailed: string
 		}
@@ -26831,7 +26831,7 @@ export type TranslationFunctions = {
 			 */
 			failed: () => LocalizedString
 			/**
-			 * Couldn't load the address. Try again later.
+			 * Couldn't load the address.
 			 */
 			addressFailed: () => LocalizedString
 		}

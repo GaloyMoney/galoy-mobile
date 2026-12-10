@@ -39,6 +39,12 @@ type UriParams = { uppercase?: boolean; prefix?: boolean }
 const hasPaymentArrivedAt = ({ state }: { state: PaymentRequestStateType }): boolean =>
   state === PaymentRequestState.Converting || state === PaymentRequestState.Paid
 
+/** A mint blink-card refused for a reason that trying again can fix. Not the cap on
+ *  waiting deposits, which holds until one of them runs out; the wait between mints is
+ *  tried again on its own. */
+const canMintAgain = ({ error }: ReturnType<typeof useCardDeposit>): boolean =>
+  Boolean(error) && error?.code !== TOO_MANY_PENDING_DEPOSIT_INTENTS
+
 /** Why a deposit failed, when blink-card says more than that it failed. */
 const depositErrorMessage = (
   deposit: ReturnType<typeof useCardDeposit>,
@@ -169,6 +175,12 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
   const state = hasPaymentArrived ? arrivedState : lightning.state
   const onchainState = hasPaymentArrived ? arrivedState : onchain.state
   const regenerateInvoice = hasPaymentArrived ? noop : lightning.regenerate
+  /** A refused mint can be tried again for the same amount until a payment arrives. A
+   *  failed credit can't: a payment reached that deposit, and support takes it from there. */
+  const canRetryInvoice = canMintAgain(lightning) && !hasPaymentArrived
+  const canRetryAddress = canMintAgain(onchain) && !hasPaymentArrived
+  const retryInvoice = canRetryInvoice ? lightning.regenerate : undefined
+  const retryOnchainAddress = canRetryAddress ? onchain.regenerate : undefined
   const hasAmount = amountSats > 0
   const amountPrompt = hasAmount ? undefined : LL.CardFlow.Deposit.setAmount()
   const isOnchainFailed = onchain.state === PaymentRequestState.Error
@@ -212,5 +224,7 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
       LL.CardFlow.Deposit.addressFailed(),
     ),
     requestOnchainAddress,
+    retryInvoice,
+    retryOnchainAddress,
   }
 }

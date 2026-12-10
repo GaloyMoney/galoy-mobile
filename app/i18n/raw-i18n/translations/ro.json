@@ -3638,7 +3638,7 @@
       "crediting": "Se adaugă în soldul cardului…",
       "credited": "{amount: string} adăugați în soldul cardului",
       "failed": "Nu am putut adăuga această reîncărcare în soldul cardului. Vă rugăm să contactați asistența.",
-      "addressFailed": "Adresa nu a putut fi încărcată. Încercați mai târziu."
+      "addressFailed": "Adresa nu a putut fi încărcată."
     },
     "PinScreens": {
       "common": {

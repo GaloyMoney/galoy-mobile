@@ -3638,7 +3638,7 @@
             "crediting": "Agregándolo al saldo de tu tarjeta…",
             "credited": "{amount: string} agregados al saldo de tu tarjeta",
             "failed": "No pudimos agregar esta recarga al saldo de tu tarjeta. Contacta a soporte.",
-            "addressFailed": "No se pudo cargar la dirección. Inténtalo más tarde."
+            "addressFailed": "No se pudo cargar la dirección."
         },
         "PinScreens": {
             "common": {

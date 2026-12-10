@@ -3638,7 +3638,7 @@
       "crediting": "Tilføjes til din kortsaldo…",
       "credited": "{amount: string} tilføjet til din kortsaldo",
       "failed": "Vi kunne ikke tilføje denne opfyldning til din kortsaldo. Kontakt venligst support.",
-      "addressFailed": "Adressen kunne ikke indlæses. Prøv igen senere."
+      "addressFailed": "Adressen kunne ikke indlæses."
     },
     "PinScreens": {
       "common": {

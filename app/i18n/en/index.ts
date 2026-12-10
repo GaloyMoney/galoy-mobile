@@ -3796,7 +3796,7 @@ const en: BaseTranslation = {
       crediting: "Adding it to your Card Balance…",
       credited: "{amount: string} added to your Card Balance",
       failed: "We could not add this top-up to your Card Balance. Please contact support.",
-      addressFailed: "Couldn't load the address. Try again later.",
+      addressFailed: "Couldn't load the address.",
     },
     TransactionDetails: {
       title: "Transaction details",

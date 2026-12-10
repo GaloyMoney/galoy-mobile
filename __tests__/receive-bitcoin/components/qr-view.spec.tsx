@@ -1,5 +1,5 @@
 import React from "react"
-import { render } from "@testing-library/react-native"
+import { fireEvent, render } from "@testing-library/react-native"
 
 import { QRView } from "@app/screens/receive-bitcoin-screen/qr-view"
 import { Invoice } from "@app/screens/receive-bitcoin-screen/payment/index.types"
@@ -74,6 +74,9 @@ jest.mock("@app/i18n/i18n-react", () => ({
         setUsernameToAcceptViaPaycode: () => "Set username to accept via paycode",
         setUsernameButtonTitle: () => "Set username",
         pleaseWaitForConversion: () => "Please wait for conversion",
+      },
+      common: {
+        tryAgain: () => "Try Again",
       },
     },
   }),
@@ -194,6 +197,36 @@ describe("QRView", () => {
     )
 
     expect(queryByTestId("QR-Code")).toBeNull()
+  })
+
+  describe("an error the request can try again", () => {
+    it("offers to try again under the error", () => {
+      const retry = jest.fn()
+      const { getByText, getByTestId } = render(
+        <QRView {...defaultProps} err="Could not load the address" retry={retry} />,
+      )
+      const button = getByTestId("tertiary-button")
+
+      fireEvent.press(button)
+
+      expect(getByText("Could not load the address")).toBeTruthy()
+      expect(button.props.children).toBe("Try Again")
+      expect(retry).toHaveBeenCalledTimes(1)
+    })
+
+    it("offers no retry while a payment shows over the error", () => {
+      const { queryByTestId } = render(
+        <QRView {...defaultProps} err="Error" retry={jest.fn()} converting={true} />,
+      )
+
+      expect(queryByTestId("tertiary-button")).toBeNull()
+    })
+
+    it("offers nothing more when the request can't try again", () => {
+      const { queryByTestId } = render(<QRView {...defaultProps} err="Error" />)
+
+      expect(queryByTestId("tertiary-button")).toBeNull()
+    })
   })
 
   it("renders expired state with regenerate button", () => {
