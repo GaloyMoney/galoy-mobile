@@ -334,6 +334,65 @@ describe("useCardDepositRequest", () => {
       expect(result.current?.onchainState).toBe(PaymentRequestState.Paid)
     })
 
+    it("stays closed, and failed on both pages, when blink-card can't credit it", () => {
+      bothMinted()
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        state: PaymentRequestState.Converting,
+      })
+      const { result, rerender } = renderRequest()
+
+      setDeposit(CardCollateralDepositMethod.Onchain, {
+        state: PaymentRequestState.Error,
+        status: CardCollateralDepositIntentStatus.Failed,
+      })
+      rerender({})
+
+      expect(result.current?.state).toBe(PaymentRequestState.Error)
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
+      expect(result.current?.errorMessage).toBe("Contact support")
+      expect(result.current?.onchainErrorMessage).toBe("Contact support")
+      expect(result.current?.info).toBeUndefined()
+      expect(result.current?.onchainAddress).toBeUndefined()
+      expect(result.current?.canSetAmount).toBe(false)
+    })
+
+    it.each([CardCollateralDepositMethod.Lightning, CardCollateralDepositMethod.Onchain])(
+      "closes both when the %s credit failed with no crediting seen between polls",
+      (method) => {
+        bothMinted()
+        setDeposit(method, {
+          state: PaymentRequestState.Error,
+          status: CardCollateralDepositIntentStatus.Failed,
+        })
+
+        const { result } = renderRequest()
+        act(() => result.current?.requestOnchainAddress?.())
+
+        expect(result.current?.state).toBe(PaymentRequestState.Error)
+        expect(result.current?.onchainState).toBe(PaymentRequestState.Error)
+        expect(result.current?.errorMessage).toBe("Contact support")
+        expect(result.current?.onchainErrorMessage).toBe("Contact support")
+        expect(result.current?.info).toBeUndefined()
+        expect(result.current?.onchainAddress).toBeUndefined()
+        expect(result.current?.canSetAmount).toBe(false)
+        expect(lastParamsFor(CardCollateralDepositMethod.Onchain)?.isRequested).toBe(
+          false,
+        )
+      },
+    )
+
+    it("mints no address once the payment came to the invoice", () => {
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        destination: "lnbc100",
+        state: PaymentRequestState.Converting,
+      })
+
+      const { result } = renderRequest()
+      act(() => result.current?.requestOnchainAddress?.())
+
+      expect(lastParamsFor(CardCollateralDepositMethod.Onchain)?.isRequested).toBe(false)
+    })
+
     it("mints no new invoice, even if one is asked for", () => {
       bothMinted()
       setDeposit(CardCollateralDepositMethod.Onchain, {

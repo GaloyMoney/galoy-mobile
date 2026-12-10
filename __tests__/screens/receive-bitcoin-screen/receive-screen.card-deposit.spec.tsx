@@ -301,6 +301,23 @@ describe("ReceiveScreen — the Card Balance's deposits once a payment reaches o
     expect(shownRequest(view)).toBe("lnbc")
   })
 
+  it("mints no address when the member swipes to it after a payment to the invoice", async () => {
+    mockIsOnChainPage = false
+    const view = await renderWithDeposits()
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
+      CardCollateralDepositIntentStatus.Processing
+    view.rerender(screen())
+    mockIsOnChainPage = true
+    await act(async () => {
+      view.rerender(screen())
+    })
+
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.converting).toBe(true)
+  })
+
   it("stops offering the address once a payment to the invoice is being credited", async () => {
     mockIsOnChainPage = true
     const view = await renderWithDeposits()
@@ -408,6 +425,38 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.converting).toBe(
       true,
     )
+  })
+
+  it("stops offering the invoice too once the address's credit failed", async () => {
+    const view = await renderWithDeposits()
+
+    mockIsOnChainPage = false
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+      CardCollateralDepositIntentStatus.Failed
+    view.rerender(screen())
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)).toMatchObject({
+      err: "CardFlow.Deposit.failed",
+      retry: undefined,
+    })
+    expect(shownRequest(view)).toBe("")
+    expect(actionFor("copy-paste")?.disabled).toBe(true)
+    expect(mockNfcButtonProps.mock.calls.at(-1)?.[0].visible).toBe(false)
+  })
+
+  it("fails the address's page too once the invoice's credit failed", async () => {
+    const view = await renderWithDeposits()
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
+      CardCollateralDepositIntentStatus.Failed
+    view.rerender(screen())
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)).toMatchObject({
+      err: "CardFlow.Deposit.failed",
+      retry: undefined,
+    })
+    expect(shownRequest(view)).toBe("")
+    expect(actionFor("copy-paste")?.disabled).toBe(true)
   })
 
   it("fails the address once blink-card could not credit it, and stops offering it", async () => {
