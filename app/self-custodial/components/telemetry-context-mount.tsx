@@ -4,6 +4,7 @@ import { type Network } from "@breeztech/breez-sdk-spark-react-native"
 
 import { usePersistentStateContext } from "@app/store/persistent-state"
 import { resolveActiveSelfCustodialId } from "@app/store/persistent-state/active-self-custodial-account"
+import { RateFreshness } from "@app/types/price"
 
 import { networkLabelFor, sparkTokenIdentifierFor } from "../config"
 import { useAnalyticsCollectionGate } from "../hooks/use-analytics-collection-gate"
@@ -30,14 +31,17 @@ const usdTokenIdentifierFor = (network: Network): string | null => {
  * without any screen being involved.
  *
  * It also hands the gate the price that bands a dollar payment's size, for the same
- * reason: a payment settles in non-React code.
+ * reason: a payment settles in non-React code. Only a price the app would still show:
+ * once the stored feed has expired (older than a day, RATES_USABLE_MS), the app withholds
+ * fiat figures, and a dollar payment goes out unbanded rather than banded off a rate
+ * that may be far from today's.
  */
 export const TelemetryContextMount: React.FC = () => {
   const { accountMode } = useSelfCustodialAccountMode()
   const { persistentState } = usePersistentStateContext()
   const accountId = persistentState ? resolveActiveSelfCustodialId(persistentState) : null
   const network = useSparkNetwork()
-  const { rates } = useFiatRates()
+  const { rates, freshness } = useFiatRates()
   useAnalyticsCollectionGate()
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export const TelemetryContextMount: React.FC = () => {
     })
   }, [accountId, accountMode, network])
 
-  const usdPerBtc = usdPerBtcFrom(rates)
+  const usdPerBtc = freshness === RateFreshness.Expired ? undefined : usdPerBtcFrom(rates)
   useEffect(() => {
     setBandingPrice({
       usdPerBtc,

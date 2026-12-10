@@ -49,8 +49,17 @@ export type BandingPrice = {
 
 export type BandablePayment = Partial<Pick<Payment, "amount" | "method" | "details">>
 
-/** A dollar (USDB) amount in sats at the given price. Precision does not matter past the
- *  band edges, so a float is enough here; the result is floored to whole sats. */
+/** The price is taken to a millionth of a dollar: finer than any feed quotes, so the
+ *  rounding never moves a payment across a band edge. */
+const PRICE_SCALE = 1_000_000
+
+/**
+ * A dollar (USDB) amount in whole sats at the given price, floored.
+ *
+ * Integer arithmetic throughout, not a float: an amount that is exactly on a band edge
+ * must land in the band it opens. In floating point, $888.8888 at $88,888.88 per BTC,
+ * exactly 1,000,000 sats, came out as 999,999.99… and was floored a band too low.
+ */
 const tokenAmountInSats = (
   amount: bigint,
   decimals: number,
@@ -58,9 +67,14 @@ const tokenAmountInSats = (
 ): bigint | null => {
   /** A zero, negative or non-finite rate is a broken feed entry, not a price. */
   if (!Number.isFinite(usdPerBtc) || usdPerBtc <= 0) return null
-  const usd = Number(amount) / 10 ** decimals
-  const sats = Math.floor((usd / usdPerBtc) * SATS_PER_BTC)
-  return Number.isFinite(sats) && sats >= 0 ? BigInt(sats) : null
+  if (!Number.isInteger(decimals) || decimals < 0) return null
+  const microUsdPerBtc = BigInt(Math.round(usdPerBtc * PRICE_SCALE))
+  if (microUsdPerBtc <= 0n) return null
+  // sats = amount / 10^decimals dollars / (microUsdPerBtc / 10^6 dollars per BTC) * 10^8
+  return (
+    (amount * BigInt(SATS_PER_BTC) * BigInt(PRICE_SCALE)) /
+    (10n ** BigInt(decimals) * microUsdPerBtc)
+  )
 }
 
 /**

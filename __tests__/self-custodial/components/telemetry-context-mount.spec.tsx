@@ -9,7 +9,7 @@ if (typeof window !== "undefined" && !window.dispatchEvent) {
 }
 
 import { TelemetryContextMount } from "@app/self-custodial/components/telemetry-context-mount"
-import { type FiatRate } from "@app/types/price"
+import { type FiatRate, RateFreshness } from "@app/types/price"
 
 const mockSetBandingPrice = jest.fn()
 jest.mock("@app/self-custodial/measurement", () => ({
@@ -18,8 +18,9 @@ jest.mock("@app/self-custodial/measurement", () => ({
 }))
 
 const mockRates: { current: FiatRate[] } = { current: [] }
+const mockFreshness: { current: RateFreshness } = { current: RateFreshness.Fresh }
 jest.mock("@app/self-custodial/providers/fiat-rates", () => ({
-  useFiatRates: () => ({ rates: mockRates.current }),
+  useFiatRates: () => ({ rates: mockRates.current, freshness: mockFreshness.current }),
 }))
 
 const mockNetwork = { current: Network.Regtest }
@@ -47,7 +48,47 @@ describe("TelemetryContextMount banding price", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockRates.current = []
+    mockFreshness.current = RateFreshness.Fresh
     mockNetwork.current = Network.Regtest
+  })
+
+  it("still hands over a stale price, which the app still shows", () => {
+    mockRates.current = [{ coin: "USD", value: 100_000 }]
+    mockFreshness.current = RateFreshness.Stale
+
+    render(<TelemetryContextMount />)
+
+    expect(mockSetBandingPrice).toHaveBeenLastCalledWith({
+      usdPerBtc: 100_000,
+      usdTokenIdentifier: "btkn1usdb",
+    })
+  })
+
+  it("hands over no price once the stored feed has expired, so an offline dollar payment goes out unbanded", () => {
+    mockRates.current = [{ coin: "USD", value: 100_000 }]
+    mockFreshness.current = RateFreshness.Expired
+
+    render(<TelemetryContextMount />)
+
+    expect(mockSetBandingPrice).toHaveBeenLastCalledWith({
+      usdPerBtc: undefined,
+      usdTokenIdentifier: "btkn1usdb",
+    })
+  })
+
+  it("starts banding again when a fresh feed replaces the expired one", () => {
+    mockRates.current = [{ coin: "USD", value: 100_000 }]
+    mockFreshness.current = RateFreshness.Expired
+    const { rerender } = render(<TelemetryContextMount />)
+
+    mockRates.current = [{ coin: "USD", value: 101_000 }]
+    mockFreshness.current = RateFreshness.Fresh
+    rerender(<TelemetryContextMount />)
+
+    expect(mockSetBandingPrice).toHaveBeenLastCalledWith({
+      usdPerBtc: 101_000,
+      usdTokenIdentifier: "btkn1usdb",
+    })
   })
 
   it("hands the gate the USD price and the dollar token", () => {

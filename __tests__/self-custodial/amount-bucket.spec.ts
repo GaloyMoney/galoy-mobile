@@ -74,6 +74,26 @@ describe("amountBucketForPayment", () => {
   })
 
   it.each([
+    /** Each amount is exactly on a band edge at a price with cents. In floating point the
+     *  first came out as 999,999.99… sats and was floored into the band below. */
+    [888_888_800n, 88_888.88, ScAmountBucket.From1mTo10m],
+    [888_888_799n, 88_888.88, ScAmountBucket.From100kTo1m],
+    [970_001_300n, 97_000.13, ScAmountBucket.From1mTo10m],
+    [970_002n, 97_000.13, ScAmountBucket.From1kTo10k],
+    [970_001n, 97_000.13, ScAmountBucket.Under1k],
+  ])(
+    "bands %p USDB base units at $%p exactly on its edge",
+    (amount, usdPerBtc, bucket) => {
+      expect(
+        amountBucketForPayment(
+          { ...usdbPayment(0), amount },
+          { usdPerBtc, usdTokenIdentifier: USDB },
+        ),
+      ).toBe(bucket)
+    },
+  )
+
+  it.each([
     ["no price", { usdPerBtc: undefined, usdTokenIdentifier: USDB }],
     ["a zero price", { usdPerBtc: 0, usdTokenIdentifier: USDB }],
     ["a negative price", { usdPerBtc: -1, usdTokenIdentifier: USDB }],
