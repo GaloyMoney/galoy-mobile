@@ -36,12 +36,14 @@ let mockOnStateChange: ((state: unknown) => void) | undefined
 type LinkingSubscribe = (listener: (url: string) => void) => () => void
 type LinkingOptions = {
   subscribe?: LinkingSubscribe
+  getInitialURL?: () => Promise<string | null>
   getStateFromPath?: (path: string, options?: object) => unknown
   config?: object
 }
 let mockLinking: LinkingOptions | undefined
 let mockIsSelfCustodial = false
 let mockIsCustodialAccountConfirmed = true
+let mockIsAccountRegistryLoading = false
 
 /** The navigationRef is module-level, so the container ref is stubbed. The stub APPLIES the
  *  reset to the stack it serves, as the real container does, so a second evaluation sees the
@@ -123,6 +125,10 @@ jest.mock("@app/hooks/use-is-custodial-account-confirmed", () => ({
   useIsCustodialAccountConfirmed: () => mockIsCustodialAccountConfirmed,
 }))
 
+jest.mock("@app/hooks/use-account-registry", () => ({
+  useAccountRegistry: () => ({ loading: mockIsAccountRegistryLoading }),
+}))
+
 jest.mock("@app/components/actions", () => ({
   ...jest.requireActual("@app/components/actions"),
   useActionsContext: () => ({ setActiveAction: jest.fn() }),
@@ -141,6 +147,7 @@ import RNBootSplash from "react-native-bootsplash"
 import { Action } from "@app/components/actions"
 import {
   blockerEntryRoute,
+  isCardDeeplink,
   isMigrationDeeplink,
   NavigationContainerWrapper,
   processLinkForAction,
@@ -230,6 +237,36 @@ describe("isMigrationDeeplink", () => {
   it("rejects an unparseable url so it stays blocked while the gate is armed", () => {
     expect(isMigrationDeeplink("not a url")).toBe(false)
   })
+})
+
+describe("isCardDeeplink", () => {
+  const CARD_LINKS = [
+    "blink://card/add-funds",
+    "blink:/card/add-funds",
+    "blink:///card/settings",
+    "blink://card",
+    "https://pay.blink.sv/card/onboarding",
+  ]
+  CARD_LINKS.forEach((url) =>
+    it(`recognises ${url}`, () => {
+      expect(isCardDeeplink(url)).toBe(true)
+    }),
+  )
+
+  /** Another screen, a path that only starts like the card, the card only as a query
+   *  value, a payment and an unparseable url. */
+  const OTHER_LINKS = [
+    "blink://settings",
+    "blink://cards/add-funds",
+    "blink://home?x=card",
+    "lightning://lnbc1payment",
+    "not a url",
+  ]
+  OTHER_LINKS.forEach((url) =>
+    it(`rejects ${url}`, () => {
+      expect(isCardDeeplink(url)).toBe(false)
+    }),
+  )
 })
 
 describe("the lock's synchronous read", () => {
@@ -1064,6 +1101,7 @@ describe("NavigationContainerWrapper two-factor gate", () => {
     mockOnStateChange = undefined
     mockLinking = undefined
     mockRootState = STACK_AT_BLOCKER
+    mockIsAccountRegistryLoading = false
   })
 
   /** The gate stands in only for a start it is owed, which is pending meanwhile. */
@@ -1382,6 +1420,119 @@ describe("NavigationContainerWrapper two-factor gate", () => {
       expect(Linking.openURL).toHaveBeenCalledWith("blink:/card/add-funds"),
     )
   })
+
+  /** Until the accounts are read, the card gate can't tell a custodial account from
+   *  another and would drop a card link for good, so it waits for them. */
+  it("holds a card link that arrives while the accounts load, and opens it once they have", async () => {
+    const rendered = await renderUnlocked()
+    mockIsAccountRegistryLoading = true
+    rerenderWrapper(rendered, <UnlockProbe />)
+    const { listener, receive } = subscribeToLinks()
+
+    receive("blink://card/add-funds")
+    expect(listener).not.toHaveBeenCalled()
+    expect(Linking.openURL).not.toHaveBeenCalled()
+
+    mockIsAccountRegistryLoading = false
+    rerenderWrapper(rendered, <UnlockProbe />)
+
+    await waitFor(() =>
+      expect(Linking.openURL).toHaveBeenCalledWith("blink://card/add-funds"),
+    )
+    expect(Linking.openURL).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a card link that waited for the unlock until the accounts are read", async () => {
+    mockIsAccountRegistryLoading = true
+    const rendered = renderWrapper(<UnlockProbe />)
+    const { receive } = subscribeToLinks()
+    receive("blink:/card/add-funds")
+
+    unlock()
+    await waitFor(() =>
+      expect(screen.getByTestId("lock-state").props.children).toBe("unlocked"),
+    )
+    expect(Linking.openURL).not.toHaveBeenCalled()
+
+    mockIsAccountRegistryLoading = false
+    rerenderWrapper(rendered, <UnlockProbe />)
+
+    await waitFor(() =>
+      expect(Linking.openURL).toHaveBeenCalledWith("blink:/card/add-funds"),
+    )
+    expect(Linking.openURL).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a cold start's card link until the accounts are read", async () => {
+    mockIsAccountRegistryLoading = true
+    jest.mocked(Linking.getInitialURL).mockResolvedValueOnce("blink://card/add-funds")
+    const rendered = await renderUnlocked()
+    await act(async () => {
+      await mockLinking?.getInitialURL?.()
+    })
+    expect(Linking.openURL).not.toHaveBeenCalled()
+
+    mockIsAccountRegistryLoading = false
+    rerenderWrapper(rendered, <UnlockProbe />)
+
+    await waitFor(() =>
+      expect(Linking.openURL).toHaveBeenCalledWith("blink://card/add-funds"),
+    )
+    expect(Linking.openURL).toHaveBeenCalledTimes(1)
+  })
+
+  it("lets a link outside the card through while the accounts load", async () => {
+    const rendered = await renderUnlocked()
+    mockIsAccountRegistryLoading = true
+    rerenderWrapper(rendered, <UnlockProbe />)
+    const { listener, receive } = subscribeToLinks()
+
+    receive(PAYMENT_DEEPLINK)
+
+    expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK)
+  })
+
+  /** The newest link is the one the user asked for last, as with any queued link. */
+  it("drops a card link still waiting for the accounts once a newer link opens", async () => {
+    const rendered = await renderUnlocked()
+    mockIsAccountRegistryLoading = true
+    rerenderWrapper(rendered, <UnlockProbe />)
+    const { listener, receive } = subscribeToLinks()
+
+    receive("blink://card/add-funds")
+    receive(PAYMENT_DEEPLINK)
+    expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK)
+
+    mockIsAccountRegistryLoading = false
+    rerenderWrapper(rendered, <UnlockProbe />)
+    await act(async () => {})
+
+    expect(Linking.openURL).not.toHaveBeenCalled()
+  })
+
+  /** The migration link passes the two-factor prompts, which hold any other link; a
+   *  card link they hold keeps waiting for them, the accounts or not. */
+  it("keeps a card link the two-factor prompts hold as well when the migration link opens", async () => {
+    mockTwoFactorStartPending = true
+    mockTwoFactorGateActive = true
+    mockIsAccountRegistryLoading = true
+    const rendered = await renderUnlocked()
+    rerenderWrapper(rendered, <UnlockProbe />)
+    const { listener, receive } = subscribeToLinks()
+
+    receive("blink://card/add-funds")
+    receive(MIGRATION_DEEPLINK)
+    expect(listener).toHaveBeenCalledWith(MIGRATION_DEEPLINK)
+
+    mockTwoFactorStartPending = false
+    mockTwoFactorGateActive = false
+    mockIsAccountRegistryLoading = false
+    rerenderWrapper(rendered, <UnlockProbe />)
+
+    await waitFor(() =>
+      expect(Linking.openURL).toHaveBeenCalledWith("blink://card/add-funds"),
+    )
+  })
 })
 
 describe("NavigationContainerWrapper card links", () => {
@@ -1389,6 +1540,7 @@ describe("NavigationContainerWrapper card links", () => {
     jest.clearAllMocks()
     mockBlockerVisible = false
     mockLinking = undefined
+    mockIsAccountRegistryLoading = false
     mockIsSelfCustodial = false
     mockIsCustodialAccountConfirmed = true
   })
