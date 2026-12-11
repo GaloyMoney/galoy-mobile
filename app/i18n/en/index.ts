@@ -95,6 +95,7 @@ const en: BaseTranslation = {
   },
   ConversionSuccessScreen: {
     message: "Transfer successful",
+    onItsWay: "Transfer on its way",
   },
   EarnScreen: {
     satoshi: "sat",
@@ -3723,6 +3724,25 @@ const en: BaseTranslation = {
         topUpNow: "Top-up now",
         skip: "Skip top-up",
       },
+    },
+    CardBalanceTransfer: {
+      waitAndRetry: "Please wait {seconds: number} seconds and try again.",
+      tooManyPending: "You have too many top-ups waiting. Try again later.",
+      insufficient: "Your Card Balance doesn't cover this amount.",
+      inReview: "We're checking this transfer. Contact support if it doesn't arrive soon.",
+      earlierTransferArrived:
+        "Your last transfer went through, so this one wasn't sent. Check your balances before you move more.",
+      earlierTransferPending:
+        "Your last transfer is still being confirmed. Try again in a few minutes.",
+      sendAnywayTitle: "Send this transfer anyway?",
+      earlierTopUpWithSupport:
+        "Your last top-up of {amount: string} is under review with support and may still reach your Card Balance. If you send this one too, both may arrive.",
+      earlierTransferUnreadable:
+        "We couldn't check your last transfer. If it went through, sending this one may move funds twice.",
+      sendAnyway: "Send anyway",
+      refused: "This transfer was refused. Contact support if it keeps happening.",
+      unavailable: "Moving funds off your card isn't available yet.",
+      cardUnknown: "We couldn't load your card. Check your connection and try again.",
     },
     ShippingAddress: {
       title: "Shipping address",

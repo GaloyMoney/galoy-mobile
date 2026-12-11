@@ -328,6 +328,10 @@ type RootTranslation = {
 		 * T​r​a​n​s​f​e​r​ ​s​u​c​c​e​s​s​f​u​l
 		 */
 		message: string
+		/**
+		 * T​r​a​n​s​f​e​r​ ​o​n​ ​i​t​s​ ​w​a​y
+		 */
+		onItsWay: string
 	}
 	EarnScreen: {
 		/**
@@ -11874,6 +11878,62 @@ type RootTranslation = {
 				skip: string
 			}
 		}
+		CardBalanceTransfer: {
+			/**
+			 * P​l​e​a​s​e​ ​w​a​i​t​ ​{​s​e​c​o​n​d​s​}​ ​s​e​c​o​n​d​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+			 * @param {number} seconds
+			 */
+			waitAndRetry: RequiredParams<'seconds'>
+			/**
+			 * Y​o​u​ ​h​a​v​e​ ​t​o​o​ ​m​a​n​y​ ​t​o​p​-​u​p​s​ ​w​a​i​t​i​n​g​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+			 */
+			tooManyPending: string
+			/**
+			 * Y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​ ​d​o​e​s​n​'​t​ ​c​o​v​e​r​ ​t​h​i​s​ ​a​m​o​u​n​t​.
+			 */
+			insufficient: string
+			/**
+			 * W​e​'​r​e​ ​c​h​e​c​k​i​n​g​ ​t​h​i​s​ ​t​r​a​n​s​f​e​r​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​d​o​e​s​n​'​t​ ​a​r​r​i​v​e​ ​s​o​o​n​.
+			 */
+			inReview: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​s​o​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​b​a​l​a​n​c​e​s​ ​b​e​f​o​r​e​ ​y​o​u​ ​m​o​v​e​ ​m​o​r​e​.
+			 */
+			earlierTransferArrived: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​i​s​ ​s​t​i​l​l​ ​b​e​i​n​g​ ​c​o​n​f​i​r​m​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+			 */
+			earlierTransferPending: string
+			/**
+			 * S​e​n​d​ ​t​h​i​s​ ​t​r​a​n​s​f​e​r​ ​a​n​y​w​a​y​?
+			 */
+			sendAnywayTitle: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​o​p​-​u​p​ ​o​f​ ​{​a​m​o​u​n​t​}​ ​i​s​ ​u​n​d​e​r​ ​r​e​v​i​e​w​ ​w​i​t​h​ ​s​u​p​p​o​r​t​ ​a​n​d​ ​m​a​y​ ​s​t​i​l​l​ ​r​e​a​c​h​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.​ ​I​f​ ​y​o​u​ ​s​e​n​d​ ​t​h​i​s​ ​o​n​e​ ​t​o​o​,​ ​b​o​t​h​ ​m​a​y​ ​a​r​r​i​v​e​.
+			 * @param {string} amount
+			 */
+			earlierTopUpWithSupport: RequiredParams<'amount'>
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​.​ ​I​f​ ​i​t​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​s​e​n​d​i​n​g​ ​t​h​i​s​ ​o​n​e​ ​m​a​y​ ​m​o​v​e​ ​f​u​n​d​s​ ​t​w​i​c​e​.
+			 */
+			earlierTransferUnreadable: string
+			/**
+			 * S​e​n​d​ ​a​n​y​w​a​y
+			 */
+			sendAnyway: string
+			/**
+			 * T​h​i​s​ ​t​r​a​n​s​f​e​r​ ​w​a​s​ ​r​e​f​u​s​e​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​h​a​p​p​e​n​i​n​g​.
+			 */
+			refused: string
+			/**
+			 * M​o​v​i​n​g​ ​f​u​n​d​s​ ​o​f​f​ ​y​o​u​r​ ​c​a​r​d​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​y​e​t​.
+			 */
+			unavailable: string
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​l​o​a​d​ ​y​o​u​r​ ​c​a​r​d​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​c​o​n​n​e​c​t​i​o​n​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+			 */
+			cardUnknown: string
+		}
 		ShippingAddress: {
 			/**
 			 * S​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
@@ -15112,6 +15172,10 @@ export type TranslationFunctions = {
 		 * Transfer successful
 		 */
 		message: () => LocalizedString
+		/**
+		 * Transfer on its way
+		 */
+		onItsWay: () => LocalizedString
 	}
 	EarnScreen: {
 		/**
@@ -26507,6 +26571,60 @@ export type TranslationFunctions = {
 				 */
 				skip: () => LocalizedString
 			}
+		}
+		CardBalanceTransfer: {
+			/**
+			 * Please wait {seconds} seconds and try again.
+			 */
+			waitAndRetry: (arg: { seconds: number }) => LocalizedString
+			/**
+			 * You have too many top-ups waiting. Try again later.
+			 */
+			tooManyPending: () => LocalizedString
+			/**
+			 * Your Card Balance doesn't cover this amount.
+			 */
+			insufficient: () => LocalizedString
+			/**
+			 * We're checking this transfer. Contact support if it doesn't arrive soon.
+			 */
+			inReview: () => LocalizedString
+			/**
+			 * Your last transfer went through, so this one wasn't sent. Check your balances before you move more.
+			 */
+			earlierTransferArrived: () => LocalizedString
+			/**
+			 * Your last transfer is still being confirmed. Try again in a few minutes.
+			 */
+			earlierTransferPending: () => LocalizedString
+			/**
+			 * Send this transfer anyway?
+			 */
+			sendAnywayTitle: () => LocalizedString
+			/**
+			 * Your last top-up of {amount} is under review with support and may still reach your Card Balance. If you send this one too, both may arrive.
+			 */
+			earlierTopUpWithSupport: (arg: { amount: string }) => LocalizedString
+			/**
+			 * We couldn't check your last transfer. If it went through, sending this one may move funds twice.
+			 */
+			earlierTransferUnreadable: () => LocalizedString
+			/**
+			 * Send anyway
+			 */
+			sendAnyway: () => LocalizedString
+			/**
+			 * This transfer was refused. Contact support if it keeps happening.
+			 */
+			refused: () => LocalizedString
+			/**
+			 * Moving funds off your card isn't available yet.
+			 */
+			unavailable: () => LocalizedString
+			/**
+			 * We couldn't load your card. Check your connection and try again.
+			 */
+			cardUnknown: () => LocalizedString
 		}
 		ShippingAddress: {
 			/**

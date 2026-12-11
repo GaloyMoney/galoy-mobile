@@ -120,7 +120,8 @@
         "feeError": "Übertragungsgebühr konnte nicht abgerufen werden"
     },
     "ConversionSuccessScreen": {
-        "message": "Das hat geklappt!"
+        "message": "Das hat geklappt!",
+        "onItsWay": "Überweisung ist unterwegs"
     },
     "EarnScreen": {
         "satoshi": "Sat",
@@ -3570,6 +3571,21 @@
                 "topUpNow": "Jetzt aufladen",
                 "skip": "Aufladen überspringen"
             }
+        },
+        "CardBalanceTransfer": {
+            "waitAndRetry": "Bitte warten Sie {seconds} Sekunden und versuchen Sie es erneut.",
+            "tooManyPending": "Sie haben zu viele ausstehende Aufladungen. Versuchen Sie es später erneut.",
+            "insufficient": "Ihr Kartenguthaben deckt diesen Betrag nicht.",
+            "inReview": "Wir prüfen diese Überweisung. Wenden Sie sich an den Support, wenn sie nicht bald ankommt.",
+            "earlierTransferArrived": "Ihre letzte Überweisung ist durchgegangen, daher wurde diese nicht gesendet. Prüfen Sie Ihre Guthaben, bevor Sie mehr verschieben.",
+            "earlierTransferPending": "Ihre letzte Überweisung wird noch bestätigt. Versuchen Sie es in ein paar Minuten erneut.",
+            "sendAnywayTitle": "Diese Überweisung trotzdem senden?",
+            "earlierTopUpWithSupport": "Ihre letzte Aufladung über {amount} wird vom Support geprüft und kann Ihr Kartenguthaben noch erreichen. Wenn Sie diese auch senden, können beide ankommen.",
+            "earlierTransferUnreadable": "Wir konnten Ihre letzte Überweisung nicht prüfen. Wenn sie durchgegangen ist, kann diese Geld doppelt bewegen.",
+            "sendAnyway": "Trotzdem senden",
+            "refused": "Diese Überweisung wurde abgelehnt. Wenden Sie sich an den Support, wenn das wieder passiert.",
+            "unavailable": "Geld von Ihrer Karte zu verschieben ist noch nicht verfügbar.",
+            "cardUnknown": "Ihre Karte konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
         },
         "ShippingAddress": {
             "title": "Lieferadresse",

@@ -92,6 +92,15 @@ const noRetryOperations = [
   // old read. Freezing and locking, as cardUpdate, keep their retries: setting the same
   // status again is harmless.
   "cardClose",
+
+  // Each deposit into the Card Balance spends the account's cooldown between creates and
+  // one of its few pending deposits, so a resend is refused for a while. The caller
+  // reads blink-card's answer and waits before asking again.
+  "cardCollateralDepositIntentCreate",
+
+  // Moves sats off the Card Balance. The caller retries with the same key, which returns
+  // the same withdrawal; a silent resend is left to it.
+  "cardCollateralWithdraw",
 ]
 
 const IDEMPOTENCY_KEY_HEADER = "x-idempotency-key"

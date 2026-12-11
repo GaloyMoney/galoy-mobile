@@ -120,7 +120,8 @@
     "feeError": "Nepodarilo sa načítať poplatok za prevod"
   },
   "ConversionSuccessScreen": {
-    "message": "Úspešná konverzia"
+    "message": "Úspešná konverzia",
+    "onItsWay": "Prevod je na ceste"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3570,6 +3571,21 @@
         "topUpNow": "Dobiť teraz",
         "skip": "Preskočiť dobitie"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Počkajte {seconds} sekúnd a skúste to znova.",
+      "tooManyPending": "Máte príliš veľa čakajúcich dobití. Skúste to neskôr.",
+      "insufficient": "Zostatok karty nepokryje túto sumu.",
+      "inReview": "Tento prevod kontrolujeme. Ak čoskoro nepríde, kontaktujte podporu.",
+      "earlierTransferArrived": "Váš posledný prevod prebehol, preto tento nebol odoslaný. Skôr než prevediete ďalšie, skontrolujte svoje zostatky.",
+      "earlierTransferPending": "Váš posledný prevod sa ešte potvrdzuje. Skúste to znova o pár minút.",
+      "sendAnywayTitle": "Napriek tomu odoslať tento prevod?",
+      "earlierTopUpWithSupport": "Vaše posledné dobitie vo výške {amount} kontroluje podpora a ešte môže prísť na zostatok karty. Ak odošlete aj tento, môžu prísť oba.",
+      "earlierTransferUnreadable": "Posledný prevod sa nepodarilo overiť. Ak prebehol, odoslaním tohto sa prostriedky môžu presunúť dvakrát.",
+      "sendAnyway": "Napriek tomu odoslať",
+      "refused": "Tento prevod bol zamietnutý. Ak sa to bude opakovať, kontaktujte podporu.",
+      "unavailable": "Presun peňazí z karty zatiaľ nie je k dispozícii.",
+      "cardUnknown": "Vašu kartu sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova."
     },
     "ShippingAddress": {
       "title": "Doručovacia adresa",

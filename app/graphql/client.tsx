@@ -41,6 +41,7 @@ import { createCache } from "./cache"
 import { createPersistedCache, PersistedCache } from "./cache-persistence"
 import { useRealtimePriceQuery } from "./generated"
 import { createServerTimeLink } from "./server-time"
+import { requestSignalLink } from "./request-signal-link"
 import { sendFaultInjectionLinksFor } from "./send-fault-injection-link"
 import { HideAmountContainer } from "./hide-amount-component"
 import { IsAuthedContextProvider, useIsAuthed } from "./is-authed-context"
@@ -241,6 +242,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
           retry401ErrorLink,
           ...sendFaultLinks,
           persistedQueryLink,
+          requestSignalLink,
           httpLink,
         ]),
       )

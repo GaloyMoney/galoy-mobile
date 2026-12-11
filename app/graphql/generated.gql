@@ -383,6 +383,26 @@ mutation cardClose($input: CardUpdateInput!) {
   }
 }
 
+mutation cardCollateralDepositIntentCreate($input: CardCollateralDepositIntentCreateInput!) {
+  cardCollateralDepositIntentCreate(input: $input) {
+    intentId
+    method
+    destination
+    expiresAt
+    __typename
+  }
+}
+
+mutation cardCollateralWithdraw($input: CardCollateralWithdrawInput!) {
+  cardCollateralWithdraw(input: $input) {
+    id
+    amountSats
+    status
+    requestedAt
+    __typename
+  }
+}
+
 mutation cardConsumerApplicationCreate($input: CardConsumerApplicationCreateInput!) {
   cardConsumerApplicationCreate(input: $input) {
     id
@@ -1511,6 +1531,15 @@ query cardCollateralBalance {
   cardCollateralBalance {
     availableSats
     pendingSats
+    __typename
+  }
+}
+
+query cardCollateralDepositIntent($intentId: ID!) {
+  cardCollateralDepositIntent(intentId: $intentId) {
+    id
+    status
+    creditedSats
     __typename
   }
 }

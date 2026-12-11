@@ -16,9 +16,15 @@ import {
 } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { PaymentSendCompletedStatus } from "@app/screens/send-bitcoin-screen/use-send-payment"
 import { DrainConversionReturn } from "@app/screens/conversion-flow/drain-conversion"
+import { TransferBalance } from "@app/screens/conversion-flow/transfer-balances"
 import { AccountMode, AccountTypeMode, CreationBlockReason } from "@app/types/account"
 import { CardApplicationAnswers } from "@app/types/card-application"
-import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+import {
+  CardCurrency,
+  DisplayCurrency,
+  MoneyAmount,
+  WalletOrDisplayCurrency,
+} from "@app/types/amounts"
 import { WalletDescriptor } from "@app/types/wallets"
 import {
   LoginMethodAdditionParams,
@@ -148,9 +154,16 @@ export type RootStackParamList = {
      *  retires its hint. */
     usedAmountSlider?: boolean
   }
-  conversionDetails: undefined
+  conversionDetails:
+    | {
+        /** The Card Balance as the destination, fixed: Add funds and the activation's
+         *  top-up move money into the card, never off it. */
+        destination?: CardCurrency
+      }
+    | undefined
   conversionConfirmation: {
-    fromWalletCurrency: WalletCurrency
+    fromBalance: TransferBalance
+    toBalance: TransferBalance
     moneyAmount: MoneyAmount<WalletOrDisplayCurrency>
     /** Where a completed drain convert lands (back in its flow, not Home). Navigation-only,
      *  never a privilege: the region waiver comes from the armed flag, not this forgeable param. */
@@ -161,6 +174,9 @@ export type RootStackParamList = {
         /** Set when the conversion drained a balance for a flow, so the success screen
          *  returns there instead of Home. */
         returnTo?: DrainConversionReturn
+        /** A card move taken but not finished yet: a payment still on its way to the
+         *  card, or a withdrawal blink-card still has to finish. */
+        isOnItsWay?: boolean
       }
     | undefined
   sendBitcoinCompleted: {

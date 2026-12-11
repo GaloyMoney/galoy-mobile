@@ -39,6 +39,10 @@ export const ConversionSuccessScreen = () => {
 
   const { LL } = useI18nContext()
   const returnTo = route.params?.returnTo
+  const isOnItsWay = route.params?.isOnItsWay === true
+  const title = isOnItsWay
+    ? LL.ConversionSuccessScreen.onItsWay()
+    : LL.ConversionSuccessScreen.message()
 
   /** A drain conversion resumes the flow that demanded it (migration entry, or the mode
    *  selection for the Anon switch); a standalone one returns to Home. */
@@ -56,7 +60,7 @@ export const ConversionSuccessScreen = () => {
 
   return (
     <SuccessScreen
-      title={LL.ConversionSuccessScreen.message()}
+      title={title}
       holdMs={SUCCESS_SHORT_HOLD_MS}
       /** The conversion hook already buzzed as the conversion succeeded. */
       withHaptic={false}

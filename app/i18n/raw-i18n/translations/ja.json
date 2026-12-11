@@ -120,7 +120,8 @@
         "feeError": "振替手数料を取得できませんでした"
     },
     "ConversionSuccessScreen": {
-        "message": "両替が完了しました"
+        "message": "両替が完了しました",
+        "onItsWay": "送金処理中です"
     },
     "EarnScreen": {
         "satoshi": "sat",
@@ -3570,6 +3571,21 @@
                 "topUpNow": "今すぐチャージ",
                 "skip": "チャージをスキップ"
             }
+        },
+        "CardBalanceTransfer": {
+            "waitAndRetry": "{seconds}秒待ってから、もう一度お試しください。",
+            "tooManyPending": "保留中のチャージが多すぎます。後でもう一度お試しください。",
+            "insufficient": "カード残高がこの金額に足りません。",
+            "inReview": "この送金を確認しています。まもなく届かない場合は、サポートにお問い合わせください。",
+            "earlierTransferArrived": "前回の送金が完了したため、今回の送金は送信されていません。さらに移動する前に残高をご確認ください。",
+            "earlierTransferPending": "前回の送金はまだ確認中です。数分後にもう一度お試しください。",
+            "sendAnywayTitle": "この送金をこのまま送りますか？",
+            "earlierTopUpWithSupport": "前回の{amount}のチャージはサポートが確認中で、まだカード残高に届く可能性があります。今回も送ると、両方が届く場合があります。",
+            "earlierTransferUnreadable": "前回の送金を確認できませんでした。完了していた場合、今回送ると資金が2回移動する可能性があります。",
+            "sendAnyway": "このまま送る",
+            "refused": "この送金は拒否されました。繰り返し起きる場合は、サポートにお問い合わせください。",
+            "unavailable": "カードからの資金の移動はまだご利用いただけません。",
+            "cardUnknown": "カードを読み込めませんでした。接続を確認して、もう一度お試しください。"
         },
         "ShippingAddress": {
             "title": "配送先住所",

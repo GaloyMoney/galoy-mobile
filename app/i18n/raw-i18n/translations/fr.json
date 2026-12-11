@@ -120,7 +120,8 @@
         "feeError": "Impossible de récupérer les frais de transfert"
     },
     "ConversionSuccessScreen": {
-        "message": "Conversion réussie"
+        "message": "Conversion réussie",
+        "onItsWay": "Transfert en cours"
     },
     "EarnScreen": {
         "satoshi": "sat",
@@ -3570,6 +3571,21 @@
                 "topUpNow": "Recharger maintenant",
                 "skip": "Passer la recharge"
             }
+        },
+        "CardBalanceTransfer": {
+            "waitAndRetry": "Veuillez patienter {seconds} secondes et réessayer.",
+            "tooManyPending": "Vous avez trop de recharges en attente. Réessayez plus tard.",
+            "insufficient": "Le solde de votre carte ne couvre pas ce montant.",
+            "inReview": "Nous vérifions ce transfert. Contactez le support s’il n’arrive pas bientôt.",
+            "earlierTransferArrived": "Votre dernier transfert a été effectué, donc celui-ci n’a pas été envoyé. Vérifiez vos soldes avant d’en déplacer davantage.",
+            "earlierTransferPending": "Votre dernier transfert est encore en cours de confirmation. Réessayez dans quelques minutes.",
+            "sendAnywayTitle": "Envoyer ce transfert quand même ?",
+            "earlierTopUpWithSupport": "Votre dernière recharge de {amount} est en cours de vérification par le support et peut encore arriver sur le solde de votre carte. Si vous envoyez aussi celle-ci, les deux peuvent arriver.",
+            "earlierTransferUnreadable": "Nous n’avons pas pu vérifier votre dernier transfert. S’il a abouti, envoyer celui-ci peut déplacer les fonds deux fois.",
+            "sendAnyway": "Envoyer quand même",
+            "refused": "Ce transfert a été refusé. Contactez le support si cela se reproduit.",
+            "unavailable": "Le transfert de fonds depuis votre carte n’est pas encore disponible.",
+            "cardUnknown": "Impossible de charger votre carte. Vérifiez votre connexion et réessayez."
         },
         "ShippingAddress": {
             "title": "Adresse de livraison",

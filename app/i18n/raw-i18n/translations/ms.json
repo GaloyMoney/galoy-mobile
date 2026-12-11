@@ -120,7 +120,8 @@
     "feeError": "Tidak dapat mendapatkan yuran pemindahan"
   },
   "ConversionSuccessScreen": {
-    "message": "Penukaran telah berjaya"
+    "message": "Penukaran telah berjaya",
+    "onItsWay": "Pemindahan sedang dalam perjalanan"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3570,6 +3571,21 @@
         "topUpNow": "Tambah nilai sekarang",
         "skip": "Langkau tambah nilai"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Sila tunggu {seconds} saat dan cuba lagi.",
+      "tooManyPending": "Anda mempunyai terlalu banyak tambah nilai yang menunggu. Cuba lagi kemudian.",
+      "insufficient": "Baki kad anda tidak mencukupi untuk jumlah ini.",
+      "inReview": "Kami sedang menyemak pemindahan ini. Hubungi sokongan jika ia tidak tiba tidak lama lagi.",
+      "earlierTransferArrived": "Pemindahan terakhir anda berjaya, jadi pemindahan ini tidak dihantar. Semak baki anda sebelum memindahkan lagi.",
+      "earlierTransferPending": "Pemindahan terakhir anda masih disahkan. Cuba lagi dalam beberapa minit.",
+      "sendAnywayTitle": "Hantar juga pemindahan ini?",
+      "earlierTopUpWithSupport": "Tambah nilai terakhir anda sebanyak {amount} sedang disemak oleh sokongan dan mungkin masih sampai ke baki kad anda. Jika anda menghantar yang ini juga, kedua-duanya mungkin sampai.",
+      "earlierTransferUnreadable": "Kami tidak dapat menyemak pemindahan terakhir anda. Jika ia berjaya, menghantar yang ini mungkin memindahkan dana dua kali.",
+      "sendAnyway": "Hantar juga",
+      "refused": "Pemindahan ini telah ditolak. Hubungi sokongan jika ia terus berlaku.",
+      "unavailable": "Memindahkan dana keluar dari kad anda belum tersedia.",
+      "cardUnknown": "Kami tidak dapat memuatkan kad anda. Semak sambungan anda dan cuba lagi."
     },
     "ShippingAddress": {
       "title": "Alamat penghantaran",

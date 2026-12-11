@@ -120,7 +120,8 @@
     "feeError": "Kon de overschrijvingskosten niet ophalen"
   },
   "ConversionSuccessScreen": {
-    "message": "Wissel geslaagd"
+    "message": "Wissel geslaagd",
+    "onItsWay": "Overboeking is onderweg"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3570,6 +3571,21 @@
         "topUpNow": "Nu opwaarderen",
         "skip": "Opwaarderen overslaan"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Wacht {seconds} seconden en probeer het opnieuw.",
+      "tooManyPending": "Je hebt te veel opwaarderingen in afwachting. Probeer het later opnieuw.",
+      "insufficient": "Je kaarttegoed dekt dit bedrag niet.",
+      "inReview": "We controleren deze overboeking. Neem contact op met support als die niet snel aankomt.",
+      "earlierTransferArrived": "Je laatste overboeking is gelukt, dus deze is niet verstuurd. Controleer je saldo's voordat je meer verplaatst.",
+      "earlierTransferPending": "Je laatste overboeking wordt nog bevestigd. Probeer het over een paar minuten opnieuw.",
+      "sendAnywayTitle": "Deze overboeking toch versturen?",
+      "earlierTopUpWithSupport": "Je laatste opwaardering van {amount} wordt door support gecontroleerd en kan je kaarttegoed nog bereiken. Als je deze ook verstuurt, kunnen ze allebei aankomen.",
+      "earlierTransferUnreadable": "We konden je laatste overboeking niet controleren. Als die gelukt is, kan deze het geld twee keer verplaatsen.",
+      "sendAnyway": "Toch versturen",
+      "refused": "Deze overboeking is geweigerd. Neem contact op met support als dit blijft gebeuren.",
+      "unavailable": "Geld van je kaart afhalen is nog niet beschikbaar.",
+      "cardUnknown": "We konden je kaart niet laden. Controleer je verbinding en probeer het opnieuw."
     },
     "ShippingAddress": {
       "title": "Verzendadres",

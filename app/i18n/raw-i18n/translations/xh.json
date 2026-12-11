@@ -120,7 +120,8 @@
     "feeError": "Ayikwazanga ukufumana imali yokudlulisela"
   },
   "ConversionSuccessScreen": {
-    "message": "Uguqulo luphumelele"
+    "message": "Uguqulo luphumelele",
+    "onItsWay": "Ukuthumela kusendleleni"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3570,6 +3571,21 @@
         "topUpNow": "Faka imali ngoku",
         "skip": "Tsiba ukufaka imali"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Nceda ulinde imizuzwana eyi-{seconds} uze uzame kwakhona.",
+      "tooManyPending": "Uneentlawulo ezininzi kakhulu zokongeza ezilindileyo. Zama kwakhona kamva.",
+      "insufficient": "Ibhalansi yekhadi lakho ayiyigqumi le mali.",
+      "inReview": "Siyayihlola le ntlawulo. Qhagamshelana nenkxaso ukuba ayifiki kungekudala.",
+      "earlierTransferArrived": "Ukuthumela kwakho kokugqibela kuphumelele, ngoko oku akuthunyelwanga. Jonga iibhalansi zakho phambi kokuba uthumele ngakumbi.",
+      "earlierTransferPending": "Ukuthumela kwakho kokugqibela kusaqinisekiswa. Zama kwakhona emva kwemizuzu embalwa.",
+      "sendAnywayTitle": "Uthumele le ntlawulo noko?",
+      "earlierTopUpWithSupport": "Ukufaka kwakho kokugqibela kwe-{amount} kuhlolwa yinkxaso kwaye kusenokufika kwibhalansi yekhadi lakho. Ukuba uthumela nale, zombini zingafika.",
+      "earlierTransferUnreadable": "Asikwazanga ukuhlola intlawulo yakho yokugqibela. Ukuba iphumelele, ukuthumela le kungashukumisa imali kabini.",
+      "sendAnyway": "Thumela noko",
+      "refused": "Le ntlawulo yaliwe. Qhagamshelana nenkxaso ukuba iyaqhubeka isenzeka.",
+      "unavailable": "Ukususa imali ekhadini lakho akukafumaneki okwangoku.",
+      "cardUnknown": "Asikwazanga ukulayisha ikhadi lakho. Jonga uqhagamshelo lwakho uze uzame kwakhona."
     },
     "ShippingAddress": {
       "title": "Idilesi yokuthumela",

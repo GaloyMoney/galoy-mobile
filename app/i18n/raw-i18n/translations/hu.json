@@ -120,7 +120,8 @@
     "feeError": "Nem sikerült lekérni az átutalási díjat"
   },
   "ConversionSuccessScreen": {
-    "message": "Sikeres átváltás"
+    "message": "Sikeres átváltás",
+    "onItsWay": "Az átutalás úton van"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3570,6 +3571,21 @@
         "topUpNow": "Feltöltés most",
         "skip": "Feltöltés kihagyása"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Kérjük, várj {seconds} másodpercet, és próbáld újra.",
+      "tooManyPending": "Túl sok feltöltésed vár. Próbáld újra később.",
+      "insufficient": "A kártyaegyenleged nem fedezi ezt az összeget.",
+      "inReview": "Ellenőrizzük ezt az átutalást. Ha hamarosan nem érkezik meg, fordulj az ügyfélszolgálathoz.",
+      "earlierTransferArrived": "Az utolsó átutalásod megtörtént, ezért ezt nem küldtük el. Nézd meg az egyenlegeidet, mielőtt többet mozgatsz.",
+      "earlierTransferPending": "Az utolsó átutalásod megerősítése még folyamatban van. Próbáld újra néhány perc múlva.",
+      "sendAnywayTitle": "Mégis elküldöd ezt az átutalást?",
+      "earlierTopUpWithSupport": "A legutóbbi {amount} összegű feltöltésedet az ügyfélszolgálat vizsgálja, és még megérkezhet a kártyaegyenlegedre. Ha ezt is elküldöd, mindkettő megérkezhet.",
+      "earlierTransferUnreadable": "Nem tudtuk ellenőrizni a legutóbbi átutalásodat. Ha sikerült, ennek elküldése kétszer mozgathat pénzt.",
+      "sendAnyway": "Küldés mégis",
+      "refused": "Ezt az átutalást elutasították. Ha újra megtörténik, fordulj az ügyfélszolgálathoz.",
+      "unavailable": "A kártyádról még nem lehet pénzt átvinni.",
+      "cardUnknown": "Nem sikerült betölteni a kártyádat. Ellenőrizd a kapcsolatot, és próbáld újra."
     },
     "ShippingAddress": {
       "title": "Szállítási cím",

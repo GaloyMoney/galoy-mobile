@@ -120,7 +120,8 @@
     "feeError": "Tidak dapat mengambil biaya transfer"
   },
   "ConversionSuccessScreen": {
-    "message": "Konversi Berhasil"
+    "message": "Konversi Berhasil",
+    "onItsWay": "Transfer sedang dalam perjalanan"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3570,6 +3571,21 @@
         "topUpNow": "Isi ulang sekarang",
         "skip": "Lewati isi ulang"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Harap tunggu {seconds} detik lalu coba lagi.",
+      "tooManyPending": "Terlalu banyak isi ulang yang menunggu. Coba lagi nanti.",
+      "insufficient": "Saldo kartu Anda tidak mencukupi jumlah ini.",
+      "inReview": "Kami sedang memeriksa transfer ini. Hubungi dukungan jika belum tiba dalam waktu dekat.",
+      "earlierTransferArrived": "Transfer terakhir Anda berhasil, jadi transfer ini tidak dikirim. Periksa saldo Anda sebelum memindahkan lagi.",
+      "earlierTransferPending": "Transfer terakhir Anda masih dikonfirmasi. Coba lagi dalam beberapa menit.",
+      "sendAnywayTitle": "Tetap kirim transfer ini?",
+      "earlierTopUpWithSupport": "Isi ulang terakhir Anda sebesar {amount} sedang ditinjau oleh dukungan dan masih bisa masuk ke saldo kartu Anda. Jika Anda juga mengirim yang ini, keduanya bisa masuk.",
+      "earlierTransferUnreadable": "Kami tidak dapat memeriksa transfer terakhir Anda. Jika berhasil, mengirim yang ini bisa memindahkan dana dua kali.",
+      "sendAnyway": "Tetap kirim",
+      "refused": "Transfer ini ditolak. Hubungi dukungan jika ini terus terjadi.",
+      "unavailable": "Memindahkan dana dari kartu Anda belum tersedia.",
+      "cardUnknown": "Kami tidak dapat memuat kartu Anda. Periksa koneksi Anda dan coba lagi."
     },
     "ShippingAddress": {
       "title": "Alamat pengiriman",
