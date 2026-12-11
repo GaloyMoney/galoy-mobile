@@ -5,7 +5,10 @@ import { useFocusEffect } from "@react-navigation/native"
 import { useAppConfig } from "@app/hooks/use-app-config"
 import { StorageReadStatus } from "@app/self-custodial/storage/account-index"
 import { reportError } from "@app/utils/error-logging"
-import { classifyStorageFailure, StorageFailure } from "@app/utils/storage/storage-failure"
+import {
+  classifyStorageFailure,
+  StorageFailure,
+} from "@app/utils/storage/storage-failure"
 
 import {
   clearPendingProvisionedWallet,

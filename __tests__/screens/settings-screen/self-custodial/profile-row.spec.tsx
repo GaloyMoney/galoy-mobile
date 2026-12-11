@@ -235,32 +235,37 @@ jest.mock("@app/i18n/i18n-react", () => ({
 
 const setActiveAccountId = jest.fn()
 
-describe("ProfileRow", () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-    mockNetwork = mockSparkNetwork.Mainnet
-    lastConfirmModalProps.isVisible = undefined
-    lastWarningModalProps.isVisible = undefined
-    mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null, wallets: [] })
-    mockProbeWallets.mockResolvedValue({ status: "ok", wallets: [] })
-    mockUseDeleteAccount.mockReturnValue({ deleteWallet: mockDeleteWallet })
-    mockUseAccountRegistry.mockReturnValue({
-      activeAccount: {
-        id: "current-custodial-id",
-        type: AccountType.Custodial,
-        label: "Blink",
-        selected: true,
-        status: AccountStatus.Available,
-      },
-      setActiveAccountId,
-    })
+/** Shared by both blocks below: the second only exists to keep each under the line cap. */
+const resetProfileRowMocks = () => {
+  jest.clearAllMocks()
+  mockNetwork = mockSparkNetwork.Mainnet
+  lastConfirmModalProps.isVisible = undefined
+  lastWarningModalProps.isVisible = undefined
+  mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null, wallets: [] })
+  mockProbeWallets.mockResolvedValue({ status: "ok", wallets: [] })
+  mockUseDeleteAccount.mockReturnValue({ deleteWallet: mockDeleteWallet })
+  mockUseAccountRegistry.mockReturnValue({
+    activeAccount: {
+      id: "current-custodial-id",
+      type: AccountType.Custodial,
+      label: "Blink",
+      selected: true,
+      status: AccountStatus.Available,
+    },
+    setActiveAccountId,
   })
+}
+
+describe("ProfileRow", () => {
+  beforeEach(resetProfileRowMocks)
 
   /** Custodial rows spell the whole address, so a bare username here reads as a missing account. */
   it("renders the full lightning address, domain included, as the row title when one is set", () => {
     const { getByText, queryByText } = render(
       <ProfileRow
-        entry={{ id: TEST_ENTRY_ID, lightningAddress: "alice@staging.blink.sv" }} isDeletionBlocked={false} />,
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: "alice@staging.blink.sv" }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByText("alice@staging.blink.sv")).toBeTruthy()
@@ -269,7 +274,10 @@ describe("ProfileRow", () => {
 
   it("falls back to anonymous user label when no lightning address is set", () => {
     const { getByText } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByText("Anon user")).toBeTruthy()
@@ -279,7 +287,10 @@ describe("ProfileRow", () => {
     "falls back to anonymous user label when the stored address is blank (%j)",
     (blank) => {
       const { getByText } = render(
-        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: blank }} isDeletionBlocked={false} />,
+        <ProfileRow
+          entry={{ id: TEST_ENTRY_ID, lightningAddress: blank }}
+          isDeletionBlocked={false}
+        />,
       )
 
       expect(getByText("Anon user")).toBeTruthy()
@@ -288,7 +299,10 @@ describe("ProfileRow", () => {
 
   it("announces the address and account type instead of the test id", () => {
     const { getByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: "alice@blink.sv" }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: "alice@blink.sv" }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByTestId(`profile-row-${TEST_ENTRY_ID}`).props.accessibilityLabel).toBe(
@@ -298,7 +312,10 @@ describe("ProfileRow", () => {
 
   it("announces the anonymous label when no address is set", () => {
     const { getByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByTestId(`profile-row-${TEST_ENTRY_ID}`).props.accessibilityLabel).toBe(
@@ -308,7 +325,10 @@ describe("ProfileRow", () => {
 
   it("trims whitespace around a stored address in the title and the announcement", () => {
     const { getByTestId, getByText } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: "  alice@blink.sv " }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: "  alice@blink.sv " }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByText("alice@blink.sv")).toBeTruthy()
@@ -337,7 +357,10 @@ describe("ProfileRow", () => {
       }
 
       const { getByTestId } = render(
-        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+        <ProfileRow
+          entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+          isDeletionBlocked={false}
+        />,
       )
       const row = getByTestId(`profile-row-${TEST_ENTRY_ID}`)
 
@@ -348,7 +371,10 @@ describe("ProfileRow", () => {
 
   it("labels the delete button for screen readers instead of with its test id", () => {
     const { getByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     const deleteButton = getByTestId(`delete-button-${TEST_ENTRY_ID}`)
 
@@ -360,7 +386,10 @@ describe("ProfileRow", () => {
    *  delete button; the removal has to be reachable from the row itself. */
   it("offers account removal as a labelled accessibility action on the row", () => {
     const { getByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(
@@ -370,7 +399,10 @@ describe("ProfileRow", () => {
 
   it("runs the same removal flow as the delete button when the row's remove action fires", async () => {
     const { getByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     fireEvent(getByTestId(`profile-row-${TEST_ENTRY_ID}`), "accessibilityAction", {
@@ -389,7 +421,10 @@ describe("ProfileRow", () => {
 
   it("ignores accessibility actions other than remove", async () => {
     const { getByTestId, queryByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     fireEvent(getByTestId(`profile-row-${TEST_ENTRY_ID}`), "accessibilityAction", {
@@ -404,7 +439,10 @@ describe("ProfileRow", () => {
 
   it("switches to the entry's account id when the row is pressed", () => {
     const { getByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     fireEvent.press(getByTestId(`profile-row-${TEST_ENTRY_ID}`))
@@ -430,7 +468,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     fireEvent.press(getByTestId(`profile-row-${TEST_ENTRY_ID}`))
@@ -443,7 +484,10 @@ describe("ProfileRow", () => {
     mockProbeWallets.mockResolvedValue({ status: "ok", wallets: [] })
 
     const { getByTestId, queryByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(queryByTestId("delete-modal")).toBeNull()
@@ -487,7 +531,9 @@ describe("ProfileRow", () => {
 
   it("does not remove anything when the modal hides after a cancel", async () => {
     const entry = { id: TEST_ENTRY_ID, lightningAddress: null }
-    const { getByTestId, findByTestId } = render(<ProfileRow entry={entry} isDeletionBlocked={false} />)
+    const { getByTestId, findByTestId } = render(
+      <ProfileRow entry={entry} isDeletionBlocked={false} />,
+    )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
     await findByTestId("delete-modal")
 
@@ -504,7 +550,9 @@ describe("ProfileRow", () => {
    *  drop it, or that cancel's hide would remove the account the user just declined. */
   it("drops a confirmed removal whose hide never came once the user cancels", async () => {
     const entry = { id: TEST_ENTRY_ID, lightningAddress: null }
-    const { getByTestId, findByTestId } = render(<ProfileRow entry={entry} isDeletionBlocked={false} />)
+    const { getByTestId, findByTestId } = render(
+      <ProfileRow entry={entry} isDeletionBlocked={false} />,
+    )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
     await findByTestId("delete-modal")
 
@@ -534,7 +582,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByTestId, queryByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -547,7 +598,10 @@ describe("ProfileRow", () => {
     mockNetwork = mockSparkNetwork.Regtest
 
     const { getByTestId, queryByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -570,7 +624,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByTestId, queryByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -585,7 +642,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByTestId, queryByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -605,7 +665,10 @@ describe("ProfileRow", () => {
     mockProbeWallets.mockResolvedValue({ status: "no-mnemonic" })
 
     const { getByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -636,7 +699,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -670,7 +736,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByTestId, queryByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -703,7 +772,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -721,7 +793,10 @@ describe("ProfileRow", () => {
     )
 
     const { getByTestId, queryByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
 
@@ -749,7 +824,9 @@ describe("ProfileRow", () => {
       wallets: [],
     })
     const entry = { id: TEST_ENTRY_ID, lightningAddress: null }
-    const { getByTestId, findByTestId, rerender } = render(<ProfileRow entry={entry} isDeletionBlocked={false} />)
+    const { getByTestId, findByTestId, rerender } = render(
+      <ProfileRow entry={entry} isDeletionBlocked={false} />,
+    )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
     await findByTestId("delete-modal")
 
@@ -806,7 +883,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByText } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: "stale@example.com" }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: "stale@example.com" }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByText("magentamouse1845@breez.tips")).toBeTruthy()
@@ -825,7 +905,10 @@ describe("ProfileRow", () => {
     })
 
     const { getByText } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: "stored@blink.sv" }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: "stored@blink.sv" }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByText("stored@blink.sv")).toBeTruthy()
@@ -845,7 +928,10 @@ describe("ProfileRow", () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: "", wallets: [] })
 
     const { getByText } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: "stored@blink.sv" }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: "stored@blink.sv" }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByText("stored@blink.sv")).toBeTruthy()
@@ -859,7 +945,9 @@ describe("ProfileRow", () => {
 
     const { getByText } = render(
       <ProfileRow
-        entry={{ id: TEST_ENTRY_ID, lightningAddress: "stored@example.com" }} isDeletionBlocked={false} />,
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: "stored@example.com" }}
+        isDeletionBlocked={false}
+      />,
     )
 
     expect(getByText("stored@example.com")).toBeTruthy()
@@ -873,7 +961,10 @@ describe("ProfileRow", () => {
     mockDeleteWallet.mockResolvedValue({ removed: true, outcome: "logged-out-locked" })
 
     const { getByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
     await findByTestId("delete-modal")
@@ -897,7 +988,10 @@ describe("ProfileRow", () => {
     mockDeleteWallet.mockResolvedValue({ removed: true, outcome: "logged-out" })
 
     const { getByTestId, findByTestId } = render(
-      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} isDeletionBlocked={false} />,
+      <ProfileRow
+        entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+        isDeletionBlocked={false}
+      />,
     )
     fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
     await findByTestId("delete-modal")
@@ -911,6 +1005,10 @@ describe("ProfileRow", () => {
 
     expect(mockRouteAfterLogout).toHaveBeenCalledWith(false)
   })
+})
+
+describe("ProfileRow while a migration still owes the wallet its funds", () => {
+  beforeEach(resetProfileRowMocks)
 
   /** The whole point of admitting the wallet into the switcher: reaching it must stay
    *  possible while destroying it must not, because it holds the only key to funds the

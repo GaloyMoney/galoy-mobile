@@ -298,7 +298,9 @@ export const useDeleteAccount = (): UseDeleteAccountResult => {
         const pending = await readPendingProvisionedAccounts(
           getPendingAccountsStorageKey(environment),
         )
-        if (pending.status !== StorageReadStatus.Ok) return { removed: false, outcome: "record-unavailable" }
+        if (pending.status !== StorageReadStatus.Ok) {
+          return { removed: false, outcome: "record-unavailable" }
+        }
 
         const isAwaitingMigrationFunds = Object.values(pending.pendingByOwner).includes(
           accountId,

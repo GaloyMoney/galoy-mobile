@@ -32,16 +32,15 @@ export const navigateAfterAccountDelete = (
       /** `navigate` would push a second Primary and leave the locked screen underneath. */
       navigation.popTo("Primary")
       return
-    case "remained":
-    case "switched-to-custodial":
-      navigation.dispatch(
-        CommonActions.reset({ index: 0, routes: [{ name: "Primary" }] }),
-      )
-      return
     /** Nothing was deleted, so there is nowhere to go: the user stays where they are, on a
      *  screen whose own copy already says why the wallet cannot be removed yet. */
     case "blocked":
     case "record-unavailable":
       return
+    case "remained":
+    case "switched-to-custodial":
+      navigation.dispatch(
+        CommonActions.reset({ index: 0, routes: [{ name: "Primary" }] }),
+      )
   }
 }

@@ -490,9 +490,9 @@ const readRecordForWrite = async (
   storageKey: string,
 ): Promise<PendingProvisionedAccounts> => {
   const read = await readPendingProvisionedAccounts(storageKey)
-  if (read.status === StorageReadStatus.ReadFailed) {
-    throw new Error("Pending migration accounts unreadable; refusing to overwrite")
-  }
+  /** Refused with the store's own error rather than a new one, so the caller's failure
+   *  classifier still sees what the store said (a full disk reads differently). */
+  if (read.status === StorageReadStatus.ReadFailed) throw read.error
   if (read.status === PendingRecordStatus.Corrupt) return {}
 
   return read.pendingByOwner

@@ -209,6 +209,7 @@ describe("MigrationGate pending-wallet integration", () => {
     jest.clearAllMocks()
     mockActiveAccount = { id: "custodial-1", type: "custodial" }
     mockRegistryAccounts = [{ id: "custodial-1" }]
+    mockHasResumableCheckpoint = false
     mockReadPendingProvisionedAccounts.mockResolvedValue({
       status: "ok",
       pendingByOwner: {},

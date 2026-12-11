@@ -94,6 +94,16 @@ jest.mock("@app/self-custodial/hooks/use-delete-account", () => ({
   useDeleteAccount: () => ({ deleteWallet: mockDeleteWallet }),
 }))
 
+/** No migration owes this wallet anything: the danger zone offers its delete control. */
+jest.mock("@app/screens/account-migration/hooks/use-migration-deletion-guard", () => ({
+  useMigrationDeletionGuard: () => ({
+    isDeletionBlocked: () => false,
+    isLoading: false,
+    hasRecordError: false,
+    retryRecordRead: jest.fn(),
+  }),
+}))
+
 jest.mock("@app/self-custodial/providers/wallet", () => ({
   useSelfCustodialWallet: () => ({ wallets: [], lightningAddress: null }),
 }))

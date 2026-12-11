@@ -1369,12 +1369,12 @@ describe("useDeleteAccount, the wallet's lost attempts", () => {
       )
       const { result } = renderHook(() => useDeleteAccount())
 
-      let outcome: string | undefined
+      let deletion: DeleteAccountResult | undefined
       await act(async () => {
-        outcome = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID)
+        deletion = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID)
       })
 
-      expect(outcome).toBe("logged-out")
+      expect(deletion).toEqual({ removed: true, outcome: "logged-out" })
       expect(mockDeleteMnemonicForAccount).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID)
       expect(mockReadPendingProvisionedAccounts).not.toHaveBeenCalled()
     })

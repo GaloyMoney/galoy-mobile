@@ -333,7 +333,7 @@ describe("DeleteAccount", () => {
       wallets: [emptyWallet("btc", "BTC"), emptyWallet("usd", "USD")],
     })
     const { getByTestId } = render(<DeleteAccount />)
-    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    fireEvent.press(getByTestId("self-custodial-danger-zone-delete-button"))
 
     await act(async () => {
       await lastConfirmProps.onConfirm?.()
@@ -353,7 +353,7 @@ describe("DeleteAccount", () => {
     })
 
     const { getByTestId, rerender } = render(<DeleteAccount />)
-    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    fireEvent.press(getByTestId("self-custodial-danger-zone-delete-button"))
     await act(async () => {
       await lastConfirmProps.onConfirm?.()
     })
@@ -377,7 +377,7 @@ describe("DeleteAccount", () => {
     })
 
     const { getByTestId } = render(<DeleteAccount />)
-    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    fireEvent.press(getByTestId("self-custodial-danger-zone-delete-button"))
     await act(async () => {
       await lastConfirmProps.onConfirm?.()
     })
@@ -400,7 +400,7 @@ describe("DeleteAccount", () => {
     mockDeleteWallet.mockResolvedValue({ removed: true, outcome: "logged-out-locked" })
 
     const { getByTestId } = render(<DeleteAccount />)
-    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    fireEvent.press(getByTestId("self-custodial-danger-zone-delete-button"))
 
     await act(async () => {
       await lastConfirmProps.onConfirm?.()
@@ -422,7 +422,7 @@ describe("DeleteAccount", () => {
     mockDeleteWallet.mockResolvedValue({ removed: true, outcome: "logged-out" })
 
     const { getByTestId } = render(<DeleteAccount />)
-    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    fireEvent.press(getByTestId("self-custodial-danger-zone-delete-button"))
 
     await act(async () => {
       await lastConfirmProps.onConfirm?.()

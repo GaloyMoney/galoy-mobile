@@ -177,7 +177,11 @@ describe("useMigrationBlocker", () => {
     })
 
     it("hands it out while the kill-switch hides the blocker too", async () => {
-      mockFeatureFlags = { nonCustodialEnabled: false, remoteConfigReady: true }
+      mockFeatureFlags = {
+        nonCustodialEnabled: false,
+        remoteConfigReady: true,
+        isNonCustodialFlagSettled: true,
+      }
       const { result } = renderBlocker()
 
       await result.current.refetch()
