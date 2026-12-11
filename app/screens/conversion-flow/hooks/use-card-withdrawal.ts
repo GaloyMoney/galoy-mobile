@@ -25,7 +25,13 @@ import {
   forgetCardWithdrawalAttempt,
   loadCardWithdrawalAttempt,
   saveCardWithdrawalAttempt,
+  UnreadableCardMoveError,
 } from "./card-transfer-attempt"
+import {
+  CardMoveAcknowledgement,
+  CardMoveConfirmation,
+  useCardMoveConfirmation,
+} from "./use-card-move-confirmation"
 import { useCardMoveOwner } from "./use-card-move-owner"
 
 gql`
@@ -39,10 +45,23 @@ gql`
   }
 `
 
+type CardWithdrawalRequest = { amountSats: number }
+
+/** A withdrawal the member asked for, with what they confirmed to send it. */
+type WithdrawalMove = CardWithdrawalRequest & {
+  acknowledgement?: CardMoveAcknowledgement
+}
+
 export type CardWithdrawal = {
-  execute: (request: { amountSats: number }) => Promise<void>
+  execute: (request: CardWithdrawalRequest) => Promise<void>
   loading: boolean
   errorMessage?: string
+  /** A withdrawal held for the member's go-ahead, with what they're shown. */
+  confirmation?: CardMoveConfirmation
+  /** Sends the held withdrawal, as the member confirmed it. */
+  confirm: () => Promise<void>
+  /** Drops the held withdrawal: nothing is sent, and what's kept stays. */
+  dismiss: () => void
 }
 
 /** blink-card's refusals by their code. Each is final for the key it went out with: the
@@ -125,10 +144,30 @@ export const useCardWithdrawal = ({
     withdrawalGuard.isRunning,
   )
   const [errorMessage, setErrorMessage] = useState<string | undefined>()
+  const held = useCardMoveConfirmation<CardWithdrawalRequest>()
 
   const fail = (message: string) => {
     setErrorMessage(message)
     haptics.error()
+  }
+
+  /** The kept move, or null when nothing is kept, or when the member said to go ahead of
+   *  one kept that can't be read. Otherwise the move is held for their go-ahead, since
+   *  what was kept may still move, and undefined says so. */
+  const keptFor = async (
+    ownerId: string,
+    request: CardWithdrawalRequest,
+    acknowledgement?: CardMoveAcknowledgement,
+  ): Promise<CardWithdrawalAttempt | null | undefined> => {
+    try {
+      return await loadCardWithdrawalAttempt(ownerId)
+    } catch (err) {
+      if (!(err instanceof UnreadableCardMoveError)) throw err
+      if (acknowledgement?.kind === "unreadable") return null
+      held.hold(request, { kind: "unreadable" })
+      haptics.error()
+      return undefined
+    }
   }
 
   /** A move left kept after its outcome is known is only asked for again on the next
@@ -238,10 +277,11 @@ export const useCardWithdrawal = ({
 
   const move = async (
     ownerId: string,
-    amountSats: number,
+    { amountSats, acknowledgement }: WithdrawalMove,
     deadline: CardMoveDeadline,
   ) => {
-    const kept = await loadCardWithdrawalAttempt(ownerId)
+    const kept = await keptFor(ownerId, { amountSats }, acknowledgement)
+    if (kept === undefined) return
 
     /** A move is kept only until it's answered, so the same amount again soon after is
      *  a retry. Sent again, it's kept with the time it went out. */
@@ -268,7 +308,10 @@ export const useCardWithdrawal = ({
     await conclude(ownerId, await ask(sent, deadline))
   }
 
-  const execute = async ({ amountSats }: { amountSats: number }) => {
+  const run = async (
+    { amountSats }: CardWithdrawalRequest,
+    acknowledgement?: CardMoveAcknowledgement,
+  ) => {
     setErrorMessage(undefined)
     const result = await withdrawalGuard.attempt(async () => {
       const deadline = startCardMoveDeadline()
@@ -278,7 +321,7 @@ export const useCardWithdrawal = ({
           fail(LL.common.error())
           return
         }
-        await move(ownerId, amountSats, deadline)
+        await move(ownerId, { amountSats, acknowledgement }, deadline)
       } catch (err) {
         recordAppError(toError(err))
         fail(failureMessage(err, deadline))
@@ -291,6 +334,20 @@ export const useCardWithdrawal = ({
     }
   }
 
+  const execute = (request: CardWithdrawalRequest) => run(request)
+
+  const confirm = async () => {
+    const heldMove = held.release()
+    if (heldMove) await run(heldMove.request, heldMove.acknowledgement)
+  }
+
   const loading = isWithdrawing || isTurnTaken
-  return { execute, loading, errorMessage }
+  return {
+    execute,
+    loading,
+    errorMessage,
+    confirmation: held.confirmation,
+    confirm,
+    dismiss: held.drop,
+  }
 }

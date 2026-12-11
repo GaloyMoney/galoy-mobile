@@ -3579,6 +3579,10 @@
       "inReview": "Ons kontroleer hierdie oordrag. Kontak ondersteuning as dit nie gou aankom nie.",
       "earlierTransferArrived": "Jou vorige oordrag het deurgegaan, dus is hierdie een nie gestuur nie. Kyk na jou saldo's voordat jy meer skuif.",
       "earlierTransferPending": "Jou vorige oordrag word nog bevestig. Probeer weer oor 'n paar minute.",
+      "sendAnywayTitle": "Stuur hierdie oordrag in elk geval?",
+      "earlierTopUpWithSupport": "Jou laaste aanvulling van {amount} word deur ondersteuning nagegaan en kan nog jou kaartsaldo bereik. As jy hierdie een ook stuur, kan albei aankom.",
+      "earlierTransferUnreadable": "Ons kon nie jou laaste oordrag nagaan nie. As dit deurgegaan het, kan hierdie een fondse twee keer skuif.",
+      "sendAnyway": "Stuur in elk geval",
       "refused": "Hierdie oordrag is geweier. Kontak ondersteuning as dit aanhou gebeur.",
       "unavailable": "Om geld van jou kaart af te skuif is nog nie beskikbaar nie.",
       "cardUnknown": "Ons kon nie jou kaart laai nie. Kyk na jou verbinding en probeer weer."

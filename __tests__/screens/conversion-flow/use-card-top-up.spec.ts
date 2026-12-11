@@ -208,6 +208,10 @@ const resetMocks = () => {
   mockPaymentHashOf.mockReturnValue(KEPT_PAYMENT_HASH)
   mockReadPayments.mockResolvedValue(walletRecord())
   mockPay.mockResolvedValue(paidWith(PaymentSendResult.Success))
+  /** A paid deposit blink-card is crediting, as an already paid invoice finds it. */
+  mockReadDeposit.mockResolvedValue(
+    depositAt(CardCollateralDepositIntentStatus.Processing),
+  )
 }
 
 const run = async (hook: { current: ReturnType<typeof useCardTopUp> }, req = request) => {
@@ -649,7 +653,10 @@ describe("useCardTopUp after leaving the screen or restarting the app", () => {
     await run(result)
 
     expect(mockCreate).not.toHaveBeenCalled()
-    expect(mockReadDeposit).not.toHaveBeenCalled()
+    /** Asked only once the invoice came back already paid, never before paying it. */
+    expect(mockReadDeposit.mock.invocationCallOrder[0]).toBeGreaterThan(
+      mockPay.mock.invocationCallOrder[0],
+    )
     expect(mockPay).toHaveBeenCalledWith({
       variables: {
         input: { walletId: "btc-wallet-id", paymentRequest: "lnbcrt214200n1kept" },
@@ -766,17 +773,18 @@ describe("useCardTopUp after leaving the screen or restarting the app", () => {
     expect(mockCreate).toHaveBeenCalledTimes(1)
   })
 
-  it("tells a kept deposit blink-card couldn't credit is with support, and moves nothing", async () => {
-    keep(keptAttempt({ expiresAt: EXPIRED_AT }))
+  it("keeps a kept deposit blink-card couldn't credit, and holds the move for the member's go-ahead with its amount", async () => {
+    keep(keptAttempt({ expiresAt: EXPIRED_AT, amountSats: 5000 }))
     mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed))
     const { result } = renderHook(() => useCardTopUp({ onSuccess }))
 
     await run(result)
 
-    expect(result.current.errorMessage).toBe("We're checking this transfer")
+    expect(result.current.confirmation).toEqual({ pendingAmountSats: 5000 })
+    expect(result.current.errorMessage).toBeUndefined()
     expect(mockCreate).not.toHaveBeenCalled()
     expect(mockPay).not.toHaveBeenCalled()
-    expect(await kept()).toBeNull()
+    expect(await kept()).toMatchObject({ intentId: "intent-0", amountSats: 5000 })
   })
 
   const unlandedStatuses = [
@@ -1027,5 +1035,186 @@ describe("useCardTopUp after leaving the screen or restarting the app", () => {
 
     expect(result.current.errorMessage).toBe("Your last transfer went through")
     expect(mockRecordAppError).toHaveBeenCalled()
+  })
+})
+
+describe("useCardTopUp with a kept deposit support is looking at", () => {
+  beforeEach(resetMocks)
+
+  const failedKept = () => keptAttempt({ expiresAt: EXPIRED_AT, amountSats: 5000 })
+
+  const heldAfterFailed = async () => {
+    keep(failedKept())
+    mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed))
+    const hook = renderHook(() => useCardTopUp({ onSuccess }))
+    await run(hook.result)
+    expect(hook.result.current.confirmation).toEqual({ pendingAmountSats: 5000 })
+    return hook
+  }
+
+  const confirmOn = async (hook: { current: ReturnType<typeof useCardTopUp> }) => {
+    await act(async () => {
+      await hook.current.confirm()
+    })
+  }
+
+  it("sends a new deposit once the member says to, replacing the kept one", async () => {
+    const { result } = await heldAfterFailed()
+    let keptWhenPaid: unknown
+    mockPay.mockImplementation(async () => {
+      keptWhenPaid = await kept()
+      return paidWith(PaymentSendResult.Success)
+    })
+
+    await confirmOn(result)
+
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+    expect(mockPay).toHaveBeenCalledTimes(1)
+    expect(keptWhenPaid).toMatchObject({ intentId: "intent-1" })
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(result.current.confirmation).toBeUndefined()
+  })
+
+  it("sends nothing when the member cancels, and asks again on the next swipe", async () => {
+    const { result } = await heldAfterFailed()
+
+    act(() => result.current.dismiss())
+    expect(result.current.confirmation).toBeUndefined()
+    expect(await kept()).toMatchObject({ intentId: "intent-0" })
+
+    await run(result)
+
+    expect(result.current.confirmation).toEqual({ pendingAmountSats: 5000 })
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(mockPay).not.toHaveBeenCalled()
+  })
+
+  it("asks again instead of sending when the kept deposit changed since the member was asked", async () => {
+    const { result } = await heldAfterFailed()
+    keep(keptAttempt({ intentId: "intent-9", expiresAt: EXPIRED_AT, amountSats: 7000 }))
+
+    await confirmOn(result)
+
+    expect(result.current.confirmation).toEqual({ pendingAmountSats: 7000 })
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(mockPay).not.toHaveBeenCalled()
+  })
+
+  it("keeps the deposit support is looking at when the new one is refused", async () => {
+    const { result } = await heldAfterFailed()
+    mockCreate.mockResolvedValue({
+      intent: undefined,
+      error: { code: "TOO_MANY_PENDING_DEPOSIT_INTENTS", message: "too many" },
+    })
+
+    await confirmOn(result)
+
+    expect(result.current.errorMessage).toBe("Too many top-ups waiting")
+    expect(mockPay).not.toHaveBeenCalled()
+    expect(await kept()).toMatchObject({ intentId: "intent-0" })
+  })
+
+  it("holds a retry of the same move whose invoice was already paid while its deposit is with support", async () => {
+    keep(keptAttempt({ amountSats: 21420 }))
+    mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid))
+    mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed))
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(result.current.confirmation).toEqual({ pendingAmountSats: 21420 })
+    expect(onSuccess).not.toHaveBeenCalled()
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(await kept()).toMatchObject({ intentId: "intent-0" })
+  })
+
+  it("sends a new deposit on the go-ahead given after a retry came back already paid", async () => {
+    keep(keptAttempt({ amountSats: 21420 }))
+    mockPay.mockResolvedValueOnce(paidWith(PaymentSendResult.AlreadyPaid))
+    mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Failed))
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+    await run(result)
+    expect(result.current.confirmation).toEqual({ pendingAmountSats: 21420 })
+    let keptWhenPaid: unknown
+    mockPay.mockImplementation(async () => {
+      keptWhenPaid = await kept()
+      return paidWith(PaymentSendResult.Success)
+    })
+
+    await confirmOn(result)
+
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+    expect(mockPay).toHaveBeenCalledTimes(2)
+    expect(mockPay.mock.calls[1][0].variables.input.paymentRequest).toBe(
+      "lnbcrt214200n1invoice",
+    )
+    expect(keptWhenPaid).toMatchObject({ intentId: "intent-1" })
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+  })
+
+  it("says the move is still being confirmed when blink-card can't say where an already paid deposit stands", async () => {
+    keep(keptAttempt({ amountSats: 21420 }))
+    mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid))
+    mockReadDeposit.mockResolvedValue({ data: undefined, error: new Error("offline") })
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(result.current.errorMessage).toBe(
+      "Your last transfer is still being confirmed",
+    )
+    expect(onSuccess).not.toHaveBeenCalled()
+    expect(mockRecordAppError).toHaveBeenCalled()
+    expect(await kept()).toMatchObject({ intentId: "intent-0" })
+  })
+
+  it("keeps the failed deposit again when the one sent on the go-ahead is answered unpaid", async () => {
+    const { result } = await heldAfterFailed()
+    mockPay.mockResolvedValue(paidWith(PaymentSendResult.Failure, "No route"))
+
+    await confirmOn(result)
+
+    expect(result.current.errorMessage).toBe("No route")
+    expect(await kept()).toMatchObject({ intentId: "intent-0", amountSats: 5000 })
+    await run(result)
+    expect(result.current.confirmation).toEqual({ pendingAmountSats: 5000 })
+  })
+
+  it("holds the move for the member's go-ahead when what's kept can't be read, sending nothing", async () => {
+    mockStorage.set(
+      `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
+      JSON.stringify({ intentId: "intent-0" }),
+    )
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await run(result)
+
+    expect(result.current.confirmation).toEqual({})
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(mockPay).not.toHaveBeenCalled()
+  })
+
+  it("sends a new deposit over what can't be read once the member says to", async () => {
+    mockStorage.set(
+      `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
+      JSON.stringify({ intentId: "intent-0" }),
+    )
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+    await run(result)
+
+    await confirmOn(result)
+
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+    expect(mockPay).toHaveBeenCalledTimes(1)
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends nothing on a go-ahead without a held move", async () => {
+    const { result } = renderHook(() => useCardTopUp({ onSuccess }))
+
+    await confirmOn(result)
+
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(mockPay).not.toHaveBeenCalled()
   })
 })

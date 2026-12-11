@@ -3579,6 +3579,10 @@
       "inReview": "Tukyeekenneenya okuweereza kuno. Tuukirira obuyambi bwe kutatuuka mangu.",
       "earlierTransferArrived": "Okuweereza kwo okwasembyeyo kwatuuse, kale kuno tekuweerezeddwa. Kebera bbalansi zo nga tonnaweereza ssente endala.",
       "earlierTransferPending": "Okuweereza kwo okwasembyeyo kukyakakasibwa. Gezaako nate oluvannyuma lw'eddakiika ntono.",
+      "sendAnywayTitle": "Oweereza okuweereza kuno wadde kiri kityo?",
+      "earlierTopUpWithSupport": "Ssente ze wasembyeyo okussa ku kaadi eza {amount} obuyambi bukyazikebera, era ziyinza okutuuka ku bbalansi ya kaadi yo. Bw'oweereza n'eno, zombi ziyinza okutuuka.",
+      "earlierTransferUnreadable": "Tetusobodde kukebera kuweereza kwo okwasembyeyo. Bwe kwatuuka, okuweereza kuno kuyinza okutambuza ssente emirundi ebiri.",
+      "sendAnyway": "Weereza wadde kiri kityo",
       "refused": "Okuweereza kuno kugaaniddwa. Tuukirira obuyambi bwe kiddamu okubaawo.",
       "unavailable": "Okuggya ssente ku kaadi yo tekunnabaawo.",
       "cardUnknown": "Tetusobodde kutikka kaadi yo. Kebera omutimbagano gwo oddemu ogezeeko."

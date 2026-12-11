@@ -3579,6 +3579,10 @@
       "inReview": "Kay apachiytam qhawachkayku. Mana pisillapi chayamuptinqa, yanapaqkunawan rimay.",
       "earlierTransferArrived": "Qhipa apachiyniykiqa chayamurqanmi, chayrayku kayqa manam apachisqachu. Astawan apachinaykipaq saldoykikunata qhawariy.",
       "earlierTransferPending": "Qhipa apachiyniykiqa manaraqmi takyachisqachu. Huk iskay minutomanta yapamanta ruray.",
+      "sendAnywayTitle": "Kay apachiyta apachinkichu hinapas?",
+      "earlierTopUpWithSupport": "Qhipa {amount} yapasqaykitaqa yanapaqkunam qhawachkanku, tarjetaykiq saldonmanpas chayamunmanraqmi. Kaytapas apachiptiykiqa, iskayninku chayamunman.",
+      "earlierTransferUnreadable": "Qhipa apachiyniykita mana qhawayta atirqaykuchu. Chayamurqan chayqa, kayta apachiyqa qullqita iskay kutita kuyuchinman.",
+      "sendAnyway": "Apachiy hinapas",
       "refused": "Kay apachiyqa mana chaskisqachu karqan. Kutipayaptinqa, yanapaqkunawan rimay.",
       "unavailable": "Tarjetaykimanta qullqi hurquyqa manaraq kanchu.",
       "cardUnknown": "Manam tarjetaykita apamuyta atirqaykuchu. Conexionniykita qhawariy hinaspa wakmanta kallpachakuy."

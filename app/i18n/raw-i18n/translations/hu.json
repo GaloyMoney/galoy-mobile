@@ -3579,6 +3579,10 @@
       "inReview": "Ellenőrizzük ezt az átutalást. Ha hamarosan nem érkezik meg, fordulj az ügyfélszolgálathoz.",
       "earlierTransferArrived": "Az utolsó átutalásod megtörtént, ezért ezt nem küldtük el. Nézd meg az egyenlegeidet, mielőtt többet mozgatsz.",
       "earlierTransferPending": "Az utolsó átutalásod megerősítése még folyamatban van. Próbáld újra néhány perc múlva.",
+      "sendAnywayTitle": "Mégis elküldöd ezt az átutalást?",
+      "earlierTopUpWithSupport": "A legutóbbi {amount} összegű feltöltésedet az ügyfélszolgálat vizsgálja, és még megérkezhet a kártyaegyenlegedre. Ha ezt is elküldöd, mindkettő megérkezhet.",
+      "earlierTransferUnreadable": "Nem tudtuk ellenőrizni a legutóbbi átutalásodat. Ha sikerült, ennek elküldése kétszer mozgathat pénzt.",
+      "sendAnyway": "Küldés mégis",
       "refused": "Ezt az átutalást elutasították. Ha újra megtörténik, fordulj az ügyfélszolgálathoz.",
       "unavailable": "A kártyádról még nem lehet pénzt átvinni.",
       "cardUnknown": "Nem sikerült betölteni a kártyádat. Ellenőrizd a kapcsolatot, és próbáld újra."

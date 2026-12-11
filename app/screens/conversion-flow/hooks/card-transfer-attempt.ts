@@ -1,5 +1,5 @@
 import { recordAppError } from "@app/utils/error-reporting"
-import { loadJsonOrThrow, removeOrThrow, saveJson } from "@app/utils/storage"
+import { readString, removeOrThrow, saveJson } from "@app/utils/storage"
 
 /**
  * A move into the Card Balance without a clear answer yet: blink-card's deposit for it,
@@ -32,6 +32,15 @@ export type CardWithdrawalAttempt = {
 
 type AttemptKind = "topUp" | "withdrawal"
 
+/** A move kept on the phone that no longer reads as one. What it was may still move, so
+ *  it isn't taken for nothing kept. */
+export class UnreadableCardMoveError extends Error {
+  constructor(kind: AttemptKind) {
+    super(`Card ${kind} attempt kept unreadable`)
+    this.name = "UnreadableCardMoveError"
+  }
+}
+
 const keyFor = (kind: AttemptKind, ownerId: string) =>
   `cardTransferAttempt:${kind}:${ownerId}`
 
@@ -63,21 +72,34 @@ const withdrawalOf = (value: unknown): CardWithdrawalAttempt | null => {
   return { idempotencyKey, amountSats, sentAtMs }
 }
 
+/** A kept record as JSON, or undefined when it doesn't parse. */
+const parsed = (value: string): unknown => {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return undefined
+  }
+}
+
 /**
- * What's kept for a move, read as one, or null. A record kept but not readable as a move
- * is reported, and reads as nothing, as the app's storage reads content that no longer
- * parses: stopping on it would leave every later move of the member's stuck behind it.
+ * What's kept for a move, read as one, or null. A record kept but not readable as a move,
+ * whether it doesn't parse or doesn't hold one, is reported and throws
+ * `UnreadableCardMoveError`: the move it was may still be credited, so the member is
+ * asked before a new one replaces it. A read that fails throws its error.
  */
 const loadAttempt = async <T>(
   kind: AttemptKind,
   ownerId: string,
   read: (value: unknown) => T | null,
 ): Promise<T | null> => {
-  const stored: unknown = await loadJsonOrThrow(keyFor(kind, ownerId))
-  if (stored === null) return null
-  const attempt = read(stored)
-  if (!attempt) recordAppError(new Error(`Card ${kind} attempt kept unreadable`))
-  return attempt
+  const stored = await readString(keyFor(kind, ownerId))
+  if (stored.status === "failed") throw stored.err
+  if (stored.status === "absent") return null
+  const attempt = read(parsed(stored.value))
+  if (attempt) return attempt
+  const unreadable = new UnreadableCardMoveError(kind)
+  recordAppError(unreadable)
+  throw unreadable
 }
 
 /**

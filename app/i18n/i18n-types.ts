@@ -11905,6 +11905,23 @@ type RootTranslation = {
 			 */
 			earlierTransferPending: string
 			/**
+			 * S​e​n​d​ ​t​h​i​s​ ​t​r​a​n​s​f​e​r​ ​a​n​y​w​a​y​?
+			 */
+			sendAnywayTitle: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​o​p​-​u​p​ ​o​f​ ​{​a​m​o​u​n​t​}​ ​i​s​ ​u​n​d​e​r​ ​r​e​v​i​e​w​ ​w​i​t​h​ ​s​u​p​p​o​r​t​ ​a​n​d​ ​m​a​y​ ​s​t​i​l​l​ ​r​e​a​c​h​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.​ ​I​f​ ​y​o​u​ ​s​e​n​d​ ​t​h​i​s​ ​o​n​e​ ​t​o​o​,​ ​b​o​t​h​ ​m​a​y​ ​a​r​r​i​v​e​.
+			 * @param {string} amount
+			 */
+			earlierTopUpWithSupport: RequiredParams<'amount'>
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​.​ ​I​f​ ​i​t​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​s​e​n​d​i​n​g​ ​t​h​i​s​ ​o​n​e​ ​m​a​y​ ​m​o​v​e​ ​f​u​n​d​s​ ​t​w​i​c​e​.
+			 */
+			earlierTransferUnreadable: string
+			/**
+			 * S​e​n​d​ ​a​n​y​w​a​y
+			 */
+			sendAnyway: string
+			/**
 			 * T​h​i​s​ ​t​r​a​n​s​f​e​r​ ​w​a​s​ ​r​e​f​u​s​e​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​h​a​p​p​e​n​i​n​g​.
 			 */
 			refused: string
@@ -26580,6 +26597,22 @@ export type TranslationFunctions = {
 			 * Your last transfer is still being confirmed. Try again in a few minutes.
 			 */
 			earlierTransferPending: () => LocalizedString
+			/**
+			 * Send this transfer anyway?
+			 */
+			sendAnywayTitle: () => LocalizedString
+			/**
+			 * Your last top-up of {amount} is under review with support and may still reach your Card Balance. If you send this one too, both may arrive.
+			 */
+			earlierTopUpWithSupport: (arg: { amount: string }) => LocalizedString
+			/**
+			 * We couldn't check your last transfer. If it went through, sending this one may move funds twice.
+			 */
+			earlierTransferUnreadable: () => LocalizedString
+			/**
+			 * Send anyway
+			 */
+			sendAnyway: () => LocalizedString
 			/**
 			 * This transfer was refused. Contact support if it keeps happening.
 			 */

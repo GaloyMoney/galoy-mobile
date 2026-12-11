@@ -3579,6 +3579,10 @@
       "inReview": "Bu transferi kontrol ediyoruz. Yakında ulaşmazsa destekle iletişime geç.",
       "earlierTransferArrived": "Son transferin gerçekleşti, bu yüzden bu gönderilmedi. Daha fazla aktarmadan önce bakiyelerini kontrol et.",
       "earlierTransferPending": "Son transferin hâlâ onaylanıyor. Birkaç dakika sonra tekrar dene.",
+      "sendAnywayTitle": "Bu transfer yine de gönderilsin mi?",
+      "earlierTopUpWithSupport": "{amount} tutarındaki son yüklemen destek ekibi tarafından inceleniyor ve hâlâ kart bakiyene ulaşabilir. Bunu da gönderirsen ikisi de ulaşabilir.",
+      "earlierTransferUnreadable": "Son transferini kontrol edemedik. Gerçekleştiyse, bunu göndermek parayı iki kez taşıyabilir.",
+      "sendAnyway": "Yine de gönder",
       "refused": "Bu transfer reddedildi. Tekrar olursa destekle iletişime geç.",
       "unavailable": "Kartından para aktarmak henüz mümkün değil.",
       "cardUnknown": "Kartın yüklenemedi. Bağlantını kontrol edip tekrar dene."

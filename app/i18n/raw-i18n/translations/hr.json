@@ -3579,6 +3579,10 @@
       "inReview": "Provjeravamo ovaj prijenos. Obratite se podršci ako uskoro ne stigne.",
       "earlierTransferArrived": "Vaš posljednji prijenos je izvršen, pa ovaj nije poslan. Provjerite svoja stanja prije nego što prebacite još.",
       "earlierTransferPending": "Vaš posljednji prijenos još se potvrđuje. Pokušajte ponovno za nekoliko minuta.",
+      "sendAnywayTitle": "Ipak poslati ovaj prijenos?",
+      "earlierTopUpWithSupport": "Vašu posljednju nadoplatu od {amount} provjerava podrška i još može stići na saldo kartice. Ako pošaljete i ovu, mogu stići obje.",
+      "earlierTransferUnreadable": "Nismo mogli provjeriti vaš posljednji prijenos. Ako je prošao, slanjem ovog sredstva se mogu prenijeti dvaput.",
+      "sendAnyway": "Ipak pošalji",
       "refused": "Ovaj prijenos je odbijen. Obratite se podršci ako se to ponovi.",
       "unavailable": "Prijenos novca s kartice još nije dostupan.",
       "cardUnknown": "Nismo mogli učitati vašu karticu. Provjerite vezu i pokušajte ponovno."

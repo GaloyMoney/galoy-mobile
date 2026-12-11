@@ -3579,6 +3579,10 @@
       "inReview": "Verificăm acest transfer. Contactați asistența dacă nu ajunge în curând.",
       "earlierTransferArrived": "Ultimul transfer a fost efectuat, așa că acesta nu a fost trimis. Verificați soldurile înainte de a muta mai mult.",
       "earlierTransferPending": "Ultimul transfer este încă în curs de confirmare. Încercați din nou în câteva minute.",
+      "sendAnywayTitle": "Trimiteți totuși acest transfer?",
+      "earlierTopUpWithSupport": "Ultima reîncărcare de {amount} este verificată de asistență și poate ajunge încă în soldul cardului. Dacă trimiteți și aceasta, pot ajunge amândouă.",
+      "earlierTransferUnreadable": "Nu am putut verifica ultimul transfer. Dacă a reușit, trimiterea acestuia poate muta fondurile de două ori.",
+      "sendAnyway": "Trimite totuși",
       "refused": "Acest transfer a fost refuzat. Contactați asistența dacă se repetă.",
       "unavailable": "Mutarea fondurilor de pe card nu este încă disponibilă.",
       "cardUnknown": "Nu am putut încărca cardul. Verificați conexiunea și încercați din nou."

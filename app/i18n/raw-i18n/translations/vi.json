@@ -3579,6 +3579,10 @@
       "inReview": "Chúng tôi đang kiểm tra giao dịch chuyển này. Hãy liên hệ hỗ trợ nếu tiền không đến sớm.",
       "earlierTransferArrived": "Giao dịch chuyển gần nhất của bạn đã hoàn tất, nên giao dịch này chưa được gửi. Hãy kiểm tra số dư trước khi chuyển thêm.",
       "earlierTransferPending": "Giao dịch chuyển gần nhất của bạn vẫn đang được xác nhận. Hãy thử lại sau vài phút.",
+      "sendAnywayTitle": "Vẫn gửi giao dịch chuyển này?",
+      "earlierTopUpWithSupport": "Lần nạp gần nhất {amount} của bạn đang được bộ phận hỗ trợ xem xét và vẫn có thể vào số dư thẻ của bạn. Nếu bạn gửi cả lần này, cả hai có thể đến.",
+      "earlierTransferUnreadable": "Chúng tôi không thể kiểm tra giao dịch chuyển gần nhất của bạn. Nếu nó đã thành công, gửi lần này có thể chuyển tiền hai lần.",
+      "sendAnyway": "Vẫn gửi",
       "refused": "Giao dịch chuyển này đã bị từ chối. Hãy liên hệ hỗ trợ nếu việc này tiếp tục xảy ra.",
       "unavailable": "Chưa thể chuyển tiền ra khỏi thẻ của bạn.",
       "cardUnknown": "Không thể tải thẻ của bạn. Hãy kiểm tra kết nối và thử lại."

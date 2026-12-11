@@ -3579,6 +3579,10 @@
       "inReview": "Estem revisant aquesta transferència. Contacta amb el suport si no arriba aviat.",
       "earlierTransferArrived": "La teva última transferència s'ha fet, així que aquesta no s'ha enviat. Revisa els teus saldos abans de moure'n més.",
       "earlierTransferPending": "La teva última transferència encara s'està confirmant. Torna-ho a provar d'aquí a uns minuts.",
+      "sendAnywayTitle": "Vols enviar aquesta transferència igualment?",
+      "earlierTopUpWithSupport": "La teva última recàrrega de {amount} està en revisió amb el suport i encara pot arribar al saldo de la teva targeta. Si envies aquesta també, poden arribar les dues.",
+      "earlierTransferUnreadable": "No hem pogut comprovar la teva última transferència. Si es va fer, enviar aquesta pot moure els fons dues vegades.",
+      "sendAnyway": "Envia igualment",
       "refused": "Aquesta transferència s'ha rebutjat. Contacta amb el suport si continua passant.",
       "unavailable": "Encara no es poden treure fons de la teva targeta.",
       "cardUnknown": "No hem pogut carregar la teva targeta. Comprova la connexió i torna-ho a intentar."

@@ -142,26 +142,28 @@ const hangingUntilGivenUp = (options: { context: { requestSignal: AbortSignal } 
 const sentRequests = () =>
   mockWithdraw.mock.calls.map(([options]) => options.variables.input)
 
-describe("useCardWithdrawal", () => {
-  const onSuccess = jest.fn()
+const onSuccess = jest.fn()
 
-  beforeEach(() => {
-    jest.clearAllMocks()
-    mockStorage.clear()
-    mockSetItem.mockImplementation(storeItem)
-    mockAccountId = ACCOUNT_ID
-    mockReadAccount.mockImplementation(readAccount)
-    mockWithdrawing = false
-    mockUuid.mockReset()
-    mockUuid.mockReturnValueOnce("key-1").mockReturnValueOnce("key-2")
-    mockWithdraw.mockResolvedValue(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
+const resetMocks = () => {
+  jest.clearAllMocks()
+  mockStorage.clear()
+  mockSetItem.mockImplementation(storeItem)
+  mockAccountId = ACCOUNT_ID
+  mockReadAccount.mockImplementation(readAccount)
+  mockWithdrawing = false
+  mockUuid.mockReset()
+  mockUuid.mockReturnValueOnce("key-1").mockReturnValueOnce("key-2")
+  mockWithdraw.mockResolvedValue(withdrawalAt(CardCollateralWithdrawalStatus.Completed))
+}
+
+const run = async (hook: { current: ReturnType<typeof useCardWithdrawal> }) => {
+  await act(async () => {
+    await hook.current.execute({ amountSats: 21420 })
   })
+}
 
-  const run = async (hook: { current: ReturnType<typeof useCardWithdrawal> }) => {
-    await act(async () => {
-      await hook.current.execute({ amountSats: 21420 })
-    })
-  }
+describe("useCardWithdrawal", () => {
+  beforeEach(resetMocks)
 
   it("moves the sats to the Bitcoin wallet under a key of its own", async () => {
     const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
@@ -866,5 +868,53 @@ describe("useCardWithdrawal", () => {
       expect(result.current.errorMessage).toBe("Something went wrong")
       expect(await kept()).toEqual(keptAs("key-0", 21420))
     })
+  })
+})
+
+describe("useCardWithdrawal with a kept move that can't be read", () => {
+  beforeEach(resetMocks)
+
+  const keepUnreadable = () =>
+    mockStorage.set(
+      `cardTransferAttempt:withdrawal:${ACCOUNT_ID}`,
+      JSON.stringify({ idempotencyKey: "key-0" }),
+    )
+
+  it("holds the move for the member's go-ahead, sending nothing", async () => {
+    keepUnreadable()
+    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
+
+    await run(result)
+
+    expect(result.current.confirmation).toEqual({})
+    expect(mockWithdraw).not.toHaveBeenCalled()
+    expect(result.current.errorMessage).toBeUndefined()
+  })
+
+  it("sends the move under a new key once the member says to, replacing what can't be read", async () => {
+    keepUnreadable()
+    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
+    await run(result)
+
+    await act(async () => {
+      await result.current.confirm()
+    })
+
+    expect(sentRequests()).toEqual([{ amountSats: 21420, idempotencyKey: "key-1" }])
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(result.current.confirmation).toBeUndefined()
+  })
+
+  it("sends nothing when the member cancels, and asks again on the next swipe", async () => {
+    keepUnreadable()
+    const { result } = renderHook(() => useCardWithdrawal({ onSuccess }))
+    await run(result)
+
+    act(() => result.current.dismiss())
+    expect(result.current.confirmation).toBeUndefined()
+    await run(result)
+
+    expect(result.current.confirmation).toEqual({})
+    expect(mockWithdraw).not.toHaveBeenCalled()
   })
 })

@@ -3579,6 +3579,10 @@
       "inReview": "Vi tjekker denne overførsel. Kontakt support, hvis den ikke kommer snart.",
       "earlierTransferArrived": "Din seneste overførsel er gennemført, så denne blev ikke sendt. Tjek dine saldi, før du flytter mere.",
       "earlierTransferPending": "Din seneste overførsel bliver stadig bekræftet. Prøv igen om et par minutter.",
+      "sendAnywayTitle": "Send denne overførsel alligevel?",
+      "earlierTopUpWithSupport": "Din seneste opfyldning på {amount} bliver gennemgået af support og kan stadig nå din kortsaldo. Hvis du også sender denne, kan begge komme frem.",
+      "earlierTransferUnreadable": "Vi kunne ikke tjekke din seneste overførsel. Hvis den gik igennem, kan det flytte midler to gange at sende denne.",
+      "sendAnyway": "Send alligevel",
       "refused": "Denne overførsel blev afvist. Kontakt support, hvis det bliver ved med at ske.",
       "unavailable": "Det er endnu ikke muligt at flytte penge fra dit kort.",
       "cardUnknown": "Vi kunne ikke indlæse dit kort. Tjek din forbindelse, og prøv igen."

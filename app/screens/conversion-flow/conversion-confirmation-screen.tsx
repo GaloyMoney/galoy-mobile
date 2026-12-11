@@ -21,6 +21,7 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { CARD, toBtcMoneyAmount } from "@app/types/amounts"
 import { WalletDescriptor } from "@app/types/wallets"
 
+import { CardMoveConfirmationModal } from "./card-move-confirmation-modal"
 import { ConversionFeeRow } from "./conversion-fee-row"
 import { useCardTopUp, useCardWithdrawal, useSelfCustodialConversion } from "./hooks"
 import { CardMoveOutcome } from "./hooks/card-move"
@@ -153,6 +154,12 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     return intraLedgerConversion
   })()
   const isLoading = activeConversion.loading
+  /** The card move this confirmation sends, which can hold for the member's go-ahead. */
+  const activeCardMove = (() => {
+    if (isCardTopUp) return cardTopUp
+    if (isCardWithdrawal) return cardWithdrawal
+    return undefined
+  })()
 
   if (
     (!isSelfCustodial && !data?.me) ||
@@ -344,6 +351,13 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           />
         </View>
       </PanGestureHandler>
+      {activeCardMove && (
+        <CardMoveConfirmationModal
+          confirmation={activeCardMove.confirmation}
+          onConfirm={activeCardMove.confirm}
+          onDismiss={activeCardMove.dismiss}
+        />
+      )}
     </Screen>
   )
 }

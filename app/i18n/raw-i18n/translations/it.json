@@ -3579,6 +3579,10 @@
             "inReview": "Stiamo controllando questo trasferimento. Contatta l’assistenza se non arriva presto.",
             "earlierTransferArrived": "Il tuo ultimo trasferimento è andato a buon fine, quindi questo non è stato inviato. Controlla i tuoi saldi prima di spostarne altri.",
             "earlierTransferPending": "Il tuo ultimo trasferimento è ancora in fase di conferma. Riprova tra qualche minuto.",
+            "sendAnywayTitle": "Inviare comunque questo trasferimento?",
+            "earlierTopUpWithSupport": "La tua ultima ricarica di {amount} è in revisione con l’assistenza e può ancora arrivare sul saldo della carta. Se invii anche questa, possono arrivare entrambe.",
+            "earlierTransferUnreadable": "Non siamo riusciti a verificare il tuo ultimo trasferimento. Se è andato a buon fine, inviare questo può spostare i fondi due volte.",
+            "sendAnyway": "Invia comunque",
             "refused": "Questo trasferimento è stato rifiutato. Contatta l’assistenza se succede di nuovo.",
             "unavailable": "Spostare fondi dalla carta non è ancora disponibile.",
             "cardUnknown": "Non siamo riusciti a caricare la tua carta. Controlla la connessione e riprova."

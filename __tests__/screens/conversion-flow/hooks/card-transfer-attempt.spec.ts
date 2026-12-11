@@ -7,6 +7,7 @@ import {
   loadCardWithdrawalAttempt,
   saveCardTopUpAttempt,
   saveCardWithdrawalAttempt,
+  UnreadableCardMoveError,
 } from "@app/screens/conversion-flow/hooks/card-transfer-attempt"
 
 /** The phone's storage, kept in memory across the test like the real one across launches. */
@@ -99,13 +100,15 @@ describe("card transfer attempts", () => {
       expect(await daysLater(() => loadCardTopUpAttempt(ACCOUNT_ID))).toEqual(topUp)
     })
 
-    it("reports one kept without the time it went out, and reads it as nothing", async () => {
+    it("reports one kept without the time it went out, and throws that it can't be read", async () => {
       mockStorage.set(
         `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
         JSON.stringify(withoutSentAt(topUp)),
       )
 
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
+      await expect(loadCardTopUpAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
       expect(mockRecordAppError).toHaveBeenCalledTimes(1)
     })
 
@@ -118,25 +121,38 @@ describe("card transfer attempts", () => {
       expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toEqual(topUp)
     })
 
-    it("reports what no longer reads as one, and reads it as nothing", async () => {
+    it("reports what no longer reads as one, and throws that it can't be read", async () => {
       mockStorage.set(
         `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
         JSON.stringify({ intentId: "intent-1" }),
       )
 
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
+      await expect(loadCardTopUpAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
       expect(mockRecordAppError).toHaveBeenCalledWith(
-        new Error("Card topUp attempt kept unreadable"),
+        new UnreadableCardMoveError("topUp"),
       )
     })
 
-    it("reports a record that isn't one at all, and reads it as nothing", async () => {
+    it("reports a record that isn't one at all, and throws that it can't be read", async () => {
       mockStorage.set(
         `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
         JSON.stringify("intent-1"),
       )
 
-      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toBeNull()
+      await expect(loadCardTopUpAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
+    })
+
+    it("reports one that doesn't parse, and throws that it can't be read", async () => {
+      mockStorage.set(`cardTransferAttempt:topUp:${ACCOUNT_ID}`, "{intentId")
+
+      await expect(loadCardTopUpAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
       expect(mockRecordAppError).toHaveBeenCalledTimes(1)
     })
 
@@ -174,32 +190,47 @@ describe("card transfer attempts", () => {
       )
     })
 
-    it("reports one kept without the time it went out, and reads it as nothing", async () => {
+    it("reports one kept without the time it went out, and throws that it can't be read", async () => {
       mockStorage.set(
         `cardTransferAttempt:withdrawal:${ACCOUNT_ID}`,
         JSON.stringify(withoutSentAt(withdrawal)),
       )
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
+      await expect(loadCardWithdrawalAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
       expect(mockRecordAppError).toHaveBeenCalledTimes(1)
     })
 
-    it("reports what no longer reads as one, and reads it as nothing", async () => {
+    it("reports what no longer reads as one, and throws that it can't be read", async () => {
       mockStorage.set(
         `cardTransferAttempt:withdrawal:${ACCOUNT_ID}`,
         JSON.stringify({ idempotencyKey: "key-1", amountSats: "21420" }),
       )
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
+      await expect(loadCardWithdrawalAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
       expect(mockRecordAppError).toHaveBeenCalledWith(
-        new Error("Card withdrawal attempt kept unreadable"),
+        new UnreadableCardMoveError("withdrawal"),
       )
     })
 
-    it("reports a record that isn't one at all, and reads it as nothing", async () => {
+    it("reports a record that isn't one at all, and throws that it can't be read", async () => {
       mockStorage.set(`cardTransferAttempt:withdrawal:${ACCOUNT_ID}`, "21420")
 
-      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toBeNull()
+      await expect(loadCardWithdrawalAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
+      expect(mockRecordAppError).toHaveBeenCalledTimes(1)
+    })
+
+    it("reports one that doesn't parse, and throws that it can't be read", async () => {
+      mockStorage.set(`cardTransferAttempt:withdrawal:${ACCOUNT_ID}`, "")
+
+      await expect(loadCardWithdrawalAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
       expect(mockRecordAppError).toHaveBeenCalledTimes(1)
     })
   })

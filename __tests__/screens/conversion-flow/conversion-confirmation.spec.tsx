@@ -1239,4 +1239,76 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
       "conversionSuccess",
     ])
   })
+
+  it("shows no question while no card move is held", () => {
+    renderWith(routeFor("BTC", "CARD"))
+
+    expect(
+      screen.queryByText(LL.CardFlow.CardBalanceTransfer.sendAnywayTitle()),
+    ).toBeNull()
+  })
+
+  describe("a card move held for the member's go-ahead", () => {
+    const confirm = jest.fn()
+    const dismiss = jest.fn()
+
+    const holdTopUp = () =>
+      mockCardTopUp.mockReturnValue({
+        execute: mockCardTopUpExecute,
+        loading: false,
+        confirmation: { pendingAmountSats: 5000 },
+        confirm,
+        dismiss,
+      })
+
+    it("asks about a top-up while the last one is with support, with its amount", () => {
+      holdTopUp()
+      renderWith(routeFor("BTC", "CARD"))
+
+      expect(
+        screen.getByText(LL.CardFlow.CardBalanceTransfer.sendAnywayTitle()),
+      ).toBeTruthy()
+      expect(
+        screen.getByText(
+          LL.CardFlow.CardBalanceTransfer.earlierTopUpWithSupport({ amount: "$5000" }),
+        ),
+      ).toBeTruthy()
+    })
+
+    it("sends the held move on Send anyway", () => {
+      holdTopUp()
+      renderWith(routeFor("BTC", "CARD"))
+
+      fireEvent.press(screen.getByText(LL.CardFlow.CardBalanceTransfer.sendAnyway()))
+
+      expect(confirm).toHaveBeenCalledTimes(1)
+      expect(dismiss).not.toHaveBeenCalled()
+    })
+
+    it("drops the held move on Cancel, sending nothing", () => {
+      holdTopUp()
+      renderWith(routeFor("BTC", "CARD"))
+
+      fireEvent.press(screen.getByText(LL.common.cancel()))
+
+      expect(dismiss).toHaveBeenCalledTimes(1)
+      expect(confirm).not.toHaveBeenCalled()
+      expect(mockCardTopUpExecute).not.toHaveBeenCalled()
+    })
+
+    it("asks about a move off the card when the last one can't be checked", () => {
+      mockCardWithdrawal.mockReturnValue({
+        execute: mockCardWithdrawalExecute,
+        loading: false,
+        confirmation: {},
+        confirm,
+        dismiss,
+      })
+      renderWith(routeFor("CARD", "BTC"))
+
+      expect(
+        screen.getByText(LL.CardFlow.CardBalanceTransfer.earlierTransferUnreadable()),
+      ).toBeTruthy()
+    })
+  })
 })

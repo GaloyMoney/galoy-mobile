@@ -3579,6 +3579,10 @@
       "inReview": "Tunakagua uhamisho huu. Wasiliana na usaidizi ikiwa haufiki hivi karibuni.",
       "earlierTransferArrived": "Uhamisho wako wa mwisho umekamilika, kwa hivyo huu haukutumwa. Angalia salio zako kabla ya kuhamisha zaidi.",
       "earlierTransferPending": "Uhamisho wako wa mwisho bado unathibitishwa. Jaribu tena baada ya dakika chache.",
+      "sendAnywayTitle": "Tuma uhamisho huu hata hivyo?",
+      "earlierTopUpWithSupport": "Ujazaji wako wa mwisho wa {amount} unakaguliwa na usaidizi na bado unaweza kufika kwenye salio la kadi yako. Ukituma huu pia, yote mawili yanaweza kufika.",
+      "earlierTransferUnreadable": "Hatukuweza kukagua uhamisho wako wa mwisho. Kama ulifanikiwa, kutuma huu kunaweza kuhamisha pesa mara mbili.",
+      "sendAnyway": "Tuma hata hivyo",
       "refused": "Uhamisho huu umekataliwa. Wasiliana na usaidizi ikiwa hili litaendelea kutokea.",
       "unavailable": "Kuhamisha pesa kutoka kwenye kadi yako bado hakupatikani.",
       "cardUnknown": "Hatukuweza kupakia kadi yako. Angalia muunganisho wako kisha ujaribu tena."
