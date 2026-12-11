@@ -167,6 +167,14 @@ jest.mock("@app/hooks/use-account-registry", () => ({
   }),
 }))
 
+/** The delete hook asks which instance it is on before its migration guard: a non-Local
+ *  one, so the guard reads the (empty) pending record for real and lets the deletion on. */
+jest.mock("@app/hooks/use-app-config", () => ({
+  useAppConfig: () => ({
+    appConfig: { galoyInstance: { id: "Main", name: "Main" } },
+  }),
+}))
+
 jest.mock("@app/hooks/use-has-custodial-account", () => ({
   useHasCustodialAccount: () => false,
 }))

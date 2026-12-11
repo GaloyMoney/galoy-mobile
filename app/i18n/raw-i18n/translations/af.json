@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Rekeningverwydering is permanent",
     "dangerZoneBulletEmpty": "Maak seker rekening is leeg",
     "dangerZoneDeleteButton": "Verwyder rekening en data",
+    "dangerZoneMigrationPendingNotice": "Jy kan hierdie beursie nie verwyder terwyl die gemigreerde fondse nog op pad is nie.",
     "confirmModalTitle": "Bevestig rekeningverwydering",
     "confirmModalTypeToConfirm": "Tik \"{delete: string}\" om te bevestig",
     "hasFundsWarningTitle": "Waarskuwing",

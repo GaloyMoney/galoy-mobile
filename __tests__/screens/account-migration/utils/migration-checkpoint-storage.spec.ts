@@ -11,22 +11,36 @@ import {
   resolveCheckpointRoute,
   saveCheckpointToStorage,
   getPendingAccountsStorageKey,
-  loadPendingProvisionedAccounts,
   savePendingProvisionedAccount,
-  clearPendingProvisionedAccount,
+  clearPendingProvisionedWallet,
   validateStoredCheckpoint,
+  readPendingProvisionedAccounts,
 } from "@app/screens/account-migration/utils/migration-checkpoint-storage"
 import { CommitPointRoute, ServerMigrationFlow } from "@app/types/migration"
 
 const mockLoadJsonOrThrow = jest.fn()
 const mockSaveJson = jest.fn()
 const mockRemove = jest.fn()
+const mockGetItem = jest.fn()
 
 jest.mock("@app/utils/storage", () => ({
   loadJsonOrThrow: (...args: readonly unknown[]) => mockLoadJsonOrThrow(...args),
   saveJson: (...args: readonly unknown[]) => mockSaveJson(...args),
   removeOrThrow: (...args: readonly unknown[]) => mockRemove(...args),
 }))
+
+/** The strict read reaches AsyncStorage directly, because that is the only level where a
+ *  failed read is still distinguishable from a missing key. */
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: { getItem: (...args: readonly unknown[]) => mockGetItem(...args) },
+}))
+
+/** Seeds the record the strict read returns: the writers read through it, so a write-back
+ *  can never be built on a map that was never actually seen. */
+const setStoredRecord = (record: Record<string, string>) => {
+  mockGetItem.mockResolvedValue(JSON.stringify(record))
+}
 
 const mockClearReceiveDelayedSince = jest.fn()
 
@@ -676,21 +690,8 @@ describe("migration-checkpoint-storage", () => {
       expect(getPendingAccountsStorageKey("Main")).toBe("migrationPendingAccounts_main")
     })
 
-    it("returns an empty map for missing or malformed storage", async () => {
-      mockLoadJsonOrThrow.mockResolvedValue(null)
-      expect(await loadPendingProvisionedAccounts("pending-key")).toEqual({})
-
-      mockLoadJsonOrThrow.mockResolvedValue(["not", "a", "map"])
-      expect(await loadPendingProvisionedAccounts("pending-key")).toEqual({})
-
-      mockLoadJsonOrThrow.mockResolvedValue({ "custodial-1": 42, "custodial-2": "sc-2" })
-      expect(await loadPendingProvisionedAccounts("pending-key")).toEqual({
-        "custodial-2": "sc-2",
-      })
-    })
-
     it("saves a pending wallet without touching other owners", async () => {
-      mockLoadJsonOrThrow.mockResolvedValue({ "custodial-2": "sc-2" })
+      setStoredRecord({ "custodial-2": "sc-2" })
 
       await savePendingProvisionedAccount("pending-key", {
         custodialAccountId: "custodial-1",
@@ -702,17 +703,146 @@ describe("migration-checkpoint-storage", () => {
         "custodial-2": "sc-2",
       })
     })
+  })
+})
 
-    it("clears only the given owner's pending wallet", async () => {
-      mockLoadJsonOrThrow.mockResolvedValue({
-        "custodial-1": "sc-1",
-        "custodial-2": "sc-2",
-      })
+/**
+ * The only read of this record, and strict on purpose: a tolerant one turns every failure
+ * into "nothing is pending", which is the single answer that grants permission to delete
+ * the only key to funds in flight.
+ */
+describe("readPendingProvisionedAccounts (strict)", () => {
+  it("reads the record when storage answers", async () => {
+    mockGetItem.mockResolvedValue(JSON.stringify({ "custodial-1": "sc-1" }))
 
-      await clearPendingProvisionedAccount("pending-key", "custodial-1")
-
-      expect(mockSaveJson).toHaveBeenCalledWith("pending-key", { "custodial-2": "sc-2" })
+    expect(await readPendingProvisionedAccounts("pending-key")).toEqual({
+      status: "ok",
+      pendingByOwner: { "custodial-1": "sc-1" },
     })
+  })
+
+  /** A key that was never written is an answer, not a failure: nothing is pending. */
+  it("reads a missing key as an empty record, not a failure", async () => {
+    mockGetItem.mockResolvedValue(null)
+
+    expect(await readPendingProvisionedAccounts("pending-key")).toEqual({
+      status: "ok",
+      pendingByOwner: {},
+    })
+  })
+
+  /** A key holding nothing is still a key with nothing in it, not a record that will not
+   *  parse: calling it corrupt would block every deletion over an empty string. */
+  it("reads an empty value as an empty record too", async () => {
+    mockGetItem.mockResolvedValue("")
+
+    expect(await readPendingProvisionedAccounts("pending-key")).toEqual({
+      status: "ok",
+      pendingByOwner: {},
+    })
+  })
+
+  /** Parses fine, but is not a record. Flattening it to an empty map would answer "nothing
+   *  is pending" on a storage fault, which is the one answer that grants deletion. */
+  it("reports a parseable non-record as corrupt", async () => {
+    for (const value of ["null", "42", "[]", '"text"']) {
+      mockGetItem.mockResolvedValue(value)
+
+      const read = await readPendingProvisionedAccounts("pending-key")
+
+      expect(read.status).toBe("corrupt")
+    }
+  })
+
+  it("reports a failed read rather than answering with an empty record", async () => {
+    mockGetItem.mockRejectedValue(new Error("AsyncStorage unavailable"))
+
+    const read = await readPendingProvisionedAccounts("pending-key")
+
+    expect(read.status).toBe("read-failed")
+    /** The cause travels, so the report that follows is not a bare synthetic error. */
+    expect(read).toHaveProperty("error.message", "AsyncStorage unavailable")
+  })
+
+  /** Different in kind from a store that could not answer: nothing is recoverable from it,
+   *  so a writer is allowed to repair it while a reader deciding to destroy is not allowed
+   *  to act on it. */
+  it("reports a value that will not parse as corrupt, not as a failed read", async () => {
+    mockGetItem.mockResolvedValue("not-json")
+
+    const read = await readPendingProvisionedAccounts("pending-key")
+
+    expect(read.status).toBe("corrupt")
+  })
+
+  it("drops entries of the wrong shape but still reports a successful read", async () => {
+    mockGetItem.mockResolvedValue(
+      JSON.stringify({ "custodial-1": 42, "custodial-2": "sc-2" }),
+    )
+
+    expect(await readPendingProvisionedAccounts("pending-key")).toEqual({
+      status: "ok",
+      pendingByOwner: { "custodial-2": "sc-2" },
+    })
+  })
+})
+
+/**
+ * Each writer is a read, a change and a write back. Interleaved, the second reads the
+ * snapshot the first took before its write landed, and whichever finishes last writes the
+ * other's entry away: a mark that gates deletion would come back, or a saved one vanish.
+ */
+describe("pending record writes, serialized per key", () => {
+  it("does not let a concurrent save and clear overwrite each other", async () => {
+    const stored: Record<string, string> = { "custodial-1": "sc-1" }
+    mockGetItem.mockImplementation(async () => JSON.stringify(stored))
+    mockSaveJson.mockImplementation(
+      async (_key: string, value: Record<string, string>) => {
+        Object.keys(stored).forEach((key) => delete stored[key])
+        Object.assign(stored, value)
+      },
+    )
+
+    await Promise.all([
+      savePendingProvisionedAccount("pending-key", {
+        custodialAccountId: "custodial-2",
+        accountId: "sc-2",
+      }),
+      clearPendingProvisionedWallet("pending-key", "sc-1"),
+    ])
+
+    expect(stored).toEqual({ "custodial-2": "sc-2" })
+  })
+
+  it("keeps running after a write that failed", async () => {
+    setStoredRecord({})
+    mockSaveJson.mockRejectedValueOnce(new Error("write failed"))
+    mockSaveJson.mockResolvedValue(undefined)
+
+    await expect(
+      savePendingProvisionedAccount("pending-key", {
+        custodialAccountId: "custodial-1",
+        accountId: "sc-1",
+      }),
+    ).rejects.toThrow("write failed")
+
+    await expect(
+      clearPendingProvisionedWallet("pending-key", "sc-1"),
+    ).resolves.toBeUndefined()
+  })
+
+  /** Records under different keys share nothing, so one must not wait on the other. */
+  it("runs different keys independently", async () => {
+    setStoredRecord({})
+    mockSaveJson.mockResolvedValue(undefined)
+
+    await Promise.all([
+      clearPendingProvisionedWallet("pending-key-a", "sc-1"),
+      clearPendingProvisionedWallet("pending-key-b", "sc-2"),
+    ])
+
+    expect(mockSaveJson).toHaveBeenCalledWith("pending-key-a", {})
+    expect(mockSaveJson).toHaveBeenCalledWith("pending-key-b", {})
   })
 })
 

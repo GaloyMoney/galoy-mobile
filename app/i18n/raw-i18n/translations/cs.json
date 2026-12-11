@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Smazání účtu je trvalé",
     "dangerZoneBulletEmpty": "Ujistěte se, že je účet prázdný",
     "dangerZoneDeleteButton": "Smazat účet a data",
+    "dangerZoneMigrationPendingNotice": "Tuto peněženku nelze smazat, dokud jsou migrované prostředky stále na cestě.",
     "confirmModalTitle": "Potvrdit smazání účtu",
     "confirmModalTypeToConfirm": "Zadejte \"{delete: string}\" pro potvrzení",
     "hasFundsWarningTitle": "Upozornění",

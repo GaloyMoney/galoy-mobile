@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Ștergerea contului este permanentă",
     "dangerZoneBulletEmpty": "Asigură-te că contul este gol",
     "dangerZoneDeleteButton": "Șterge contul și datele",
+    "dangerZoneMigrationPendingNotice": "Nu poți șterge acest portofel în timp ce fondurile migrate sunt încă pe drum.",
     "confirmModalTitle": "Confirmă ștergerea contului",
     "confirmModalTypeToConfirm": "Scrie \"{delete: string}\" pentru a confirma",
     "hasFundsWarningTitle": "Avertisment",

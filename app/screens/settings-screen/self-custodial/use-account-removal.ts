@@ -83,13 +83,22 @@ export const useAccountRemoval = (): UseAccountRemovalResult => {
   /** A failed removal of the last account lands on Get started, which has no way back
    *  to the account, so offering a retry there would promise something the app can't do. */
   const failureMessage = useCallback(
-    (identifier: string, outcome: DeleteAccountOutcome) =>
-      outcome === "logged-out" || outcome === "logged-out-locked"
+    (identifier: string, outcome: DeleteAccountOutcome) => {
+      /** The stored mark outlived the control that offered this removal: say why nothing
+       *  happened rather than report a failure to retry. */
+      if (outcome === "blocked") {
+        return LL.SelfCustodialDelete.dangerZoneMigrationPendingNotice()
+      }
+      /** A record that could not be read is not a migration owing funds, so it does not
+       *  get that sentence: what went wrong is the read. */
+      if (outcome === "record-unavailable") return LL.errors.generic()
+      return outcome === "logged-out" || outcome === "logged-out-locked"
         ? LL.SelfCustodialDelete.removalIncomplete({
             identifier,
             email: CONTACT_EMAIL_ADDRESS,
           })
-        : LL.SelfCustodialDelete.removalFailed({ identifier }),
+        : LL.SelfCustodialDelete.removalFailed({ identifier })
+    },
     [LL],
   )
 
@@ -107,7 +116,11 @@ export const useAccountRemoval = (): UseAccountRemovalResult => {
      *  can retry. Otherwise the active account has already moved, even when the removal
      *  failed, so the screen is left the way a removal leaves it. The lock is not dropped
      *  first: that would flash the already-switched screen during the transition. */
-    if (!removed && outcome === "remained") {
+    /** A refused removal ("blocked", or "record-unavailable" when the record that would
+     *  answer could not be read) touched nothing either, so it stays the same way. */
+    const isNothingSwitched =
+      outcome === "remained" || outcome === "blocked" || outcome === "record-unavailable"
+    if (!removed && isNothingSwitched) {
       setAccountIsBeingDeleted(false)
     } else {
       leaveWhileDeleting(() =>

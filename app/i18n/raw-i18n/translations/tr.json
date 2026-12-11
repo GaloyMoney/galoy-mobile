@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Hesap silme işlemi kalıcıdır",
     "dangerZoneBulletEmpty": "Hesabın boş olduğundan emin olun",
     "dangerZoneDeleteButton": "Hesabı ve verileri sil",
+    "dangerZoneMigrationPendingNotice": "Taşınan fonlar hâlâ yoldayken bu cüzdanı silemezsin.",
     "confirmModalTitle": "Hesap silmeyi onayla",
     "confirmModalTypeToConfirm": "\"{delete: string}\" yazarak onayla",
     "hasFundsWarningTitle": "Uyarı",

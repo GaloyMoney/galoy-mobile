@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Cuenta pichaykuy wiñaypaqmi",
     "dangerZoneBulletEmpty": "Cuentaqa ch'usaq kanan",
     "dangerZoneDeleteButton": "Cuentata datakunatapas pichay",
+    "dangerZoneMigrationPendingNotice": "Kay wallet-ta mana pichaykachinkichu, migrasqa qullqi ñanpiraq kachkaptin.",
     "confirmModalTitle": "Cuentata pichana sutichay",
     "confirmModalTypeToConfirm": "Sut'inchanapaq \"{delete: string}\" qillqay",
     "hasFundsWarningTitle": "Yuyay",

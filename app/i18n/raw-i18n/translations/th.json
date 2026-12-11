@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "การลบบัญชีเป็นการถาวร",
     "dangerZoneBulletEmpty": "ตรวจสอบให้แน่ใจว่าบัญชีว่างเปล่า",
     "dangerZoneDeleteButton": "ลบบัญชีและข้อมูล",
+    "dangerZoneMigrationPendingNotice": "คุณไม่สามารถลบกระเป๋าเงินนี้ได้ ขณะที่เงินที่ย้ายมายังอยู่ระหว่างการโอน",
     "confirmModalTitle": "ยืนยันการลบบัญชี",
     "confirmModalTypeToConfirm": "พิมพ์ \"{delete: string}\" เพื่อยืนยัน",
     "hasFundsWarningTitle": "คำเตือน",

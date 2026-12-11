@@ -16,8 +16,7 @@ import { pendingDepositsQueryResult, walletOverviewQueryResult } from "../helper
 
 const mockNavigate = jest.fn()
 const mockNavigateToCheckpoint = jest.fn()
-const mockLoadPendingProvisionedAccounts = jest.fn()
-const mockClearPendingProvisionedAccount = jest.fn()
+const mockReadPendingProvisionedAccounts = jest.fn()
 const mockReportError = jest.fn()
 let mockActiveAccount: { id: string; type: string } | undefined
 let mockRegistryAccounts: { id: string }[] = []
@@ -91,14 +90,20 @@ jest.mock("@app/screens/account-migration/utils/migration-checkpoint-storage", (
   ...jest.requireActual(
     "@app/screens/account-migration/utils/migration-checkpoint-storage",
   ),
-  loadPendingProvisionedAccounts: (...args: readonly unknown[]) =>
-    mockLoadPendingProvisionedAccounts(...args),
-  clearPendingProvisionedAccount: (...args: readonly unknown[]) =>
-    mockClearPendingProvisionedAccount(...args),
+  readPendingProvisionedAccounts: (...args: readonly unknown[]) =>
+    mockReadPendingProvisionedAccounts(...args),
 }))
 
+/**
+ * Mirrors the real hook: the owner id comes from the custodial `me` query, which is
+ * skipped for any session that is not custodial. A flat "custodial-1" here would let the
+ * gate look up a record no non-custodial session can actually reach.
+ */
 jest.mock("@app/screens/account-migration/hooks/use-custodial-owner-id", () => ({
-  useCustodialOwnerId: () => ({ ownerId: "custodial-1", loading: false }),
+  useCustodialOwnerId: () => ({
+    ownerId: mockActiveAccount?.type === "custodial" ? "custodial-1" : null,
+    loading: false,
+  }),
 }))
 
 jest.mock("@app/hooks/use-account-registry", () => ({
@@ -205,16 +210,21 @@ describe("MigrationGate pending-wallet integration", () => {
     mockActiveAccount = { id: "custodial-1", type: "custodial" }
     mockRegistryAccounts = [{ id: "custodial-1" }]
     mockHasResumableCheckpoint = false
-    mockLoadPendingProvisionedAccounts.mockResolvedValue({})
-    mockClearPendingProvisionedAccount.mockResolvedValue(undefined)
+    mockReadPendingProvisionedAccounts.mockResolvedValue({
+      status: "ok",
+      pendingByOwner: {},
+    })
   })
 
   /** A crash without a reinstall keeps the record and its wallet: the real chain must
    *  read the stored record, find the wallet in the registry, and resume — the same
    *  predicate ensureAccount will apply when the restarted flow reuses that wallet. */
   it("resumes when the stored pending record's wallet still exists on the device", async () => {
-    mockLoadPendingProvisionedAccounts.mockResolvedValue({
-      "custodial-1": "sc-account-1",
+    mockReadPendingProvisionedAccounts.mockResolvedValue({
+      status: "ok",
+      pendingByOwner: {
+        "custodial-1": "sc-account-1",
+      },
     })
     mockRegistryAccounts = [{ id: "custodial-1" }, { id: "sc-account-1" }]
 
@@ -224,12 +234,21 @@ describe("MigrationGate pending-wallet integration", () => {
     expect(mockNavigate).not.toHaveBeenCalled()
   })
 
-  /** A record pointing at the ACTIVE account is a completed migration whose cleanup
-   *  write was lost: the real hook self-heals it away, so nothing is reusable and the
-   *  locked gate hands over — instead of "resuming" onto the account already in use. */
-  it("hands over after the self-heal drops a record pointing at the active account", async () => {
-    mockLoadPendingProvisionedAccounts.mockResolvedValue({
-      "custodial-1": "sc-wallet-1",
+  /**
+   * A record pointing at the ACTIVE account is a completed migration whose cleanup write
+   * was lost. The session is self-custodial by then, so it has no owner id to look that
+   * record up under and nothing is reusable: the locked gate hands over instead of
+   * "resuming" onto the account already in use.
+   *
+   * The record itself stays, because it is also what marks that wallet undeletable while
+   * the migration may still owe it funds.
+   */
+  it("hands over for a record pointing at the active account, without dropping it", async () => {
+    mockReadPendingProvisionedAccounts.mockResolvedValue({
+      status: "ok",
+      pendingByOwner: {
+        "custodial-1": "sc-wallet-1",
+      },
     })
     mockActiveAccount = { id: "sc-wallet-1", type: "selfCustodial" }
     mockRegistryAccounts = [{ id: "custodial-1" }, { id: "sc-wallet-1" }]
@@ -242,19 +261,16 @@ describe("MigrationGate pending-wallet integration", () => {
         origin: "gate",
       }),
     )
-    expect(mockClearPendingProvisionedAccount).toHaveBeenCalledWith(
-      "migrationPendingAccounts_main",
-      "custodial-1",
-    )
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled()
   })
 
   /** The classifier's own seam, which every other spec fakes by injecting the kind into a
    *  mocked hook. */
   it("names a full device from the error the real hook caught", async () => {
-    mockLoadPendingProvisionedAccounts.mockRejectedValue(
-      new Error("database or disk is full (code 13 SQLITE_FULL)"),
-    )
+    mockReadPendingProvisionedAccounts.mockResolvedValue({
+      status: "read-failed",
+      error: new Error("database or disk is full (code 13 SQLITE_FULL)"),
+    })
 
     const { getByText } = render(<MigrationGate />)
 
@@ -263,7 +279,10 @@ describe("MigrationGate pending-wallet integration", () => {
 
   /** And the other half: a message that says nothing must not be dressed up as advice. */
   it("keeps the generic storage wording when the message says nothing", async () => {
-    mockLoadPendingProvisionedAccounts.mockRejectedValue(new Error("Database Error"))
+    mockReadPendingProvisionedAccounts.mockResolvedValue({
+      status: "read-failed",
+      error: new Error("Database Error"),
+    })
 
     const { getByText, queryByText } = render(<MigrationGate />)
 
@@ -275,12 +294,15 @@ describe("MigrationGate pending-wallet integration", () => {
    *  record is only the fallback, so it must not stop a resume it could not have changed. */
   it("resumes from a resumable checkpoint even when the pending-wallet read fails", async () => {
     mockHasResumableCheckpoint = true
-    mockLoadPendingProvisionedAccounts.mockRejectedValue(new Error("Database Error"))
+    mockReadPendingProvisionedAccounts.mockResolvedValue({
+      status: "read-failed",
+      error: new Error("Database Error"),
+    })
 
     const { queryByText } = render(<MigrationGate />)
 
     await waitFor(() => expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1))
-    expect(mockLoadPendingProvisionedAccounts).toHaveBeenCalled()
+    expect(mockReadPendingProvisionedAccounts).toHaveBeenCalled()
     expect(queryByText("could not read your progress")).toBeNull()
     expect(mockNavigate).not.toHaveBeenCalled()
   })

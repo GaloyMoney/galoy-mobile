@@ -25,9 +25,9 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
 import {
   MigrationCheckpoint,
   clearCheckpointFromStorage,
-  clearPendingProvisionedAccount,
+  clearPendingProvisionedWallet,
   loadCheckpoint,
-  loadPendingProvisionedAccounts,
+  readPendingProvisionedAccounts,
   savePendingProvisionedAccount,
   saveCheckpointToStorage,
 } from "@app/screens/account-migration/utils/migration-checkpoint-storage"
@@ -81,8 +81,9 @@ describe("an unreadable store is not an empty one", () => {
     await expect(loadCheckpoint(STORAGE_KEY)).resolves.toMatchObject({
       accountId: PROVISIONED_ACCOUNT_ID,
     })
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
-      [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
+    await expect(readPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
+      status: "ok",
+      pendingByOwner: { [OWNER_ID]: PROVISIONED_ACCOUNT_ID },
     })
   })
 
@@ -95,9 +96,10 @@ describe("an unreadable store is not an empty one", () => {
   it("reports a failed pending-wallet read too, so the second resume source survives it", async () => {
     isStoreUnreadable = true
 
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).rejects.toThrow(
-      READ_FAILURE,
-    )
+    await expect(readPendingProvisionedAccounts(PENDING_KEY)).resolves.toMatchObject({
+      status: "read-failed",
+      error: expect.objectContaining({ message: READ_FAILURE }),
+    })
   })
 
   it("keeps the record on disk through a failed read", async () => {
@@ -152,31 +154,36 @@ describe("an unreadable store is not an empty one", () => {
 
     isStoreUnreadable = false
 
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
-      [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
+    await expect(readPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
+      status: "ok",
+      pendingByOwner: { [OWNER_ID]: PROVISIONED_ACCOUNT_ID },
     })
   })
 
-  /** The clear shares the save's hazard: it writes the map back minus one owner, so against
+  /** The clear shares the save's hazard: it writes the map back minus one wallet, so against
    *  a store it could not read it would wipe every other owner's pending wallet. */
   it("refuses to clear a pending wallet rather than wipe the owners it could not read", async () => {
     isStoreUnreadable = true
 
     await expect(
-      clearPendingProvisionedAccount(PENDING_KEY, OTHER_OWNER_ID),
+      clearPendingProvisionedWallet(PENDING_KEY, "self-custodial-account-2"),
     ).rejects.toThrow(READ_FAILURE)
 
     isStoreUnreadable = false
 
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
-      [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
+    await expect(readPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
+      status: "ok",
+      pendingByOwner: { [OWNER_ID]: PROVISIONED_ACCOUNT_ID },
     })
   })
 
-  it("still clears the one owner once the store answers", async () => {
-    await clearPendingProvisionedAccount(PENDING_KEY, OWNER_ID)
+  it("still clears the one wallet once the store answers", async () => {
+    await clearPendingProvisionedWallet(PENDING_KEY, PROVISIONED_ACCOUNT_ID)
 
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({})
+    await expect(readPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
+      status: "ok",
+      pendingByOwner: {},
+    })
   })
 
   it("answers an old record as it is, without removing it", async () => {
@@ -216,8 +223,9 @@ describe("an unreadable store is not an empty one", () => {
       accountId: PROVISIONED_ACCOUNT_ID,
     })
 
-    await expect(loadPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
-      [OWNER_ID]: PROVISIONED_ACCOUNT_ID,
+    await expect(readPendingProvisionedAccounts(PENDING_KEY)).resolves.toEqual({
+      status: "ok",
+      pendingByOwner: { [OWNER_ID]: PROVISIONED_ACCOUNT_ID },
     })
   })
 

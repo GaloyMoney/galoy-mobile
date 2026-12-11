@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "Penghapusan akun bersifat permanen",
     "dangerZoneBulletEmpty": "Pastikan akun kosong",
     "dangerZoneDeleteButton": "Hapus akun dan data",
+    "dangerZoneMigrationPendingNotice": "Anda tidak dapat menghapus dompet ini selama dana yang dimigrasikan masih dalam perjalanan.",
     "confirmModalTitle": "Konfirmasi penghapusan akun",
     "confirmModalTypeToConfirm": "Ketik \"{delete: string}\" untuk mengonfirmasi",
     "hasFundsWarningTitle": "Peringatan",

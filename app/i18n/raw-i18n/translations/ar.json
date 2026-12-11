@@ -4409,6 +4409,7 @@
     "dangerZoneBulletPermanent": "حذف الحساب نهائي",
     "dangerZoneBulletEmpty": "تأكد من أن الحساب فارغ",
     "dangerZoneDeleteButton": "حذف الحساب والبيانات",
+    "dangerZoneMigrationPendingNotice": "لا يمكنك حذف هذه المحفظة بينما الأموال المُحوَّلة لا تزال في الطريق.",
     "confirmModalTitle": "تأكيد حذف الحساب",
     "confirmModalTypeToConfirm": "اكتب \"{delete: string}\" للتأكيد",
     "hasFundsWarningTitle": "تحذير",

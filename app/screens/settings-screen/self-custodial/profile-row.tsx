@@ -42,9 +42,17 @@ const REMOVE_ACTION = "remove"
 type ProfileRowProps = {
   entry: SelfCustodialAccountEntry
   isFirstItem?: boolean
+  /** Required rather than defaulted: a caller that forgets it would offer the delete
+   *  control for a wallet still owed a migration's funds, so the omission has to fail at
+   *  compile time instead of failing open. */
+  isDeletionBlocked: boolean
 }
 
-export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) => {
+export const ProfileRow: React.FC<ProfileRowProps> = ({
+  entry,
+  isFirstItem,
+  isDeletionBlocked,
+}) => {
   const { id: accountId, lightningAddress: persistedLightningAddress } = entry
   const styles = useStyles()
   const {
@@ -111,6 +119,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
 
   const handleRemovePress = async () => {
     if (probingBalance) return
+    if (isDeletionBlocked) return
 
     /**
      * Regtest accounts are deletable regardless of funds, so the balance is
@@ -161,6 +170,35 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
     setWarningWallets([])
   }
 
+  /**
+   * No control at all while deletion is blocked: a disabled button invites a press it
+   * cannot answer, and the row's job here is switching into the wallet. The Danger Zone
+   * inside that wallet is where the reason is spelled out.
+   */
+  const renderDeleteControl = () => {
+    if (isDeletionBlocked) return null
+    if (probingBalance) {
+      return (
+        <ActivityIndicator
+          size="small"
+          color={colors.accent}
+          {...testProps(`probe-spinner-${accountId}`)}
+        />
+      )
+    }
+    return (
+      <GaloyIconButton
+        name="close"
+        size="small"
+        onPress={handleRemovePress}
+        backgroundColor={colors.neutral}
+        testID={`delete-button-${accountId}`}
+        accessibilityRole="button"
+        accessibilityLabel={removeAccountLabel}
+      />
+    )
+  }
+
   return (
     <>
       <TouchableOpacity
@@ -170,7 +208,9 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
         accessibilityRole="button"
         accessibilityLabel={`${rowTitle}, ${accountTypeLabel}`}
         accessibilityState={{ selected: isActive }}
-        accessibilityActions={[{ name: REMOVE_ACTION, label: removeAccountLabel }]}
+        accessibilityActions={
+          isDeletionBlocked ? [] : [{ name: REMOVE_ACTION, label: removeAccountLabel }]
+        }
         onAccessibilityAction={handleAccessibilityAction}
       >
         <ListItem
@@ -190,23 +230,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
               {accountTypeLabel}
             </Text>
           </ListItem.Content>
-          {probingBalance ? (
-            <ActivityIndicator
-              size="small"
-              color={colors.accent}
-              {...testProps(`probe-spinner-${accountId}`)}
-            />
-          ) : (
-            <GaloyIconButton
-              name="close"
-              size="small"
-              onPress={handleRemovePress}
-              backgroundColor={colors.neutral}
-              testID={`delete-button-${accountId}`}
-              accessibilityRole="button"
-              accessibilityLabel={removeAccountLabel}
-            />
-          )}
+          {renderDeleteControl()}
         </ListItem>
       </TouchableOpacity>
       <DeleteAccountHasFundsModal
