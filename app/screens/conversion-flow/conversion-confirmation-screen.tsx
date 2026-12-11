@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { TouchableOpacity, View } from "react-native"
 import { makeStyles, useTheme, Text } from "@rn-vui/themed"
 import { PanGestureHandler, ScrollView } from "react-native-gesture-handler"
@@ -6,6 +6,7 @@ import {
   CommonActions,
   NavigationProp,
   RouteProp,
+  useIsFocused,
   useNavigation,
 } from "@react-navigation/native"
 
@@ -107,7 +108,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
    *  conversion tags the success screen so it hands off to the migration entry (as the Settings
    *  row does) instead of ending on Home. A card move blink-card still has to finish is
    *  shown on its way. */
-  const navigateToSuccess = (outcome: CardMoveOutcome = CardMoveOutcome.Done) =>
+  const showSuccess = (outcome: CardMoveOutcome) =>
     navigation.dispatch((state) => {
       const isOnItsWay = outcome === CardMoveOutcome.OnItsWay
       const params = {
@@ -121,6 +122,33 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       ]
       return CommonActions.reset({ ...state, routes, index: routes.length - 1 })
     })
+
+  /** A move that ends while another screen covers this one, such as the lock screen after
+   *  a minute away, shows its success once this one is back. One that ends after the
+   *  member left this confirmation leaves them where they are. */
+  const pendingSuccess = useRef<CardMoveOutcome | undefined>(undefined)
+  const showSuccessLatest = useRef(showSuccess)
+  showSuccessLatest.current = showSuccess
+  const navigateToSuccess = (outcome: CardMoveOutcome = CardMoveOutcome.Done) => {
+    if (navigation.isFocused()) {
+      showSuccess(outcome)
+      return
+    }
+    pendingSuccess.current = outcome
+  }
+  useEffect(
+    () =>
+      navigation.addListener("focus", () => {
+        const outcome = pendingSuccess.current
+        if (outcome === undefined) return
+        pendingSuccess.current = undefined
+        showSuccessLatest.current(outcome)
+      }),
+    [navigation],
+  )
+  /** A held move's question shows only while this screen is the one in front: never over
+   *  the lock screen. */
+  const isScreenFocused = useIsFocused()
 
   const nonCustodialConversion = useSelfCustodialConversion({
     fromCurrency,
@@ -160,6 +188,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     if (isCardWithdrawal) return cardWithdrawal
     return undefined
   })()
+  const shownCardMoveQuestion = isScreenFocused ? activeCardMove?.confirmation : undefined
 
   if (
     (!isSelfCustodial && !data?.me) ||
@@ -353,7 +382,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       </PanGestureHandler>
       {activeCardMove && (
         <CardMoveConfirmationModal
-          confirmation={activeCardMove.confirmation}
+          confirmation={shownCardMoveQuestion}
           onConfirm={activeCardMove.confirm}
           onDismiss={activeCardMove.dismiss}
         />

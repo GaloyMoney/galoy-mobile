@@ -122,9 +122,11 @@ jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => displayCurrencyMock(),
 }))
 
+const mockIsScreenFocused = jest.fn(() => true)
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
   useNavigation: jest.fn(),
+  useIsFocused: () => mockIsScreenFocused(),
 }))
 
 jest.mock("react-native-haptic-feedback", () => ({
@@ -153,6 +155,17 @@ const mockUseActiveWallet: jest.Mock<{
 jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () => mockUseActiveWallet(),
 }))
+
+/** Whether the confirmation is the screen the member is on. */
+const isFocusedMock = jest.fn(() => true)
+
+/** The screen's focus listeners, as navigation holds them while it's mounted. */
+const focusListeners = new Set<() => void>()
+const addListenerMock = jest.fn((_event: string, listener: () => void) => {
+  focusListeners.add(listener)
+  return () => focusListeners.delete(listener)
+})
+const focusAgain = () => focusListeners.forEach((listener) => listener())
 
 const mockSelfCustodialConversion = jest.fn()
 
@@ -214,7 +227,11 @@ describe("conversion-confirmation-screen", () => {
   beforeEach(() => {
     LL = i18nObject("en")
     jest.clearAllMocks()
-    ;(useNavigation as jest.Mock).mockReturnValue({ dispatch: dispatchMock })
+    ;(useNavigation as jest.Mock).mockReturnValue({
+      dispatch: dispatchMock,
+      isFocused: isFocusedMock,
+      addListener: addListenerMock,
+    })
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] })
     mockCardTopUp.mockReturnValue({ execute: mockCardTopUpExecute, loading: false })
     mockCardWithdrawal.mockReturnValue({
@@ -510,7 +527,11 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
   beforeEach(() => {
     LL = i18nObject("en")
     jest.clearAllMocks()
-    ;(useNavigation as jest.Mock).mockReturnValue({ dispatch: dispatchMock })
+    ;(useNavigation as jest.Mock).mockReturnValue({
+      dispatch: dispatchMock,
+      isFocused: isFocusedMock,
+      addListener: addListenerMock,
+    })
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       wallets: selfCustodialWallets,
@@ -896,7 +917,14 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
   beforeEach(() => {
     LL = i18nObject("en")
     jest.clearAllMocks()
-    ;(useNavigation as jest.Mock).mockReturnValue({ dispatch: dispatchMock })
+    isFocusedMock.mockReturnValue(true)
+    mockIsScreenFocused.mockReturnValue(true)
+    focusListeners.clear()
+    ;(useNavigation as jest.Mock).mockReturnValue({
+      dispatch: dispatchMock,
+      isFocused: isFocusedMock,
+      addListener: addListenerMock,
+    })
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] })
     mockCardTopUp.mockReturnValue({ execute: mockCardTopUpExecute, loading: false })
     mockCardWithdrawal.mockReturnValue({
@@ -1240,6 +1268,36 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
     ])
   })
 
+  it("shows a success that lands while another screen covers the confirmation once it's back", () => {
+    renderWith(routeFor("BTC", "CARD"))
+    isFocusedMock.mockReturnValue(false)
+
+    const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void }
+    onSuccess()
+    expect(dispatchMock).not.toHaveBeenCalled()
+
+    isFocusedMock.mockReturnValue(true)
+    focusAgain()
+
+    const resetAction = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 })
+    expect(resetAction.payload.routes.map((r: { name: string }) => r.name)).toEqual([
+      "Primary",
+      "conversionSuccess",
+    ])
+  })
+
+  it("leaves the member where they are when a move ends after they left the confirmation", () => {
+    const { unmount } = renderWith(routeFor("BTC", "CARD"))
+    isFocusedMock.mockReturnValue(false)
+    unmount()
+
+    const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void }
+    onSuccess()
+    focusAgain()
+
+    expect(dispatchMock).not.toHaveBeenCalled()
+  })
+
   it("shows no question while no card move is held", () => {
     renderWith(routeFor("BTC", "CARD"))
 
@@ -1294,6 +1352,16 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
       expect(dismiss).toHaveBeenCalledTimes(1)
       expect(confirm).not.toHaveBeenCalled()
       expect(mockCardTopUpExecute).not.toHaveBeenCalled()
+    })
+
+    it("doesn't ask over another screen, such as the lock screen", () => {
+      holdTopUp()
+      mockIsScreenFocused.mockReturnValue(false)
+      renderWith(routeFor("BTC", "CARD"))
+
+      expect(
+        screen.queryByText(LL.CardFlow.CardBalanceTransfer.sendAnywayTitle()),
+      ).toBeNull()
     })
 
     it("asks about a move off the card when the last one can't be checked", () => {
