@@ -8,6 +8,9 @@ import {
   saveCardTopUpAttempt,
   saveCardWithdrawalAttempt,
   UnreadableCardMoveError,
+  forgetCardTopUpWithSupport,
+  loadCardTopUpWithSupport,
+  saveCardTopUpWithSupport,
 } from "@app/screens/conversion-flow/hooks/card-transfer-attempt"
 
 /** The phone's storage, kept in memory across the test like the real one across launches. */
@@ -232,6 +235,77 @@ describe("card transfer attempts", () => {
         UnreadableCardMoveError,
       )
       expect(mockRecordAppError).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe("how a move went on", () => {
+    it("reads back a top-up kept as paid, and whether its outcome was seen", async () => {
+      const paid = { ...topUp, paidAs: "onItsWay" as const, isOutcomeShown: false }
+      await saveCardTopUpAttempt(ACCOUNT_ID, paid)
+
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toEqual(paid)
+    })
+
+    it("reads back a withdrawal kept as answered, and whether its outcome was seen", async () => {
+      const answered = {
+        ...withdrawal,
+        answeredAs: "done" as const,
+        isOutcomeShown: true,
+      }
+      await saveCardWithdrawalAttempt(ACCOUNT_ID, answered)
+
+      expect(await loadCardWithdrawalAttempt(ACCOUNT_ID)).toEqual(answered)
+    })
+
+    const badFields = [
+      { label: "an outcome it doesn't know", fields: { paidAs: "lost" } },
+      { label: "a seen flag that isn't one", fields: { isOutcomeShown: "yes" } },
+    ]
+    badFields.forEach(({ label, fields }) =>
+      it(`throws that a top-up with ${label} can't be read`, async () => {
+        mockStorage.set(
+          `cardTransferAttempt:topUp:${ACCOUNT_ID}`,
+          JSON.stringify({ ...topUp, ...fields }),
+        )
+
+        await expect(loadCardTopUpAttempt(ACCOUNT_ID)).rejects.toThrow(
+          UnreadableCardMoveError,
+        )
+      }),
+    )
+
+    it("throws that a withdrawal with an outcome it doesn't know can't be read", async () => {
+      mockStorage.set(
+        `cardTransferAttempt:withdrawal:${ACCOUNT_ID}`,
+        JSON.stringify({ ...withdrawal, answeredAs: "lost" }),
+      )
+
+      await expect(loadCardWithdrawalAttempt(ACCOUNT_ID)).rejects.toThrow(
+        UnreadableCardMoveError,
+      )
+    })
+  })
+
+  describe("a deposit with support", () => {
+    it("is kept apart from the current top-up, and forgotten on its own", async () => {
+      const failed = { ...topUp, intentId: "intent-f" }
+      await saveCardTopUpAttempt(ACCOUNT_ID, topUp)
+      await saveCardTopUpWithSupport(ACCOUNT_ID, failed)
+
+      expect(await loadCardTopUpWithSupport(ACCOUNT_ID)).toEqual(failed)
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toEqual(topUp)
+
+      await forgetCardTopUpWithSupport(ACCOUNT_ID)
+      expect(await loadCardTopUpWithSupport(ACCOUNT_ID)).toBeNull()
+      expect(await loadCardTopUpAttempt(ACCOUNT_ID)).toEqual(topUp)
+    })
+
+    it("throws that one kept unreadable can't be read", async () => {
+      mockStorage.set(`cardTransferAttempt:topUpWithSupport:${ACCOUNT_ID}`, "{")
+
+      await expect(loadCardTopUpWithSupport(ACCOUNT_ID)).rejects.toThrow(
+        new UnreadableCardMoveError("topUpWithSupport"),
+      )
     })
   })
 })

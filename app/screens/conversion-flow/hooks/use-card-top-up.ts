@@ -1,8 +1,7 @@
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { DefaultContext } from "@apollo/client"
 
 import {
-  CardCollateralDepositIntentStatus,
   CardCollateralDepositMethod,
   HomeAuthedDocument,
   Network,
@@ -29,17 +28,30 @@ import {
   Network as NetworkLibGaloy,
 } from "@blinkbitcoin/blink-client"
 
+import { CardMoveDeadline, CardMoveOutcome, startCardMoveDeadline } from "./card-move"
 import {
-  CardMoveDeadline,
-  CardMoveOutcome,
-  msSinceSent,
-  startCardMoveDeadline,
-} from "./card-move"
+  onDepositCreated,
+  onDepositStatus,
+  onKeptUnreadable,
+  onOutcomeShown,
+  onPaymentAnswer,
+  onSwipe,
+  onWalletRecord,
+  TopUpContext,
+  TopUpMessage,
+  TopUpPaymentAnswer,
+  TopUpRequest,
+  TopUpState,
+  TopUpTransition,
+} from "./card-top-up-machine"
 import {
   CardTopUpAttempt,
   forgetCardTopUpAttempt,
+  forgetCardTopUpWithSupport,
   loadCardTopUpAttempt,
+  loadCardTopUpWithSupport,
   saveCardTopUpAttempt,
+  saveCardTopUpWithSupport,
   UnreadableCardMoveError,
 } from "./card-transfer-attempt"
 import {
@@ -49,14 +61,10 @@ import {
 } from "./use-card-move-confirmation"
 import { useCardMoveOwner } from "./use-card-move-owner"
 
-type CardTopUpRequest = {
-  /** The Bitcoin or Dollar wallet the funds leave. */
-  walletId: string
-  amountSats: number
-}
+export { CARD_TOP_UP_RULE_OUT_MS } from "./card-top-up-machine"
 
 export type CardTopUp = {
-  execute: (request: CardTopUpRequest) => Promise<void>
+  execute: (request: TopUpRequest) => Promise<void>
   loading: boolean
   errorMessage?: string
   /** A top-up held for the member's go-ahead, with what they're shown. */
@@ -65,57 +73,14 @@ export type CardTopUp = {
   confirm: () => Promise<void>
   /** Drops the held top-up: nothing is sent, and what's kept stays. */
   dismiss: () => void
+  /** The member saw how the last top-up ended, on its confirmation. */
+  outcomeShown: () => Promise<void>
 }
-
-/** A payment that went out, or one blink-card's invoice already holds: either way the
- *  funds are on their way to the Card Balance. */
-const PAID_STATUSES: ReadonlySet<PaymentSendResult> = new Set([
-  PaymentSendResult.Success,
-  PaymentSendResult.Pending,
-  PaymentSendResult.AlreadyPaid,
-])
-
-/**
- * How long after the kept invoice last went out its payment can still be missing from the
- * wallet's record while it lands. The backend holds a payment up to about a minute for
- * the account's lock, then up to 45 seconds for the payment itself, so the app's custodial
- * sends rule one out only three minutes on; a top-up waits as long.
- */
-export const CARD_TOP_UP_RULE_OUT_MS = 3 * 60 * 1000
 
 /** One top-up at a time on this phone, whichever screen it was swiped on: a confirmation
  *  left and opened again while a deposit is being made could otherwise read nothing kept
  *  and pay a second one. The move's deadline bounds how long it holds the turn. */
 const topUpGuard = createInFlightGuard()
-
-/** What the move kept from before leaves this one to do: pay its invoice again, start a
- *  new deposit, stop with what the member is told, or wait for their go-ahead. */
-type Plan =
-  | {
-      kind: "pay"
-      attempt: CardTopUpAttempt
-      isResent: boolean
-      /** The failed deposit it replaced on the member's go-ahead, kept again if this
-       *  one's payment is answered unpaid: nothing went out on the go-ahead. */
-      replacing?: CardTopUpAttempt
-    }
-  | { kind: "create"; replacing?: CardTopUpAttempt }
-  | { kind: "stop"; message: string }
-  | {
-      kind: "confirm"
-      acknowledgement: CardMoveAcknowledgement
-      pendingAmountSats?: number
-    }
-
-type PayPlan = Extract<Plan, { kind: "pay" }>
-
-/** Whose move it is, what its requests go out with, and what the member confirmed. */
-type MoveScope = {
-  ownerId: string
-  context: DefaultContext
-  acknowledgement?: CardMoveAcknowledgement
-}
-type ConfirmPlan = Extract<Plan, { kind: "confirm" }>
 
 type WalletTransaction = { status: TxStatus; direction: TxDirection }
 
@@ -154,15 +119,74 @@ const messageOfRefusal = (
   return LL.common.error()
 }
 
+const isSameAttempt = (a: CardTopUpAttempt | null, b: CardTopUpAttempt | null) =>
+  JSON.stringify(a) === JSON.stringify(b)
+
+/** Which kept records couldn't be read. */
+type Unreadable = { current: boolean; withSupport: boolean }
+const NONE_UNREADABLE: Unreadable = { current: false, withSupport: false }
+
+/** Where each kept record lives. */
+const SLOTS = {
+  current: { save: saveCardTopUpAttempt, forget: forgetCardTopUpAttempt },
+  withSupport: { save: saveCardTopUpWithSupport, forget: forgetCardTopUpWithSupport },
+} as const
+type Slot = keyof typeof SLOTS
+
+/** Writes one kept record: saved when it holds a deposit, forgotten when it doesn't. */
+const writeSlot = (slot: Slot, ownerId: string, attempt: CardTopUpAttempt | null) =>
+  attempt ? SLOTS[slot].save(ownerId, attempt) : SLOTS[slot].forget(ownerId)
+
+type Keeping = {
+  ownerId: string
+  before: TopUpState
+  transition: TopUpTransition
+  /** Records that couldn't be read, dropped once the member went ahead of them. */
+  unreadable: Unreadable
+}
+
+/**
+ * Keeps what a transition left: each record that changed, and one that couldn't be read
+ * once the member went ahead of it. A deposit about to be paid is kept first, and a write
+ * that fails throws, so it isn't paid unkept. Any other write that fails is reported: the
+ * next move then reads what was kept before.
+ */
+const keep = async ({ ownerId, before, transition, unreadable }: Keeping) => {
+  const { state, step } = transition
+  /** Saves go before removals, so a deposit moving from one record to the other is never
+   *  in neither, if the app stops between the two writes. */
+  const changed = (Object.keys(SLOTS) as Slot[])
+    .filter((slot) => unreadable[slot] || !isSameAttempt(before[slot], state[slot]))
+    .sort((a, b) => Number(state[a] === null) - Number(state[b] === null))
+  const write = async () => {
+    for (const slot of changed) await writeSlot(slot, ownerId, state[slot])
+  }
+  if (step.kind === "pay") {
+    await write()
+    return
+  }
+  try {
+    await write()
+  } catch (err) {
+    recordAppError(toError(err))
+  }
+}
+
+/** Whether a transition ends the move telling or asking the member something. */
+const isToTheMember = ({ step }: TopUpTransition) =>
+  step.kind === "tell" || step.kind === "ask"
+
+/** The move swiped, what it's for, and what its requests go out with. */
+type Move = { ownerId: string; ctx: TopUpContext; deadline: CardMoveDeadline }
+
 /**
  * Moves funds from a wallet into the Card Balance: blink-card names a Lightning invoice
  * for the amount, and the wallet pays it. The payment is never retried by itself.
  *
- * The deposit is kept on the phone from before its invoice is paid until where it stands
- * is known, however long that takes, so leaving the screen or restarting the app doesn't
- * lose it. A retry from the same wallet pays that same invoice, which can only be paid
- * once. Any other move first finds out where the kept deposit stands, and starts a new one
- * only once nothing of the kept one left the wallet.
+ * The deposit is kept on the phone from before its invoice is paid until blink-card has
+ * credited it, so leaving the screen or restarting the app doesn't lose it. What each
+ * answer leaves to do is `card-top-up-machine`'s: this hook reads and keeps its state,
+ * and carries out its steps.
  */
 export const useCardTopUp = ({
   onSuccess,
@@ -183,20 +207,46 @@ export const useCardTopUp = ({
   const network = unauthedData?.globals?.network
   const [lnInvoicePaymentSend, { loading: isPaying }] = useLnInvoicePaymentSendMutation()
   const [errorMessage, setErrorMessage] = useState<string | undefined>()
-  const held = useCardMoveConfirmation<CardTopUpRequest>()
+  const held = useCardMoveConfirmation<TopUpRequest>()
+  /** The deposit of the move this confirmation ended, whose outcome it shows. */
+  const shownDeposit = useRef<string | undefined>(undefined)
+  const isMounted = useRef(true)
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
 
   const fail = (message: string) => {
     setErrorMessage(message)
     haptics.error()
   }
 
-  /** A move left kept after its outcome is known only costs a look at its deposit on the
-   *  next move, so a removal that fails is reported and the move goes on. */
-  const forgetQuietly = async (ownerId: string) => {
+  /** One kept record, or null when it can't be read. A read that fails throws. */
+  const loadSlot = async (
+    load: (ownerId: string) => Promise<CardTopUpAttempt | null>,
+    ownerId: string,
+  ): Promise<{ attempt: CardTopUpAttempt | null; isUnreadable: boolean }> => {
     try {
-      await forgetCardTopUpAttempt(ownerId)
+      return { attempt: await load(ownerId), isUnreadable: false }
     } catch (err) {
-      recordAppError(toError(err))
+      if (!(err instanceof UnreadableCardMoveError)) throw err
+      return { attempt: null, isUnreadable: true }
+    }
+  }
+
+  const load = async (
+    ownerId: string,
+  ): Promise<{ state: TopUpState; unreadable: Unreadable }> => {
+    const current = await loadSlot(loadCardTopUpAttempt, ownerId)
+    const withSupport = await loadSlot(loadCardTopUpWithSupport, ownerId)
+    return {
+      state: { current: current.attempt, withSupport: withSupport.attempt },
+      unreadable: {
+        current: current.isUnreadable,
+        withSupport: withSupport.isUnreadable,
+      },
     }
   }
 
@@ -227,289 +277,176 @@ export const useCardTopUp = ({
     return paymentStatusOf(transactions)
   }
 
-  const arrived = (): Plan => ({
-    kind: "stop",
-    message: LL.CardFlow.CardBalanceTransfer.earlierTransferArrived(),
-  })
-
-  const pending = (): Plan => ({
-    kind: "stop",
-    message: LL.CardFlow.CardBalanceTransfer.earlierTransferPending(),
-  })
-
-  /** Whether the member said to send anyway of this very deposit. */
-  const isGoAheadFor = (
-    kept: CardTopUpAttempt,
-    acknowledgement?: CardMoveAcknowledgement,
-  ) =>
-    acknowledgement?.kind === "failedDeposit" &&
-    acknowledgement.intentId === kept.intentId
-
-  /** The go-ahead a new deposit waits for while the kept one is with support. */
-  const askAboutFailed = (kept: CardTopUpAttempt): ConfirmPlan => ({
-    kind: "confirm",
-    acknowledgement: { kind: "failedDeposit", intentId: kept.intentId },
-    pendingAmountSats: kept.amountSats,
-  })
-
-  /** blink-card couldn't credit the kept deposit, and it stays that way: support credits
-   *  it outside the deposit, so nothing ever says it can't still land. It stays kept, and
-   *  a new one goes out only on the member's go-ahead for that same deposit. */
-  const failedDeposit = (
-    kept: CardTopUpAttempt,
-    acknowledgement?: CardMoveAcknowledgement,
-  ): Plan => {
-    if (isGoAheadFor(kept, acknowledgement)) return { kind: "create", replacing: kept }
-    return askAboutFailed(kept)
-  }
-
-  /**
-   * Where the kept deposit stands decides this move. Credited: the member is told and
-   * nothing moves. Being credited: it can yet fail, so it stays kept and they're asked to
-   * try again later. Failed: support may still credit it, so it stays kept and a new one
-   * waits for the member's go-ahead. Still waiting, expired, or unknown to blink-card:
-   * only this phone pays the kept invoice, and blink-card credits a late payment, so the
-   * wallet's record decides. A new deposit starts only once nothing of the kept one left
-   * the wallet, and its last send is too old to still be landing.
-   */
-  const reconcile = async (
-    kept: CardTopUpAttempt,
-    { ownerId, context, acknowledgement }: MoveScope,
-  ): Promise<Plan> => {
-    const status = await statusOf(kept.intentId, context)
-    if (status === CardCollateralDepositIntentStatus.Consumed) {
-      await forgetQuietly(ownerId)
-      return arrived()
-    }
-    if (status === CardCollateralDepositIntentStatus.Processing) return pending()
-    if (status === CardCollateralDepositIntentStatus.Failed) {
-      return failedDeposit(kept, acknowledgement)
-    }
-
-    const payment = await paymentOf(kept, context)
-    if (payment === TxStatus.Success) {
-      await forgetQuietly(ownerId)
-      return arrived()
-    }
-    if (payment === TxStatus.Pending) return pending()
-    const isStillLanding = msSinceSent(kept.sentAtMs) < CARD_TOP_UP_RULE_OUT_MS
-    if (isStillLanding) return pending()
-    await forgetCardTopUpAttempt(ownerId)
-    return { kind: "create" }
-  }
-
-  /** The kept deposit, or null when nothing is kept, or when the member said to go ahead
-   *  of one kept that can't be read. Otherwise that one waits for their go-ahead: what it
-   *  was may still be credited. */
-  const keptFor = async (
-    ownerId: string,
-    acknowledgement?: CardMoveAcknowledgement,
-  ): Promise<CardTopUpAttempt | null | Plan> => {
+  /** How the wallet answered paying the invoice. A payment that throws is no answer. */
+  const pay = async (
+    { walletId, destination }: CardTopUpAttempt,
+    deadline: CardMoveDeadline,
+  ): Promise<TopUpPaymentAnswer> => {
     try {
-      return await loadCardTopUpAttempt(ownerId)
+      const { data, errors } = await lnInvoicePaymentSend({
+        variables: { input: { walletId, paymentRequest: destination } },
+        refetchQueries: [HomeAuthedDocument],
+        context: deadline.context,
+      })
+      const payload = data?.lnInvoicePaymentSend
+      const status = payload?.status
+      if (status === PaymentSendResult.Success) {
+        return { kind: "paid", outcome: CardMoveOutcome.Done }
+      }
+      if (status === PaymentSendResult.Pending) {
+        return { kind: "paid", outcome: CardMoveOutcome.OnItsWay }
+      }
+      if (status === PaymentSendResult.AlreadyPaid) return { kind: "alreadyPaid" }
+      const failure = errors?.length
+        ? getErrorMessages(errors)
+        : payload?.errors[0]?.message
+      const isAnswered = Boolean(payload) || Boolean(errors?.length)
+      if (isAnswered) return { kind: "unpaid", failure }
+      return { kind: "noAnswer", isGivenUp: false, failure }
     } catch (err) {
-      if (!(err instanceof UnreadableCardMoveError)) throw err
-      if (acknowledgement?.kind === "unreadable") return null
-      return { kind: "confirm", acknowledgement: { kind: "unreadable" } }
+      const paymentError = toError(err)
+      recordAppError(paymentError)
+      return {
+        kind: "noAnswer",
+        isGivenUp: deadline.hasPassed(),
+        failure: paymentError.message,
+      }
     }
   }
 
-  /** The same amount from the same wallet while the kept invoice can still be paid is a
-   *  retry, and pays it again, kept with the time it goes out. Any other move reconciles
-   *  the kept deposit first. */
-  const planFor = async (request: CardTopUpRequest, scope: MoveScope): Promise<Plan> => {
-    const { ownerId, acknowledgement } = scope
-    const kept = await keptFor(ownerId, acknowledgement)
-    if (!kept) return { kind: "create" }
-    if ("kind" in kept) return kept
-
-    const isPayable = Date.parse(kept.expiresAt) > Date.now()
-    const isSameMove =
-      kept.amountSats === request.amountSats && kept.walletId === request.walletId
-    /** Sent anyway of this deposit, the move reads it again rather than paying it. */
-    const isRetry = isSameMove && isPayable && !isGoAheadFor(kept, acknowledgement)
-    if (!isRetry) return reconcile(kept, scope)
-
-    const resent: CardTopUpAttempt = { ...kept, sentAtMs: Date.now() }
-    await saveCardTopUpAttempt(ownerId, resent)
-    return { kind: "pay", attempt: resent, isResent: true }
+  const messageOf = (message: TopUpMessage): string => {
+    switch (message.kind) {
+      case "arrived":
+        return LL.CardFlow.CardBalanceTransfer.earlierTransferArrived()
+      case "pending":
+        return LL.CardFlow.CardBalanceTransfer.earlierTransferPending()
+      case "failure":
+        return message.text
+      case "error":
+        return LL.common.error()
+    }
   }
 
-  /** A new deposit, kept before anything pays it, in place of any failed one it replaces.
-   *  A write that fails throws, and the invoice isn't paid unkept. */
+  /** A new deposit, or the member told why there's none. */
   const startDeposit = async (
-    { walletId, amountSats }: CardTopUpRequest,
-    { ownerId, context }: MoveScope,
-    replacing?: CardTopUpAttempt,
-  ): Promise<Exclude<Plan, { kind: "create" }>> => {
+    state: TopUpState,
+    { ctx, deadline }: Move,
+  ): Promise<TopUpTransition | undefined> => {
+    const { walletId, amountSats } = ctx.request
     const { intent, error } = await create(
       amountSats,
       CardCollateralDepositMethod.Lightning,
-      context,
+      deadline.context,
     )
     if (!intent) {
       if (error) recordAppError(new Error(`Card deposit refused: ${error.message}`))
-      const message = error ? messageOfRefusal(error, LL) : LL.common.error()
-      return { kind: "stop", message }
+      fail(error ? messageOfRefusal(error, LL) : LL.common.error())
+      return undefined
     }
-
-    const attempt: CardTopUpAttempt = {
+    return onDepositCreated(state, {
       intentId: intent.intentId,
       destination: intent.destination,
       amountSats,
       expiresAt: intent.expiresAt,
       walletId,
       sentAtMs: Date.now(),
-    }
-    await saveCardTopUpAttempt(ownerId, attempt)
-    return { kind: "pay", attempt, isResent: false, replacing }
-  }
-
-  /** Keeps a failed deposit again once the move sent in its place sent nothing. A write
-   *  that fails is reported: the next move then reads nothing kept. */
-  const keepAgainQuietly = async (ownerId: string, attempt: CardTopUpAttempt) => {
-    try {
-      await saveCardTopUpAttempt(ownerId, attempt)
-    } catch (err) {
-      recordAppError(toError(err))
-    }
-  }
-
-  /** Whether blink-card couldn't credit the deposit an already paid invoice is for, or
-   *  undefined when it can't say: reported, and the paid move stays kept. */
-  const isFailedDeposit = async (
-    attempt: CardTopUpAttempt,
-    deadline: CardMoveDeadline,
-  ): Promise<boolean | undefined> => {
-    try {
-      const status = await statusOf(attempt.intentId, deadline.context)
-      return status === CardCollateralDepositIntentStatus.Failed
-    } catch (err) {
-      recordAppError(toError(err))
-      return undefined
-    }
-  }
-
-  /**
-   * Pays the kept invoice from its wallet. Paid ends the move and forgets it: done, or on
-   * its way while the payment is pending. An invoice already paid whose deposit blink-card
-   * couldn't credit stays kept, and a new one waits for the member's go-ahead. A first
-   * send answered without a payment moved nothing, and is forgotten. A payment without an
-   * answer stays kept for the next try, and so does a send of it again answered without
-   * one: the earlier send may still be landing, and paying the same invoice again stays
-   * safe.
-   */
-  const pay = async (
-    ownerId: string,
-    { attempt, isResent, replacing }: PayPlan,
-    deadline: CardMoveDeadline,
-  ) => {
-    try {
-      const { data, errors } = await lnInvoicePaymentSend({
-        variables: {
-          input: { walletId: attempt.walletId, paymentRequest: attempt.destination },
-        },
-        refetchQueries: [HomeAuthedDocument],
-        context: deadline.context,
-      })
-      const payload = data?.lnInvoicePaymentSend
-      const status = payload?.status
-
-      const isAlreadyPaid = status === PaymentSendResult.AlreadyPaid
-      const isDepositFailed = isAlreadyPaid
-        ? await isFailedDeposit(attempt, deadline)
-        : false
-      if (isDepositFailed === undefined) {
-        fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending())
-        return
-      }
-      if (isDepositFailed) {
-        holdForGoAhead(
-          { walletId: attempt.walletId, amountSats: attempt.amountSats },
-          askAboutFailed(attempt),
-        )
-        return
-      }
-
-      if (status && PAID_STATUSES.has(status)) {
-        await forgetQuietly(ownerId)
-        haptics.success()
-        const isPending = status === PaymentSendResult.Pending
-        onSuccess(isPending ? CardMoveOutcome.OnItsWay : CardMoveOutcome.Done)
-        return
-      }
-
-      const failure = errors?.length
-        ? getErrorMessages(errors)
-        : payload?.errors[0]?.message
-      const isAnswered = Boolean(payload) || Boolean(errors?.length)
-      const isUnpaid = isAnswered && !isResent
-      if (isUnpaid && replacing) await keepAgainQuietly(ownerId, replacing)
-      if (isUnpaid && !replacing) await forgetQuietly(ownerId)
-      fail(failure ?? LL.common.error())
-    } catch (err) {
-      const paymentError = toError(err)
-      recordAppError(paymentError)
-      /** Given up at its deadline, the payment stays kept for the next try. */
-      const message = deadline.hasPassed()
-        ? LL.CardFlow.CardBalanceTransfer.earlierTransferPending()
-        : paymentError.message
-      fail(message)
-    }
-  }
-
-  /** Holds the move until the member says to send it anyway. */
-  const holdForGoAhead = (request: CardTopUpRequest, plan: ConfirmPlan) => {
-    held.hold(request, plan.acknowledgement, {
-      pendingAmountSats: plan.pendingAmountSats,
     })
-    haptics.error()
   }
 
-  const topUp = async (
-    request: CardTopUpRequest,
-    deadline: CardMoveDeadline,
-    acknowledgement?: CardMoveAcknowledgement,
-  ) => {
-    const { context } = deadline
-    let ownerId: string | undefined
-    let plan: Plan
-    try {
-      ownerId = await readOwner(context)
-      if (!ownerId) {
-        fail(LL.common.error())
-        return
+  /** The next transition after a step that reads or sends, or undefined when the move
+   *  ends on it. */
+  const carryOut = async (
+    { state, step }: TopUpTransition,
+    move: Move,
+  ): Promise<TopUpTransition | undefined> => {
+    const ctx = { ...move.ctx, nowMs: Date.now() }
+    const { context } = move.deadline
+    switch (step.kind) {
+      case "create":
+        return startDeposit(state, move)
+      case "pay": {
+        const answer = await pay(step.attempt, move.deadline)
+        return onPaymentAnswer(state, answer, step.isResent)
       }
-      const scope = { ownerId, context, acknowledgement }
-      plan = await planFor(request, scope)
-      if (plan.kind === "create")
-        plan = await startDeposit(request, scope, plan.replacing)
-    } catch (err) {
-      recordAppError(toError(err))
-      fail(LL.common.error())
-      return
+      case "readDeposit": {
+        try {
+          const status = await statusOf(step.attempt.intentId, context)
+          const { isAfterAlreadyPaid } = step
+          return onDepositStatus(state, { status, isAfterAlreadyPaid }, ctx)
+        } catch (err) {
+          /** Paid but unread: still being confirmed, and the move stays kept. */
+          if (!step.isAfterAlreadyPaid) throw err
+          recordAppError(toError(err))
+          fail(LL.CardFlow.CardBalanceTransfer.earlierTransferPending())
+          return undefined
+        }
+      }
+      case "readWallet":
+        return onWalletRecord(state, await paymentOf(step.attempt, context), ctx)
+      case "ask":
+        held.hold(move.ctx.request, step.acknowledgement, {
+          pendingAmountSats: step.pendingAmountSats,
+        })
+        haptics.error()
+        return undefined
+      case "tell":
+        fail(messageOf(step.message))
+        return undefined
+      case "succeed":
+        shownDeposit.current = state.current?.intentId
+        haptics.success()
+        onSuccess(step.outcome)
+        return undefined
     }
+  }
 
-    if (plan.kind === "stop") {
-      fail(plan.message)
-      return
+  /** Carries out the machine's steps until the move ends, keeping each state it leaves. */
+  const topUp = async (move: Move) => {
+    const { state: loaded, unreadable } = await load(move.ownerId)
+    const isAnyUnreadable = unreadable.current || unreadable.withSupport
+    let before = loaded
+    let transition: TopUpTransition | undefined = isAnyUnreadable
+      ? onKeptUnreadable(loaded, move.ctx)
+      : onSwipe(loaded, move.ctx)
+    /** A record that can't be read is dropped once the member went ahead of it, also when
+     *  the move then asks about a deposit with support. */
+    const isUnreadableConfirmed = move.ctx.acknowledgement?.kind === "unreadable"
+    let unreadableLeft = isUnreadableConfirmed ? unreadable : NONE_UNREADABLE
+    while (transition) {
+      /** A message or question for a confirmation no longer on screen reaches nobody: what
+       *  it would keep as told stays as it was, and the next swipe tells it again. */
+      const isToNobody = !isMounted.current && isToTheMember(transition)
+      if (isToNobody) return
+      await keep({
+        ownerId: move.ownerId,
+        before,
+        transition,
+        unreadable: unreadableLeft,
+      })
+      unreadableLeft = NONE_UNREADABLE
+      before = transition.state
+      transition = await carryOut(transition, move)
     }
-    if (plan.kind === "confirm") {
-      holdForGoAhead(request, plan)
-      return
-    }
-    await pay(ownerId, plan, deadline)
   }
 
   const run = async (
-    request: CardTopUpRequest,
+    request: TopUpRequest,
     acknowledgement?: CardMoveAcknowledgement,
   ) => {
     setErrorMessage(undefined)
     const result = await topUpGuard.attempt(async () => {
       const deadline = startCardMoveDeadline()
       try {
-        await topUp(request, deadline, acknowledgement)
+        const ownerId = await readOwner(deadline.context)
+        if (!ownerId) {
+          fail(LL.common.error())
+          return
+        }
+        const ctx = { request, acknowledgement, nowMs: Date.now() }
+        await topUp({ ownerId, ctx, deadline })
+      } catch (err) {
+        recordAppError(toError(err))
+        fail(LL.common.error())
       } finally {
         deadline.clear()
       }
@@ -519,11 +456,29 @@ export const useCardTopUp = ({
     }
   }
 
-  const execute = (request: CardTopUpRequest) => run(request)
+  const execute = (request: TopUpRequest) => run(request)
 
   const confirm = async () => {
     const heldMove = held.release()
     if (heldMove) await run(heldMove.request, heldMove.acknowledgement)
+  }
+
+  /** Keeps that the member saw the outcome. A read or write that fails is reported: the
+   *  next swipe then shows it again, and nothing moves on it. */
+  const outcomeShown = async () => {
+    try {
+      const ownerId = await readOwner()
+      if (!ownerId) return
+      const intentId = shownDeposit.current
+      if (!intentId) return
+      const current = await loadCardTopUpAttempt(ownerId)
+      const shown = onOutcomeShown({ current, withSupport: null }, intentId).current
+      if (shown && !isSameAttempt(current, shown)) {
+        await saveCardTopUpAttempt(ownerId, shown)
+      }
+    } catch (err) {
+      recordAppError(toError(err))
+    }
   }
 
   const loading = isCreating || isReading || isReadingPayments || isPaying || isTurnTaken
@@ -534,5 +489,6 @@ export const useCardTopUp = ({
     confirmation: held.confirmation,
     confirm,
     dismiss: held.drop,
+    outcomeShown,
   }
 }

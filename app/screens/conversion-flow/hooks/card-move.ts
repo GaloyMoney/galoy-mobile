@@ -40,19 +40,3 @@ export const startCardMoveDeadline = (): CardMoveDeadline => {
     clear: () => clearTimeout(timer),
   }
 }
-
-/** A move's request given up at its deadline, after it went out: what it moved, if
- *  anything, is asked for again under the kept move on the next try. */
-export class CardMoveGivenUpError extends Error {
-  constructor() {
-    super("Card move given up at its deadline")
-    this.name = "CardMoveGivenUpError"
-  }
-}
-
-/**
- * The gap since a move last went out, read from both sides: a clock set back after the
- * send gives a negative gap, which would otherwise read as just sent for as long as the
- * clock takes to catch up.
- */
-export const msSinceSent = (sentAtMs: number): number => Math.abs(Date.now() - sentAtMs)

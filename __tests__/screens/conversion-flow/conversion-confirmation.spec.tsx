@@ -1298,6 +1298,55 @@ describe("conversion-confirmation-screen with the Card Balance", () => {
     expect(dispatchMock).not.toHaveBeenCalled()
   })
 
+  describe("a card move's outcome, seen", () => {
+    const outcomeShown = jest.fn(() => Promise.resolve())
+    const withSeen = () =>
+      mockCardTopUp.mockReturnValue({
+        execute: mockCardTopUpExecute,
+        loading: false,
+        outcomeShown,
+      })
+    const succeed = () => {
+      const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void }
+      onSuccess()
+    }
+
+    it("is kept once the success screen shows it", () => {
+      withSeen()
+      renderWith(routeFor("BTC", "CARD"))
+
+      succeed()
+
+      expect(outcomeShown).toHaveBeenCalledTimes(1)
+      expect(dispatchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it("waits while another screen covers the confirmation, and is kept once it's back", () => {
+      withSeen()
+      renderWith(routeFor("BTC", "CARD"))
+      isFocusedMock.mockReturnValue(false)
+
+      succeed()
+      expect(outcomeShown).not.toHaveBeenCalled()
+
+      isFocusedMock.mockReturnValue(true)
+      focusAgain()
+      expect(outcomeShown).toHaveBeenCalledTimes(1)
+    })
+
+    it("isn't kept when the member left the confirmation first", () => {
+      withSeen()
+      const { unmount } = renderWith(routeFor("BTC", "CARD"))
+      isFocusedMock.mockReturnValue(false)
+      unmount()
+
+      succeed()
+      focusAgain()
+
+      expect(outcomeShown).not.toHaveBeenCalled()
+    })
+  })
+
   it("shows no question while no card move is held", () => {
     renderWith(routeFor("BTC", "CARD"))
 

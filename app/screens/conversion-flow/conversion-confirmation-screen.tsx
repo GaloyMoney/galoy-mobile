@@ -104,11 +104,16 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     })
   }, [convertMoneyAmount, formatMoneyAmount])
 
+  /** The card move sent from here keeps that the member saw how it ended: until then,
+   *  the next swipe shows it again instead of moving anything. */
+  const markCardMoveShown = useRef<(() => Promise<void>) | undefined>(undefined)
+
   /** Resets to Home with the success screen on top, dropping the convert screens. A migration
    *  conversion tags the success screen so it hands off to the migration entry (as the Settings
    *  row does) instead of ending on Home. A card move blink-card still has to finish is
    *  shown on its way. */
-  const showSuccess = (outcome: CardMoveOutcome) =>
+  const showSuccess = (outcome: CardMoveOutcome) => {
+    markCardMoveShown.current?.()
     navigation.dispatch((state) => {
       const isOnItsWay = outcome === CardMoveOutcome.OnItsWay
       const params = {
@@ -122,6 +127,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       ]
       return CommonActions.reset({ ...state, routes, index: routes.length - 1 })
     })
+  }
 
   /** A move that ends while another screen covers this one, such as the lock screen after
    *  a minute away, shows its success once this one is back. One that ends after the
@@ -189,6 +195,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     return undefined
   })()
   const shownCardMoveQuestion = isScreenFocused ? activeCardMove?.confirmation : undefined
+  markCardMoveShown.current = activeCardMove?.outcomeShown
 
   if (
     (!isSelfCustodial && !data?.me) ||

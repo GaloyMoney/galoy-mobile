@@ -1,10 +1,12 @@
 import { recordAppError } from "@app/utils/error-reporting"
 import { readString, removeOrThrow, saveJson } from "@app/utils/storage"
 
+import { CardMoveOutcome } from "./card-move"
+
 /**
- * A move into the Card Balance without a clear answer yet: blink-card's deposit for it,
- * kept from before its invoice is paid until where it stands is known, however long that
- * takes. Paying that same invoice again is safe, since it can only be paid once.
+ * A move into the Card Balance kept on the phone: blink-card's deposit for it, kept from
+ * before its invoice is paid until blink-card has credited it, however long that takes.
+ * Paying that same invoice again is safe, since it can only be paid once.
  */
 export type CardTopUpAttempt = {
   intentId: string
@@ -15,22 +17,33 @@ export type CardTopUpAttempt = {
   walletId: string
   /** When its invoice last went out to be paid (ms, this phone's clock). */
   sentAtMs: number
+  /** How the wallet answered paying it: done, or on its way. None while no answer said
+   *  it was paid. */
+  paidAs?: CardMoveOutcome
+  /** Whether the member saw how it ended, on the confirmation it was sent from. */
+  isOutcomeShown?: boolean
 }
 
 /**
- * A move out of the Card Balance without a clear answer yet, under the key it went out
- * with, kept until blink-card answers for it. blink-card keeps one withdrawal per key, and
- * the key only ever goes out with this amount: asking again returns that withdrawal and
- * moves nothing.
+ * A move out of the Card Balance kept on the phone, under the key it went out with, until
+ * blink-card has finished it and the member saw how it ended. blink-card keeps one
+ * withdrawal per key, and the key only ever goes out with this amount: asking again
+ * returns that withdrawal and moves nothing.
  */
 export type CardWithdrawalAttempt = {
   idempotencyKey: string
   amountSats: number
   /** When it last went out under its key (ms, this phone's clock). */
   sentAtMs: number
+  /** How blink-card answered it: done, or on its way. None while it has no answer. */
+  answeredAs?: CardMoveOutcome
+  /** Whether the member saw how it ended, on the confirmation it was sent from. */
+  isOutcomeShown?: boolean
 }
 
-type AttemptKind = "topUp" | "withdrawal"
+/** What's kept per account: the move into the Card Balance, a deposit blink-card couldn't
+ *  credit that support is looking at, and the move out of the Card Balance. */
+type AttemptKind = "topUp" | "topUpWithSupport" | "withdrawal"
 
 /** A move kept on the phone that no longer reads as one. What it was may still move, so
  *  it isn't taken for nothing kept. */
@@ -47,29 +60,57 @@ const keyFor = (kind: AttemptKind, ownerId: string) =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null
 
+const OUTCOMES: readonly unknown[] = Object.values(CardMoveOutcome)
+
+/** Whether an optional field kept with a move reads as one: absent, or of its kind. */
+const isOptionalOutcome = (value: unknown): value is CardMoveOutcome | undefined =>
+  value === undefined || OUTCOMES.includes(value)
+const isOptionalFlag = (value: unknown): value is boolean | undefined =>
+  value === undefined || typeof value === "boolean"
+
 const topUpOf = (value: unknown): CardTopUpAttempt | null => {
   if (!isRecord(value)) return null
   const { intentId, destination, amountSats, expiresAt, walletId, sentAtMs } = value
+  const { paidAs, isOutcomeShown } = value
   const isTopUp =
     typeof intentId === "string" &&
     typeof destination === "string" &&
     typeof amountSats === "number" &&
     typeof expiresAt === "string" &&
     typeof walletId === "string" &&
-    typeof sentAtMs === "number"
+    typeof sentAtMs === "number" &&
+    isOptionalOutcome(paidAs) &&
+    isOptionalFlag(isOutcomeShown)
   if (!isTopUp) return null
-  return { intentId, destination, amountSats, expiresAt, walletId, sentAtMs }
+  return {
+    intentId,
+    destination,
+    amountSats,
+    expiresAt,
+    walletId,
+    sentAtMs,
+    ...(paidAs === undefined ? {} : { paidAs }),
+    ...(isOutcomeShown === undefined ? {} : { isOutcomeShown }),
+  }
 }
 
 const withdrawalOf = (value: unknown): CardWithdrawalAttempt | null => {
   if (!isRecord(value)) return null
-  const { idempotencyKey, amountSats, sentAtMs } = value
+  const { idempotencyKey, amountSats, sentAtMs, answeredAs, isOutcomeShown } = value
   const isWithdrawal =
     typeof idempotencyKey === "string" &&
     typeof amountSats === "number" &&
-    typeof sentAtMs === "number"
+    typeof sentAtMs === "number" &&
+    isOptionalOutcome(answeredAs) &&
+    isOptionalFlag(isOutcomeShown)
   if (!isWithdrawal) return null
-  return { idempotencyKey, amountSats, sentAtMs }
+  return {
+    idempotencyKey,
+    amountSats,
+    sentAtMs,
+    ...(answeredAs === undefined ? {} : { answeredAs }),
+    ...(isOutcomeShown === undefined ? {} : { isOutcomeShown }),
+  }
 }
 
 /** A kept record as JSON, or undefined when it doesn't parse. */
@@ -103,26 +144,37 @@ const loadAttempt = async <T>(
 }
 
 /**
- * The member's move into the Card Balance still without an answer, or null. Time never
- * makes one lapse: only its outcome forgets it. A read that fails throws: it is no answer,
- * and taking it for "nothing kept" could pay a second deposit for the same move.
+ * The member's move into the Card Balance blink-card hasn't credited yet, or null. Time
+ * never makes one lapse: only its outcome forgets it. A read that fails throws: it is no
+ * answer, and taking it for "nothing kept" could pay a second deposit for the same move.
  */
 export const loadCardTopUpAttempt = (ownerId: string): Promise<CardTopUpAttempt | null> =>
   loadAttempt("topUp", ownerId, topUpOf)
 
-/** The member's move out of the Card Balance still without an answer, or null. As for a
- *  top-up, only its outcome forgets it, and a read that fails throws. */
+/** The member's deposit blink-card couldn't credit, kept while support may still credit
+ *  it, until a deposit the member sent on its go-ahead is paid. A read that fails throws. */
+export const loadCardTopUpWithSupport = (
+  ownerId: string,
+): Promise<CardTopUpAttempt | null> => loadAttempt("topUpWithSupport", ownerId, topUpOf)
+
+/** The member's move out of the Card Balance not yet settled, or null. As for a top-up,
+ *  only its outcome forgets it, and a read that fails throws. */
 export const loadCardWithdrawalAttempt = (
   ownerId: string,
 ): Promise<CardWithdrawalAttempt | null> =>
   loadAttempt("withdrawal", ownerId, withdrawalOf)
 
-/** Keeps a move before it goes out. A write that fails throws, so the move doesn't go out
- *  unkept. */
+/** Keeps a move before it goes out, and as it goes on. A write that fails throws, so the
+ *  move doesn't go out unkept. */
 export const saveCardTopUpAttempt = (
   ownerId: string,
   attempt: CardTopUpAttempt,
 ): Promise<void> => saveJson(keyFor("topUp", ownerId), attempt)
+
+export const saveCardTopUpWithSupport = (
+  ownerId: string,
+  attempt: CardTopUpAttempt,
+): Promise<void> => saveJson(keyFor("topUpWithSupport", ownerId), attempt)
 
 export const saveCardWithdrawalAttempt = (
   ownerId: string,
@@ -132,6 +184,9 @@ export const saveCardWithdrawalAttempt = (
 /** Forgets a move once its outcome is known. A removal that fails throws. */
 export const forgetCardTopUpAttempt = (ownerId: string): Promise<void> =>
   removeOrThrow(keyFor("topUp", ownerId))
+
+export const forgetCardTopUpWithSupport = (ownerId: string): Promise<void> =>
+  removeOrThrow(keyFor("topUpWithSupport", ownerId))
 
 export const forgetCardWithdrawalAttempt = (ownerId: string): Promise<void> =>
   removeOrThrow(keyFor("withdrawal", ownerId))
