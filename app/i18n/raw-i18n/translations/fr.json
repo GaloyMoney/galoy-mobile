@@ -3120,6 +3120,7 @@
         "validation": {
             "required": "Ce champ est obligatoire",
             "minChars": "Doit contenir au moins {min} caractères",
+            "maxChars": "Doit contenir au plus {max} caractères",
             "invalidPostalCode": "Code postal invalide, probablement une faute de frappe",
             "invalidRegion": "Sélection de région non valide"
         },
@@ -3618,6 +3619,8 @@
                 "pin": "Code PIN"
             },
             "noPOBoxes": "Les cartes ne peuvent pas être livrées aux boîtes postales",
+            "addressCharacters": "Utilisez uniquement les lettres A-Z, les chiffres et . , # ' / & ( ) ° -",
+            "nameCharacters": "Utilisez uniquement les lettres A-Z, les espaces et les traits d'union",
             "signatureRequired": "Une signature peut être requise à la livraison",
             "supportedRegions": "L'adresse doit être dans les régions de livraison prises en charge",
             "useKycAddress": "Utiliser l'adresse KYC comme adresse de livraison",
@@ -3697,9 +3700,8 @@
                 "damagedCard": "Carte endommagée",
                 "damagedCardDescription": "Ma carte est physiquement endommagée",
                 "whatHappensNext": "Que se passe-t-il ensuite ?",
-                "bullet1": "Votre carte actuelle sera gelée pour des raisons de sécurité",
-                "bullet2": "Une nouvelle carte avec des numéros différents sera émise",
-                "bullet3": "Vous pouvez la dégeler si vous retrouvez votre carte plus tard"
+                "bullet1": "Une carte perdue ou volée est annulée définitivement",
+                "bullet2": "Une nouvelle carte avec des numéros différents sera émise"
             },
             "Delivery": {
                 "title": "Choisissez votre vitesse de livraison",
@@ -3715,6 +3717,7 @@
                 "shippingCost": "Frais de livraison",
                 "importantInformation": "Informations importantes",
                 "samePin": "Votre nouvelle carte aura le même code PIN",
+                "shippingAddress": "Adresse de livraison",
                 "submitRequest": "Soumettre la demande"
             },
             "Status": {
@@ -3725,7 +3728,8 @@
             "errors": {
                 "lockFailed": "Échec du verrouillage de votre carte. Veuillez réessayer.",
                 "replaceFailed": "Échec du remplacement de votre carte. Veuillez réessayer.",
-                "replaceFailedCardLocked": "Votre carte a été verrouillée mais le remplacement a échoué. Veuillez contacter le support pour obtenir de l'aide."
+                "replaceFailedCardLocked": "Votre carte a été verrouillée mais le remplacement a échoué. Veuillez contacter le support pour obtenir de l'aide.",
+                "alreadyRequested": "Vous avez déjà demandé le remplacement de cette carte. Contactez le support pour modifier la demande."
             }
         },
         "OrderPhysicalCard": {

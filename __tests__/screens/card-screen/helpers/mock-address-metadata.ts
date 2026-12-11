@@ -72,6 +72,7 @@ export const mockAddressMetadata = {
       US: "^(\\d{5})(?:[ \\-](\\d{4}))?$",
       CA: "^[A-Z]\\d[A-Z] ?\\d[A-Z]\\d$",
       JP: "^\\d{3}-?\\d{4}$",
+      SV: "^CP [1-3][1-7][0-2]\\d$",
     }
     const p = patterns[code]
     return p ? new RegExp(p) : null

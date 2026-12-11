@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Dette felt er påkrævet",
       "minChars": "Skal være mindst {min} tegn",
+      "maxChars": "Må højst være {max} tegn",
       "invalidPostalCode": "Ugyldigt postnummer, sandsynligvis en tastefejl",
       "invalidRegion": "Ugyldigt regionsvalg"
     },
@@ -3618,6 +3619,8 @@
       "important": "Vigtigt",
       "importantDescription": "Sørg for at din adresse er nøjagtig og komplet.",
       "noPOBoxes": "Kort kan ikke leveres til postbokse",
+      "addressCharacters": "Brug kun bogstaverne A-Z, tal og . , # ' / & ( ) ° -",
+      "nameCharacters": "Brug kun bogstaverne A-Z, mellemrum og bindestreger",
       "signatureRequired": "Underskrift kan være påkrævet ved levering",
       "supportedRegions": "Adressen skal være inden for understøttede leveringsområder",
       "useKycAddress": "Brug KYC-adressen som leveringsadresse",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Mit kort er fysisk beskadiget",
         "whatHappensNext": "Hvad sker der nu?",
         "cardManagement": "Kortadministration",
-        "bullet1": "Dit nuværende kort vil blive frosset af sikkerhedshensyn",
-        "bullet2": "Et nyt kort med andre numre vil blive udstedt",
-        "bullet3": "Du kan optø det, hvis du finder dit kort senere"
+        "bullet1": "Et mistet eller stjålet kort bliver annulleret permanent",
+        "bullet2": "Et nyt kort med andre numre vil blive udstedt"
       },
       "Delivery": {
         "title": "Vælg din leveringshastighed",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Indsend anmodning",
         "importantInformation": "Vigtig information",
         "samePin": "Dit nye kort får den samme pinkode",
+        "shippingAddress": "Leveringsadresse",
         "issueType": "Årsag",
         "deliveryTime": "Leveringstid",
         "shippingCost": "Leveringsomkostninger"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Kunne ikke låse dit kort. Prøv venligst igen.",
         "replaceFailed": "Kunne ikke erstatte dit kort. Prøv venligst igen.",
-        "replaceFailedCardLocked": "Dit kort blev låst, men udskiftningen mislykkedes. Kontakt venligst support for hjælp."
+        "replaceFailedCardLocked": "Dit kort blev låst, men udskiftningen mislykkedes. Kontakt venligst support for hjælp.",
+        "alreadyRequested": "Du har allerede bedt om at få dette kort udskiftet. Kontakt support for at ændre anmodningen."
       }
     },
     "OrderPhysicalCard": {

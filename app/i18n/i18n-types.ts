@@ -10483,6 +10483,11 @@ type RootTranslation = {
 			 */
 			minChars: RequiredParams<'min'>
 			/**
+			 * M​u​s​t​ ​b​e​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s
+			 * @param {number} max
+			 */
+			maxChars: RequiredParams<'max'>
+			/**
 			 * I​n​v​a​l​i​d​ ​p​o​s​t​a​l​ ​c​o​d​e​,​ ​p​r​o​b​a​b​l​y​ ​a​ ​t​y​p​o
 			 */
 			invalidPostalCode: string
@@ -12050,6 +12055,14 @@ type RootTranslation = {
 			 */
 			noPOBoxes: string
 			/**
+			 * U​s​e​ ​o​n​l​y​ ​l​e​t​t​e​r​s​ ​A​-​Z​,​ ​n​u​m​b​e​r​s​ ​a​n​d​ ​.​ ​,​ ​#​ ​'​ ​/​ ​&​ ​(​ ​)​ ​°​ ​-
+			 */
+			addressCharacters: string
+			/**
+			 * U​s​e​ ​o​n​l​y​ ​l​e​t​t​e​r​s​ ​A​-​Z​,​ ​s​p​a​c​e​s​ ​a​n​d​ ​h​y​p​h​e​n​s
+			 */
+			nameCharacters: string
+			/**
 			 * S​i​g​n​a​t​u​r​e​ ​m​a​y​ ​b​e​ ​r​e​q​u​i​r​e​d​ ​u​p​o​n​ ​d​e​l​i​v​e​r​y
 			 */
 			signatureRequired: string
@@ -12456,17 +12469,13 @@ type RootTranslation = {
 				 */
 				whatHappensNext: string
 				/**
-				 * Y​o​u​r​ ​c​u​r​r​e​n​t​ ​c​a​r​d​ ​w​i​l​l​ ​b​e​ ​f​r​o​z​e​n​ ​f​o​r​ ​s​e​c​u​r​i​t​y
+				 * A​ ​l​o​s​t​ ​o​r​ ​s​t​o​l​e​n​ ​c​a​r​d​ ​i​s​ ​c​a​n​c​e​l​e​d​ ​f​o​r​ ​g​o​o​d
 				 */
 				bullet1: string
 				/**
 				 * A​ ​n​e​w​ ​c​a​r​d​ ​w​i​t​h​ ​d​i​f​f​e​r​e​n​t​ ​n​u​m​b​e​r​s​ ​w​i​l​l​ ​b​e​ ​i​s​s​u​e​d
 				 */
 				bullet2: string
-				/**
-				 * Y​o​u​ ​c​a​n​ ​u​n​f​r​e​e​z​e​ ​i​f​ ​y​o​u​ ​f​i​n​d​ ​y​o​u​r​ ​c​a​r​d​ ​l​a​t​e​r
-				 */
-				bullet3: string
 			}
 			Delivery: {
 				/**
@@ -12516,6 +12525,10 @@ type RootTranslation = {
 				 */
 				samePin: string
 				/**
+				 * S​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
+				 */
+				shippingAddress: string
+				/**
 				 * S​u​b​m​i​t​ ​r​e​q​u​e​s​t
 				 */
 				submitRequest: string
@@ -12547,6 +12560,10 @@ type RootTranslation = {
 				 * Y​o​u​r​ ​c​a​r​d​ ​w​a​s​ ​l​o​c​k​e​d​ ​b​u​t​ ​t​h​e​ ​r​e​p​l​a​c​e​m​e​n​t​ ​f​a​i​l​e​d​.​ ​P​l​e​a​s​e​ ​c​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​f​o​r​ ​a​s​s​i​s​t​a​n​c​e​.
 				 */
 				replaceFailedCardLocked: string
+				/**
+				 * Y​o​u​ ​a​l​r​e​a​d​y​ ​a​s​k​e​d​ ​t​o​ ​r​e​p​l​a​c​e​ ​t​h​i​s​ ​c​a​r​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​r​e​q​u​e​s​t​.
+				 */
+				alreadyRequested: string
 			}
 		}
 		OrderPhysicalCard: {
@@ -25243,6 +25260,10 @@ export type TranslationFunctions = {
 			 */
 			minChars: (arg: { min: number }) => LocalizedString
 			/**
+			 * Must be at most {max} characters
+			 */
+			maxChars: (arg: { max: number }) => LocalizedString
+			/**
 			 * Invalid postal code, probably a typo
 			 */
 			invalidPostalCode: () => LocalizedString
@@ -26777,6 +26798,14 @@ export type TranslationFunctions = {
 			 */
 			noPOBoxes: () => LocalizedString
 			/**
+			 * Use only letters A-Z, numbers and . , # ' / & ( ) ° -
+			 */
+			addressCharacters: () => LocalizedString
+			/**
+			 * Use only letters A-Z, spaces and hyphens
+			 */
+			nameCharacters: () => LocalizedString
+			/**
 			 * Signature may be required upon delivery
 			 */
 			signatureRequired: () => LocalizedString
@@ -27178,17 +27207,13 @@ export type TranslationFunctions = {
 				 */
 				whatHappensNext: () => LocalizedString
 				/**
-				 * Your current card will be frozen for security
+				 * A lost or stolen card is canceled for good
 				 */
 				bullet1: () => LocalizedString
 				/**
 				 * A new card with different numbers will be issued
 				 */
 				bullet2: () => LocalizedString
-				/**
-				 * You can unfreeze if you find your card later
-				 */
-				bullet3: () => LocalizedString
 			}
 			Delivery: {
 				/**
@@ -27238,6 +27263,10 @@ export type TranslationFunctions = {
 				 */
 				samePin: () => LocalizedString
 				/**
+				 * Shipping address
+				 */
+				shippingAddress: () => LocalizedString
+				/**
 				 * Submit request
 				 */
 				submitRequest: () => LocalizedString
@@ -27269,6 +27298,10 @@ export type TranslationFunctions = {
 				 * Your card was locked but the replacement failed. Please contact support for assistance.
 				 */
 				replaceFailedCardLocked: () => LocalizedString
+				/**
+				 * You already asked to replace this card. Contact support to change the request.
+				 */
+				alreadyRequested: () => LocalizedString
 			}
 		}
 		OrderPhysicalCard: {

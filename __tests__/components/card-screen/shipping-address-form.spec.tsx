@@ -65,12 +65,15 @@ jest.mock("@app/i18n/i18n-react", () => ({
             pin: () => "PIN code",
           },
           noPOBoxes: () => "P.O. Boxes are not allowed",
+          addressCharacters: () => "Use only letters A-Z, numbers and Rain's punctuation",
+          nameCharacters: () => "Use only letters A-Z, spaces and hyphens",
         },
       },
       common: {
         validation: {
           required: () => "Required",
           minChars: ({ min }: { min: number }) => `Min ${min} chars`,
+          maxChars: ({ max }: { max: number }) => `Max ${max} chars`,
           invalidPostalCode: () => "Invalid postal code",
           invalidRegion: () => "Invalid region",
         },
@@ -287,6 +290,61 @@ describe("ShippingAddressForm", () => {
       )
 
       expect(queryByTestId("error-City")).toBeNull()
+    })
+
+    it("points out letters Rain cannot ship to, in the address and the name", () => {
+      const address = { ...mockAddress, firstName: "R2", city: "Москва" }
+      const { getByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      )
+
+      expect(getByTestId("error-City").props.children).toBe(
+        "Use only letters A-Z, numbers and Rain's punctuation",
+      )
+      expect(getByTestId("error-First name").props.children).toBe(
+        "Use only letters A-Z, spaces and hyphens",
+      )
+    })
+
+    it("takes accented letters, which are sent without the accents", () => {
+      const address = { ...mockAddress, firstName: "José", city: "Montréal" }
+      const { queryByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      )
+
+      expect(queryByTestId("error-City")).toBeNull()
+      expect(queryByTestId("error-First name")).toBeNull()
+    })
+
+    it("caps the postal code at Rain's 9 characters", () => {
+      const address = { ...mockAddress, countryCode: "XYZ", postalCode: "1234567890" }
+      const { getByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      )
+
+      expect(getByTestId("error-Postal code").props.children).toBe("Max 9 chars")
+    })
+
+    /** A picked region the member cannot type over would otherwise block the form
+     *  without a word. */
+    it("shows the error of a picked region", () => {
+      const address = { ...mockAddress, region: "TX" }
+      const { getByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      )
+
+      expect(getByTestId("error-State").props.children).toBe("Invalid region")
+    })
+
+    it("shows the error of a typed region", () => {
+      const address = { ...mockAddress, countryCode: "SV", region: "Сан-Сальвадор" }
+      const { getByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={address} />,
+      )
+
+      expect(getByTestId("error-Region").props.children).toBe(
+        "Use only letters A-Z, numbers and Rain's punctuation",
+      )
     })
   })
 

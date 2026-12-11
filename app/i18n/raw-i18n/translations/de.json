@@ -3120,6 +3120,7 @@
         "validation": {
             "required": "Dieses Feld ist erforderlich",
             "minChars": "Muss mindestens {min} Zeichen lang sein",
+            "maxChars": "Darf höchstens {max} Zeichen lang sein",
             "invalidPostalCode": "Ungültige Postleitzahl, wahrscheinlich ein Tippfehler",
             "invalidRegion": "Ungültige Regionsauswahl"
         },
@@ -3618,6 +3619,8 @@
                 "pin": "PIN-Code"
             },
             "noPOBoxes": "Karten können nicht an Postfächer geliefert werden",
+            "addressCharacters": "Verwende nur die Buchstaben A-Z, Ziffern und . , # ' / & ( ) ° -",
+            "nameCharacters": "Verwende nur die Buchstaben A-Z, Leerzeichen und Bindestriche",
             "signatureRequired": "Bei der Zustellung kann eine Unterschrift erforderlich sein",
             "supportedRegions": "Die Adresse muss innerhalb der unterstützten Versandregionen liegen",
             "useKycAddress": "KYC-Adresse als Lieferadresse verwenden",
@@ -3697,9 +3700,8 @@
                 "damagedCard": "Beschädigte Karte",
                 "damagedCardDescription": "Meine Karte ist physisch beschädigt",
                 "whatHappensNext": "Was passiert als Nächstes?",
-                "bullet1": "Ihre aktuelle Karte wird aus Sicherheitsgründen eingefroren",
-                "bullet2": "Eine neue Karte mit anderen Nummern wird ausgestellt",
-                "bullet3": "Sie können die Karte entsperren, wenn Sie sie später finden"
+                "bullet1": "Eine verlorene oder gestohlene Karte wird endgültig gesperrt",
+                "bullet2": "Eine neue Karte mit anderen Nummern wird ausgestellt"
             },
             "Delivery": {
                 "title": "Wählen Sie Ihre Liefergeschwindigkeit",
@@ -3715,6 +3717,7 @@
                 "shippingCost": "Lieferkosten",
                 "importantInformation": "Wichtige Informationen",
                 "samePin": "Deine neue Karte hat dieselbe PIN",
+                "shippingAddress": "Lieferadresse",
                 "submitRequest": "Anfrage absenden"
             },
             "Status": {
@@ -3725,7 +3728,8 @@
             "errors": {
                 "lockFailed": "Karte konnte nicht gesperrt werden. Bitte versuche es erneut.",
                 "replaceFailed": "Karte konnte nicht ersetzt werden. Bitte versuche es erneut.",
-                "replaceFailedCardLocked": "Deine Karte wurde gesperrt, aber der Ersatz ist fehlgeschlagen. Bitte kontaktiere den Support für Hilfe."
+                "replaceFailedCardLocked": "Deine Karte wurde gesperrt, aber der Ersatz ist fehlgeschlagen. Bitte kontaktiere den Support für Hilfe.",
+                "alreadyRequested": "Du hast bereits einen Ersatz für diese Karte angefordert. Kontaktiere den Support, um die Anfrage zu ändern."
             }
         },
         "OrderPhysicalCard": {

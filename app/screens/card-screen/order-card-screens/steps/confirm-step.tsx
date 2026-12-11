@@ -10,7 +10,7 @@ import {
   CardDesignType,
   ShippingAddress,
 } from "@app/screens/card-screen/types"
-import { addressToLines } from "@app/screens/card-screen/utils"
+import { addressToLines, romanizeAddress } from "@app/screens/card-screen/utils"
 
 import { useSharedStepStyles } from "./shared-styles"
 
@@ -59,8 +59,9 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
 
       <View style={sharedStyles.section}>
         <Text style={sharedStyles.sectionTitle}>{confirmLL.shippingAddress()}</Text>
+        {/* As it is sent: in the plain letters Rain ships with. */}
         <MultiLineField
-          lines={addressToLines(shippingAddress, true)}
+          lines={addressToLines(romanizeAddress(shippingAddress), true)}
           leftIcon="map-pin"
         />
       </View>

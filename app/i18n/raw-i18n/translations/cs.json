@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Toto pole je povinné",
       "minChars": "Musí obsahovat alespoň {min} znaků",
+      "maxChars": "Může obsahovat nejvýše {max} znaků",
       "invalidPostalCode": "Neplatné PSČ, pravděpodobně překlep",
       "invalidRegion": "Neplatný výběr regionu"
     },
@@ -3618,6 +3619,8 @@
       "important": "Důležité",
       "importantDescription": "Ujistěte se, že vaše adresa je přesná a úplná.",
       "noPOBoxes": "Karty nelze doručit na poštovní schránky",
+      "addressCharacters": "Použijte pouze písmena A-Z, číslice a . , # ' / & ( ) ° -",
+      "nameCharacters": "Použijte pouze písmena A-Z, mezery a pomlčky",
       "signatureRequired": "Při doručení může být vyžadován podpis",
       "supportedRegions": "Adresa musí být v podporovaných oblastech doručení",
       "useKycAddress": "Použít adresu z KYC jako doručovací adresu",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Moje karta je fyzicky poškozená",
         "whatHappensNext": "Co bude následovat?",
         "cardManagement": "Správa karty",
-        "bullet1": "Vaše aktuální karta bude z bezpečnostních důvodů zmrazena",
-        "bullet2": "Bude vydána nová karta s jinými čísly",
-        "bullet3": "Pokud kartu později najdete, můžete ji odblokovat"
+        "bullet1": "Ztracená nebo odcizená karta bude trvale zrušena",
+        "bullet2": "Bude vydána nová karta s jinými čísly"
       },
       "Delivery": {
         "title": "Vyberte rychlost doručení",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Odeslat žádost",
         "importantInformation": "Důležité informace",
         "samePin": "Vaše nová karta bude mít stejný PIN",
+        "shippingAddress": "Doručovací adresa",
         "issueType": "Důvod",
         "deliveryTime": "Doba doručení",
         "shippingCost": "Cena doručení"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Nepodařilo se zamknout vaši kartu. Zkuste to prosím znovu.",
         "replaceFailed": "Nepodařilo se vyměnit vaši kartu. Zkuste to prosím znovu.",
-        "replaceFailedCardLocked": "Vaše karta byla uzamčena, ale výměna selhala. Kontaktujte prosím podporu pro pomoc."
+        "replaceFailedCardLocked": "Vaše karta byla uzamčena, ale výměna selhala. Kontaktujte prosím podporu pro pomoc.",
+        "alreadyRequested": "O výměnu této karty jste již požádali. Pro změnu žádosti kontaktujte podporu."
       }
     },
     "OrderPhysicalCard": {

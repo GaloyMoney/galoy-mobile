@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Trường này là bắt buộc",
       "minChars": "Phải có ít nhất {min} ký tự",
+      "maxChars": "Tối đa {max} ký tự",
       "invalidPostalCode": "Mã bưu chính không hợp lệ, có thể do lỗi đánh máy",
       "invalidRegion": "Lựa chọn vùng không hợp lệ"
     },
@@ -3618,6 +3619,8 @@
       "important": "Quan trọng",
       "importantDescription": "Vui lòng đảm bảo địa chỉ của bạn chính xác và đầy đủ.",
       "noPOBoxes": "Thẻ không thể giao đến hộp thư bưu điện",
+      "addressCharacters": "Chỉ dùng chữ cái A-Z, chữ số và . , # ' / & ( ) ° -",
+      "nameCharacters": "Chỉ dùng chữ cái A-Z, khoảng trắng và dấu gạch ngang",
       "signatureRequired": "Có thể yêu cầu chữ ký khi nhận hàng",
       "supportedRegions": "Địa chỉ phải nằm trong vùng giao hàng được hỗ trợ",
       "useKycAddress": "Dùng địa chỉ KYC làm địa chỉ giao hàng",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Thẻ của tôi bị hỏng vật lý",
         "whatHappensNext": "Điều gì xảy ra tiếp theo?",
         "cardManagement": "Quản lý thẻ",
-        "bullet1": "Thẻ hiện tại của bạn sẽ bị đóng băng vì lý do bảo mật",
-        "bullet2": "Thẻ mới với số khác sẽ được phát hành",
-        "bullet3": "Bạn có thể mở đóng băng nếu tìm thấy thẻ sau này"
+        "bullet1": "Thẻ bị mất hoặc bị đánh cắp sẽ bị hủy vĩnh viễn",
+        "bullet2": "Thẻ mới với số khác sẽ được phát hành"
       },
       "Delivery": {
         "title": "Chọn tốc độ giao hàng",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Gửi yêu cầu",
         "importantInformation": "Thông tin quan trọng",
         "samePin": "Thẻ mới của bạn sẽ có cùng mã PIN",
+        "shippingAddress": "Địa chỉ giao hàng",
         "issueType": "Lý do",
         "deliveryTime": "Thời gian giao hàng",
         "shippingCost": "Phí giao hàng"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Không thể khóa thẻ của bạn. Vui lòng thử lại.",
         "replaceFailed": "Không thể thay thế thẻ của bạn. Vui lòng thử lại.",
-        "replaceFailedCardLocked": "Thẻ của bạn đã bị khóa nhưng việc thay thế không thành công. Vui lòng liên hệ hỗ trợ để được trợ giúp."
+        "replaceFailedCardLocked": "Thẻ của bạn đã bị khóa nhưng việc thay thế không thành công. Vui lòng liên hệ hỗ trợ để được trợ giúp.",
+        "alreadyRequested": "Bạn đã yêu cầu thay thế thẻ này rồi. Hãy liên hệ hỗ trợ để thay đổi yêu cầu."
       }
     },
     "OrderPhysicalCard": {

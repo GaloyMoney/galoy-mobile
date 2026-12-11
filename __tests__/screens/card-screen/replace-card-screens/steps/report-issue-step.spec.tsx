@@ -41,9 +41,8 @@ jest.mock("@app/i18n/i18n-react", () => ({
             damagedCard: () => "Damaged card",
             damagedCardDescription: () => "My card is physically damaged.",
             whatHappensNext: () => "What happens next?",
-            bullet1: () => "Your current card will be frozen for security",
+            bullet1: () => "A lost or stolen card is canceled for good",
             bullet2: () => "A new card with different numbers will be issued",
-            bullet3: () => "You can unfreeze if you find your card later",
           },
         },
       },
@@ -57,26 +56,35 @@ jest.mock("@app/components/card-screen", () => ({
     subtitle,
     isSelected,
     onPress,
+    isDisabled,
   }: {
     title: string
     subtitle: string
     isSelected: boolean
     onPress: () => void
-  }) => (
-    <View
-      testID={`option-${title}`}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected }}
-      onTouchEnd={onPress}
-    >
-      <RNText>{title}</RNText>
-      <RNText>{subtitle}</RNText>
-    </View>
-  ),
+    isDisabled?: boolean
+  }) => {
+    const handleTouchEnd = isDisabled ? undefined : onPress
+    return (
+      <View
+        testID={`option-${title}`}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: isSelected }}
+        onTouchEnd={handleTouchEnd}
+      >
+        <RNText>{title}</RNText>
+        <RNText>{subtitle}</RNText>
+      </View>
+    )
+  },
   InfoCard: ({ title, bulletItems }: { title: string; bulletItems?: string[] }) => (
     <View testID="info-card">
       <RNText>{title}</RNText>
-      {bulletItems?.map((item: string) => <RNText key={item}>{item}</RNText>)}
+      {bulletItems?.map((item: string) => (
+        <RNText key={item} testID="info-card-bullet">
+          {item}
+        </RNText>
+      ))}
     </View>
   ),
 }))
@@ -128,13 +136,14 @@ describe("ReportIssueStep", () => {
       expect(getByText("My card is physically damaged.")).toBeTruthy()
     })
 
+    /** A lost or stolen card is canceled for good, so nothing says it can be unfrozen. */
     it("displays what happens next bullet list", () => {
-      const { getByText } = render(<ReportIssueStep {...defaultProps} />)
+      const { getByText, getAllByTestId } = render(<ReportIssueStep {...defaultProps} />)
 
       expect(getByText("What happens next?")).toBeTruthy()
-      expect(getByText("Your current card will be frozen for security")).toBeTruthy()
+      expect(getByText("A lost or stolen card is canceled for good")).toBeTruthy()
       expect(getByText("A new card with different numbers will be issued")).toBeTruthy()
-      expect(getByText("You can unfreeze if you find your card later")).toBeTruthy()
+      expect(getAllByTestId("info-card-bullet")).toHaveLength(2)
     })
   })
 
@@ -161,6 +170,19 @@ describe("ReportIssueStep", () => {
       fireEvent(getByTestId("option-Damaged card"), "touchEnd")
 
       expect(defaultProps.onSelectIssue).toHaveBeenCalledWith("damaged")
+    })
+  })
+
+  /** The reasons are off while the card is being locked or unlocked. */
+  describe("while the card is being locked", () => {
+    it("picks no reason when one is pressed", () => {
+      const { getByTestId } = render(<ReportIssueStep {...defaultProps} isDisabled />)
+
+      fireEvent(getByTestId("option-Lost card"), "touchEnd")
+      fireEvent(getByTestId("option-Stolen card"), "touchEnd")
+      fireEvent(getByTestId("option-Damaged card"), "touchEnd")
+
+      expect(defaultProps.onSelectIssue).not.toHaveBeenCalled()
     })
   })
 

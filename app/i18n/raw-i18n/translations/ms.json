@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Medan ini diperlukan",
       "minChars": "Mesti sekurang-kurangnya {min} aksara",
+      "maxChars": "Mesti tidak melebihi {max} aksara",
       "invalidPostalCode": "Poskod tidak sah, mungkin kesilapan taip",
       "invalidRegion": "Pilihan wilayah tidak sah"
     },
@@ -3618,6 +3619,8 @@
       "important": "Penting",
       "importantDescription": "Sila pastikan alamat anda tepat dan lengkap.",
       "noPOBoxes": "Kad tidak boleh dihantar ke peti surat",
+      "addressCharacters": "Gunakan hanya huruf A-Z, nombor dan . , # ' / & ( ) ° -",
+      "nameCharacters": "Gunakan hanya huruf A-Z, ruang dan sempang",
       "signatureRequired": "Tandatangan mungkin diperlukan semasa penghantaran",
       "supportedRegions": "Alamat mesti berada dalam kawasan penghantaran yang disokong",
       "useKycAddress": "Gunakan alamat KYC sebagai alamat penghantaran",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Kad saya rosak secara fizikal",
         "whatHappensNext": "Apa yang berlaku seterusnya?",
         "cardManagement": "Pengurusan kad",
-        "bullet1": "Kad semasa anda akan dibekukan untuk keselamatan",
-        "bullet2": "Kad baharu dengan nombor berbeza akan dikeluarkan",
-        "bullet3": "Anda boleh menyahbekukan jika menemui kad anda kemudian"
+        "bullet1": "Kad yang hilang atau dicuri dibatalkan secara kekal",
+        "bullet2": "Kad baharu dengan nombor berbeza akan dikeluarkan"
       },
       "Delivery": {
         "title": "Pilih kelajuan penghantaran anda",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Hantar permintaan",
         "importantInformation": "Maklumat penting",
         "samePin": "Kad baru anda akan mempunyai PIN yang sama",
+        "shippingAddress": "Alamat penghantaran",
         "issueType": "Sebab",
         "deliveryTime": "Masa penghantaran",
         "shippingCost": "Kos penghantaran"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Gagal mengunci kad anda. Sila cuba lagi.",
         "replaceFailed": "Gagal menggantikan kad anda. Sila cuba lagi.",
-        "replaceFailedCardLocked": "Kad anda telah dikunci tetapi penggantian gagal. Sila hubungi sokongan untuk bantuan."
+        "replaceFailedCardLocked": "Kad anda telah dikunci tetapi penggantian gagal. Sila hubungi sokongan untuk bantuan.",
+        "alreadyRequested": "Anda sudah meminta penggantian kad ini. Hubungi sokongan untuk menukar permintaan."
       }
     },
     "OrderPhysicalCard": {

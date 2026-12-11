@@ -19,7 +19,7 @@ import { useCardActivation, useCardData } from "@app/hooks"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useShippingAddressData } from "../card-shipping-address-screen/hooks"
 import { SteppedCardLayout } from "../stepped-card-layout"
-import { ShippingAddress } from "../types"
+import { toShippingAddressInput } from "../utils"
 import { ShippingStep, ConfirmStep } from "./steps"
 import { useCreateCard, useOrderCardFlow, Step } from "./hooks"
 
@@ -32,19 +32,6 @@ type StepConfig = {
   onButtonPress: () => void
   isButtonDisabled: boolean
 }
-
-const mapToShippingInput = (address: ShippingAddress, phoneNumber: string) => ({
-  firstName: address.firstName,
-  lastName: address.lastName,
-  line1: address.line1,
-  line2: address.line2,
-  city: address.city,
-  region: address.region,
-  postalCode: address.postalCode,
-  countryCode: address.countryCode,
-  // TODO: UI has no phone number input field — using account phone as fallback
-  phoneNumber,
-})
 
 export const OrderCardScreen: React.FC = () => {
   const styles = useStyles()
@@ -115,7 +102,7 @@ export const OrderCardScreen: React.FC = () => {
     await run(async () => {
       const result = await createCard({
         applicationId,
-        shippingAddress: mapToShippingInput(shippingAddress, phone),
+        shippingAddress: toShippingAddressInput(shippingAddress, phone),
       })
       if (!result) return
 

@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Bidang ini wajib diisi",
       "minChars": "Harus minimal {min} karakter",
+      "maxChars": "Maksimal {max} karakter",
       "invalidPostalCode": "Kode pos tidak valid, mungkin salah ketik",
       "invalidRegion": "Pilihan wilayah tidak valid"
     },
@@ -3618,6 +3619,8 @@
       "important": "Penting",
       "importantDescription": "Pastikan alamat Anda akurat dan lengkap.",
       "noPOBoxes": "Kartu tidak dapat dikirim ke kotak pos",
+      "addressCharacters": "Gunakan hanya huruf A-Z, angka, dan . , # ' / & ( ) ° -",
+      "nameCharacters": "Gunakan hanya huruf A-Z, spasi, dan tanda hubung",
       "signatureRequired": "Tanda tangan mungkin diperlukan saat pengiriman",
       "supportedRegions": "Alamat harus berada dalam wilayah pengiriman yang didukung",
       "useKycAddress": "Gunakan alamat KYC sebagai alamat pengiriman",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Kartu saya rusak secara fisik",
         "whatHappensNext": "Apa yang terjadi selanjutnya?",
         "cardManagement": "Manajemen kartu",
-        "bullet1": "Kartu Anda saat ini akan dibekukan demi keamanan",
-        "bullet2": "Kartu baru dengan nomor berbeda akan diterbitkan",
-        "bullet3": "Anda dapat membuka pembekuan jika menemukan kartu Anda nanti"
+        "bullet1": "Kartu yang hilang atau dicuri dibatalkan secara permanen",
+        "bullet2": "Kartu baru dengan nomor berbeda akan diterbitkan"
       },
       "Delivery": {
         "title": "Pilih kecepatan pengiriman",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Kirim permintaan",
         "importantInformation": "Informasi penting",
         "samePin": "Kartu baru Anda akan memiliki PIN yang sama",
+        "shippingAddress": "Alamat pengiriman",
         "issueType": "Alasan",
         "deliveryTime": "Waktu pengiriman",
         "shippingCost": "Biaya pengiriman"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Gagal mengunci kartu Anda. Silakan coba lagi.",
         "replaceFailed": "Gagal mengganti kartu Anda. Silakan coba lagi.",
-        "replaceFailedCardLocked": "Kartu Anda telah dikunci tetapi penggantian gagal. Silakan hubungi dukungan untuk bantuan."
+        "replaceFailedCardLocked": "Kartu Anda telah dikunci tetapi penggantian gagal. Silakan hubungi dukungan untuk bantuan.",
+        "alreadyRequested": "Anda sudah meminta penggantian kartu ini. Hubungi dukungan untuk mengubah permintaan."
       }
     },
     "OrderPhysicalCard": {

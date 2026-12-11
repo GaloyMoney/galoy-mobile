@@ -3121,6 +3121,7 @@
         "validation": {
             "required": "Este campo es obligatorio",
             "minChars": "Debe tener al menos {min} caracteres",
+            "maxChars": "Debe tener como máximo {max} caracteres",
             "invalidPostalCode": "Código postal no válido, probablemente un error tipográfico",
             "invalidRegion": "Selección de región no válida"
         }
@@ -3618,6 +3619,8 @@
                 "pin": "Código PIN"
             },
             "noPOBoxes": "No se puede entregar tarjetas a apartados postales",
+            "addressCharacters": "Usa solo letras A-Z, números y . , # ' / & ( ) ° -",
+            "nameCharacters": "Usa solo letras A-Z, espacios y guiones",
             "signatureRequired": "Puede requerirse firma al momento de la entrega",
             "supportedRegions": "La dirección debe estar dentro de las regiones de envío soportadas",
             "useKycAddress": "Usar la dirección KYC como dirección de envío",
@@ -3697,9 +3700,8 @@
                 "damagedCard": "Tarjeta dañada",
                 "damagedCardDescription": "Mi tarjeta está físicamente dañada",
                 "whatHappensNext": "¿Qué sucede después?",
-                "bullet1": "Tu tarjeta actual será congelada por seguridad",
-                "bullet2": "Se emitirá una nueva tarjeta con números diferentes",
-                "bullet3": "Puedes descongelarla si encuentras tu tarjeta después"
+                "bullet1": "Una tarjeta perdida o robada se cancela definitivamente",
+                "bullet2": "Se emitirá una nueva tarjeta con números diferentes"
             },
             "Delivery": {
                 "title": "Elige tu velocidad de entrega",
@@ -3715,6 +3717,7 @@
                 "shippingCost": "Costo de entrega",
                 "importantInformation": "Información importante",
                 "samePin": "Tu nueva tarjeta tendrá el mismo PIN",
+                "shippingAddress": "Dirección de envío",
                 "submitRequest": "Enviar solicitud"
             },
             "Status": {
@@ -3725,7 +3728,8 @@
             "errors": {
                 "lockFailed": "No se pudo bloquear tu tarjeta. Por favor, inténtalo de nuevo.",
                 "replaceFailed": "No se pudo reemplazar tu tarjeta. Por favor, inténtalo de nuevo.",
-                "replaceFailedCardLocked": "Tu tarjeta fue bloqueada pero el reemplazo falló. Por favor contacta a soporte para asistencia."
+                "replaceFailedCardLocked": "Tu tarjeta fue bloqueada pero el reemplazo falló. Por favor contacta a soporte para asistencia.",
+                "alreadyRequested": "Ya pediste reemplazar esta tarjeta. Contacta a soporte para cambiar la solicitud."
             }
         },
         "OrderPhysicalCard": {

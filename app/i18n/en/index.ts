@@ -3281,6 +3281,7 @@ const en: BaseTranslation = {
     validation: {
       required: "This field is required",
       minChars: "Must be at least {min:number} characters",
+      maxChars: "Must be at most {max:number} characters",
       invalidPostalCode: "Invalid postal code, probably a typo",
       invalidRegion: "Invalid region selection",
     },
@@ -3775,6 +3776,8 @@ const en: BaseTranslation = {
       important: "Important",
       importantDescription: "Please ensure your address is accurate and complete.",
       noPOBoxes: "Cards cannot be delivered to P.O. boxes",
+      addressCharacters: "Use only letters A-Z, numbers and . , # ' / & ( ) ° -",
+      nameCharacters: "Use only letters A-Z, spaces and hyphens",
       signatureRequired: "Signature may be required upon delivery",
       supportedRegions: "Address must be within supported shipping regions",
       useKycAddress: "Use KYC address as shipping address",
@@ -3899,9 +3902,8 @@ const en: BaseTranslation = {
         damagedCard: "Damaged card",
         damagedCardDescription: "My card is physically damaged.",
         whatHappensNext: "What happens next?",
-        bullet1: "Your current card will be frozen for security",
+        bullet1: "A lost or stolen card is canceled for good",
         bullet2: "A new card with different numbers will be issued",
-        bullet3: "You can unfreeze if you find your card later",
       },
       Delivery: {
         title: "Delivery options",
@@ -3917,6 +3919,7 @@ const en: BaseTranslation = {
         shippingCost: "Shipping cost",
         importantInformation: "Important information",
         samePin: "Your new card will have the same PIN number",
+        shippingAddress: "Shipping address",
         submitRequest: "Submit request",
       },
       Status: {
@@ -3929,6 +3932,8 @@ const en: BaseTranslation = {
         replaceFailed: "Failed to replace your card. Please try again.",
         replaceFailedCardLocked:
           "Your card was locked but the replacement failed. Please contact support for assistance.",
+        alreadyRequested:
+          "You already asked to replace this card. Contact support to change the request.",
       },
     },
     OrderPhysicalCard: {

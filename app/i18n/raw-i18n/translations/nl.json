@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Dit veld is verplicht",
       "minChars": "Moet minimaal {min} tekens bevatten",
+      "maxChars": "Mag maximaal {max} tekens bevatten",
       "invalidPostalCode": "Ongeldige postcode, waarschijnlijk een typefout",
       "invalidRegion": "Ongeldige regioselectie"
     },
@@ -3618,6 +3619,8 @@
       "important": "Belangrijk",
       "importantDescription": "Zorg ervoor dat uw adres nauwkeurig en volledig is.",
       "noPOBoxes": "Kaarten kunnen niet worden bezorgd bij postbussen",
+      "addressCharacters": "Gebruik alleen de letters A-Z, cijfers en . , # ' / & ( ) ° -",
+      "nameCharacters": "Gebruik alleen de letters A-Z, spaties en koppeltekens",
       "signatureRequired": "Bij bezorging kan een handtekening vereist zijn",
       "supportedRegions": "Het adres moet binnen de ondersteunde verzendregio's liggen",
       "useKycAddress": "KYC-adres gebruiken als verzendadres",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Mijn kaart is fysiek beschadigd",
         "whatHappensNext": "Wat gebeurt er nu?",
         "cardManagement": "Kaartbeheer",
-        "bullet1": "Je huidige kaart wordt bevroren voor de veiligheid",
-        "bullet2": "Een nieuwe kaart met andere nummers wordt uitgegeven",
-        "bullet3": "Je kunt de kaart ontdooien als je hem later vindt"
+        "bullet1": "Een verloren of gestolen kaart wordt definitief geannuleerd",
+        "bullet2": "Een nieuwe kaart met andere nummers wordt uitgegeven"
       },
       "Delivery": {
         "title": "Kies je bezorgsnelheid",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Aanvraag indienen",
         "importantInformation": "Belangrijke informatie",
         "samePin": "Je nieuwe kaart heeft dezelfde pincode",
+        "shippingAddress": "Verzendadres",
         "issueType": "Reden",
         "deliveryTime": "Levertijd",
         "shippingCost": "Bezorgkosten"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Kan je kaart niet vergrendelen. Probeer het opnieuw.",
         "replaceFailed": "Kan je kaart niet vervangen. Probeer het opnieuw.",
-        "replaceFailedCardLocked": "Je kaart is vergrendeld maar de vervanging is mislukt. Neem contact op met de klantenservice voor hulp."
+        "replaceFailedCardLocked": "Je kaart is vergrendeld maar de vervanging is mislukt. Neem contact op met de klantenservice voor hulp.",
+        "alreadyRequested": "Je hebt al gevraagd om deze kaart te vervangen. Neem contact op met de klantenservice om het verzoek te wijzigen."
       }
     },
     "OrderPhysicalCard": {

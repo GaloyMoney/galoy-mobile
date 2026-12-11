@@ -43,7 +43,10 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
         {
           required: LL.common.validation.required(),
           minChars: LL.common.validation.minChars,
+          maxChars: LL.common.validation.maxChars,
           noPOBoxes: LL.CardFlow.ShippingAddress.noPOBoxes(),
+          addressCharacters: LL.CardFlow.ShippingAddress.addressCharacters(),
+          nameCharacters: LL.CardFlow.ShippingAddress.nameCharacters(),
           invalidPostalCode: LL.common.validation.invalidPostalCode(),
           invalidRegion: LL.common.validation.invalidRegion(),
         },
@@ -160,6 +163,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
               rightIcon="caret-down"
               valueStyle={ValueStyle.Regular}
               onPress={handleStateSelect}
+              errorMessage={errors.region}
             />
           ) : (
             <InputField
@@ -168,6 +172,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
               rightIcon="pencil"
               onChangeText={(text) => handleFieldChange("region", text)}
               valueStyle={ValueStyle.Regular}
+              errorMessage={errors.region}
             />
           )}
         </View>

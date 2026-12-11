@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Acest câmp este obligatoriu",
       "minChars": "Trebuie să aibă cel puțin {min} caractere",
+      "maxChars": "Trebuie să aibă cel mult {max} caractere",
       "invalidPostalCode": "Cod poștal invalid, probabil o greșeală de tastare",
       "invalidRegion": "Selectarea regiunii este invalidă"
     },
@@ -3618,6 +3619,8 @@
       "important": "Important",
       "importantDescription": "Asigurați-vă că adresa dumneavoastră este corectă și completă.",
       "noPOBoxes": "Cardurile nu pot fi livrate la căsuțe poștale",
+      "addressCharacters": "Folosește doar literele A-Z, cifre și . , # ' / & ( ) ° -",
+      "nameCharacters": "Folosește doar literele A-Z, spații și cratime",
       "signatureRequired": "Semnătura poate fi necesară la livrare",
       "supportedRegions": "Adresa trebuie să fie în regiunile de livrare acceptate",
       "useKycAddress": "Folosește adresa KYC ca adresă de livrare",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Cardul meu este deteriorat fizic",
         "whatHappensNext": "Ce urmează?",
         "cardManagement": "Gestionare card",
-        "bullet1": "Cardul tău actual va fi înghețat pentru securitate",
-        "bullet2": "Va fi emis un card nou cu numere diferite",
-        "bullet3": "Poți dezgheța dacă îți găsești cardul mai târziu"
+        "bullet1": "Un card pierdut sau furat este anulat definitiv",
+        "bullet2": "Va fi emis un card nou cu numere diferite"
       },
       "Delivery": {
         "title": "Alege viteza de livrare",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Trimite solicitarea",
         "importantInformation": "Informații importante",
         "samePin": "Noul tău card va avea același PIN",
+        "shippingAddress": "Adresă de livrare",
         "issueType": "Motiv",
         "deliveryTime": "Timp de livrare",
         "shippingCost": "Cost de livrare"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Nu s-a putut bloca cardul tău. Te rugăm să încerci din nou.",
         "replaceFailed": "Nu s-a putut înlocui cardul tău. Te rugăm să încerci din nou.",
-        "replaceFailedCardLocked": "Cardul tău a fost blocat dar înlocuirea a eșuat. Te rugăm să contactezi suportul pentru asistență."
+        "replaceFailedCardLocked": "Cardul tău a fost blocat dar înlocuirea a eșuat. Te rugăm să contactezi suportul pentru asistență.",
+        "alreadyRequested": "Ai cerut deja înlocuirea acestui card. Contactează suportul pentru a schimba cererea."
       }
     },
     "OrderPhysicalCard": {

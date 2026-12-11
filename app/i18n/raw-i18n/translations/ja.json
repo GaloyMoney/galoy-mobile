@@ -3120,6 +3120,7 @@
         "validation": {
             "required": "この項目は必須です",
             "minChars": "{min}文字以上で入力してください",
+            "maxChars": "{max}文字以内で入力してください",
             "invalidPostalCode": "無効な郵便番号です。入力ミスの可能性があります",
             "invalidRegion": "地域の選択が無効です"
         },
@@ -3618,6 +3619,8 @@
                 "pin": "PINコード"
             },
             "noPOBoxes": "私書箱には配達できません",
+            "addressCharacters": "半角英字A-Z、数字、. , # ' / & ( ) ° - のみ使用できます",
+            "nameCharacters": "半角英字A-Z、スペース、ハイフンのみ使用できます",
             "signatureRequired": "配達時に署名が必要な場合があります",
             "supportedRegions": "配送対応地域内の住所である必要があります",
             "useKycAddress": "KYCの住所を配送先住所として使用",
@@ -3697,9 +3700,8 @@
                 "damagedCard": "破損したカード",
                 "damagedCardDescription": "カードが物理的に破損しています",
                 "whatHappensNext": "次に何が起こりますか？",
-                "bullet1": "セキュリティのため現在のカードが凍結されます",
-                "bullet2": "異なる番号の新しいカードが発行されます",
-                "bullet3": "後でカードが見つかった場合は凍結を解除できます"
+                "bullet1": "紛失・盗難にあったカードは永久に無効になります",
+                "bullet2": "異なる番号の新しいカードが発行されます"
             },
             "Delivery": {
                 "title": "配送速度を選択",
@@ -3715,6 +3717,7 @@
                 "shippingCost": "配送料",
                 "importantInformation": "重要な情報",
                 "samePin": "新しいカードのPINは変わりません",
+                "shippingAddress": "配送先住所",
                 "submitRequest": "リクエストを送信"
             },
             "Status": {
@@ -3725,7 +3728,8 @@
             "errors": {
                 "lockFailed": "カードのロックに失敗しました。もう一度お試しください。",
                 "replaceFailed": "カードの交換に失敗しました。もう一度お試しください。",
-                "replaceFailedCardLocked": "カードはロックされましたが、交換に失敗しました。サポートにお問い合わせください。"
+                "replaceFailedCardLocked": "カードはロックされましたが、交換に失敗しました。サポートにお問い合わせください。",
+                "alreadyRequested": "このカードの交換はすでにリクエスト済みです。リクエストを変更するにはサポートにお問い合わせください。"
             }
         },
         "OrderPhysicalCard": {

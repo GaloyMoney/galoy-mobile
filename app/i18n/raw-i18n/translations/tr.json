@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Bu alan zorunludur",
       "minChars": "En az {min} karakter olmalıdır",
+      "maxChars": "En fazla {max} karakter olmalıdır",
       "invalidPostalCode": "Geçersiz posta kodu, muhtemelen yazım hatası",
       "invalidRegion": "Geçersiz bölge seçimi"
     },
@@ -3618,6 +3619,8 @@
       "important": "Önemli",
       "importantDescription": "Lütfen adresinizin doğru ve eksiksiz olduğundan emin olun.",
       "noPOBoxes": "Kartlar posta kutularına teslim edilemez",
+      "addressCharacters": "Yalnızca A-Z harfleri, rakamlar ve . , # ' / & ( ) ° - kullanın",
+      "nameCharacters": "Yalnızca A-Z harfleri, boşluk ve kısa çizgi kullanın",
       "signatureRequired": "Teslimatta imza gerekebilir",
       "supportedRegions": "Adres desteklenen gönderi bölgeleri içinde olmalıdır",
       "useKycAddress": "KYC adresini teslimat adresi olarak kullan",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Kartım fiziksel olarak hasar gördü",
         "whatHappensNext": "Bundan sonra ne olacak?",
         "cardManagement": "Kart yönetimi",
-        "bullet1": "Mevcut kartınız güvenlik için dondurulacak",
-        "bullet2": "Farklı numaralarla yeni bir kart düzenlenecek",
-        "bullet3": "Kartınızı daha sonra bulursanız dondurma işlemini kaldırabilirsiniz"
+        "bullet1": "Kaybolan veya çalınan kart kalıcı olarak iptal edilir",
+        "bullet2": "Farklı numaralarla yeni bir kart düzenlenecek"
       },
       "Delivery": {
         "title": "Teslimat hızınızı seçin",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Talebi gönder",
         "importantInformation": "Önemli bilgiler",
         "samePin": "Yeni kartınız aynı PIN'e sahip olacak",
+        "shippingAddress": "Kargo adresi",
         "issueType": "Neden",
         "deliveryTime": "Teslimat süresi",
         "shippingCost": "Teslimat ücreti"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Kartınız kilitlenemedi. Lütfen tekrar deneyin.",
         "replaceFailed": "Kartınız değiştirilemedi. Lütfen tekrar deneyin.",
-        "replaceFailedCardLocked": "Kartınız kilitlendi ancak değiştirme başarısız oldu. Lütfen yardım için destek ile iletişime geçin."
+        "replaceFailedCardLocked": "Kartınız kilitlendi ancak değiştirme başarısız oldu. Lütfen yardım için destek ile iletişime geçin.",
+        "alreadyRequested": "Bu kartın değiştirilmesini zaten talep ettiniz. Talebi değiştirmek için destek ile iletişime geçin."
       }
     },
     "OrderPhysicalCard": {

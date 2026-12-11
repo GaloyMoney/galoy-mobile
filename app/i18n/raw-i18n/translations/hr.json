@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Ovo polje je obavezno",
       "minChars": "Mora imati najmanje {min} znakova",
+      "maxChars": "Smije imati najviše {max} znakova",
       "invalidPostalCode": "Nevažeći poštanski broj, vjerojatno tipfeler",
       "invalidRegion": "Nevažeći odabir regije"
     },
@@ -3618,6 +3619,8 @@
       "important": "Važno",
       "importantDescription": "Molimo provjerite da je vaša adresa točna i potpuna.",
       "noPOBoxes": "Kartice se ne mogu dostaviti na poštanske pretince",
+      "addressCharacters": "Koristite samo slova A-Z, brojeve i . , # ' / & ( ) ° -",
+      "nameCharacters": "Koristite samo slova A-Z, razmake i crtice",
       "signatureRequired": "Potpis može biti potreban prilikom dostave",
       "supportedRegions": "Adresa mora biti unutar podržanih regija za dostavu",
       "useKycAddress": "Koristi KYC adresu kao adresu za dostavu",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Moja kartica je fizički oštećena",
         "whatHappensNext": "Što slijedi?",
         "cardManagement": "Upravljanje karticom",
-        "bullet1": "Vaša trenutna kartica bit će zamrznuta radi sigurnosti",
-        "bullet2": "Izdat će se nova kartica s drugim brojevima",
-        "bullet3": "Možete je odmrznuti ako kasnije pronađete svoju karticu"
+        "bullet1": "Izgubljena ili ukradena kartica trajno se poništava",
+        "bullet2": "Izdat će se nova kartica s drugim brojevima"
       },
       "Delivery": {
         "title": "Odaberite brzinu dostave",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Pošalji zahtjev",
         "importantInformation": "Važne informacije",
         "samePin": "Vaša nova kartica imat će isti PIN",
+        "shippingAddress": "Adresa dostave",
         "issueType": "Razlog",
         "deliveryTime": "Vrijeme isporuke",
         "shippingCost": "Trošak dostave"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Zaključavanje kartice nije uspjelo. Pokušajte ponovo.",
         "replaceFailed": "Zamjena kartice nije uspjela. Pokušajte ponovo.",
-        "replaceFailedCardLocked": "Vaša kartica je zaključana, ali zamjena nije uspjela. Molimo kontaktirajte podršku za pomoć."
+        "replaceFailedCardLocked": "Vaša kartica je zaključana, ali zamjena nije uspjela. Molimo kontaktirajte podršku za pomoć.",
+        "alreadyRequested": "Već ste zatražili zamjenu ove kartice. Kontaktirajte podršku kako biste promijenili zahtjev."
       }
     },
     "OrderPhysicalCard": {

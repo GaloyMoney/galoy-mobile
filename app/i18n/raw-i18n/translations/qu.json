@@ -3120,6 +3120,7 @@
     "validation": {
       "required": "Kay qillqana kiti rurananchikpaqmi",
       "minChars": "{min} sanampakama kanan",
+      "maxChars": "{max} sanampakamalla kanan",
       "invalidPostalCode": "Mana allin código postal, ichapas pantasqa qillqay",
       "invalidRegion": "Mana allin suyu akllay"
     },
@@ -3618,6 +3619,8 @@
       "important": "Important",
       "importantDescription": "Please ensure your address is accurate and complete.",
       "noPOBoxes": "Cards cannot be delivered to P.O. boxes",
+      "addressCharacters": "A-Z sanampakunallata, yupaykunata, . , # ' / & ( ) ° - nisqatawan llamk'achiy",
+      "nameCharacters": "A-Z sanampakunallata, ch'usaq k'itikunata, - nisqatawan llamk'achiy",
       "signatureRequired": "Signature may be required upon delivery",
       "supportedRegions": "Address must be within supported shipping regions",
       "useKycAddress": "KYC tiyakuyta apachina tiyakuy hina llamk'achiy",
@@ -3696,9 +3699,8 @@
         "damagedCardDescription": "Tarjetay waqlisqañam",
         "whatHappensNext": "¿Imatataq qhipa kanqa?",
         "cardManagement": "Tarjeta kamachiy",
-        "bullet1": "Kunan tarjetayki chirirachisqa kanqa waqaychanapaq",
-        "bullet2": "Musuq tarjeta huknin yupaywanmi hurqusqa kanqa",
-        "bullet3": "Qhipaman tarjetaykita tarispaqa q'uñichiyta atinki"
+        "bullet1": "Chinkasqa utaq suwasqa tarjetaqa wiñaypaqmi chinkachisqa kanqa",
+        "bullet2": "Musuq tarjeta huknin yupaywanmi hurqusqa kanqa"
       },
       "Delivery": {
         "title": "Akllay imaynapin apachimunki",
@@ -3712,6 +3714,7 @@
         "submitRequest": "Mañakuyta apachiy",
         "importantInformation": "Allin yuyaykuna",
         "samePin": "Musuq tarjetaykiqa kikin PIN-niyuqmi kanqa",
+        "shippingAddress": "Apachina dirección",
         "issueType": "Imarayku",
         "deliveryTime": "Apachiy pacha",
         "shippingCost": "Apachiy chanin"
@@ -3725,7 +3728,8 @@
       "errors": {
         "lockFailed": "Mana atikurqachu tarjetaykita wisq'ayta. Musuqmanta ruwayña.",
         "replaceFailed": "Mana atikurqachu tarjetaykita tikrayta. Musuqmanta ruwayña.",
-        "replaceFailedCardLocked": "Tarjetayki wichqasqa karqan ichaqa tikrayqa mana allinchu karqan. Yanapakuqkunawan rimanakuy."
+        "replaceFailedCardLocked": "Tarjetayki wichqasqa karqan ichaqa tikrayqa mana allinchu karqan. Yanapakuqkunawan rimanakuy.",
+        "alreadyRequested": "Kay tarjeta tikrayta ñam mañakurqankiña. Mañakuyniykita tikranaykipaq yanapakuqkunawan rimanakuy."
       }
     },
     "OrderPhysicalCard": {

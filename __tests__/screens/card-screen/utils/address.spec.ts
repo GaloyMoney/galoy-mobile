@@ -1,7 +1,11 @@
+import { it } from "@jest/globals"
 import {
   validateAddress,
   isAddressValid,
   addressToLines,
+  romanize,
+  romanizeAddress,
+  toShippingAddressInput,
   AddressFields,
   ValidationMessages,
 } from "@app/screens/card-screen/utils/address"
@@ -18,7 +22,10 @@ jest.mock(
 const messages: ValidationMessages = {
   required: "Required",
   minChars: ({ min }) => `Min ${min} chars`,
+  maxChars: ({ max }) => `Max ${max} chars`,
   noPOBoxes: "No PO Boxes",
+  addressCharacters: "Address characters only",
+  nameCharacters: "Name characters only",
   invalidPostalCode: "Invalid postal code",
   invalidRegion: "Invalid region",
 }
@@ -128,13 +135,13 @@ describe("validateAddress", () => {
       expect(errors.postalCode).toBe("Invalid postal code")
     })
 
-    it("does not flag empty postalCode for unsupported country", () => {
+    it("flags an empty postalCode for a country with no postal format too", () => {
       const { errors, isValid } = validateAddress(
         { ...validAddress, countryCode: "XYZ", postalCode: "" },
         messages,
       )
-      expect(errors.postalCode).toBeUndefined()
-      expect(isValid).toBe(true)
+      expect(errors.postalCode).toBe("Required")
+      expect(isValid).toBe(false)
     })
 
     it("does not flag valid postalCode for unsupported country", () => {
@@ -169,18 +176,113 @@ describe("validateAddress", () => {
     })
   })
 
-  describe("isPostalCodeRequired", () => {
-    it("returns true for supported country", () => {
-      const { isPostalCodeRequired } = validateAddress(validAddress, messages)
-      expect(isPostalCodeRequired).toBe(true)
-    })
+  /** blink-card refuses a physical shipment without any of these, whatever the
+   *  country's format leaves out. */
+  describe("a part the country's format leaves out", () => {
+    const partsLeftOut: {
+      countryCode: string
+      field: "postalCode" | "city" | "region"
+      value: string
+    }[] = [
+      { countryCode: "SV", field: "postalCode", value: "1101" },
+      { countryCode: "JP", field: "city", value: "Shibuya" },
+      { countryCode: "GB", field: "region", value: "England" },
+    ]
 
-    it("returns false for unsupported country", () => {
-      const { isPostalCodeRequired } = validateAddress(
-        { ...validAddress, countryCode: "XYZ" },
+    it.each(partsLeftOut)(
+      "flags an empty $field in $countryCode",
+      ({ countryCode, field }) => {
+        const address = { ...validAddress, countryCode, [field]: "" }
+
+        expect(validateAddress(address, messages).errors[field]).toBe("Required")
+      },
+    )
+
+    it.each(partsLeftOut)(
+      "takes the $field in $countryCode once it is given",
+      ({ countryCode, field, value }) => {
+        const address = { ...validAddress, countryCode, [field]: value }
+
+        expect(validateAddress(address, messages).errors[field]).toBeUndefined()
+      },
+    )
+  })
+
+  /** Rain ships only to plain Latin letters, numbers and its punctuation, and takes
+   *  names of letters, spaces and hyphens; the checks run on what is sent. */
+  describe("Rain's characters and lengths", () => {
+    it("accepts accented letters, which are sent romanized", () => {
+      const { errors, isValid } = validateAddress(
+        { ...validAddress, firstName: "José", lastName: "Núñez", line1: "12 Rue Hélène" },
         messages,
       )
-      expect(isPostalCodeRequired).toBe(false)
+      expect(errors).toEqual({})
+      expect(isValid).toBe(true)
+    })
+
+    it("accepts every punctuation mark Rain takes in an address", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, line1: "Apt #4, 2° (rear) O'Neil & Co./B-1." },
+        messages,
+      )
+      expect(errors.line1).toBeUndefined()
+    })
+
+    it("flags another script, which cannot be romanized", () => {
+      const { errors } = validateAddress({ ...validAddress, city: "Москва" }, messages)
+      expect(errors.city).toBe("Address characters only")
+    })
+
+    it("flags punctuation Rain does not take", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, line2: "Floor 3 @ the back" },
+        messages,
+      )
+      expect(errors.line2).toBe("Address characters only")
+    })
+
+    it("flags a typed region in another script", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, countryCode: "SV", region: "Сан-Сальвадор" },
+        messages,
+      )
+      expect(errors.region).toBe("Address characters only")
+    })
+
+    it("flags digits or punctuation in a name", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, firstName: "R2", lastName: "O'Neil" },
+        messages,
+      )
+      expect(errors.firstName).toBe("Name characters only")
+      expect(errors.lastName).toBe("Name characters only")
+    })
+
+    it("accepts names with spaces and hyphens", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, firstName: "Mary Ann", lastName: "Smith-Jones" },
+        messages,
+      )
+      expect(errors.firstName).toBeUndefined()
+      expect(errors.lastName).toBeUndefined()
+    })
+
+    it("caps each name at 50 characters, counted as sent", () => {
+      const fifty = "A".repeat(50)
+      const { errors } = validateAddress(
+        { ...validAddress, firstName: fifty, lastName: `${"A".repeat(49)}ß` },
+        messages,
+      )
+      expect(errors.firstName).toBeUndefined()
+      expect(errors.lastName).toBe("Max 50 chars")
+    })
+
+    it("caps the postal code at 9 characters", () => {
+      const { errors } = validateAddress(
+        { ...validAddress, countryCode: "XYZ", postalCode: "1234567890" },
+        messages,
+      )
+      expect(errors.postalCode).toBe("Max 9 chars")
     })
   })
 
@@ -216,6 +318,10 @@ describe("isAddressValid", () => {
 
   it("returns false when any field is invalid", () => {
     expect(isAddressValid({ ...validAddress, firstName: "A" })).toBe(false)
+  })
+
+  it("returns false for a name longer than Rain takes", () => {
+    expect(isAddressValid({ ...validAddress, lastName: "A".repeat(51) })).toBe(false)
   })
 
   it("returns true without checking fullName when checkFullName is false", () => {
@@ -291,5 +397,164 @@ describe("addressToLines", () => {
     const lines = addressToLines(address)
 
     expect(lines[0]).toBe("Satoshi")
+  })
+})
+
+describe("romanize", () => {
+  it("drops the accents", () => {
+    expect(romanize("José Núñez, São Paulo, Mönchengladbach")).toBe(
+      "Jose Nunez, Sao Paulo, Monchengladbach",
+    )
+  })
+
+  it("spells out the letters that carry no accent", () => {
+    expect(romanize("Straße Łódź Ağrı Ærø Œuvre Đà Þór")).toBe(
+      "Strasse Lodz Agri AEro OEuvre Da Thor",
+    )
+  })
+
+  it("turns the typographic marks phones type into plain ones", () => {
+    expect(romanize("O’Neil ‘B’ Bà Rịa–Vũng Tàu — 2ʼ")).toBe(
+      "O'Neil 'B' Ba Ria-Vung Tau - 2'",
+    )
+  })
+
+  it("leaves other scripts for the validation to point out", () => {
+    expect(romanize("Москва 東京")).toBe("Москва 東京")
+  })
+})
+
+describe("romanizeAddress", () => {
+  it("romanizes every line and keeps the country code", () => {
+    expect(
+      romanizeAddress({
+        firstName: "José",
+        lastName: "Núñez",
+        line1: "Calle Ñandú 5",
+        line2: "Piso 2°",
+        city: "Bogotá",
+        region: "Bogotá",
+        postalCode: "110111",
+        countryCode: "CO",
+      }),
+    ).toEqual({
+      firstName: "Jose",
+      lastName: "Nunez",
+      line1: "Calle Nandu 5",
+      line2: "Piso 2°",
+      city: "Bogota",
+      region: "Bogota",
+      postalCode: "110111",
+      countryCode: "CO",
+    })
+  })
+})
+
+describe("toShippingAddressInput", () => {
+  const address: ShippingAddress = {
+    ...validAddress,
+    firstName: "José",
+    line1: "12 Rue Hélène",
+  }
+
+  it("sends the romanized address with the name and the phone", () => {
+    expect(toShippingAddressInput(address, "+15555550100")).toEqual({
+      firstName: "Jose",
+      lastName: "Nakamoto",
+      line1: "12 Rue Helene",
+      line2: "",
+      city: "New York",
+      region: "NY",
+      postalCode: "10001",
+      countryCode: "US",
+      phoneNumber: "+15555550100",
+    })
+  })
+
+  /** The checks run on the trimmed value, so the trimmed value is what goes: a 9-character
+   *  postal code pasted with a trailing space passes and is sent at Rain's limit. */
+  it("sends what the checks passed, trimmed, at Rain's postal code limit", () => {
+    const pasted: ShippingAddress = {
+      ...validAddress,
+      countryCode: "BR",
+      region: "SP",
+      line1: " 12 Rua Sé ",
+      postalCode: "12345-678 ",
+    }
+
+    expect(validateAddress(pasted, messages).isValid).toBe(true)
+    expect(toShippingAddressInput(pasted, "")).toEqual(
+      expect.objectContaining({ line1: "12 Rua Se", postalCode: "12345-678" }),
+    )
+  })
+
+  /** El Salvador's postal codes ship as "CP 1101", and members know them as "1101". */
+  describe("El Salvador's postal code", () => {
+    const salvadoran: ShippingAddress = {
+      ...validAddress,
+      countryCode: "SV",
+      region: "San Salvador",
+      postalCode: "1101",
+    }
+
+    it("takes the digits alone and sends them with CP before them", () => {
+      expect(validateAddress(salvadoran, messages).isValid).toBe(true)
+      expect(toShippingAddressInput(salvadoran, "").postalCode).toBe("CP 1101")
+    })
+
+    it("sends one typed with CP as it is", () => {
+      const typedWithPrefix = { ...salvadoran, postalCode: "CP 1101" }
+
+      expect(validateAddress(typedWithPrefix, messages).isValid).toBe(true)
+      expect(toShippingAddressInput(typedWithPrefix, "").postalCode).toBe("CP 1101")
+    })
+
+    it.each(["cp 1101", "CP1101", "C.P. 1101", "c.p.1101"])(
+      "reads %s as CP 1101",
+      (typed) => {
+        const typedPrefix = { ...salvadoran, postalCode: typed }
+
+        expect(validateAddress(typedPrefix, messages).isValid).toBe(true)
+        expect(toShippingAddressInput(typedPrefix, "").postalCode).toBe("CP 1101")
+      },
+    )
+
+    /** The prefix makes it longer, but the format is what's wrong. */
+    it("calls too many digits an invalid postal code, not too long", () => {
+      const tooManyDigits = { ...salvadoran, postalCode: "1234567" }
+
+      expect(validateAddress(tooManyDigits, messages).errors.postalCode).toBe(
+        "Invalid postal code",
+      )
+    })
+
+    it("flags digits that aren't a postal code there", () => {
+      const notSalvadoran = { ...salvadoran, postalCode: "9999" }
+
+      expect(validateAddress(notSalvadoran, messages).errors.postalCode).toBe(
+        "Invalid postal code",
+      )
+    })
+
+    it("adds nothing to digits typed for another country", () => {
+      expect(toShippingAddressInput(validAddress, "").postalCode).toBe("10001")
+    })
+  })
+
+  it("leaves the name out when the flow does not ask for it", () => {
+    const input = toShippingAddressInput(address, "+15555550100", {
+      includeFullName: false,
+    })
+
+    expect(input).not.toHaveProperty("firstName")
+    expect(input).not.toHaveProperty("lastName")
+    expect(input.line1).toBe("12 Rue Helene")
+  })
+
+  it("sends no phone for an account without one, so blink-card uses the cardholder's", () => {
+    const input = toShippingAddressInput(address, "")
+
+    expect(input).not.toHaveProperty("phoneNumber")
+    expect(input.line1).toBe("12 Rue Helene")
   })
 })
