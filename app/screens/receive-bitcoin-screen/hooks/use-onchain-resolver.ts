@@ -33,16 +33,21 @@ export const useOnchainResolver = (
   // `failed` is a request that settled without an address: nothing more is coming,
   // so the screen offers New as the way to retry instead of waiting on a spinner.
   // An address whose own deposit failed is failed too, and no longer one to pay.
+  // An expired one isn't handed out either, and isn't loading: the screen offers
+  // a new one in its place.
   if (isOnchainFromRequest) {
     const isDepositFailed = requestState.onchainState === PaymentRequestState.Error
-    const address = isDepositFailed ? null : requestState.onchainAddress ?? null
+    const isDepositExpired = requestState.onchainState === PaymentRequestState.Expired
+    const isAddressWithheld = isDepositFailed || isDepositExpired
+    const address = isAddressWithheld ? null : requestState.onchainAddress ?? null
     const isSettledWithoutAddress = !address && Boolean(requestState.onchainAddressFailed)
     const failed = isDepositFailed || isSettledWithoutAddress
+    const isWaitingForAddress = !address && !failed && !isDepositExpired
     return {
       address,
-      loading: !address && !failed,
+      loading: isWaitingForAddress,
       failed,
-      getFullUriFn: requestState.getOnchainFullUriFn,
+      getFullUriFn: isAddressWithheld ? undefined : requestState.getOnchainFullUriFn,
       generateNewAddress:
         requestState.generateNewOnchainAddress ??
         (() => Promise.resolve(NewOnchainAddressResult.Failed)),

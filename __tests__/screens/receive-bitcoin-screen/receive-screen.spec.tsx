@@ -305,6 +305,46 @@ const qrPropsFor = (type: string) =>
     .filter((props) => props.type === type)
     .pop()
 
+describe("ReceiveScreen — a wallet's on-chain page", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockRouteParams = undefined
+    mockPriceConversionOverride = null
+    mockUseOnchainResolver.mockReturnValue({})
+    mockUseActiveWallet.mockReturnValue({
+      isSelfCustodial: false,
+      status: ActiveWalletStatus.Ready,
+    })
+    mockUseReceiveCarousel.mockReturnValue({
+      isOnChainPage: false,
+      onchainWalletCurrency: WalletCurrency.Btc,
+      syncOnchainWallet: jest.fn(),
+      handleSnap: jest.fn(),
+    })
+    mockUseDisplayPaymentRequest.mockReturnValue({
+      displayPaymentRequest: "",
+      showActions: true,
+    })
+  })
+
+  it("never shows its address as expired when the wallet's invoice runs out", () => {
+    mockUsePaymentRequest.mockReturnValue(
+      cardRequest({
+        state: PaymentRequestState.Expired,
+        destination: undefined,
+        receivingWalletDescriptor: { id: "btc-wallet", currency: WalletCurrency.Btc },
+        amountPrompt: undefined,
+        convertingMessage: undefined,
+      }),
+    )
+
+    renderScreen()
+
+    expect(qrPropsFor(Invoice.Lightning)?.expired).toBe(true)
+    expect(qrPropsFor(Invoice.OnChain)?.expired).toBe(false)
+  })
+})
+
 describe("ReceiveScreen — Card Balance", () => {
   beforeEach(() => {
     jest.clearAllMocks()

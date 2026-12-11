@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Generér faktura igen",
     "setUsernameButtonTitle": "Vælg brugernavn",
     "invoiceHasExpired": "Fakturaen er udløbet",
+    "addressHasExpired": "Adressen er udløbet",
+    "regenerateAddressButtonTitle": "Generér adresse igen",
     "setUsernameToAcceptViaPaycode": "Vælg dit brugernavn for at acceptere via Paycode QR (LNURL) og Lightning Address",
     "singleUse": "Engangsbrug",
     "invoiceExpired": "Udløbet faktura",

@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "สร้าง invoice อีกครั้ง",
     "setUsernameButtonTitle": "Set Username",
     "invoiceHasExpired": "Invoice has expired",
+    "addressHasExpired": "ที่อยู่หมดอายุแล้ว",
+    "regenerateAddressButtonTitle": "สร้างที่อยู่อีกครั้ง",
     "setUsernameToAcceptViaPaycode": "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
     "singleUse": "Single Use",
     "invoiceExpired": "Expired Invoice",

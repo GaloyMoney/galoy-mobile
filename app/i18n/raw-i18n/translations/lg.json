@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Kola Yinivoyise nate",
     "setUsernameButtonTitle": "Kola erinnya ly'omukozesa",
     "invoiceHasExpired": "Yinivoyisi eweddeko",
+    "addressHasExpired": "Endagiriro eweddeko",
+    "regenerateAddressButtonTitle": "Kola endagiriro nate",
     "setUsernameToAcceptViaPaycode": "Teeka erinnya lyo ery’omukozesa okukkiriza ng’oyita mu Paycode QR (LNURL) n'endagiriro eya Lightning",
     "singleUse": "Ekozesebwa omulundi gumu",
     "invoiceExpired": "Yinivoyisi eyaweddeko",

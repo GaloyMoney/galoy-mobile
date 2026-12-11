@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Tornar a generar la factura",
     "setUsernameButtonTitle": "Configura el nom d'usuari",
     "invoiceHasExpired": "La factura ha caducat",
+    "addressHasExpired": "L'adreça ha caducat",
+    "regenerateAddressButtonTitle": "Tornar a generar l'adreça",
     "setUsernameToAcceptViaPaycode": "Estableix el teu nom d'usuari per acceptar a través de Paycode QR (LNURL) i adreça Lightning.",
     "singleUse": "Un sol ús",
     "invoiceExpired": "Factura caducada",

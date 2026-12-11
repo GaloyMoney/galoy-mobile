@@ -531,6 +531,56 @@ describe("useCardDepositRequest", () => {
     })
   })
 
+  describe("an address blink-card let expire", () => {
+    const expiredAddress = {
+      destination: "tb1qcard",
+      state: PaymentRequestState.Expired,
+      status: CardCollateralDepositIntentStatus.Expired,
+    }
+
+    it("is no longer handed out, as a QR, a URI or to copy", () => {
+      setDeposit(CardCollateralDepositMethod.Onchain, expiredAddress)
+
+      const { result } = renderRequest()
+      act(() => result.current?.setAmount(TEN_CENTS))
+
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Expired)
+      expect(result.current?.onchainAddress).toBeUndefined()
+      expect(result.current?.getOnchainFullUriFn).toBeUndefined()
+      expect(result.current?.getOnchainCopyableFn).toBeUndefined()
+      expect(result.current?.onchainAddressFailed).toBe(false)
+    })
+
+    it("is minted again for that deposit alone, leaving the invoice as it is", () => {
+      const regenerate = jest.fn()
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        destination: "lnbc100",
+        state: PaymentRequestState.Created,
+      })
+      setDeposit(CardCollateralDepositMethod.Onchain, { ...expiredAddress, regenerate })
+
+      const { result } = renderRequest()
+      result.current?.retryOnchainAddress?.()
+
+      expect(regenerate).toHaveBeenCalledTimes(1)
+      expect(mockRegenerateLightning).not.toHaveBeenCalled()
+      expect(result.current?.retryInvoice).toBeUndefined()
+    })
+
+    it("isn't replaced once a payment reached the invoice", () => {
+      setDeposit(CardCollateralDepositMethod.Lightning, {
+        destination: "lnbc100",
+        state: PaymentRequestState.Converting,
+      })
+      setDeposit(CardCollateralDepositMethod.Onchain, expiredAddress)
+
+      const { result } = renderRequest()
+
+      expect(result.current?.retryOnchainAddress).toBeUndefined()
+      expect(result.current?.onchainState).toBe(PaymentRequestState.Converting)
+    })
+  })
+
   it("mints a new invoice when the expired one is regenerated", () => {
     const { result } = renderRequest()
 

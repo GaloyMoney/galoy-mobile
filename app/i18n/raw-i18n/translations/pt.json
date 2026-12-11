@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "Gerar fatura novamente",
         "setUsernameButtonTitle": "Definir Nome de Usuário",
         "invoiceHasExpired": "A fatura expirou",
+        "addressHasExpired": "O endereço expirou",
+        "regenerateAddressButtonTitle": "Gerar endereço novamente",
         "setUsernameToAcceptViaPaycode": "Defina seu nome de usuário para aceitar via Código de pagamento QR (LNURL) e Lightning Address",
         "singleUse": "Uso Único",
         "invoiceExpired": "Fatura expirada",

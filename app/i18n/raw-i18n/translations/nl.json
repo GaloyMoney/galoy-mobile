@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Factuur Opnieuw Genereren",
     "setUsernameButtonTitle": "Gebruikersnaam instellen",
     "invoiceHasExpired": "Factuur is verlopen",
+    "addressHasExpired": "Adres is verlopen",
+    "regenerateAddressButtonTitle": "Adres Opnieuw Genereren",
     "setUsernameToAcceptViaPaycode": "Stel uw gebruikersnaam in om te accepteren via Paycode QR (LNURL) en Lightning Address",
     "singleUse": "Eenmalig gebruik",
     "invoiceExpired": "Verlopen factuur",

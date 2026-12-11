@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Ponovno generiraj fakturu",
     "setUsernameButtonTitle": "Postavi korisničko ime",
     "invoiceHasExpired": "Faktura je istekla",
+    "addressHasExpired": "Adresa je istekla",
+    "regenerateAddressButtonTitle": "Ponovno generiraj adresu",
     "setUsernameToAcceptViaPaycode": "Postavi svoje korisničko ime za prihvaćanje putem Paycode QR (LNURL) i Lightning adrese",
     "singleUse": "Jednokratna uporaba",
     "invoiceExpired": "Istekla faktura",

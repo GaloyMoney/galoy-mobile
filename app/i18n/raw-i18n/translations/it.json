@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "Rigenera Invoice",
         "setUsernameButtonTitle": "Imposta nome utente",
         "invoiceHasExpired": "La fattura è scaduta",
+        "addressHasExpired": "L'indirizzo è scaduto",
+        "regenerateAddressButtonTitle": "Rigenera Indirizzo",
         "setUsernameToAcceptViaPaycode": "Imposta il tuo nome utente per accettare tramite Paycode QR (LNURL) e indirizzo Lightning",
         "singleUse": "Monouso",
         "invoiceExpired": "Fattura scaduta",

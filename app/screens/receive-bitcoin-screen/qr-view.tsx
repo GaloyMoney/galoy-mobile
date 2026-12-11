@@ -218,15 +218,19 @@ const QRViewBase: React.FC<Props> = ({
     }
 
     if (expired) {
+      const isAddress = type === Invoice.OnChain
+      const expiredMessage = isAddress
+        ? LL.ReceiveScreen.addressHasExpired()
+        : LL.ReceiveScreen.invoiceHasExpired()
+      const regenerateTitle = isAddress
+        ? LL.ReceiveScreen.regenerateAddressButtonTitle()
+        : LL.ReceiveScreen.regenerateInvoiceButtonTitle()
       return (
         <View style={[styles.container, style]}>
           <Text type="p2" style={styles.expiredInvoice}>
-            {LL.ReceiveScreen.invoiceHasExpired()}
+            {expiredMessage}
           </Text>
-          <GaloyTertiaryButton
-            title={LL.ReceiveScreen.regenerateInvoiceButtonTitle()}
-            onPress={regenerateInvoiceFn}
-          />
+          <GaloyTertiaryButton title={regenerateTitle} onPress={regenerateInvoiceFn} />
         </View>
       )
     }

@@ -113,8 +113,8 @@ export const useCardDeposit = ({
 
   const { status, creditedSats } = useCardDepositIntentStatus(intent?.intentId)
 
-  /** blink-card credits an on-chain payment that confirms after its address
-   *  expired, so only a Lightning invoice runs out. */
+  /** Only a Lightning invoice is counted down here. An address has no countdown of its
+   *  own: it ends only when blink-card reports it expired. */
   const isLightning = method === CardCollateralDepositMethod.Lightning
   const expiresAt = useMemo(
     () => (intent && isLightning ? new Date(intent.expiresAt) : null),

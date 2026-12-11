@@ -424,6 +424,120 @@ describe("ReceiveScreen — the Card Balance's on-chain deposit", () => {
     })
   })
 
+  /** blink-card answers each on-chain mint with a new intent; the first one is `intent-ONCHAIN`. */
+  const mintNewAddressEachTime = () => {
+    let onchainMints = 0
+    mockCreate.mockImplementation(
+      async (amountSats: number, method: CardCollateralDepositMethod) => {
+        const isOnchain = method === CardCollateralDepositMethod.Onchain
+        if (isOnchain) onchainMints += 1
+        const isFirstAddress = onchainMints === 1
+        const intentId =
+          isOnchain && !isFirstAddress
+            ? `${intentIdFor(method)}-${onchainMints}`
+            : intentIdFor(method)
+        return {
+          intent: {
+            intentId,
+            method,
+            amountSats,
+            destination: isOnchain ? ADDRESS : "lnbc",
+            expiresAt: IN_AN_HOUR,
+          },
+        }
+      },
+    )
+  }
+  const expireAddress = (view: ReturnType<typeof render>) => {
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Onchain)] =
+      CardCollateralDepositIntentStatus.Expired
+    view.rerender(screen())
+  }
+
+  it("stops offering an address blink-card let expire, and mints a new one for the same amount", async () => {
+    mintNewAddressEachTime()
+    const view = await renderWithDeposits()
+
+    expireAddress(view)
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)).toMatchObject({
+      expired: true,
+      loading: false,
+      err: "",
+      getFullUri: undefined,
+    })
+    expect(shownRequest(view)).toBe("")
+    expect(actionFor("copy-paste")?.disabled).toBe(true)
+    expect(actionFor("share")?.disabled).toBe(true)
+    actionFor("copy-paste")?.onPress()
+    expect(Clipboard.setString).not.toHaveBeenCalled()
+
+    const callsBefore = mockCreate.mock.calls.length
+    await act(async () => {
+      lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.regenerateInvoiceFn()
+    })
+
+    expect(mockCreate.mock.calls.slice(callsBefore)).toEqual([
+      [100, CardCollateralDepositMethod.Onchain],
+    ])
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.expired).toBe(false)
+    expect(actionFor("copy-paste")?.disabled).toBe(false)
+  })
+
+  it("keeps the invoice on offer when the address expires while the invoice's page is open", async () => {
+    const view = await renderWithDeposits()
+    mockIsOnChainPage = false
+    view.rerender(screen())
+
+    expireAddress(view)
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.expired).toBe(true)
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.Lightning)?.expired).toBe(false)
+    expect(shownRequest(view)).toBe("lnbc")
+    expect(actionFor("copy-paste")?.disabled).toBe(false)
+  })
+
+  it("shows the crediting wait, not the expired address, once a payment reaches the invoice", async () => {
+    const view = await renderWithDeposits()
+    expireAddress(view)
+
+    mockStatusByIntent[intentIdFor(CardCollateralDepositMethod.Lightning)] =
+      CardCollateralDepositIntentStatus.Processing
+    view.rerender(screen())
+
+    expect(lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)).toMatchObject({
+      expired: false,
+      converting: true,
+    })
+  })
+
+  it("offers to try again when blink-card refuses the new address, but not while too many top-ups wait", async () => {
+    const view = await renderWithDeposits()
+    expireAddress(view)
+    mockCreate.mockResolvedValueOnce({
+      error: { code: "UNEXPECTED", message: "Refused" },
+    })
+
+    await act(async () => {
+      lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)?.regenerateInvoiceFn()
+    })
+
+    const refused = lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)
+    expect(refused?.err).not.toBe("")
+    expect(refused?.retry).toEqual(expect.any(Function))
+
+    mockCreate.mockResolvedValueOnce({
+      error: { code: "TOO_MANY_PENDING_DEPOSIT_INTENTS", message: "Too many" },
+    })
+    await act(async () => {
+      refused?.retry()
+    })
+
+    const tooMany = lastPropsFor(mockQRViewProps, "type", Invoice.OnChain)
+    expect(tooMany?.err).toBe("CardFlow.CardBalanceTransfer.tooManyPending")
+    expect(tooMany?.retry).toBeUndefined()
+  })
+
   it("shows the crediting wait once a payment to the address is being credited", async () => {
     const view = await renderWithDeposits()
 

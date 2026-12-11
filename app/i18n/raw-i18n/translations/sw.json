@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Zalisha Bili tena",
     "setUsernameButtonTitle": "Weka Jina",
     "invoiceHasExpired": "Laini ya malipo imeisha muda wake",
+    "addressHasExpired": "Anwani imeisha muda wake",
+    "regenerateAddressButtonTitle": "Zalisha Anwani tena",
     "setUsernameToAcceptViaPaycode": "Weka jina lako kutumia Paycode QR (LNURL) na Anwani ya Lightning",
     "singleUse": "Matumizi ya Kipekee",
     "invoiceExpired": "Laini ya malipo imeisha muda wake",

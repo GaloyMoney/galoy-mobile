@@ -2,7 +2,10 @@ import React from "react"
 import { fireEvent, render } from "@testing-library/react-native"
 
 import { QRView } from "@app/screens/receive-bitcoin-screen/qr-view"
-import { Invoice } from "@app/screens/receive-bitcoin-screen/payment/index.types"
+import {
+  Invoice,
+  InvoiceType,
+} from "@app/screens/receive-bitcoin-screen/payment/index.types"
 
 /** Mocked at the module the index re-exports, rather than by spreading `react-native`
  *  itself: that spread pulls in the whole index eagerly and the dev-menu TurboModule
@@ -71,6 +74,8 @@ jest.mock("@app/i18n/i18n-react", () => ({
       ReceiveScreen: {
         invoiceHasExpired: () => "Invoice expired",
         regenerateInvoiceButtonTitle: () => "Regenerate",
+        addressHasExpired: () => "Address expired",
+        regenerateAddressButtonTitle: () => "Regenerate address",
         setUsernameToAcceptViaPaycode: () => "Set username to accept via paycode",
         setUsernameButtonTitle: () => "Set username",
         pleaseWaitForConversion: () => "Please wait for conversion",
@@ -235,6 +240,30 @@ describe("QRView", () => {
     )
 
     expect(getByTestId("tertiary-button")).toBeTruthy()
+  })
+
+  const expiredCases: Array<[InvoiceType, string, string]> = [
+    [Invoice.Lightning, "Invoice expired", "Regenerate"],
+    [Invoice.OnChain, "Address expired", "Regenerate address"],
+  ]
+  expiredCases.forEach(([type, message, title]) => {
+    it(`names what expired on the ${type} page, and regenerates it`, () => {
+      const regenerate = jest.fn()
+      const { getByText, getByTestId } = render(
+        <QRView
+          {...defaultProps}
+          type={type}
+          expired={true}
+          getFullUri={undefined}
+          regenerateInvoiceFn={regenerate}
+        />,
+      )
+
+      expect(getByText(message)).toBeTruthy()
+      expect(getByTestId("tertiary-button").props.children).toBe(title)
+      fireEvent.press(getByTestId("tertiary-button"))
+      expect(regenerate).toHaveBeenCalledTimes(1)
+    })
   })
 
   it("renders set username prompt for paycode without username", () => {

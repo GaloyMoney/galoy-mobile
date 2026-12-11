@@ -141,6 +141,23 @@ describe("useOnchainResolver", () => {
     expect(result.current.loading).toBe(false)
   })
 
+  it("stops offering an expired address without waiting on one or failing it", () => {
+    const state = buildState({
+      onchainAddress: "tb1qcard",
+      onchainState: PaymentRequestState.Expired,
+      getOnchainFullUriFn: () => "bitcoin:tb1qcard",
+    })
+
+    const { result } = renderHook(() =>
+      useOnchainResolver(true, state as never, WalletCurrency.Btc),
+    )
+
+    expect(result.current.address).toBeNull()
+    expect(result.current.getFullUriFn).toBeUndefined()
+    expect(result.current.loading).toBe(false)
+    expect(result.current.failed).toBe(false)
+  })
+
   it("keeps an address while its own deposit is being credited", () => {
     const state = buildState({
       onchainAddress: "tb1qcard",

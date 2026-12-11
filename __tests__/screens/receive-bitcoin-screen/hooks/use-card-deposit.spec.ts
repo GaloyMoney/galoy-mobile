@@ -276,7 +276,7 @@ describe("useCardDeposit", () => {
       expect(result.current.expiresInSeconds).toBe(0)
     })
 
-    it("never counts an on-chain address down, since a late payment is still credited", async () => {
+    it("never counts an on-chain address down, leaving its end to blink-card", async () => {
       mockCreate.mockResolvedValue(
         intentFor("tb1qcard", CardCollateralDepositMethod.Onchain),
       )

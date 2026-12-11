@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Επαναδημιουργία τιμολογίου",
     "setUsernameButtonTitle": "Ορίστε όνομα χρήστη",
     "invoiceHasExpired": "Το τιμολόγιο έχει λήξη",
+    "addressHasExpired": "Η διεύθυνση έχει λήξει",
+    "regenerateAddressButtonTitle": "Επαναδημιουργία διεύθυνσης",
     "setUsernameToAcceptViaPaycode": "Ορίστε το όνομα χρήστη για λήψη μέσω Paycode QR (LNURL) και Lightning Address",
     "singleUse": "Μιας χρήσης",
     "invoiceExpired": "Το τιμολόγιο έληξε",

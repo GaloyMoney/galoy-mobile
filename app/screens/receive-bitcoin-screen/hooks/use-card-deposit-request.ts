@@ -172,7 +172,12 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
     }
   }, [invoice])
 
-  const address = hasPaymentArrived ? undefined : onchain.destination
+  /** An address blink-card let expire is no longer handed out. A payment that still
+   *  reaches it is credited, but this screen stops following it, so it offers a new
+   *  address for the same amount instead. */
+  const isAddressExpired = onchain.state === PaymentRequestState.Expired
+  const isAddressPayable = !hasPaymentArrived && !isAddressExpired
+  const address = isAddressPayable ? onchain.destination : undefined
   const getOnchainFullUriFn = useMemo(() => {
     if (!address) return undefined
     return ({ uppercase, prefix }: UriParams) =>
@@ -203,10 +208,12 @@ export const useCardDepositRequest = (): ReceivePaymentRequestState | null => {
   const state = hasPaymentArrived ? arrivedState : lightning.state
   const onchainState = hasPaymentArrived ? arrivedState : onchain.state
   const regenerateInvoice = hasPaymentArrived ? noop : lightning.regenerate
-  /** A refused mint can be tried again for the same amount until a payment arrives. A
-   *  failed credit can't: a payment reached that deposit, and support takes it from there. */
+  /** A refused mint, or an expired address, can be minted again for the same amount
+   *  until a payment arrives. A failed credit can't: a payment reached that deposit,
+   *  and support takes it from there. */
   const canRetryInvoice = canMintAgain(lightning) && !hasPaymentArrived
-  const canRetryAddress = canMintAgain(onchain) && !hasPaymentArrived
+  const canMintAddressAgain = canMintAgain(onchain) || isAddressExpired
+  const canRetryAddress = canMintAddressAgain && !hasPaymentArrived
   const retryInvoice = canRetryInvoice ? lightning.regenerate : undefined
   const retryOnchainAddress = canRetryAddress ? onchain.regenerate : undefined
   const hasAmount = amountSats > 0

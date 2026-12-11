@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "Invoice erneut erstellen",
         "setUsernameButtonTitle": "Nutzername festlegen",
         "invoiceHasExpired": "Invoice ist abgelaufen",
+        "addressHasExpired": "Adresse ist abgelaufen",
+        "regenerateAddressButtonTitle": "Adresse erneut erstellen",
         "setUsernameToAcceptViaPaycode": "Richten Sie sich einen Benutzernamen ein, sodass er als QR-Zahlungscode (LNURL) und als Lightning Adresse funktioniert",
         "singleUse": "Einmalige Nutzung",
         "invoiceExpired": "Abgelaufene Invoice",

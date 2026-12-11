@@ -104,7 +104,7 @@ export type ReceivePaymentRequestState = {
   /** Card deposits only, once blink-card refused to mint the invoice: mints it again for
    *  the same amount, leaving the address as it is. */
   retryInvoice?: () => void
-  /** Card deposits only, once blink-card refused to mint the address: mints it again for
-   *  the same amount, leaving the invoice as it is. */
+  /** Card deposits only, once blink-card refused to mint the address or let it expire:
+   *  mints it again for the same amount, leaving the invoice as it is. */
   retryOnchainAddress?: () => void
 }

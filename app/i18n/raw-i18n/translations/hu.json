@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Fizetési kérelem újragenerálása",
     "setUsernameButtonTitle": "Felhasználónév beállítása",
     "invoiceHasExpired": "A fizetési kérelem lejárt",
+    "addressHasExpired": "A cím lejárt",
+    "regenerateAddressButtonTitle": "Cím újragenerálása",
     "setUsernameToAcceptViaPaycode": "Állítsd be a felhasználónevedet hogy Paycode QR kódot (LNURL) és Lightning címet használva fogadhass",
     "singleUse": "Egyszeri használat",
     "invoiceExpired": "Lejárt fizetési kérelem",

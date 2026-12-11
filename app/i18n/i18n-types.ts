@@ -7092,6 +7092,14 @@ type RootTranslation = {
 		 */
 		invoiceHasExpired: string
 		/**
+		 * A​d​d​r​e​s​s​ ​h​a​s​ ​e​x​p​i​r​e​d
+		 */
+		addressHasExpired: string
+		/**
+		 * R​e​g​e​n​e​r​a​t​e​ ​A​d​d​r​e​s​s
+		 */
+		regenerateAddressButtonTitle: string
+		/**
 		 * S​e​t​ ​y​o​u​r​ ​u​s​e​r​n​a​m​e​ ​t​o​ ​a​c​c​e​p​t​ ​v​i​a​ ​P​a​y​c​o​d​e​ ​Q​R​ ​(​L​N​U​R​L​)​ ​a​n​d​ ​L​i​g​h​t​n​i​n​g​ ​A​d​d​r​e​s​s
 		 */
 		setUsernameToAcceptViaPaycode: string
@@ -21947,6 +21955,14 @@ export type TranslationFunctions = {
 		 * Invoice has expired
 		 */
 		invoiceHasExpired: () => LocalizedString
+		/**
+		 * Address has expired
+		 */
+		addressHasExpired: () => LocalizedString
+		/**
+		 * Regenerate Address
+		 */
+		regenerateAddressButtonTitle: () => LocalizedString
 		/**
 		 * Set your username to accept via Paycode QR (LNURL) and Lightning Address
 		 */

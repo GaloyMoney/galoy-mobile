@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Kawsayniyta qillqa hukchuyta sutichaq",
     "setUsernameButtonTitle": "Set Username",
     "invoiceHasExpired": "Invoice has expired",
+    "addressHasExpired": "Tiyanaqa tukukunñam",
+    "regenerateAddressButtonTitle": "Musuq tiyanata ruray",
     "setUsernameToAcceptViaPaycode": "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
     "singleUse": "Single Use",
     "invoiceExpired": "Expired Invoice",
