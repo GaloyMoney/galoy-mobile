@@ -202,7 +202,11 @@ const QRViewBase: React.FC<Props> = ({
                   {err}
                 </Text>
                 {retry && (
-                  <GaloyTertiaryButton title={LL.common.tryAgain()} onPress={retry} />
+                  <GaloyTertiaryButton
+                    title={LL.common.tryAgain()}
+                    onPress={retry}
+                    containerStyle={styles.retry}
+                  />
                 )}
               </>
             ) : (
@@ -274,6 +278,10 @@ const useStyles = makeStyles(({ colors }) => ({
     height: "100%",
   },
   error: { color: colors.error, alignSelf: "center" },
+  retry: {
+    marginTop: 10,
+    alignSelf: "center",
+  },
   qr: {
     alignItems: "center",
   },
