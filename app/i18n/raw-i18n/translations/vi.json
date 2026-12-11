@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Regenerate Invoice",
     "setUsernameButtonTitle": "Set Username",
     "invoiceHasExpired": "Invoice has expired",
+    "addressHasExpired": "Địa chỉ đã hết hạn",
+    "regenerateAddressButtonTitle": "Tạo lại địa chỉ",
     "setUsernameToAcceptViaPaycode": "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
     "singleUse": "Single Use",
     "invoiceExpired": "Expired Invoice",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Quá thiếu tin cậy để hỗ trợ",
       "businessDays": "{day1}-{day2} ngày làm việc",
       "free": "MIỄN PHÍ"
+    },
+    "Deposit": {
+      "note": "Nạp tiền vào số dư thẻ",
+      "setAmount": "Nhập số tiền để nạp vào số dư thẻ của bạn.",
+      "crediting": "Đang thêm vào số dư thẻ của bạn…",
+      "credited": "Đã thêm {amount: string} vào số dư thẻ của bạn",
+      "failed": "Chúng tôi không thể thêm lần nạp này vào số dư thẻ của bạn. Vui lòng liên hệ hỗ trợ.",
+      "addressFailed": "Không thể tải địa chỉ."
     },
     "PinScreens": {
       "common": {

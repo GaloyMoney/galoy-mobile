@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Kola Yinivoyise nate",
     "setUsernameButtonTitle": "Kola erinnya ly'omukozesa",
     "invoiceHasExpired": "Yinivoyisi eweddeko",
+    "addressHasExpired": "Endagiriro eweddeko",
+    "regenerateAddressButtonTitle": "Kola endagiriro nate",
     "setUsernameToAcceptViaPaycode": "Teeka erinnya lyo ery’omukozesa okukkiriza ng’oyita mu Paycode QR (LNURL) n'endagiriro eya Lightning",
     "singleUse": "Ekozesebwa omulundi gumu",
     "invoiceExpired": "Yinivoyisi eyaweddeko",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Tekyesigika kimala okukikozesa",
       "businessDays": "{day1}-{day2} ennaku z'emirimu",
       "free": "BWERERE"
+    },
+    "Deposit": {
+      "note": "Okwongera ku bbalansi ya kaadi",
+      "setAmount": "Teeka omuwendo okwongera ku bbalansi ya kaadi yo.",
+      "crediting": "Kyongerwa ku bbalansi ya kaadi yo…",
+      "credited": "{amount: string} byongeddwa ku bbalansi ya kaadi yo",
+      "failed": "Tetusobodde kwongera kino ku bbalansi ya kaadi yo. Tuukirira abayambi.",
+      "addressFailed": "Endagiriro teyasobose kulabika."
     },
     "PinScreens": {
       "common": {

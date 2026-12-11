@@ -115,6 +115,29 @@ describe("usePaidDismiss", () => {
     expect(mockDispatch).not.toHaveBeenCalled()
   })
 
+  describe("a wait that isn't a conversion, as a card deposit's credit", () => {
+    const renderCredit = () =>
+      renderHook(
+        ({ state }: { state: PaymentRequestStateType }) =>
+          usePaidDismiss(state, { isConversion: false }),
+        { initialProps: { state: PaymentRequestState.Created } },
+      )
+
+    it("shows the wait, then the success badge, and goes back where it was opened", () => {
+      const { result, rerender } = renderCredit()
+
+      rerender({ state: PaymentRequestState.Converting })
+      expect(result.current).toEqual({ completed: false, converting: true })
+      rerender({ state: PaymentRequestState.Paid })
+
+      expect(result.current).toEqual({ completed: true, converting: false })
+      expect(mockDispatch).not.toHaveBeenCalled()
+      jest.advanceTimersByTime(5000)
+      expect(mockDispatch).toHaveBeenCalledWith(popOf(1))
+      expect(mockPopTo).not.toHaveBeenCalled()
+    })
+  })
+
   it("does nothing before the request is paid", () => {
     renderDismiss(PaymentRequestState.Created)
 

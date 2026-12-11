@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Factuur Opnieuw Genereren",
     "setUsernameButtonTitle": "Gebruikersnaam instellen",
     "invoiceHasExpired": "Factuur is verlopen",
+    "addressHasExpired": "Adres is verlopen",
+    "regenerateAddressButtonTitle": "Adres Opnieuw Genereren",
     "setUsernameToAcceptViaPaycode": "Stel uw gebruikersnaam in om te accepteren via Paycode QR (LNURL) en Lightning Address",
     "singleUse": "Eenmalig gebruik",
     "invoiceExpired": "Verlopen factuur",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Te onbetrouwbaar om aan te bieden",
       "businessDays": "{day1}-{day2} werkdagen",
       "free": "GRATIS"
+    },
+    "Deposit": {
+      "note": "Opwaardering kaarttegoed",
+      "setAmount": "Stel een bedrag in om je kaarttegoed op te waarderen.",
+      "crediting": "Wordt aan je kaarttegoed toegevoegd…",
+      "credited": "{amount: string} toegevoegd aan je kaarttegoed",
+      "failed": "We konden deze opwaardering niet aan je kaarttegoed toevoegen. Neem contact op met support.",
+      "addressFailed": "Het adres kon niet worden geladen."
     },
     "PinScreens": {
       "common": {

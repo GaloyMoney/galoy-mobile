@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "Invoice erneut erstellen",
         "setUsernameButtonTitle": "Nutzername festlegen",
         "invoiceHasExpired": "Invoice ist abgelaufen",
+        "addressHasExpired": "Adresse ist abgelaufen",
+        "regenerateAddressButtonTitle": "Adresse erneut erstellen",
         "setUsernameToAcceptViaPaycode": "Richten Sie sich einen Benutzernamen ein, sodass er als QR-Zahlungscode (LNURL) und als Lightning Adresse funktioniert",
         "singleUse": "Einmalige Nutzung",
         "invoiceExpired": "Abgelaufene Invoice",
@@ -3631,6 +3633,14 @@
             "snailMailUnavailable": "Zu unzuverlässig, um es anzubieten",
             "businessDays": "{day1}-{day2} Werktage",
             "free": "KOSTENLOS"
+        },
+        "Deposit": {
+            "note": "Aufladung des Kartenguthabens",
+            "setAmount": "Legen Sie einen Betrag fest, um Ihr Kartenguthaben aufzuladen.",
+            "crediting": "Wird Ihrem Kartenguthaben gutgeschrieben…",
+            "credited": "{amount: string} Ihrem Kartenguthaben gutgeschrieben",
+            "failed": "Diese Aufladung konnte Ihrem Kartenguthaben nicht gutgeschrieben werden. Bitte kontaktieren Sie den Support.",
+            "addressFailed": "Die Adresse konnte nicht geladen werden."
         },
         "PinScreens": {
             "common": {

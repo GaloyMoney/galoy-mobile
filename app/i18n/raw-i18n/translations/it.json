@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "Rigenera Invoice",
         "setUsernameButtonTitle": "Imposta nome utente",
         "invoiceHasExpired": "La fattura è scaduta",
+        "addressHasExpired": "L'indirizzo è scaduto",
+        "regenerateAddressButtonTitle": "Rigenera Indirizzo",
         "setUsernameToAcceptViaPaycode": "Imposta il tuo nome utente per accettare tramite Paycode QR (LNURL) e indirizzo Lightning",
         "singleUse": "Monouso",
         "invoiceExpired": "Fattura scaduta",
@@ -3631,6 +3633,14 @@
             "snailMailUnavailable": "Troppo inaffidabile per essere offerto",
             "businessDays": "{day1}-{day2} giorni lavorativi",
             "free": "GRATIS"
+        },
+        "Deposit": {
+            "note": "Ricarica del saldo della carta",
+            "setAmount": "Imposta un importo per ricaricare il saldo della carta.",
+            "crediting": "Aggiunta al saldo della carta in corso…",
+            "credited": "{amount: string} aggiunti al saldo della carta",
+            "failed": "Non è stato possibile aggiungere questa ricarica al saldo della carta. Contatta l'assistenza.",
+            "addressFailed": "Impossibile caricare l'indirizzo."
         },
         "PinScreens": {
             "common": {

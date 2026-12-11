@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Ponovno generiraj fakturu",
     "setUsernameButtonTitle": "Postavi korisničko ime",
     "invoiceHasExpired": "Faktura je istekla",
+    "addressHasExpired": "Adresa je istekla",
+    "regenerateAddressButtonTitle": "Ponovno generiraj adresu",
     "setUsernameToAcceptViaPaycode": "Postavi svoje korisničko ime za prihvaćanje putem Paycode QR (LNURL) i Lightning adrese",
     "singleUse": "Jednokratna uporaba",
     "invoiceExpired": "Istekla faktura",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Previše nepouzdano da bismo ga nudili",
       "businessDays": "{day1}-{day2} radnih dana",
       "free": "BESPLATNO"
+    },
+    "Deposit": {
+      "note": "Nadoplata salda kartice",
+      "setAmount": "Unesite iznos za nadoplatu salda kartice.",
+      "crediting": "Dodaje se na saldo kartice…",
+      "credited": "{amount: string} dodano na saldo kartice",
+      "failed": "Ovu nadoplatu nismo mogli dodati na saldo kartice. Obratite se podršci.",
+      "addressFailed": "Adresa se nije mogla učitati."
     },
     "PinScreens": {
       "common": {

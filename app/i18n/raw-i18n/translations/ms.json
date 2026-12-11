@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Jana semula invois",
     "setUsernameButtonTitle": "Tetapkan Nama Pengguna",
     "invoiceHasExpired": "Invois telah luput",
+    "addressHasExpired": "Alamat telah luput",
+    "regenerateAddressButtonTitle": "Jana semula alamat",
     "setUsernameToAcceptViaPaycode": "Tetapkan id pengguna anda untuk terima melalui Paycode QR (LNURL) dan alamat Lightning ",
     "singleUse": "Kegunaan sekali sahaja",
     "invoiceExpired": "Invois telah tamat tempoh",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Terlalu tidak boleh dipercayai untuk disokong",
       "businessDays": "{day1}-{day2} hari bekerja",
       "free": "PERCUMA"
+    },
+    "Deposit": {
+      "note": "Tambah nilai baki kad",
+      "setAmount": "Tetapkan jumlah untuk menambah nilai baki kad anda.",
+      "crediting": "Sedang ditambah ke baki kad anda…",
+      "credited": "{amount: string} ditambah ke baki kad anda",
+      "failed": "Kami tidak dapat menambah tambah nilai ini ke baki kad anda. Sila hubungi sokongan.",
+      "addressFailed": "Alamat tidak dapat dimuatkan."
     },
     "PinScreens": {
       "common": {

@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Hasilkan Ulang Faktur",
     "setUsernameButtonTitle": "Atur Nama Pengguna",
     "invoiceHasExpired": "Faktur telah kedaluwarsa",
+    "addressHasExpired": "Alamat telah kedaluwarsa",
+    "regenerateAddressButtonTitle": "Hasilkan Ulang Alamat",
     "setUsernameToAcceptViaPaycode": "Atur nama pengguna Anda untuk menerima melalui Paycode QR (LNURL) dan Alamat Lightning",
     "singleUse": "Penggunaan Tunggal",
     "invoiceExpired": "Faktur Kedaluwarsa",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Terlalu tidak andal untuk didukung",
       "businessDays": "{day1}-{day2} hari kerja",
       "free": "GRATIS"
+    },
+    "Deposit": {
+      "note": "Isi ulang saldo kartu",
+      "setAmount": "Masukkan jumlah untuk mengisi ulang saldo kartu Anda.",
+      "crediting": "Sedang ditambahkan ke saldo kartu Anda…",
+      "credited": "{amount: string} ditambahkan ke saldo kartu Anda",
+      "failed": "Kami tidak dapat menambahkan isi ulang ini ke saldo kartu Anda. Silakan hubungi dukungan.",
+      "addressFailed": "Alamat tidak dapat dimuat."
     },
     "PinScreens": {
       "common": {

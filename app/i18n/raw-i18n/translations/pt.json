@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "Gerar fatura novamente",
         "setUsernameButtonTitle": "Definir Nome de Usuário",
         "invoiceHasExpired": "A fatura expirou",
+        "addressHasExpired": "O endereço expirou",
+        "regenerateAddressButtonTitle": "Gerar endereço novamente",
         "setUsernameToAcceptViaPaycode": "Defina seu nome de usuário para aceitar via Código de pagamento QR (LNURL) e Lightning Address",
         "singleUse": "Uso Único",
         "invoiceExpired": "Fatura expirada",
@@ -3631,6 +3633,14 @@
             "snailMailUnavailable": "Não é confiável o suficiente para oferecer",
             "businessDays": "{day1}-{day2} dias úteis",
             "free": "GRÁTIS"
+        },
+        "Deposit": {
+            "note": "Recarga do saldo do cartão",
+            "setAmount": "Defina um valor para recarregar o saldo do seu cartão.",
+            "crediting": "Adicionando ao saldo do seu cartão…",
+            "credited": "{amount: string} adicionados ao saldo do seu cartão",
+            "failed": "Não conseguimos adicionar esta recarga ao saldo do seu cartão. Entre em contato com o suporte.",
+            "addressFailed": "Não foi possível carregar o endereço."
         },
         "PinScreens": {
             "common": {

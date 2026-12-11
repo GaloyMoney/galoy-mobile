@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "インボイスを再発行する",
         "setUsernameButtonTitle": "ユーザー名を設定する",
         "invoiceHasExpired": "インボイスの有効期限が切れました",
+        "addressHasExpired": "アドレスの有効期限が切れました",
+        "regenerateAddressButtonTitle": "アドレスを再発行する",
         "setUsernameToAcceptViaPaycode": "ユーザー名をペイコードQR（LNURL）とライトニング・アドレスに設定する",
         "singleUse": "単回使用",
         "invoiceExpired": "有効期限切れのインボイスです",
@@ -3631,6 +3633,14 @@
             "snailMailUnavailable": "信頼性が低いため対応していません",
             "businessDays": "{day1}-{day2} 営業日",
             "free": "無料"
+        },
+        "Deposit": {
+            "note": "カード残高へのチャージ",
+            "setAmount": "カード残高にチャージする金額を入力してください。",
+            "crediting": "カード残高に追加しています…",
+            "credited": "{amount: string}をカード残高に追加しました",
+            "failed": "このチャージをカード残高に追加できませんでした。サポートにお問い合わせください。",
+            "addressFailed": "アドレスを読み込めませんでした。"
         },
         "PinScreens": {
             "common": {

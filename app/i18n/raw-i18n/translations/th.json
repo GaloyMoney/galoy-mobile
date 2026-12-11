@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "สร้าง invoice อีกครั้ง",
     "setUsernameButtonTitle": "Set Username",
     "invoiceHasExpired": "Invoice has expired",
+    "addressHasExpired": "ที่อยู่หมดอายุแล้ว",
+    "regenerateAddressButtonTitle": "สร้างที่อยู่อีกครั้ง",
     "setUsernameToAcceptViaPaycode": "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
     "singleUse": "Single Use",
     "invoiceExpired": "Expired Invoice",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "ไม่น่าเชื่อถือพอที่จะให้บริการ",
       "businessDays": "{day1}-{day2} วันทำการ",
       "free": "ฟรี"
+    },
+    "Deposit": {
+      "note": "เติมเงินยอดเงินในบัตร",
+      "setAmount": "ระบุจำนวนเงินเพื่อเติมยอดเงินในบัตรของคุณ",
+      "crediting": "กำลังเพิ่มเข้ายอดเงินในบัตรของคุณ…",
+      "credited": "เพิ่ม {amount: string} เข้ายอดเงินในบัตรของคุณแล้ว",
+      "failed": "เราไม่สามารถเพิ่มการเติมเงินนี้เข้ายอดเงินในบัตรของคุณได้ โปรดติดต่อฝ่ายสนับสนุน",
+      "addressFailed": "ไม่สามารถโหลดที่อยู่ได้"
     },
     "PinScreens": {
       "common": {

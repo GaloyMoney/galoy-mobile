@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Hergenereer Faktuur",
     "setUsernameButtonTitle": "Stel gebruikersnaam",
     "invoiceHasExpired": "Faktuur het verval",
+    "addressHasExpired": "Adres het verval",
+    "regenerateAddressButtonTitle": "Hergenereer Adres",
     "setUsernameToAcceptViaPaycode": "Stel jou gebruikersnaam om te untvang via QR betaalkode (LNURL) en Lightning-adres",
     "singleUse": "Een keer",
     "invoiceExpired": "Vervalde faktuur",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Te onbetroubaar om te ondersteun",
       "businessDays": "{day1}-{day2} werksdae",
       "free": "GRATIS"
+    },
+    "Deposit": {
+      "note": "Kaartsaldo-oplaai",
+      "setAmount": "Stel 'n bedrag om jou kaartsaldo op te laai.",
+      "crediting": "Word by jou kaartsaldo gevoeg…",
+      "credited": "{amount: string} by jou kaartsaldo gevoeg",
+      "failed": "Ons kon nie hierdie oplaai by jou kaartsaldo voeg nie. Kontak asseblief ondersteuning.",
+      "addressFailed": "Kon nie die adres laai nie."
     },
     "PinScreens": {
       "common": {

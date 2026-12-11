@@ -8,6 +8,13 @@ import { PaymentRequestState, PaymentRequestStateType } from "../payment/index.t
 
 const AUTO_DISMISS_DELAY = 5000
 
+type PaidDismissOptions = {
+  /** Whether the wait before the payment is done is a conversion, which ends at Home.
+   *  A card deposit's wait is blink-card crediting it, after which it shows the badge
+   *  and goes back to where it was opened, where the Card Balance is. */
+  isConversion?: boolean
+}
+
 /**
  * Leaves the receive screen once its request is paid. A plain receive shows the success
  * badge for a few seconds first. A Dollar receive has already been announced by the time
@@ -17,14 +24,18 @@ const AUTO_DISMISS_DELAY = 5000
  * Both exits pop this screen by its own route key, not the top of the stack: the splash
  * can open Details over Receive, and that screen stays open.
  */
-export const usePaidDismiss = (state: PaymentRequestStateType | undefined) => {
+export const usePaidDismiss = (
+  state: PaymentRequestStateType | undefined,
+  { isConversion = true }: PaidDismissOptions = {},
+) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { key: routeKey } = useRoute()
   const convertedRef = useRef(false)
 
   const isPaid = state === PaymentRequestState.Paid
   const isConverting = state === PaymentRequestState.Converting
-  if (isConverting) convertedRef.current = true
+  const hasConverted = isConverting && isConversion
+  if (hasConverted) convertedRef.current = true
   const paidAfterConversion = isPaid && convertedRef.current
 
   useEffect(() => {

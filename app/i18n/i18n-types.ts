@@ -7092,6 +7092,14 @@ type RootTranslation = {
 		 */
 		invoiceHasExpired: string
 		/**
+		 * A​d​d​r​e​s​s​ ​h​a​s​ ​e​x​p​i​r​e​d
+		 */
+		addressHasExpired: string
+		/**
+		 * R​e​g​e​n​e​r​a​t​e​ ​A​d​d​r​e​s​s
+		 */
+		regenerateAddressButtonTitle: string
+		/**
 		 * S​e​t​ ​y​o​u​r​ ​u​s​e​r​n​a​m​e​ ​t​o​ ​a​c​c​e​p​t​ ​v​i​a​ ​P​a​y​c​o​d​e​ ​Q​R​ ​(​L​N​U​R​L​)​ ​a​n​d​ ​L​i​g​h​t​n​i​n​g​ ​A​d​d​r​e​s​s
 		 */
 		setUsernameToAcceptViaPaycode: string
@@ -12091,6 +12099,33 @@ type RootTranslation = {
 			 * F​R​E​E
 			 */
 			free: string
+		}
+		Deposit: {
+			/**
+			 * C​a​r​d​ ​B​a​l​a​n​c​e​ ​T​o​p​-​u​p
+			 */
+			note: string
+			/**
+			 * S​e​t​ ​a​n​ ​a​m​o​u​n​t​ ​t​o​ ​t​o​p​ ​u​p​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.
+			 */
+			setAmount: string
+			/**
+			 * A​d​d​i​n​g​ ​i​t​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​…
+			 */
+			crediting: string
+			/**
+			 * {​a​m​o​u​n​t​}​ ​a​d​d​e​d​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e
+			 * @param {string} amount
+			 */
+			credited: RequiredParams<'amount'>
+			/**
+			 * W​e​ ​c​o​u​l​d​ ​n​o​t​ ​a​d​d​ ​t​h​i​s​ ​t​o​p​-​u​p​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.​ ​P​l​e​a​s​e​ ​c​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​.
+			 */
+			failed: string
+			/**
+			 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​a​d​d​r​e​s​s​.
+			 */
+			addressFailed: string
 		}
 		TransactionDetails: {
 			/**
@@ -21921,6 +21956,14 @@ export type TranslationFunctions = {
 		 */
 		invoiceHasExpired: () => LocalizedString
 		/**
+		 * Address has expired
+		 */
+		addressHasExpired: () => LocalizedString
+		/**
+		 * Regenerate Address
+		 */
+		regenerateAddressButtonTitle: () => LocalizedString
+		/**
 		 * Set your username to accept via Paycode QR (LNURL) and Lightning Address
 		 */
 		setUsernameToAcceptViaPaycode: () => LocalizedString
@@ -26781,6 +26824,32 @@ export type TranslationFunctions = {
 			 * FREE
 			 */
 			free: () => LocalizedString
+		}
+		Deposit: {
+			/**
+			 * Card Balance Top-up
+			 */
+			note: () => LocalizedString
+			/**
+			 * Set an amount to top up your Card Balance.
+			 */
+			setAmount: () => LocalizedString
+			/**
+			 * Adding it to your Card Balance…
+			 */
+			crediting: () => LocalizedString
+			/**
+			 * {amount} added to your Card Balance
+			 */
+			credited: (arg: { amount: string }) => LocalizedString
+			/**
+			 * We could not add this top-up to your Card Balance. Please contact support.
+			 */
+			failed: () => LocalizedString
+			/**
+			 * Couldn't load the address.
+			 */
+			addressFailed: () => LocalizedString
 		}
 		TransactionDetails: {
 			/**

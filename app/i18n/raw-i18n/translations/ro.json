@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Regenerați factura",
     "setUsernameButtonTitle": "Setați numele de utilizator",
     "invoiceHasExpired": "Factura a expirat",
+    "addressHasExpired": "Adresa a expirat",
+    "regenerateAddressButtonTitle": "Regenerați adresa",
     "setUsernameToAcceptViaPaycode": "Setați-vă numele de utilizator pentru a accepta plăți prin Paycode QR (LNURL) și Lightning Address",
     "singleUse": "Utilizare unică",
     "invoiceExpired": "Facturi expirate",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Prea nesigur pentru a fi oferit",
       "businessDays": "{day1}-{day2} zile lucrătoare",
       "free": "GRATUIT"
+    },
+    "Deposit": {
+      "note": "Reîncărcarea soldului cardului",
+      "setAmount": "Introduceți o sumă pentru a reîncărca soldul cardului.",
+      "crediting": "Se adaugă în soldul cardului…",
+      "credited": "{amount: string} adăugați în soldul cardului",
+      "failed": "Nu am putut adăuga această reîncărcare în soldul cardului. Vă rugăm să contactați asistența.",
+      "addressFailed": "Adresa nu a putut fi încărcată."
     },
     "PinScreens": {
       "common": {

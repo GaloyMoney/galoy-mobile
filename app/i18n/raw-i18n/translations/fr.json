@@ -2257,6 +2257,8 @@
         "regenerateInvoiceButtonTitle": "Générer à nouveau la facture",
         "setUsernameButtonTitle": "Définir l’identifiant",
         "invoiceHasExpired": "la facture a expiré",
+        "addressHasExpired": "L'adresse a expiré",
+        "regenerateAddressButtonTitle": "Générer à nouveau l'adresse",
         "setUsernameToAcceptViaPaycode": "Définir votre identifiant pour accepter les paiements via les codes de paiements QR (LNURL) et les adresses Lightning.",
         "singleUse": "Utilisation unique",
         "invoiceExpired": "Facture expirée",
@@ -3631,6 +3633,14 @@
             "snailMailUnavailable": "Trop peu fiable pour être proposé",
             "businessDays": "{day1}-{day2} jours ouvrés",
             "free": "GRATUIT"
+        },
+        "Deposit": {
+            "note": "Recharge du solde de la carte",
+            "setAmount": "Indiquez un montant pour recharger le solde de votre carte.",
+            "crediting": "Ajout au solde de votre carte…",
+            "credited": "{amount: string} ajoutés au solde de votre carte",
+            "failed": "Nous n'avons pas pu ajouter cette recharge au solde de votre carte. Veuillez contacter le support.",
+            "addressFailed": "Impossible de charger l'adresse."
         },
         "PinScreens": {
             "common": {

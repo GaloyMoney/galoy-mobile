@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Yeni bir fatura oluştur",
     "setUsernameButtonTitle": "Kullanıcı Adı Oluştur",
     "invoiceHasExpired": "Fatura zaman aşımına uğradı",
+    "addressHasExpired": "Adresin süresi doldu",
+    "regenerateAddressButtonTitle": "Yeni bir adres oluştur",
     "setUsernameToAcceptViaPaycode": "Ödeme Kodu QR (LNURL) ve Lightning Adresi ile ödeme kabul etmek için kullanıcı adı belirle",
     "singleUse": "Tek Kullanımlık",
     "invoiceExpired": "Süresi Dolmuş Fatura",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Desteklenemeyecek kadar güvenilmez",
       "businessDays": "{day1}-{day2} iş günü",
       "free": "ÜCRETSİZ"
+    },
+    "Deposit": {
+      "note": "Kart bakiyesi yükleme",
+      "setAmount": "Kart bakiyeni yüklemek için bir tutar gir.",
+      "crediting": "Kart bakiyene ekleniyor…",
+      "credited": "{amount: string} kart bakiyene eklendi",
+      "failed": "Bu yüklemeyi kart bakiyene ekleyemedik. Lütfen destekle iletişime geç.",
+      "addressFailed": "Adres yüklenemedi."
     },
     "PinScreens": {
       "common": {

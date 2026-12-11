@@ -5,7 +5,7 @@ import { render, fireEvent } from "@testing-library/react-native"
 import { WalletCurrency } from "@app/graphql/generated"
 import { ReceiveAmountRow } from "@app/components/receive-amount-row"
 import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+import { CARD, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
 import { haptics } from "@app/utils/haptics"
 
 jest.mock("@app/utils/haptics", () => ({ haptics: { select: jest.fn() } }))
@@ -72,12 +72,15 @@ jest.mock("@app/components/animations", () => ({
   }),
 }))
 
+const mockPillProps = jest.fn()
+const mockEqualWidthStyle = { width: 72 }
 jest.mock("@app/components/atomic/currency-pill", () => ({
-  CurrencyPill: ({ currency }: { currency: string }) => (
-    <View testID={`currency-pill-${currency}`} />
-  ),
+  CurrencyPill: (props: { currency: string }) => {
+    mockPillProps(props)
+    return <View testID={`currency-pill-${props.currency}`} />
+  },
   useEqualPillWidth: () => ({
-    widthStyle: {},
+    widthStyle: mockEqualWidthStyle,
     onPillLayout: () => jest.fn(),
   }),
 }))
@@ -274,6 +277,98 @@ describe("ReceiveAmountRow", () => {
       fireEvent.press(getByLabelText("Toggle wallet"))
 
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe("the sats the request asks for", () => {
+    const tenCents = { amount: 10, currency: "DisplayCurrency", currencyCode: "USD" }
+
+    it("shows the sats the request counted when its amount was set", () => {
+      const requestedSats = {
+        amount: 90,
+        currency: WalletCurrency.Btc,
+        currencyCode: "BTC",
+      }
+      render(
+        <ReceiveAmountRow
+          {...defaultProps}
+          unitOfAccountAmount={tenCents as MoneyAmount<WalletOrDisplayCurrency>}
+          requestedSats={requestedSats}
+        />,
+      )
+
+      expect(mockGetSecondary).toHaveBeenCalledWith(
+        expect.objectContaining({ walletAmount: requestedSats }),
+      )
+      expect(mockConvertMoneyAmount).not.toHaveBeenCalledWith(
+        expect.anything(),
+        WalletCurrency.Btc,
+      )
+    })
+
+    it("shows the fixed sats for an amount set in sats, with its fiat at the current price", () => {
+      const tenThousandSats = { amount: 10000, currency: "BTC", currencyCode: "BTC" }
+      const requestedSats = {
+        amount: 10000,
+        currency: WalletCurrency.Btc,
+        currencyCode: "BTC",
+      }
+      render(
+        <ReceiveAmountRow
+          {...defaultProps}
+          unitOfAccountAmount={tenThousandSats as MoneyAmount<WalletOrDisplayCurrency>}
+          requestedSats={requestedSats}
+        />,
+      )
+
+      expect(mockConvertMoneyAmount).toHaveBeenCalledWith(
+        tenThousandSats,
+        "DisplayCurrency",
+      )
+      expect(mockGetSecondary).toHaveBeenCalledWith(
+        expect.objectContaining({ walletAmount: requestedSats }),
+      )
+    })
+
+    it("counts the sats at the current price when the request fixed none", () => {
+      render(
+        <ReceiveAmountRow
+          {...defaultProps}
+          unitOfAccountAmount={tenCents as MoneyAmount<WalletOrDisplayCurrency>}
+        />,
+      )
+
+      expect(mockConvertMoneyAmount).toHaveBeenCalledWith(tenCents, WalletCurrency.Btc)
+    })
+  })
+
+  describe("fixed destination", () => {
+    it("names the Card Balance in the pill when the payment lands there", () => {
+      const { getByTestId, queryByTestId } = render(
+        <ReceiveAmountRow {...defaultProps} destination={CARD} canToggleWallet={false} />,
+      )
+
+      expect(getByTestId("currency-pill-CARD")).toBeTruthy()
+      expect(queryByTestId("currency-pill-BTC")).toBeNull()
+    })
+
+    it("keeps the Card pill its own width, since it never flips with a wallet", () => {
+      render(<ReceiveAmountRow {...defaultProps} destination={CARD} />)
+
+      expect(mockPillProps).toHaveBeenLastCalledWith(
+        expect.objectContaining({ containerStyle: undefined, onLayout: undefined }),
+      )
+    })
+
+    it("gives the wallet pills one width, so the row does not jump on a flip", () => {
+      render(<ReceiveAmountRow {...defaultProps} />)
+
+      expect(mockPillProps).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          containerStyle: mockEqualWidthStyle,
+          onLayout: expect.any(Function),
+        }),
+      )
     })
   })
 })

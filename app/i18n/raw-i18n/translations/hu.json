@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Fizetési kérelem újragenerálása",
     "setUsernameButtonTitle": "Felhasználónév beállítása",
     "invoiceHasExpired": "A fizetési kérelem lejárt",
+    "addressHasExpired": "A cím lejárt",
+    "regenerateAddressButtonTitle": "Cím újragenerálása",
     "setUsernameToAcceptViaPaycode": "Állítsd be a felhasználónevedet hogy Paycode QR kódot (LNURL) és Lightning címet használva fogadhass",
     "singleUse": "Egyszeri használat",
     "invoiceExpired": "Lejárt fizetési kérelem",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Túl megbízhatatlan ahhoz, hogy támogassuk",
       "businessDays": "{day1}-{day2} munkanap",
       "free": "INGYENES"
+    },
+    "Deposit": {
+      "note": "Kártyaegyenleg-feltöltés",
+      "setAmount": "Adjon meg egy összeget a kártyaegyenleg feltöltéséhez.",
+      "crediting": "Jóváírás a kártyaegyenlegen…",
+      "credited": "{amount: string} jóváírva a kártyaegyenlegen",
+      "failed": "Ezt a feltöltést nem tudtuk jóváírni a kártyaegyenlegen. Kérjük, forduljon az ügyfélszolgálathoz.",
+      "addressFailed": "A címet nem sikerült betölteni."
     },
     "PinScreens": {
       "common": {

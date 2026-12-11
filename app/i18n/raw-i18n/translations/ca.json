@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Tornar a generar la factura",
     "setUsernameButtonTitle": "Configura el nom d'usuari",
     "invoiceHasExpired": "La factura ha caducat",
+    "addressHasExpired": "L'adreça ha caducat",
+    "regenerateAddressButtonTitle": "Tornar a generar l'adreça",
     "setUsernameToAcceptViaPaycode": "Estableix el teu nom d'usuari per acceptar a través de Paycode QR (LNURL) i adreça Lightning.",
     "singleUse": "Un sol ús",
     "invoiceExpired": "Factura caducada",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Massa poc fiable per oferir-lo",
       "businessDays": "{day1}-{day2} dies laborables",
       "free": "GRATUÏT"
+    },
+    "Deposit": {
+      "note": "Recàrrega del saldo de la targeta",
+      "setAmount": "Indica un import per recarregar el saldo de la teva targeta.",
+      "crediting": "S'està afegint al saldo de la teva targeta…",
+      "credited": "{amount: string} afegits al saldo de la teva targeta",
+      "failed": "No hem pogut afegir aquesta recàrrega al saldo de la teva targeta. Contacta amb el suport.",
+      "addressFailed": "No s'ha pogut carregar l'adreça."
     },
     "PinScreens": {
       "common": {

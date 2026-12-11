@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Kawsayniyta qillqa hukchuyta sutichaq",
     "setUsernameButtonTitle": "Set Username",
     "invoiceHasExpired": "Invoice has expired",
+    "addressHasExpired": "Tiyanaqa tukukunñam",
+    "regenerateAddressButtonTitle": "Musuq tiyanata ruray",
     "setUsernameToAcceptViaPaycode": "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
     "singleUse": "Single Use",
     "invoiceExpired": "Expired Invoice",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Mana iñiy atinachu, manam qunchikchu",
       "businessDays": "{day1}-{day2} llamk'ana p'unchaykuna",
       "free": "MANA QULLQI"
+    },
+    "Deposit": {
+      "note": "Tarjeta saldo recargay",
+      "setAmount": "Huk qullqi kaqta churay tarjetaykiq saldonta recarganaykipaq.",
+      "crediting": "Tarjetaykiq saldonman yapakuchkan…",
+      "credited": "{amount: string} tarjetaykiq saldonman yapakurqan",
+      "failed": "Manam kay recargata tarjetaykiq saldonman yapayta atirqanchikchu. Yanapaqkunawan rimay.",
+      "addressFailed": "Manam direccionta cargayta atikurqanchu."
     },
     "PinScreens": {
       "common": {

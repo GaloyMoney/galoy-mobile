@@ -43,10 +43,17 @@ export const useReceiveFlow = (
     memoChangeText,
     unitOfAccountAmount,
     receivingWalletDescriptor,
+    getOnchainCopyableFn,
   } = request
 
+  /** A request that minted its address for an amount, as a card deposit does, hands out
+   *  the request with that amount, and a wallet its bare address; either only while the
+   *  address is on screen. */
+  const onchainCopyableContent = onchainAddress
+    ? getOnchainCopyableFn?.() ?? onchainAddress
+    : undefined
   const activeCopyableContent = isOnChainPage
-    ? onchainAddress ?? undefined
+    ? onchainCopyableContent
     : pr?.info?.data?.getCopyableInvoiceFn()
 
   const activeInvoiceType = isOnChainPage ? Invoice.OnChain : requestType

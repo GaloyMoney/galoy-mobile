@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "يتم إعادة إنشاء الفاتورة",
     "setUsernameButtonTitle": "Set Username",
     "invoiceHasExpired": "Invoice has expired",
+    "addressHasExpired": "انتهت صلاحية العنوان",
+    "regenerateAddressButtonTitle": "إعادة إنشاء العنوان",
     "setUsernameToAcceptViaPaycode": "Set your username to accept via Paycode QR (LNURL) and Lightning Address",
     "singleUse": "Single Use",
     "invoiceExpired": "Expired Invoice",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "غير موثوق بما يكفي لدعمه",
       "businessDays": "{day1}-{day2} أيام عمل",
       "free": "مجاني"
+    },
+    "Deposit": {
+      "note": "شحن رصيد البطاقة",
+      "setAmount": "حدد مبلغًا لشحن رصيد بطاقتك.",
+      "crediting": "جارٍ إضافته إلى رصيد بطاقتك…",
+      "credited": "تمت إضافة {amount: string} إلى رصيد بطاقتك",
+      "failed": "لم نتمكن من إضافة عملية الشحن هذه إلى رصيد بطاقتك. يرجى التواصل مع الدعم.",
+      "addressFailed": "تعذر تحميل العنوان."
     },
     "PinScreens": {
       "common": {

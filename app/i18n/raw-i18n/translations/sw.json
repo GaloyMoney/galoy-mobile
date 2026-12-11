@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Zalisha Bili tena",
     "setUsernameButtonTitle": "Weka Jina",
     "invoiceHasExpired": "Laini ya malipo imeisha muda wake",
+    "addressHasExpired": "Anwani imeisha muda wake",
+    "regenerateAddressButtonTitle": "Zalisha Anwani tena",
     "setUsernameToAcceptViaPaycode": "Weka jina lako kutumia Paycode QR (LNURL) na Anwani ya Lightning",
     "singleUse": "Matumizi ya Kipekee",
     "invoiceExpired": "Laini ya malipo imeisha muda wake",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Si ya kuaminika vya kutosha kutolewa",
       "businessDays": "{day1}-{day2} siku za kazi",
       "free": "BURE"
+    },
+    "Deposit": {
+      "note": "Kuongeza salio la kadi",
+      "setAmount": "Weka kiasi ili kuongeza salio la kadi yako.",
+      "crediting": "Inaongezwa kwenye salio la kadi yako…",
+      "credited": "{amount: string} imeongezwa kwenye salio la kadi yako",
+      "failed": "Hatukuweza kuongeza malipo haya kwenye salio la kadi yako. Tafadhali wasiliana na msaada.",
+      "addressFailed": "Imeshindwa kupakia anwani."
     },
     "PinScreens": {
       "common": {

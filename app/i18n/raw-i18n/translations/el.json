@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Επαναδημιουργία τιμολογίου",
     "setUsernameButtonTitle": "Ορίστε όνομα χρήστη",
     "invoiceHasExpired": "Το τιμολόγιο έχει λήξη",
+    "addressHasExpired": "Η διεύθυνση έχει λήξει",
+    "regenerateAddressButtonTitle": "Επαναδημιουργία διεύθυνσης",
     "setUsernameToAcceptViaPaycode": "Ορίστε το όνομα χρήστη για λήψη μέσω Paycode QR (LNURL) και Lightning Address",
     "singleUse": "Μιας χρήσης",
     "invoiceExpired": "Το τιμολόγιο έληξε",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Πολύ αναξιόπιστο για να το υποστηρίξουμε",
       "businessDays": "{day1}-{day2} εργάσιμες ημέρες",
       "free": "ΔΩΡΕΑΝ"
+    },
+    "Deposit": {
+      "note": "Φόρτωση υπολοίπου κάρτας",
+      "setAmount": "Ορίστε ένα ποσό για να φορτώσετε το υπόλοιπο της κάρτας σας.",
+      "crediting": "Προστίθεται στο υπόλοιπο της κάρτας σας…",
+      "credited": "{amount: string} προστέθηκαν στο υπόλοιπο της κάρτας σας",
+      "failed": "Δεν μπορέσαμε να προσθέσουμε αυτή τη φόρτωση στο υπόλοιπο της κάρτας σας. Επικοινωνήστε με την υποστήριξη.",
+      "addressFailed": "Δεν ήταν δυνατή η φόρτωση της διεύθυνσης."
     },
     "PinScreens": {
       "common": {

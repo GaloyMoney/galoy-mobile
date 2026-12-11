@@ -2257,6 +2257,8 @@
     "regenerateInvoiceButtonTitle": "Znova vygenerovať faktúru",
     "setUsernameButtonTitle": "Nastaviť používateľské meno",
     "invoiceHasExpired": "Platnosť faktúry vypršala",
+    "addressHasExpired": "Platnosť adresy vypršala",
+    "regenerateAddressButtonTitle": "Znova vygenerovať adresu",
     "setUsernameToAcceptViaPaycode": "Nastavenie používateľského mena na prijímanie prostredníctvom QR kódu (LNURL) a Lightning adresy",
     "singleUse": "Jednorazové použitie",
     "invoiceExpired": "Faktúra exspirovala",
@@ -3631,6 +3633,14 @@
       "snailMailUnavailable": "Príliš nespoľahlivé na to, aby sme ho ponúkali",
       "businessDays": "{day1}-{day2} pracovných dní",
       "free": "ZADARMO"
+    },
+    "Deposit": {
+      "note": "Dobitie zostatku karty",
+      "setAmount": "Zadajte sumu na dobitie zostatku karty.",
+      "crediting": "Pripisujeme na zostatok karty…",
+      "credited": "{amount: string} pripísané na zostatok karty",
+      "failed": "Toto dobitie sa nepodarilo pripísať na zostatok karty. Kontaktujte podporu.",
+      "addressFailed": "Adresu sa nepodarilo načítať."
     },
     "PinScreens": {
       "common": {

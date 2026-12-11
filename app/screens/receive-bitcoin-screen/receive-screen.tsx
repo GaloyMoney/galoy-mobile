@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 
-import { useFocusEffect, useNavigation } from "@react-navigation/native"
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
@@ -29,6 +34,7 @@ import {
   type NewOnchainAddressResultType,
   type ReceivePaymentRequestState,
 } from "./payment/request-state.types"
+import { CARD, toBtcMoneyAmount } from "@app/types/amounts"
 import { ActiveWalletStatus } from "@app/types/wallet"
 import { testProps } from "@app/utils/testProps"
 import { toastShow } from "@app/utils/toast"
@@ -39,6 +45,7 @@ import { NfcHeaderButton } from "./nfc-header-button"
 import { QRView } from "./qr-view"
 import { Invoice, InvoiceType, PaymentRequestState } from "./payment/index.types"
 import {
+  useCardDepositRequest,
   useDisplayPaymentRequest,
   useNfcReceive,
   useOnchainResolver,
@@ -68,6 +75,29 @@ const LoadingView: React.FC = () => {
 }
 
 const ReceiveScreen = () => {
+  const { params } = useRoute<RouteProp<RootStackParamList, "receiveBitcoin">>()
+  const isCardDeposit = params?.destination === CARD
+
+  if (isCardDeposit) return <CardDepositReceive />
+  return <WalletReceive />
+}
+
+/** Receive into the Card Balance, which only a custodial account holds. */
+const CardDepositReceive = () => {
+  const requestState = useCardDepositRequest()
+
+  if (!requestState) return <LoadingView />
+
+  return (
+    <ReceiveScreenContent
+      requestState={requestState}
+      isSelfCustodial={false}
+      selfCustodialRequest={undefined}
+    />
+  )
+}
+
+const WalletReceive = () => {
   const { isSelfCustodial, status } = useActiveWallet()
   const { convertMoneyAmount } = usePriceConversion()
   const custodialRequest = usePaymentRequest()
@@ -134,11 +164,18 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
 
   const carousel = useReceiveCarousel(requestState, openTrialModal)
 
+  const { destination, requestOnchainAddress } = requestState
+  const isCardDeposit = destination !== undefined
+  const isOnchainFromRequest = isSelfCustodial || isCardDeposit
   const onchain = useOnchainResolver(
-    isSelfCustodial,
+    isOnchainFromRequest,
     requestState,
     carousel.onchainWalletCurrency,
   )
+
+  useEffect(() => {
+    if (carousel.isOnChainPage) requestOnchainAddress?.()
+  }, [carousel.isOnChainPage, requestOnchainAddress])
 
   const [isGeneratingAddress, setIsGeneratingAddress] = useState(false)
   // A second tap can land before the disabled state renders; each one would burn an address.
@@ -193,7 +230,13 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     carousel.isOnChainPage,
     onchain.address,
   )
-  const hasNothingToShare = carousel.isOnChainPage && !onchain.address
+  /** A card deposit offers its invoice only while it waits for a payment: not before an
+   *  amount is set, nor once it ran out, failed or a payment reached either deposit. */
+  const isLightningEmpty = isCardDeposit && !requestState.info?.data
+  const hasNothingToShare = carousel.isOnChainPage ? !onchain.address : isLightningEmpty
+  /** The text names only what Copy hands out: an invoice the request no longer offers
+   *  isn't left on screen to be paid. */
+  const shownPaymentRequest = hasNothingToShare ? "" : displayPaymentRequest
 
   const {
     displayReceiveNfc,
@@ -234,7 +277,21 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     }, [openTrialModal]),
   )
 
-  const { completed, converting } = usePaidDismiss(requestState.state)
+  /** A card deposit waits for blink-card's credit, not for a conversion. */
+  const isConversion = !isCardDeposit
+  const { completed, converting } = usePaidDismiss(requestState.state, { isConversion })
+  /** The on-chain page follows its own deposit when the request keeps one apart, as the
+   *  Card Balance's does. */
+  const { onchainState } = requestState
+  const isOnchainStateApart = onchainState !== undefined
+  const isOnchainPaid = isOnchainStateApart
+    ? onchainState === PaymentRequestState.Paid
+    : completed
+  const isOnchainConverting = isOnchainStateApart
+    ? onchainState === PaymentRequestState.Converting
+    : converting
+  /** Only a deposit kept apart expires: a wallet's address doesn't. */
+  const isOnchainExpired = onchainState === PaymentRequestState.Expired
 
   const onchainAmountRowCurrency = isSelfCustodial
     ? WalletCurrency.Btc
@@ -244,13 +301,34 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
     ? onchainAmountRowCurrency
     : requestState.receivingWalletDescriptor.currency
 
+  /** A card deposit asks for the sats it counted when its amount was set, so the row
+   *  shows those rather than counting them again at the current price. */
+  const { settlementAmount } = requestState
+  const requestedSats =
+    isCardDeposit && settlementAmount
+      ? toBtcMoneyAmount(settlementAmount.amount)
+      : undefined
+
   // Switching wallets mid-create would put the old wallet's new address on the new wallet's
   // page. Off that page the create finishes quietly and its result is dropped.
   const canToggleWallet =
+    !isCardDeposit &&
     !(isGeneratingAddress && carousel.isOnChainPage) &&
     (isSelfCustodial
       ? !carousel.isOnChainPage && !selfCustodialRequest?.isAssetToggleDisabled
       : !isDollarBalanceGated)
+
+  /** blink-card keeps one on-chain address for the card while it waits for a
+   *  payment, so there is no other address to ask for. */
+  const canRequestNewAddress = carousel.isOnChainPage && !isCardDeposit
+  const isLightningFailed = requestState.state === PaymentRequestState.Error
+  const lightningError = isLightningFailed
+    ? requestState.errorMessage ?? LL.ReceiveScreen.error()
+    : ""
+  const isOnchainFailed = onchain.failed && !isGeneratingAddress
+  const onchainError = isOnchainFailed
+    ? requestState.onchainErrorMessage ?? LL.ReceiveScreen.onchainAddressLoadFailed()
+    : ""
 
   return (
     <Screen
@@ -269,11 +347,10 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             loading={requestState.state === PaymentRequestState.Loading}
             completed={completed}
             converting={converting}
-            err={
-              requestState.state === PaymentRequestState.Error
-                ? LL.ReceiveScreen.error()
-                : ""
-            }
+            convertingMessage={requestState.convertingMessage}
+            prompt={requestState.amountPrompt}
+            err={lightningError}
+            retry={requestState.retryInvoice}
             expired={requestState.state === PaymentRequestState.Expired}
             regenerateInvoiceFn={requestState.regenerateInvoice}
             copyToClipboard={handleCopy}
@@ -288,15 +365,14 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             getFullUri={onchain.getFullUriFn}
             // The address on screen keeps working while New makes another, so it stays.
             loading={onchain.loading || (isGeneratingAddress && !onchain.address)}
-            completed={completed}
-            converting={converting}
-            err={
-              onchain.failed && !isGeneratingAddress
-                ? LL.ReceiveScreen.onchainAddressLoadFailed()
-                : ""
-            }
-            expired={false}
-            regenerateInvoiceFn={requestState.regenerateInvoice}
+            completed={isOnchainPaid}
+            converting={isOnchainConverting}
+            convertingMessage={requestState.convertingMessage}
+            prompt={requestState.amountPrompt}
+            err={onchainError}
+            retry={requestState.retryOnchainAddress}
+            expired={isOnchainExpired}
+            regenerateInvoiceFn={requestState.retryOnchainAddress}
             copyToClipboard={handleCopy}
             isPayCode={false}
             canUsePayCode={false}
@@ -322,7 +398,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             {...testProps("readable-payment-request")}
             style={styles.paymentIdentifierText}
           >
-            {displayPaymentRequest}
+            {shownPaymentRequest}
           </Text>
         ) : (
           <Text
@@ -331,7 +407,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
             numberOfLines={1}
             ellipsizeMode="middle"
           >
-            {displayPaymentRequest}
+            {shownPaymentRequest}
           </Text>
         )}
       </Pressable>
@@ -339,7 +415,9 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
       <View style={styles.inputsContainer}>
         <ReceiveAmountRow
           unitOfAccountAmount={requestState.unitOfAccountAmount}
+          requestedSats={requestedSats}
           walletCurrency={amountRowCurrency}
+          destination={destination}
           convertMoneyAmount={requestState.convertMoneyAmount}
           setAmount={handleSetAmount}
           canSetAmount={requestState.canSetAmount}
@@ -386,7 +464,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
                   : LL.common.shareLightning()
               }
             />
-            {carousel.isOnChainPage && (
+            {canRequestNewAddress && (
               <ActionButton
                 label={LL.ReceiveScreen.newAddress()}
                 icon="refresh"
