@@ -15,6 +15,14 @@ export const CURRENCY_PILL_TEXT_STYLE = {
   fontFamily: fonts.bold,
 } as const
 
+/**
+ * A pill is one line. On Android a label can break at a space even though its box was
+ * measured to fit it, at some font sizes and not others, and the clipped second line
+ * vanishes ("All accounts" draws as "All" at 14). Without a break point it stays whole.
+ */
+const NO_BREAK_SPACE = String.fromCharCode(0xa0)
+const toPillLabel = (text: string) => text.replace(/ /g, NO_BREAK_SPACE)
+
 export const CurrencyPill = ({
   currency,
   label,
@@ -121,7 +129,7 @@ const ContainerBubble = ({
       onLayout={onLayout}
     >
       <Text type="p3" style={[styles.text, isOutlined && styles.outlinedText]}>
-        {text}
+        {toPillLabel(text)}
       </Text>
     </View>
   )
