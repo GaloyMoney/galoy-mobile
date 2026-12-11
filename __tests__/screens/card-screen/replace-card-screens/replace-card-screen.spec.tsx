@@ -4,6 +4,10 @@ import { Pressable, Text } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
+import {
+  forgetFlowLock,
+  PREVIOUS_DECISION_WAIT_MS,
+} from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow"
 import { ReplaceCardScreen } from "@app/screens/card-screen/replace-card-screens/replace-card-screen"
 import * as SteppedCardLayoutModule from "@app/screens/card-screen/stepped-card-layout"
 import { toastShow } from "@app/utils/toast"
@@ -184,6 +188,8 @@ const resetMocks = () => {
   mockAddListener.mockReturnValue(jest.fn())
   mockCardReplace.mockResolvedValue("requested")
   mockRouteCardId = "card-123"
+  /** What the flow knows of its lock outlives a screen, so each test starts clean. */
+  forgetFlowLock(mockRouteCardId)
   mockCardStatus = "ACTIVE"
   mockFreshCardStatus = null
   mockLockCard.mockImplementation(async () => {
@@ -1150,24 +1156,22 @@ describe("ReplaceCardScreen request inputs", () => {
     expect(mockUnlockCard).toHaveBeenCalledTimes(1)
   })
 
-  /** The flow's lock counts only while the card reads locked, even before the flow
-   *  forgets it. */
-  it("doesn't unlock a card that reads unlocked although the flow still lists its lock", async () => {
-    mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => {
-      const flow = actualUseReplaceCardFlow(...args)
-      return {
-        ...flow,
-        state: { ...flow.state, isLockedByFlow: true },
-        setLockedByFlow: jest.fn(),
-      }
-    })
+  /** The flow's lock counts only while the card reads locked: one unlocked since, here
+   *  or elsewhere, has no lock of the flow's left to undo. */
+  it("doesn't unlock a card that reads unlocked although the flow locked it earlier", async () => {
+    mockRouteCardId = "card-unlocked-elsewhere"
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    first.unmount()
 
-    const rendered = await renderReplaceScreen()
-    await pressText(rendered, "Damaged card")
-    await pressText(rendered, "Continue")
+    mockCardStatus = "ACTIVE"
+    const second = await renderReplaceScreen()
+    await pressText(second, "Damaged card")
+    await pressText(second, "Continue")
 
     expect(mockUnlockCard).not.toHaveBeenCalled()
-    expect(rendered.getByText("Delivery options")).toBeTruthy()
+    expect(second.getByText("Delivery options")).toBeTruthy()
   })
 
   /** After a lock it couldn't confirm, the next try reads the card first, whatever reason
@@ -1213,6 +1217,7 @@ describe("ReplaceCardScreen request inputs", () => {
   })
 
   it("stays on the first step while a change it couldn't confirm still can't be read", async () => {
+    mockRouteCardId = "card-unconfirmed-unread"
     mockLockCard.mockImplementationOnce(async () => "unconfirmed")
 
     const rendered = await renderReplaceScreen()
@@ -1227,6 +1232,17 @@ describe("ReplaceCardScreen request inputs", () => {
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Could not update card status" }),
     )
+  })
+})
+
+/** The flow's lock outlives the screen: leaving and coming back, a lock or unlock still on
+ *  its way, a change it couldn't confirm, and taps while it's busy. */
+describe("ReplaceCardScreen lock across visits", () => {
+  beforeEach(resetMocks)
+
+  afterEach(async () => {
+    jest.restoreAllMocks()
+    await flushEffects()
   })
 
   /** The cards are fetched fresh when the screen opens: while they load, the flow's lock
@@ -1318,6 +1334,161 @@ describe("ReplaceCardScreen request inputs", () => {
     expect(second.getByText("Delivery options")).toBeTruthy()
   })
 
+  /** A lock still on its way when the member leaves lands after they come back: the
+   *  new screen waits for it, so damaged then finds the flow's lock and undoes it. */
+  it("waits for a lock still on its way from a screen left since, and unlocks it for damaged", async () => {
+    mockRouteCardId = "card-late-lock"
+    let finishLock: () => void = () => {}
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishLock = () => {
+            mockCardStatus = "LOCKED"
+            resolve("done")
+          }
+        }),
+    )
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Damaged card")
+    await pressText(second, "Continue")
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    expect(second.queryByText("Delivery options")).toBeNull()
+
+    await act(async () => finishLock())
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1)
+    expect(mockUnlockCard).toHaveBeenCalledWith("card-late-lock")
+    expect(mockCardStatus).toBe("ACTIVE")
+    expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+
+  /** The other way round: an unlock still on its way lands after the member comes back
+   *  and picks lost, which then locks the card again. */
+  it("waits for an unlock still on its way from a screen left since, and locks again for lost", async () => {
+    mockRouteCardId = "card-late-unlock"
+    let finishUnlock: () => void = () => {}
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishUnlock = () => {
+            mockCardStatus = "ACTIVE"
+            resolve("done")
+          }
+        }),
+    )
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    await goBack()
+    await pressText(first, "Damaged card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Lost card")
+    await pressText(second, "Continue")
+    expect(mockLockCard).toHaveBeenCalledTimes(1)
+
+    await act(async () => finishUnlock())
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2)
+    expect(mockCardStatus).toBe("LOCKED")
+    expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+
+  /** After an unlock that lands from a screen left since, the status read before it is
+   *  out of date: a lost card that then can't be read is locked, never left usable. */
+  it("locks a lost card that can't be read after an unlock lands from a screen left since", async () => {
+    mockRouteCardId = "card-late-unlock-unread"
+    let finishUnlock: () => void = () => {}
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishUnlock = () => {
+            mockCardStatus = "ACTIVE"
+            resolve("done")
+          }
+        }),
+    )
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    await goBack()
+    await pressText(first, "Damaged card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Lost card")
+    await pressText(second, "Continue")
+    mockRefetchCards.mockRejectedValue(new Error("Network error"))
+    await act(async () => finishUnlock())
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2)
+    expect(mockCardStatus).toBe("LOCKED")
+    expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+
+  /** The member froze the card on the dashboard while the flow's lock was on its way: the
+   *  freeze is theirs, so damaged never unlocks it. */
+  it("leaves a card the member froze while the flow's lock was on its way", async () => {
+    mockRouteCardId = "card-frozen-meanwhile"
+    let finishLock: () => void = () => {}
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishLock = () => {
+            mockCardStatus = "LOCKED"
+            resolve("done")
+          }
+        }),
+    )
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    forgetFlowLock("card-frozen-meanwhile")
+    await act(async () => finishLock())
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Damaged card")
+    await pressText(second, "Continue")
+
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+
+  /** A lock whose answer was lost and that couldn't be read back is still the flow's to
+   *  check after the member leaves and comes back: the card reading locked then is the
+   *  flow's lock, not a freeze of theirs, so damaged undoes it, once. */
+  it("unlocks a lock it couldn't confirm after the screen is left and opened again", async () => {
+    mockRouteCardId = "card-unconfirmed-reopened"
+    mockLockCard.mockImplementationOnce(async () => {
+      mockFreshCardStatus = "LOCKED"
+      return "unconfirmed"
+    })
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    expect(first.queryByText("Delivery options")).toBeNull()
+    first.unmount()
+
+    mockCardStatus = "LOCKED"
+    const second = await renderReplaceScreen()
+    await pressText(second, "Damaged card")
+    await pressText(second, "Continue")
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1)
+    expect(mockUnlockCard).toHaveBeenCalledWith("card-unconfirmed-reopened")
+    expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+
   it("turns the reasons off while the card is being locked", async () => {
     let finishLock: () => void = () => {}
     mockLockCard.mockImplementationOnce(
@@ -1389,5 +1560,177 @@ describe("ReplaceCardScreen request inputs", () => {
 
     expect(mockCardReplace).toHaveBeenCalledTimes(1)
     expect(mockReplace).toHaveBeenCalledTimes(1)
+  })
+})
+
+/** A lock, an unlock or a read the network never answers: the screen opened again goes
+ *  on after the wait, reading the card fresh only when the stuck decision sent a change. */
+describe("ReplaceCardScreen after a request that never answers", () => {
+  beforeEach(() => {
+    resetMocks()
+    /** Only the wait is faked: rendering settles on the real immediates. */
+    jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] })
+  })
+
+  afterEach(async () => {
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+    await flushEffects()
+  })
+
+  const waitOutThePreviousDecision = () =>
+    act(async () => {
+      jest.advanceTimersByTime(PREVIOUS_DECISION_WAIT_MS)
+    })
+
+  it("reads the card fresh after a lock that never answered, and unlocks it for damaged", async () => {
+    mockRouteCardId = "card-hung-lock"
+    mockLockCard.mockImplementationOnce(() => new Promise<string>(() => {}))
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    mockFreshCardStatus = "LOCKED"
+    const second = await renderReplaceScreen()
+    await pressText(second, "Damaged card")
+    await pressText(second, "Continue")
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    await waitOutThePreviousDecision()
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1)
+    expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+
+  /** A fresh read that answers only when the test says so. */
+  const holdNextRead = () => {
+    let answer: (status: string) => void = () => {}
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = (status) =>
+            resolve({
+              data: {
+                me: { defaultAccount: { cards: [{ id: mockRouteCardId, status }] } },
+              },
+            })
+        }),
+    )
+    return (status: string) => act(async () => answer(status))
+  }
+
+  /** A decision the next one stopped waiting for sends nothing once its read answers: a
+   *  late unlock would leave the lost card the member then reported usable. */
+  it("sends no unlock from a damaged decision the next one stopped waiting for", async () => {
+    mockRouteCardId = "card-overtaken-unlock"
+    mockLockCard.mockImplementationOnce(async () => {
+      mockCardStatus = "LOCKED"
+      mockFreshCardStatus = "LOCKED"
+      return "unconfirmed"
+    })
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    const answerRead = holdNextRead()
+    await pressText(first, "Damaged card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Lost card")
+    await pressText(second, "Continue")
+    await waitOutThePreviousDecision()
+    expect(second.getByText("Delivery options")).toBeTruthy()
+    await answerRead("LOCKED")
+
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    expect(mockCardStatus).toBe("LOCKED")
+  })
+
+  /** Nor a late lock, which would leave the card the member then reported damaged
+   *  locked. */
+  it("sends no lock from a lost decision the next one stopped waiting for", async () => {
+    mockRouteCardId = "card-overtaken-lock"
+    const answerRead = holdNextRead()
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Damaged card")
+    await pressText(second, "Continue")
+    await waitOutThePreviousDecision()
+    expect(second.getByText("Delivery options")).toBeTruthy()
+    await answerRead("ACTIVE")
+
+    expect(mockLockCard).not.toHaveBeenCalled()
+    expect(mockCardStatus).toBe("ACTIVE")
+  })
+
+  /** The member froze the card on the dashboard while the flow's read was on its way: the
+   *  card is theirs now, so the flow sends nothing. */
+  it("sends no unlock once the member freezes the card during the flow's read", async () => {
+    mockRouteCardId = "card-frozen-during-read"
+    mockLockCard.mockImplementationOnce(async () => "unconfirmed")
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    const answerRead = holdNextRead()
+    await pressText(first, "Damaged card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    mockCardStatus = "LOCKED"
+    forgetFlowLock("card-frozen-during-read")
+    await answerRead("LOCKED")
+
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    expect(mockCardStatus).toBe("LOCKED")
+  })
+
+  /** An unlock that landed but never answered is read fresh, so lost locks the card again
+   *  even while the screen still shows it locked. */
+  it("reads the card fresh after an unlock that never answered, and locks it again for lost", async () => {
+    mockRouteCardId = "card-hung-unlock"
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    await goBack()
+    mockUnlockCard.mockImplementationOnce(() => {
+      mockFreshCardStatus = "ACTIVE"
+      return new Promise<string>(() => {})
+    })
+    await pressText(first, "Damaged card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Lost card")
+    await pressText(second, "Continue")
+    await waitOutThePreviousDecision()
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2)
+    expect(mockCardStatus).toBe("LOCKED")
+    expect(second.getByText("Delivery options")).toBeTruthy()
+  })
+
+  it("leaves a card the member froze when the stuck decision only read it", async () => {
+    mockRouteCardId = "card-hung-read"
+    mockCardStatus = "LOCKED"
+    mockRefetchCards.mockImplementationOnce(() => new Promise(() => {}))
+    const first = await renderReplaceScreen()
+    await pressText(first, "Lost card")
+    await pressText(first, "Continue")
+    first.unmount()
+
+    const second = await renderReplaceScreen()
+    await pressText(second, "Damaged card")
+    await pressText(second, "Continue")
+    await waitOutThePreviousDecision()
+
+    expect(mockLockCard).not.toHaveBeenCalled()
+    expect(mockUnlockCard).not.toHaveBeenCalled()
+    expect(second.getByText("Delivery options")).toBeTruthy()
   })
 })
