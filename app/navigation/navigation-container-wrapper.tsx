@@ -8,7 +8,6 @@ import { bootSplashGate } from "./boot-splash-gate"
 import analytics from "@react-native-firebase/analytics"
 import {
   createNavigationContainerRef,
-  getStateFromPath,
   LinkingOptions,
   NavigationContainer,
   NavigationState,
@@ -21,12 +20,17 @@ import { Action, useActionsContext } from "@app/components/actions"
 import { PREFIX_LINKING, TELEGRAM_CALLBACK_PATH } from "@app/config"
 import { useTwoFactorEnforcement } from "@app/custodial/providers/two-factor-enforcement"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
+import { useAccountRegistry } from "@app/hooks/use-account-registry"
 import { useActiveWallet } from "@app/hooks/use-active-wallet"
 import { useIsCustodialAccountConfirmed } from "@app/hooks/use-is-custodial-account-confirmed"
 import { useMigrationBlocker } from "@app/screens/account-migration/hooks/use-migration-blocker"
 import { TwoFactorSessionPrompt } from "@app/types/two-factor-enforcement"
 
-import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from "./deep-link-screens"
+import {
+  DEEP_LINK_SCREENS,
+  getDeepLinkState,
+  isCardDeepLinkPath,
+} from "./deep-link-screens"
 import { isMigrationRoute } from "./migration-routes"
 import { RootStackParamList } from "./stack-param-lists"
 import { isSetupKeyAtStake } from "./two-factor-remedy-routes"
@@ -45,6 +49,22 @@ export const isMigrationDeeplink = (url: string): boolean => {
     const { hostname, pathname } = new URL(url)
     const segment = pathname.replace(/^\/+|\/+$/g, "") || hostname
     return segment === MIGRATION_DEEPLINK_PATH
+  } catch {
+    return false
+  }
+}
+
+const WEB_LINK_PROTOCOLS = ["https:", "http:"]
+
+/** Whether a link opens a card screen, read off its path the way the linking prefixes
+ *  leave it: a custom scheme's host is the path's first segment (`blink://card/add-funds`),
+ *  and a web link's path follows its host. An unparseable url is not a card link. */
+export const isCardDeeplink = (url: string): boolean => {
+  try {
+    const { protocol, hostname, pathname } = new URL(url)
+    const isWebLink = WEB_LINK_PROTOCOLS.includes(protocol)
+    const path = isWebLink ? pathname : `${hostname}${pathname}`
+    return isCardDeepLinkPath(path.replace(/^\/+/, ""))
   } catch {
     return false
   }
@@ -141,6 +161,18 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
   const isAuthed = useIsAuthed()
   const { isSelfCustodial } = useActiveWallet()
   const isCustodialAccountConfirmed = useIsCustodialAccountConfirmed()
+
+  /** A card link waits, fresh or queued, while the account registry loads: until it
+   *  settles, the card gate below can't tell a custodial account from another, and would
+   *  drop the link for good. Once it settles the link goes on, to open for a custodial
+   *  account and be dropped by the gate for any other. The linking listener closes over
+   *  stale values, so it reads the ref. */
+  const isAccountRegistryLoading = useAccountRegistry().loading
+  const isAccountRegistryLoadingRef = useRef(isAccountRegistryLoading)
+  useEffect(() => {
+    isAccountRegistryLoadingRef.current = isAccountRegistryLoading
+  }, [isAccountRegistryLoading])
+
   const canHandlePayments = isAuthed || isSelfCustodial
   const [isAppLocked, setIsAppLocked] = React.useState(true)
   const [urlAfterUnlockAndAuth, setUrlAfterUnlockAndAuth] = React.useState<string | null>(
@@ -282,7 +314,12 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
     isTwoFactorHoldingLinks &&
     urlAfterUnlockAndAuth !== null &&
     !isMigrationDeeplink(urlAfterUnlockAndAuth)
-  const isQueuedLinkHeld = isQueuedLinkHeldByPrompts || isKeyAtStake
+  const isQueuedCardLinkWaitingForAccount =
+    isAccountRegistryLoading &&
+    urlAfterUnlockAndAuth !== null &&
+    isCardDeeplink(urlAfterUnlockAndAuth)
+  const isQueuedLinkHeld =
+    isQueuedLinkHeldByPrompts || isKeyAtStake || isQueuedCardLinkWaitingForAccount
   const canOpenQueuedUrl = canHandlePayments && !isAppLocked && !isQueuedLinkHeld
   useEffect(() => {
     if (canOpenQueuedUrl && urlAfterUnlockAndAuth) {
@@ -348,13 +385,14 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
      *  known to be custodial, as the home shows nothing of it otherwise. It fails closed:
      *  not while the account registry is loading, nor when the persisted selection
      *  matches no loaded account, where the wallet's placeholder would read custodial.
-     *  The navigator reads this again after every render, so it follows the account the
-     *  user is in. */
+     *  A card link that arrives while the registry loads waits for it above, so this
+     *  drops only a link for an account known not to be custodial. The navigator reads
+     *  this again after every render, so it follows the account the user is in. */
     getStateFromPath: (path, options) => {
       const isCardLinkWithoutCard =
         !isCustodialAccountConfirmed && isCardDeepLinkPath(path)
       if (isCardLinkWithoutCard) return undefined
-      return getStateFromPath(path, options)
+      return getDeepLinkState(path, options)
     },
     getInitialURL: async () => {
       const url = await Linking.getInitialURL()
@@ -373,10 +411,25 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
         const isGateRemedyLink = isMigrationDeeplink(url)
         if (isBlockerVisibleRef.current && !isGateRemedyLink) return
         const isHeldByTwoFactor = isTwoFactorHoldingLinksRef.current && !isGateRemedyLink
-        const isHeld = isHeldByTwoFactor || isKeyAtStakeRef.current
+        const isCardLinkWaitingForAccount =
+          isAccountRegistryLoadingRef.current && isCardDeeplink(url)
+        const isHeld =
+          isHeldByTwoFactor || isKeyAtStakeRef.current || isCardLinkWaitingForAccount
 
         const canOpenNow = !isAppLocked && canHandlePayments && !isHeld
         if (canOpenNow) {
+          /** A newer link takes over from a card link waiting only for the accounts, as a
+           *  newer queued link does, so the older one can't open over it later. One the
+           *  two-factor prompts hold as well keeps waiting for them, as any link they hold
+           *  does while the migration link passes. */
+          const canDropCardLinkWaitingForAccount =
+            isAccountRegistryLoadingRef.current && !isTwoFactorHoldingLinksRef.current
+          if (canDropCardLinkWaitingForAccount) {
+            setUrlAfterUnlockAndAuth((queuedUrl) => {
+              const isQueuedCardLink = queuedUrl !== null && isCardDeeplink(queuedUrl)
+              return isQueuedCardLink ? null : queuedUrl
+            })
+          }
           const maybeAction = processLinkForAction(url)
           if (maybeAction) {
             setActiveAction(maybeAction)

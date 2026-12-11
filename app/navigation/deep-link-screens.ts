@@ -1,4 +1,6 @@
-import { LinkingOptions } from "@react-navigation/native"
+import { getStateFromPath, LinkingOptions } from "@react-navigation/native"
+
+import { CARD } from "@app/types/amounts"
 
 import { RootStackParamList } from "./stack-param-lists"
 
@@ -68,3 +70,35 @@ export const DEEP_LINK_SCREENS: NonNullable<
 /** Every route linked under "card": the card's own section and its onboarding. */
 export const isCardDeepLinkPath = (path: string): boolean =>
   path.replace(/^\//, "").split(/[/?#]/)[0] === "card"
+
+/** A route with the params its own entry in RootStackParamList takes. */
+type FixedParamsRoute = {
+  [Name in keyof RootStackParamList]-?: { name: Name; params: RootStackParamList[Name] }
+}[keyof RootStackParamList]
+
+/**
+ * Paths that open a route with params the path itself does not carry, which the screens
+ * above cannot express. A low-funds or decline bulletin's "Add funds", and the push behind
+ * it, open the Transfer with the Card Balance fixed as its destination, as the card
+ * dashboard's Add funds does (blink-wip#2271). A Map, so a path such as "constructor"
+ * never reads an object's own keys.
+ *
+ * Every route here is also reachable through DEEP_LINK_SCREENS, so those screens stay
+ * the one inventory of deep-linkable routes the security tests walk (asserted there).
+ */
+export const FIXED_PARAMS_ROUTES: ReadonlyMap<string, FixedParamsRoute> = new Map([
+  ["card/add-funds", { name: "conversionDetails", params: { destination: CARD } }],
+] satisfies [string, FixedParamsRoute][])
+
+/** The path with no leading or trailing slash, query or fragment. */
+const barePath = (path: string): string => path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "")
+
+/** The navigation state a deep link's path opens: a fixed-params path first, then the
+ *  screens above. */
+export const getDeepLinkState: NonNullable<
+  LinkingOptions<RootStackParamList>["getStateFromPath"]
+> = (path, options) => {
+  const route = FIXED_PARAMS_ROUTES.get(barePath(path))
+  if (route) return { routes: [route] }
+  return getStateFromPath(path, options)
+}
